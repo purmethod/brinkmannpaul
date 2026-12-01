@@ -135,8 +135,9 @@ body.intro-locked {
 .intro-enabled .intro-portrait {
   opacity: 0;
   filter: saturate(0.72) brightness(1.03) blur(10px);
-  transition: opacity 3.2s cubic-bezier(0.25, 0.1, 0.25, 1) 0.6s, filter 3.8s cubic-bezier(0.25, 0.1, 0.25, 1) 0.6s;
+  transition: opacity 3.2s cubic-bezier(0.25, 0.1, 0.25, 1), filter 3.8s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
+.intro-enabled .intro-gate.is-written .intro-portrait,
 .intro-enabled .intro-gate.is-complete .intro-portrait { opacity: 1; filter: saturate(0.72) brightness(1.03) blur(0); }
 @media (prefers-reduced-motion: reduce) { .intro-enabled .intro-portrait { transition: none; filter: saturate(0.72) brightness(1.03); } }
 

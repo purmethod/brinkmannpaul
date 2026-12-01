@@ -139,6 +139,24 @@
   animation.addEventListener("waiting", armFallback);
   animation.addEventListener("stalled", () => { if (animation.readyState < 3) armFallback(); });
   animation.addEventListener("ended", showStill, { once: true });
+  // The pen lifts at 4.7s of the video; after that the finished name is only
+  // held. The portrait fades in from that moment, not from the end of the file.
+  const written = 4.7;
+  const markWritten = () => gate.classList.add("is-written");
+  if ("requestVideoFrameCallback" in animation) {
+    const watch = (now, frame) => {
+      if (frame.mediaTime >= written) markWritten();
+      else animation.requestVideoFrameCallback(watch);
+    };
+    animation.requestVideoFrameCallback(watch);
+  } else {
+    const onTime = () => {
+      if (animation.currentTime < written) return;
+      markWritten();
+      animation.removeEventListener("timeupdate", onTime);
+    };
+    animation.addEventListener("timeupdate", onTime);
+  }
   // A failed <source> reports its error on the <source> element, not on <video>.
   animation.addEventListener("error", showStill, { once: true });
   source?.addEventListener("error", showStill, { once: true });
