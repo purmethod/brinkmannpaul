@@ -130,6 +130,11 @@ body.intro-locked {
   opacity: 1;
 }
 
+/* The signature writes on white; the portrait fades in once it is complete. Without JS it stays visible. */
+.intro-enabled .intro-portrait { opacity: 0; transition: opacity 1.2s ease; }
+.intro-enabled .intro-gate.is-complete .intro-portrait { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .intro-enabled .intro-portrait { transition: none; } }
+
 .site-page {
   position: relative;
   isolation: isolate;
