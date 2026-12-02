@@ -51,7 +51,7 @@ const SECTIONS = {
 const HEADINGS = {
   'WIE': 'HOW', 'ZUKUNFT': 'TO BUILD', 'BAUEN': 'THE FUTURE', 'PAUL BRINKMANN': 'PAUL BRINKMANN', 'INHALT': 'CONTENTS',
   'VORWORT': 'PREFACE', 'EINLEITUNG': 'INTRODUCTION', 'ATMOSPHÄRE': 'ATMOSPHERE',
-  'AUSGEHEN MUSS MAN VON DEM WAS IST': 'ONE MUST START FROM WHAT IS', 'POPULATION': 'POPULATION',
+  'AUSGEHEN MUSS MAN VON DEM WAS IST': 'AUSGEHEN MUSS MAN VON DEM, WAS IST', 'POPULATION': 'POPULATION',
   'RESSOURCENVERBRAUCH': 'RESOURCE CONSUMPTION', 'BETON': 'CONCRETE', 'KLIMASCHUTZ ?': 'CLIMATE PROTECTION ?',
   'EMISSIONEN': 'EMISSIONS', 'BAUWESEN': 'BUILDING SECTOR', 'WELTBEVÖLKERUNG': 'WORLD POPULATION',
   'SAND & KIES': 'SAND & GRAVEL', 'STAHL': 'STEEL', 'ZEMENT': 'CEMENT', 'BODEN': 'SOIL',
@@ -119,6 +119,9 @@ const pageCss = `
 .page .toc{position:absolute;left:119.2pt;top:192pt;width:300pt;font-size:10pt;line-height:12pt}
 .page .toc a{display:grid;grid-template-columns:20pt 1fr 40pt;height:24pt}
 .page .toc a span:last-child{text-align:right}
+.page .toc a.two{height:36pt}
+.page .toc small{display:block;font-size:10pt;color:#6a6a63}
+.page .beuys{position:absolute;font-size:9pt;line-height:11pt;color:#6a6a63;white-space:nowrap;transform:translateX(-50%)}
 `;
 
 // ---- lay the text into the original columns ------------------------------------------------
@@ -236,15 +239,25 @@ const flowed = await page.evaluate(jobs => {
 }, jobs);
 
 // ---- build the pages ---------------------------------------------------------------------------
-const contents = ['preface', 'introduction', 'one must start from what is', 'world population and resources',
-  'how much space does a person need?', 'how should we build in the future?', 'closing words', 'bibliography'];
-const startOf = { 'preface': 3, 'introduction': 4, 'one must start from what is': 6, 'world population and resources': 15,
-  'how much space does a person need?': 36, 'how should we build in the future?': 44, 'closing words': 55, 'bibliography': 54 };
+// Chapter 3 is a quote by Joseph Beuys: it keeps his german words, then his name and the translation.
+const BEUYS = { de: '„Ausgehen muss man von dem, was ist.“', en: 'One must start from what is.' };
+const contents = [
+  { label: 'Preface', start: 3 }, { label: 'Introduction', start: 4 },
+  { label: BEUYS.de, sub: `Joseph Beuys · ${BEUYS.en}`, start: 6 },
+  { label: 'World population and resources', start: 15 }, { label: 'How much space does a person need?', start: 36 },
+  { label: 'How should we build in the future?', start: 44 }, { label: 'Closing words', start: 55 }, { label: 'Bibliography', start: 54 },
+];
 const newIndex = n => ORDER.indexOf(n);
 const pages = ORDER.map((n, i) => {
   const L = byPage[n];
   const parts = [];
-  for (const h of L.headings.filter(onPage)) parts.push(heading(h, n));
+  for (const h of L.headings.filter(onPage)) {
+    parts.push(heading(h, n));
+    if (h.text.trim() === 'AUSGEHEN MUSS MAN VON DEM WAS IST') {
+      const g = headingGeometry(h, n);
+      parts.push(`<span class="beuys" style="left:${pt(g.left + g.width / 2)};top:${pt(g.top + 24)}">Joseph Beuys · ${esc(BEUYS.en)}</span>`);
+    }
+  }
   for (const c of L.captions) {
     const en = CAPTIONS[c.text];
     if (en) parts.push(`<span class="cap" style="left:${pt(c.x0 + 3)};top:${pt((c.top + c.bottom) / 2)}">${esc(en)}</span>`);
@@ -260,8 +273,8 @@ const pages = ORDER.map((n, i) => {
   }
   if (n === 2) {
     parts.push(`<nav class="toc" aria-label="contents">${contents.map((t, k) => {
-      const idx = newIndex(startOf[t]);
-      return `<a href="#p${idx + 1}" data-go="${idx}"><span>${k + 1}.</span><span>${esc(t[0].toUpperCase() + t.slice(1))}</span><span>${idx + 1}</span></a>`;
+      const idx = newIndex(t.start);
+      return `<a href="#p${idx + 1}" data-go="${idx}"${t.sub ? ' class="two"' : ''}><span>${k + 1}.</span><span>${esc(t.label)}${t.sub ? `<small>${esc(t.sub)}</small>` : ''}</span><span>${idx + 1}</span></a>`;
     }).join('')}</nav>`);
   }
   const right = i % 2 === 0;
