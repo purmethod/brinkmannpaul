@@ -129,6 +129,9 @@ const byPage = Object.fromEntries(layout.map(p => [p.page, p]));
 const cellsOf = en => [...en].map(ch => (ch === ' ' ? '&nbsp;' : esc(ch)));
 const row = (cells, pitch) => cells.map(c => `<span style="width:${pt(pitch)}">${c}</span>`).join('');
 
+// The facing page's heading is stored with every page; only the one centred here is set.
+const onPage = h => h.dir === 'v' || (h.cx > 0 && h.cx < W);
+
 function headingGeometry(h, n) {
   const key = h.text.trim();
   const en = HEADINGS[key];
@@ -139,13 +142,11 @@ function headingGeometry(h, n) {
   if (n === 1 && COVER_JUSTIFY[key]) pitch = (380.9 - 214.4 + 12) / cells.length;
   let width = pitch * cells.length;
   let left = h.cx - width / 2;
-  const spansSpread = h.cx > W - 40 || h.cx < 40;
-  if (!spansSpread) {
-    // never wider than the original letter spacing; keep it on the page
-    if (width > W - 48) { pitch = (W - 48) / cells.length; width = pitch * cells.length; left = 24; }
-    if (left < 24) left = 24;
-    if (left + width > W - 24) left = W - 24 - width;
-  }
+  // never wider than the original letter spacing, and always whole on one page: a heading
+  // that ran across the spread (one must start from what is) is set on its first page only
+  if (width > W - 48) { pitch = (W - 48) / cells.length; width = pitch * cells.length; left = 24; }
+  if (left < 24) left = 24;
+  if (left + width > W - 24) left = W - 24 - width;
   return { cells, pitch, left, width, top: h.top - 1.2 };
 }
 
@@ -162,7 +163,7 @@ const jobs = Object.entries(SECTIONS).map(([k, pages]) => ({
     let y = c.top - 1.5;
     const bottom = k === 'bibliography' ? BIB_BOTTOM : c.bottom + 1.5;
     // an english heading that reaches into the top of a column pushes the column down
-    for (const h of byPage[n].headings) {
+    for (const h of byPage[n].headings.filter(onPage)) {
       const g = headingGeometry(h, n);
       if (g.v || g.top > y + 14 || g.top + 16 < y) continue;
       if (g.left < c.x1 && g.left + g.width > c.x0) y = Math.max(y, g.top + 26);
@@ -243,7 +244,7 @@ const newIndex = n => ORDER.indexOf(n);
 const pages = ORDER.map((n, i) => {
   const L = byPage[n];
   const parts = [];
-  for (const h of L.headings) parts.push(heading(h, n));
+  for (const h of L.headings.filter(onPage)) parts.push(heading(h, n));
   for (const c of L.captions) {
     const en = CAPTIONS[c.text];
     if (en) parts.push(`<span class="cap" style="left:${pt(c.x0 + 3)};top:${pt((c.top + c.bottom) / 2)}">${esc(en)}</span>`);
