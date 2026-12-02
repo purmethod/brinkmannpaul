@@ -333,7 +333,7 @@ ${render(false)}
   <button class="turn next" type="button" aria-label="next page">→</button>
 </nav>
 <noscript><p class="book-note">scroll to read every page, or <a href="${PDF_URL}">download the pdf</a>.</p></noscript>
-<script src="book.js?v=2" defer></script>
+<script src="book.js?v=3" defer></script>
 </body>
 </html>
 `);

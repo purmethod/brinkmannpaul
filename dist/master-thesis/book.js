@@ -17,6 +17,8 @@
   document.documentElement.classList.add('book-on');
   nav.hidden = false;
 
+  const PAGE_W = 595.28 * 4 / 3;
+  const PAGE_H = 841.89 * 4 / 3;
   let single = false;
   let busy = false;
   const fromHash = () => {
@@ -67,9 +69,11 @@
     const H = stage.clientHeight;
     single = W < 760 || W / H < 1.1;
     spread.classList.toggle('is-single', single);
-    const w = pages[0].offsetWidth * (single ? 1 : 2);
-    const h = pages[0].offsetHeight;
-    spread.style.setProperty('--s', Math.min((W * 0.94) / w, (H * 0.94) / h).toFixed(4));
+    // A4 in css pixels. Measured from a page it read 0 while every page was still hidden,
+    // and the scale became infinite: the page stood unscaled in the middle (iPhone, 2 dec).
+    const w = PAGE_W * (single ? 1 : 2);
+    const s = Math.min((W * 0.94) / w, (H * 0.94) / PAGE_H);
+    spread.style.setProperty('--s', (Number.isFinite(s) && s > 0 ? s : 0.4).toFixed(4));
   }
 
   function face(idx, back) {
