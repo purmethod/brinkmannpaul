@@ -1,0 +1,1497 @@
+[
+ {
+  "page": 1,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": null,
+  "headings": [
+   {
+    "dir": "h",
+    "text": "WIE",
+    "cx": 297.4,
+    "top": 69,
+    "pitch": 29.26
+   },
+   {
+    "dir": "h",
+    "text": "ZUKUNFT",
+    "cx": 297.6,
+    "top": 103,
+    "pitch": 25.94
+   },
+   {
+    "dir": "h",
+    "text": "BAUEN",
+    "cx": 297.6,
+    "top": 136,
+    "pitch": 39.18
+   },
+   {
+    "dir": "h",
+    "text": "PAUL BRINKMANN",
+    "cx": 297.6,
+    "top": 730,
+    "pitch": 32.3
+   }
+  ],
+  "columns": [],
+  "captions": []
+ },
+ {
+  "page": 2,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "INHALT",
+    "cx": 200.5,
+    "top": 156,
+    "pitch": 32.65
+   }
+  ],
+  "columns": [
+   {
+    "x0": 119.2,
+    "x1": 329.3,
+    "top": 193,
+    "bottom": 373
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 3,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 553.6,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "VORWORT",
+    "cx": 192.8,
+    "top": 52,
+    "pitch": 32.35
+   }
+  ],
+  "columns": [
+   {
+    "x0": 303.6,
+    "x1": 546.1,
+    "top": 102,
+    "bottom": 702
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 4,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "EINLEITUNG",
+    "cx": 392.9,
+    "top": 113,
+    "pitch": 31.29
+   }
+  ],
+  "columns": [
+   {
+    "x0": 30.0,
+    "x1": 199.0,
+    "top": 193,
+    "bottom": 733
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 5,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 553.2,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 398.9,
+    "x1": 567.9,
+    "top": 193,
+    "bottom": 757
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 6,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "ATMOSPHÄRE",
+    "cx": 297.6,
+    "top": 151,
+    "pitch": 32.4
+   },
+   {
+    "dir": "h",
+    "text": "AUSGEHEN MUSS MAN VON DEM WAS IST",
+    "cx": 547.3,
+    "top": 752,
+    "pitch": 32.0
+   }
+  ],
+  "columns": [
+   {
+    "x0": 74.6,
+    "x1": 523.3,
+    "top": 603,
+    "bottom": 723
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 7,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 553.7,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "POPULATION",
+    "cx": 297.6,
+    "top": 151,
+    "pitch": 31.82
+   },
+   {
+    "dir": "h",
+    "text": "AUSGEHEN MUSS MAN VON DEM WAS IST",
+    "cx": -48.0,
+    "top": 752,
+    "pitch": 32.0
+   }
+  ],
+  "columns": [
+   {
+    "x0": 303.6,
+    "x1": 478.7,
+    "top": 193,
+    "bottom": 661
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 8,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "RESSOURCENVERBRAUCH",
+    "cx": 312.2,
+    "top": 781,
+    "pitch": 26.43
+   }
+  ],
+  "columns": [
+   {
+    "x0": 245.0,
+    "x1": 471.6,
+    "top": 369,
+    "bottom": 633
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 9,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 553.1,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "BETON",
+    "cx": 194.4,
+    "top": 60,
+    "pitch": 31.71
+   }
+  ],
+  "columns": [
+   {
+    "x0": 125.2,
+    "x1": 338.1,
+    "top": 124,
+    "bottom": 472
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 10,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [],
+  "captions": []
+ },
+ {
+  "page": 11,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 411.9,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "KLIMASCHUTZ ?",
+    "cx": 308.5,
+    "top": 686,
+    "pitch": 31.91
+   }
+  ],
+  "columns": [
+   {
+    "x0": 334.5,
+    "x1": 503.2,
+    "top": 53,
+    "bottom": 449
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 12,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 214.4,
+    "x1": 511.5,
+    "top": 61,
+    "bottom": 205
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 13,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 550.5,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "v",
+    "text": "EMISSIONEN",
+    "x0": 393,
+    "x1": 406.8,
+    "cy": 204.6,
+    "pitch": 31.44
+   }
+  ],
+  "columns": [],
+  "captions": []
+ },
+ {
+  "page": 14,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "BAUWESEN",
+    "cx": 113.7,
+    "top": 60,
+    "pitch": 17.53
+   }
+  ],
+  "columns": [
+   {
+    "x0": 315.9,
+    "x1": 561.9,
+    "top": 60,
+    "bottom": 792
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 15,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 550.1,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "WELTBEVÖLKERUNG",
+    "cx": 420.1,
+    "top": 60,
+    "pitch": 17.91
+   }
+  ],
+  "columns": [
+   {
+    "x0": 36.0,
+    "x1": 282.0,
+    "top": 60,
+    "bottom": 816
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 16,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SAND & KIES",
+    "cx": 392.9,
+    "top": 113,
+    "pitch": 31.64
+   }
+  ],
+  "columns": [
+   {
+    "x0": 30.0,
+    "x1": 189.3,
+    "top": 193,
+    "bottom": 505
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 17,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 550.6,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 329.4,
+    "x1": 567.9,
+    "top": 60,
+    "bottom": 696
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 18,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "STAHL",
+    "cx": 116.2,
+    "top": 113,
+    "pitch": 31.87
+   }
+  ],
+  "columns": [
+   {
+    "x0": 118.2,
+    "x1": 344.9,
+    "top": 182,
+    "bottom": 566
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 19,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 550.0,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 342.2,
+    "x1": 546.1,
+    "top": 76,
+    "bottom": 700
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 20,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 125.2,
+    "x1": 523.3,
+    "top": 61,
+    "bottom": 505
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 21,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 550.5,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "v",
+    "text": "ZEMENT",
+    "x0": 415,
+    "x1": 429.2,
+    "cy": 399.1,
+    "pitch": 31.29
+   }
+  ],
+  "columns": [
+   {
+    "x0": 69.1,
+    "x1": 370.2,
+    "top": 61,
+    "bottom": 373
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 22,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 125.2,
+    "x1": 544.6,
+    "top": 61,
+    "bottom": 493
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 23,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 548.2,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "v",
+    "text": "BODEN",
+    "x0": 393,
+    "x1": 406.8,
+    "cy": 347.4,
+    "pitch": 32.36
+   }
+  ],
+  "columns": [
+   {
+    "x0": 16.7,
+    "x1": 370.2,
+    "top": 61,
+    "bottom": 217
+   }
+  ],
+  "captions": [
+   {
+    "text": "Wassertropfen auf Löwenzahn",
+    "x0": 520.5,
+    "top": 632.6,
+    "bottom": 768.8
+   }
+  ]
+ },
+ {
+  "page": 24,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 125.2,
+    "x1": 450.3,
+    "top": 124,
+    "bottom": 412
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 25,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.8,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "VERFÜGBARKEIT & KONSUM",
+    "cx": 209.4,
+    "top": 747,
+    "pitch": 17.89
+   }
+  ],
+  "columns": [
+   {
+    "x0": 25.7,
+    "x1": 471.6,
+    "top": 434,
+    "bottom": 662
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 26,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 36.0,
+    "x1": 332.4,
+    "top": 60,
+    "bottom": 504
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 27,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 548.3,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "KUNSTSTOFF UND PLASTIK",
+    "cx": 196.7,
+    "top": 60,
+    "pitch": 16.81
+   }
+  ],
+  "columns": [
+   {
+    "x0": 315.9,
+    "x1": 561.9,
+    "top": 150,
+    "bottom": 546
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 28,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "ENERGIEVERBRAUCH BAUWESEN",
+    "cx": 331.2,
+    "top": 60,
+    "pitch": 17.86
+   }
+  ],
+  "columns": [
+   {
+    "x0": 36.0,
+    "x1": 440.9,
+    "top": 127,
+    "bottom": 547
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 29,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.7,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "ENERGIEVERBRAUCH BAUWESEN",
+    "cx": -264.1,
+    "top": 60,
+    "pitch": 17.86
+   }
+  ],
+  "columns": [
+   {
+    "x0": 315.9,
+    "x1": 561.9,
+    "top": 150,
+    "bottom": 654
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 30,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 125.2,
+    "x1": 450.3,
+    "top": 124,
+    "bottom": 412
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 31,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 550.6,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "VERFÜGBARKEIT & KONSUM",
+    "cx": 209.4,
+    "top": 747,
+    "pitch": 17.89
+   }
+  ],
+  "columns": [
+   {
+    "x0": 25.7,
+    "x1": 471.6,
+    "top": 434,
+    "bottom": 662
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 32,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 36.0,
+    "x1": 332.4,
+    "top": 60,
+    "bottom": 552
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 33,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 548.2,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "WEGWERFGESELLSCHAFT",
+    "cx": 179.5,
+    "top": 60,
+    "pitch": 17.13
+   }
+  ],
+  "columns": [
+   {
+    "x0": 315.9,
+    "x1": 561.9,
+    "top": 150,
+    "bottom": 606
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 34,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 40.4,
+    "x1": 289.8,
+    "top": 156,
+    "bottom": 552
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 35,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.9,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "ERNÄHRUNGSSITUATION",
+    "cx": 176.5,
+    "top": 60,
+    "pitch": 17.83
+   }
+  ],
+  "columns": [
+   {
+    "x0": 303.6,
+    "x1": 561.9,
+    "top": 150,
+    "bottom": 582
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 36,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "WIEVIEL",
+    "cx": 132.6,
+    "top": 113,
+    "pitch": 31.22
+   }
+  ],
+  "columns": [
+   {
+    "x0": 125.2,
+    "x1": 351.8,
+    "top": 160,
+    "bottom": 568
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 37,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 548.4,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "RAUM ?",
+    "cx": 437.3,
+    "top": 113,
+    "pitch": 32.3
+   }
+  ],
+  "columns": [
+   {
+    "x0": 342.2,
+    "x1": 546.1,
+    "top": 340,
+    "bottom": 628
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 38,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "v",
+    "text": "MARCUS AURELIUS",
+    "x0": 75,
+    "x1": 88.5,
+    "cy": 309.8,
+    "pitch": 31.9
+   }
+  ],
+  "columns": [
+   {
+    "x0": 124.5,
+    "x1": 383.5,
+    "top": 610,
+    "bottom": 778
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 39,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.8,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 125.0,
+    "x1": 472.7,
+    "top": 166,
+    "bottom": 214
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 40,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "PHILOSOPHIE ",
+    "cx": 286.3,
+    "top": 76,
+    "pitch": 31.82
+   }
+  ],
+  "columns": [
+   {
+    "x0": 125.2,
+    "x1": 351.8,
+    "top": 160,
+    "bottom": 736
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 41,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 550.1,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "PHILOSOPHIE ",
+    "cx": -309.0,
+    "top": 76,
+    "pitch": 31.82
+   },
+   {
+    "dir": "h",
+    "text": "STOA",
+    "cx": 406.7,
+    "top": 113,
+    "pitch": 31.09
+   }
+  ],
+  "columns": [
+   {
+    "x0": 319.4,
+    "x1": 561.9,
+    "top": 198,
+    "bottom": 786
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 42,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [],
+  "columns": [
+   {
+    "x0": 214.4,
+    "x1": 511.5,
+    "top": 61,
+    "bottom": 433
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 43,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.4,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "v",
+    "text": "DOPAMIN",
+    "x0": 393,
+    "x1": 406.8,
+    "cy": 160.0,
+    "pitch": 32.23
+   }
+  ],
+  "columns": [
+   {
+    "x0": 47.8,
+    "x1": 344.9,
+    "top": 61,
+    "bottom": 361
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 44,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "WIE ZUKUNFT",
+    "cx": 201.9,
+    "top": 52,
+    "pitch": 17.6
+   }
+  ],
+  "columns": [
+   {
+    "x0": 262.6,
+    "x1": 523.3,
+    "top": 124,
+    "bottom": 652
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 45,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.1,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "WIE ZUKUNFT",
+    "cx": -393.4,
+    "top": 52,
+    "pitch": 17.6
+   },
+   {
+    "dir": "h",
+    "text": "BAUEN",
+    "cx": 66.1,
+    "top": 747,
+    "pitch": 17.77
+   }
+  ],
+  "columns": [
+   {
+    "x0": 99.0,
+    "x1": 471.6,
+    "top": 460,
+    "bottom": 676
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 46,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SZENARIO I",
+    "cx": 190.1,
+    "top": 52,
+    "pitch": 17.7
+   }
+  ],
+  "columns": [
+   {
+    "x0": 262.6,
+    "x1": 523.3,
+    "top": 124,
+    "bottom": 616
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 47,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.7,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SZENARIO I",
+    "cx": -405.2,
+    "top": 52,
+    "pitch": 17.7
+   }
+  ],
+  "columns": [
+   {
+    "x0": 99.0,
+    "x1": 471.6,
+    "top": 460,
+    "bottom": 736
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 48,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SZENARIO II",
+    "cx": 196.4,
+    "top": 52,
+    "pitch": 17.35
+   }
+  ],
+  "columns": [
+   {
+    "x0": 262.6,
+    "x1": 523.3,
+    "top": 124,
+    "bottom": 568
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 49,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.2,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SZENARIO II",
+    "cx": -398.9,
+    "top": 52,
+    "pitch": 17.35
+   }
+  ],
+  "columns": [
+   {
+    "x0": 99.0,
+    "x1": 471.6,
+    "top": 460,
+    "bottom": 772
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 50,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SZENARIO III",
+    "cx": 202.7,
+    "top": 52,
+    "pitch": 17.01
+   }
+  ],
+  "columns": [
+   {
+    "x0": 262.6,
+    "x1": 523.3,
+    "top": 124,
+    "bottom": 376
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 51,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 550.2,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SZENARIO III",
+    "cx": -392.6,
+    "top": 52,
+    "pitch": 17.01
+   }
+  ],
+  "columns": [
+   {
+    "x0": 99.0,
+    "x1": 471.6,
+    "top": 460,
+    "bottom": 640
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 52,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SZENARIO IV",
+    "cx": 199.1,
+    "top": 52,
+    "pitch": 17.35
+   }
+  ],
+  "columns": [
+   {
+    "x0": 262.6,
+    "x1": 523.3,
+    "top": 124,
+    "bottom": 796
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 53,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.8,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SZENARIO IV",
+    "cx": -396.2,
+    "top": 52,
+    "pitch": 17.35
+   }
+  ],
+  "columns": [
+   {
+    "x0": 51.5,
+    "x1": 471.6,
+    "top": 300,
+    "bottom": 792
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 54,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 36.0,
+   "top": 35.9,
+   "right": false
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "LITERATUR",
+    "cx": 247.9,
+    "top": 156,
+    "pitch": 31.23
+   }
+  ],
+  "columns": [
+   {
+    "x0": 119.2,
+    "x1": 472.4,
+    "top": 193,
+    "bottom": 493
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 55,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": {
+   "x": 547.4,
+   "top": 35.9,
+   "right": true
+  },
+  "headings": [
+   {
+    "dir": "h",
+    "text": "SCHLUSSWORT",
+    "cx": 286.7,
+    "top": 76,
+    "pitch": 31.96
+   }
+  ],
+  "columns": [
+   {
+    "x0": 253.0,
+    "x1": 538.3,
+    "top": 120,
+    "bottom": 780
+   }
+  ],
+  "captions": []
+ },
+ {
+  "page": 56,
+  "w": 595.28,
+  "h": 841.89,
+  "folio": null,
+  "headings": [
+   {
+    "dir": "h",
+    "text": "RESPECT",
+    "cx": 297.6,
+    "top": 639,
+    "pitch": 26.33
+   },
+   {
+    "dir": "h",
+    "text": "MOTHER",
+    "cx": 297.6,
+    "top": 688,
+    "pitch": 31.25
+   },
+   {
+    "dir": "h",
+    "text": "NATURE",
+    "cx": 297.6,
+    "top": 737,
+    "pitch": 31.92
+   }
+  ],
+  "columns": [],
+  "captions": []
+ }
+]

@@ -13,7 +13,6 @@
   const nextB = nav.querySelector('.next');
   const count = nav.querySelector('.count');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const MM = 96 / 25.4;
 
   document.documentElement.classList.add('book-on');
   nav.hidden = false;
@@ -68,8 +67,8 @@
     const H = stage.clientHeight;
     single = W < 760 || W / H < 1.1;
     spread.classList.toggle('is-single', single);
-    const w = (single ? 148 : 296) * MM;
-    const h = 210 * MM;
+    const w = pages[0].offsetWidth * (single ? 1 : 2);
+    const h = pages[0].offsetHeight;
     spread.style.setProperty('--s', Math.min((W * 0.94) / w, (H * 0.94) / h).toFixed(4));
   }
 

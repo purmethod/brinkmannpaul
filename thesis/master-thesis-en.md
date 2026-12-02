@@ -42,9 +42,9 @@ Architecture should begin with appreciation of, and respect for, our environment
 
 ## atmosphere
 
-The rising carbon dioxide content of the atmosphere, together with other greenhouse gases, contributes to significant changes in the climate. Although carbon dioxide makes up only about 0.04 per cent of the atmosphere's gases, it has a disproportionate influence on the climate system. [2]
+Rising carbon dioxide in the atmosphere, together with other greenhouse gases, is changing the climate significantly. Although carbon dioxide makes up only about 0.04 per cent of the atmosphere, its influence on the climate system is disproportionate. [2]
 
-Anthropogenic emissions cause large relative changes in the composition of the atmosphere, even where the absolute changes are small. A considerable share of the carbon dioxide emitted today, an estimated 15 to 40 per cent, remains in the atmosphere for more than a thousand years. [12] The resulting warming is therefore not a passing crisis but a lasting change of the human habitat, one that will confront the generations after us with major challenges for centuries. [2]
+Even small absolute changes caused by human emissions shift the composition of the atmosphere considerably. An estimated 15 to 40 per cent of the carbon dioxide emitted today stays in the atmosphere for more than a thousand years. [12] The resulting warming is not a passing crisis but a lasting change of the human habitat that will challenge generations for centuries. [2]
 
 ## population
 
