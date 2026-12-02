@@ -138,6 +138,9 @@ def sitemap(sources):
                         for lang in langs)
         links += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{page}" />'
         urls += [f'  <url>\n    <loc>{SITE}{"" if lang == "en" else lang + "/"}{page}</loc>{links}\n  </url>' for lang in langs]
+    # The master thesis as a book, english only, written by scripts/build_thesis.mjs.
+    if (ROOT / 'dist' / 'master-thesis' / 'index.html').exists():
+        urls.append(f'  <url>\n    <loc>{SITE}master-thesis/</loc>\n  </url>')
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
            + '\n'.join(urls) + '\n</urlset>\n')
