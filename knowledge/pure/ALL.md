@@ -1098,6 +1098,13 @@ Volle Referenzen: [09-quellen.md](../09-quellen.md)
 
 ## Kernaussagen (Paul)
 
+### Leben, als würde man allein leben (Paul, 3.12.2026)
+
+- Das Geheimnis einer schönen Ehe: Jeder lebt so, als würde er allein leben. Jeder kümmert sich um den Haushalt, als würde er allein leben.
+- Man hält die Küche sauber, weil man es allein auch so machen würde. Man verlässt sich nicht darauf, dass der Partner es macht, sondern macht es selbst.
+- Den Haushalt „gleich aufteilen“ ist der falsche Gedanke. Ein guter Partner unterstützt dich in deinen Taten, immer.
+- Im Pact steht dazu: „im haushalt kümmere ich mich um alles, als würde ich allein leben, ohne mich auf dich zu verlassen“ (trifft zu · eher ja · eher nein · trifft nicht zu).
+
 ### Wahl aus Stärke
 
 - Hör auf, die Richtige zu suchen. Werde der Richtige.
