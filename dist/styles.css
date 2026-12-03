@@ -54,6 +54,11 @@ body.intro-locked {
 }
 
 .intro-enabled .intro-gate { display: grid; }
+/* before app.js runs, the head script marks the intro as pending: white page, signature stage, no portrait */
+html.intro-pending body { overflow: hidden; }
+html.intro-pending .intro-gate { display: grid; }
+html.intro-pending .intro-portrait { opacity: 0; filter: saturate(0.72) brightness(1.03) blur(10px); }
+html.intro-pending .site-page { opacity: 0; visibility: hidden; transform: translateY(1rem); }
 
 .intro-enter {
   position: absolute;

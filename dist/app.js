@@ -4,7 +4,7 @@
   const page = document.querySelector("#site-page");
   const main = document.querySelector("#main-content");
   const skip = document.querySelector(".skip-link");
-  if (!gate || !animation || !page || !main) return;
+  if (!gate || !animation || !page || !main) { document.documentElement.classList.remove("intro-pending"); return; }
 
   const source = animation.querySelector("source");
   const portrait = document.querySelector(".intro-portrait");
@@ -115,6 +115,7 @@
     switched = false;
   }
   if (window.location.hash || switched) {
+    document.documentElement.classList.remove("intro-pending");
     animation.pause();
     return;
   }
@@ -124,6 +125,7 @@
   page.inert = true;
   page.setAttribute("aria-hidden", "true");
   document.body.classList.add("intro-enabled", "intro-locked");
+  document.documentElement.classList.remove("intro-pending");
   window.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("touchstart", onTouchStart, { passive: true });
   window.addEventListener("touchmove", onTouchMove, { passive: false });
