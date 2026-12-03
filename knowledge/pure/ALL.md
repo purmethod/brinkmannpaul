@@ -272,6 +272,10 @@ Hinter dem System stehen: Master of Science in Architektur (Universität Stuttga
 - Drei Liegestütze am Tag. Dann drei. In einer Woche sechs. Es geht nicht um die Zahl, es geht darum, dass du es machst. Selbst ein einziger Liegestütz zählt, weil du getan hast, was du dir vorgenommen hast.
 - Erst wenn du dir selbst vertraust, können Menschen dir vertrauen. Und erst durch Vertrauen entsteht ein Leben, in dem Menschen sich mit dir umgeben wollen, weil sie wissen, sie können auf dich zählen.
 - Vertrauen ist meine Währung.
+- Eine gute, dauerhafte Beziehung kann nur auf einem Fundament gebaut werden: auf Trust, auf Deep Trust. (Paul, 3.12.2026)
+- Kontrolle ist Misstrauen. Natürlich möchte ich wissen, dass du sicher bist. Aber ich möchte dich nicht kontrollieren. Sobald man kontrolliert, wo der andere ist und mit wem er schreibt, nur um des Kontrollierens willen, ist es Misstrauen, kein Vertrauen mehr. Darauf kann keine Beziehung entstehen.
+- Das Ziel ist Peace Love. Und Peace Love ist nur auf dem Fundament von Trust zu bauen.
+- Im Pact (purmethod.com/pure/pact) zeigt „was pure dazu sagt“ genau das: Wer „wissen, wo du bist und mit wem du schreibst“ braucht oder will, liest dort „vertrauen, nicht kontrolle“.
 
 ## Buchtext (EN, Website final)
 
