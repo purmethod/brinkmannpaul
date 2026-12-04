@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
+import { site } from "@/content/site";
 
 const NAV = [
   { href: "/house", label: "The House" },
@@ -104,7 +105,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <p className="wrap eyebrow absolute bottom-10 text-white/55">Stroe · The Netherlands</p>
+        <p className="wrap eyebrow absolute bottom-10 text-white/55">{site.place}</p>
       </div>
     </>
   );

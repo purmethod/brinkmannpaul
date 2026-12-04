@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Retreats",
-  description: "Small retreats in the Wim Hof house in Stroe, led by hand-picked instructors. See when the house is free and book your place.",
+  description: "Small retreats in the Wim Hof house at the foot of Śnieżka, Poland, led by hand-picked instructors. See when the house is free and book your place.",
 };
 
 export default async function RetreatsPage() {

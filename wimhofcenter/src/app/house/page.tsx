@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
-import { house } from "@/content/site";
+import { house, site } from "@/content/site";
 import { getBeds } from "@/lib/queries";
 
 export const revalidate = 60;
@@ -18,12 +18,12 @@ export default async function HousePage() {
     { label: "Beds", value: String(beds) },
     { label: "Groups", value: "One at a time" },
     { label: "Booked", value: "By the day" },
-    { label: "Where", value: "Stroe, Veluwe" },
+    { label: "Where", value: "Śnieżka, Poland" },
   ];
   return (
     <>
       <section className="wrap pt-36 md:pt-48">
-        <p className="eyebrow rise mb-8 text-mute">Stroe · The Netherlands</p>
+        <p className="eyebrow rise mb-8 text-mute">{site.place}</p>
         <h1 className="display rise" style={{ ["--rise-delay" as string]: "0.15s" }}>{house.title}</h1>
         <p className="lede rise mt-10 max-w-[28ch] text-mute md:mt-14" style={{ ["--rise-delay" as string]: "0.3s" }}>
           {house.intro}
@@ -33,7 +33,7 @@ export default async function HousePage() {
       <section className="mt-20 md:mt-32">
         <div className="wrap">
           <Reveal className="aspect-[4/5] overflow-hidden md:aspect-[21/10]">
-            <Picture src={house.heroImage} alt="The house in Stroe" label="Image · The house" priority />
+            <Picture src={house.heroImage} alt={house.rooms[0].alt} label="Image · The house" priority />
           </Reveal>
           <dl className="hairline mt-10 grid grid-cols-2 md:grid-cols-4">
             {facts.map((f) => (

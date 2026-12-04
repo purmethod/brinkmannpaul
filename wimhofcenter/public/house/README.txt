@@ -1,1 +1,1 @@
-Paul: images of the house in Stroe here, then set house.heroImage / house.rooms[].image in src/content/site.ts
+Paul: images of the house here, then set house.heroImage / house.rooms[].image in src/content/site.ts

@@ -10,15 +10,15 @@ const serif = Instrument_Serif({
   variable: "--font-instrument-serif",
   weight: "400",
   style: ["normal", "italic"],
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
-const sans = Geist({ variable: "--font-geist", subsets: ["latin"], display: "swap" });
+const sans = Geist({ variable: "--font-geist", subsets: ["latin", "latin-ext"], display: "swap" });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${site.name} · Stroe`, template: `%s · ${site.name}` },
+  title: { default: `${site.name} · Śnieżka, Poland`, template: `%s · ${site.name}` },
   description: site.description,
   openGraph: { siteName: site.name, type: "website", description: site.description },
   formatDetection: { telephone: false },

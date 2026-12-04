@@ -112,7 +112,7 @@ export async function registerForRetreat(_: FormState, formData: FormData): Prom
           : "You are on the waitlist.",
       paragraphs: confirmed
         ? [
-            `${first}, you are registered for ${retreat.title} with ${retreat.instructor?.display_name}, ${when}, at the Wim Hof Center in Stroe.`,
+            `${first}, you are registered for ${retreat.title} with ${retreat.instructor?.display_name}, ${when}, at the Wim Hof Center in Poland.`,
             `Price: ${formatPrice(retreat.price_cents, retreat.currency)}. We will be in touch about payment and what to bring.`,
           ]
         : [

@@ -4,7 +4,7 @@
  */
 export const site = {
   name: "Wim Hof Center",
-  place: "Stroe · The Netherlands",
+  place: "Śnieżka · Poland",
   /** The one sentence on the home page. */
   heroLine: "Where breath meets ice.",
   /** Fullscreen hero video (ice, breath, fog), e.g. "/media/hero.mp4" (h264, muted, ~10 s loop). */
@@ -28,7 +28,7 @@ export type HouseRoom = {
 
 export const house = {
   title: "The House",
-  intro: "A house in the woods of Stroe, on the Veluwe. Breath, cold and quiet, for a few days at a time.",
+  intro: "A house at the foot of Śnieżka, in the Karkonosze mountains of Poland. Breath, cold and quiet, for a few days at a time.",
   heroImage: null as string | null,
   rooms: [
     {
@@ -36,7 +36,7 @@ export const house = {
       title: "The house",
       text: "One house, one group at a time. Nothing to rush to, nothing to prove.",
       image: null,
-      alt: "The house in Stroe",
+      alt: "The house at the foot of Śnieżka",
     },
     {
       key: "rooms",
@@ -55,9 +55,9 @@ export const house = {
     {
       key: "nature",
       title: "The nature",
-      text: "Forest and heath around the house. Barefoot at dawn, quiet at dusk.",
+      text: "Mountain forest around the house, Śnieżka above it. Barefoot at dawn, quiet at dusk.",
       image: null,
-      alt: "Forest and heath around the house",
+      alt: "Mountain forest around the house",
     },
   ] satisfies HouseRoom[],
 };

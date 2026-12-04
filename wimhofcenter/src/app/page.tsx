@@ -122,7 +122,7 @@ export default async function Home() {
           <div className="wrap">
             <Reveal className="aspect-[4/5] overflow-hidden md:aspect-[16/8]">
               <div className="h-full w-full transition-transform duration-[1600ms] ease-[var(--ease-calm)] group-hover:scale-[1.02]">
-                <Picture src={house.heroImage} alt="The house in Stroe" label="Image · The house" />
+                <Picture src={house.heroImage} alt={house.rooms[0].alt} label="Image · The house" />
               </div>
             </Reveal>
             <div className="mt-6 flex items-baseline justify-between gap-6">

@@ -34,7 +34,7 @@ export function renderMail(mail: Mail): { html: string; text: string } {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
 <tr><td style="padding-bottom:40px;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#5C5C58">Wim Hof Center</td></tr>
 <tr><td><h1 style="margin:0 0 28px;font:400 34px/1.1 Georgia,'Times New Roman',serif;color:#0A0A0A">${escape(mail.heading)}</h1>${paragraphs}${cta}${footnote}</td></tr>
-<tr><td style="padding-top:48px;border-top:1px solid rgba(10,10,10,.14);font:12px/1.6 -apple-system,Helvetica,Arial,sans-serif;color:#5C5C58">Wim Hof Center · Stroe, The Netherlands</td></tr>
+<tr><td style="padding-top:48px;border-top:1px solid rgba(10,10,10,.14);font:12px/1.6 -apple-system,Helvetica,Arial,sans-serif;color:#5C5C58">Wim Hof Center · Śnieżka, Poland</td></tr>
 </table></td></tr></table></body></html>`;
   const text = [
     mail.heading,
@@ -42,7 +42,7 @@ export function renderMail(mail: Mail): { html: string; text: string } {
     ...mail.paragraphs.flatMap((p) => [p, ""]),
     ...(mail.cta ? [`${mail.cta.label}: ${mail.cta.url}`, ""] : []),
     ...(mail.footnote ? [mail.footnote, ""] : []),
-    "Wim Hof Center · Stroe, The Netherlands",
+    "Wim Hof Center · Śnieżka, Poland",
   ].join("\n");
   return { html, text };
 }
