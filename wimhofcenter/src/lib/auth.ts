@@ -1,12 +1,11 @@
 import "server-only";
 import { cache } from "react";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isConfigured } from "@/lib/env";
-import type { Database } from "@/lib/database.types";
-
-type Role = Database["public"]["Enums"]["app_role"];
-type InstructorStatus = Database["public"]["Enums"]["instructor_status"];
+import { getDb } from "@/lib/db";
+import { instructorOf, userById } from "@/lib/db/rules";
+import type { InstructorStatus, Role, User } from "@/lib/db/types";
+import { SESSION_COOKIE, SESSION_DAYS, sessionToken, tokenUser, verifySession } from "@/lib/session";
 
 export type Viewer = {
   id: string;
@@ -17,31 +16,39 @@ export type Viewer = {
   instructor: { slug: string; displayName: string; status: InstructorStatus } | null;
 };
 
-/** The signed-in person, verified with the auth server. Cached per request. */
+/** The signed-in person: a valid cookie for an account that still has that password. Cached per request. */
 export const getViewer = cache(async (): Promise<Viewer | null> => {
-  if (!isConfigured) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const id = data?.claims?.sub;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const id = tokenUser(token);
   if (!id) return null;
-
-  const [{ data: profile }, { data: instructor }] = await Promise.all([
-    supabase.from("profiles").select("id, email, full_name, phone, role").eq("id", id).maybeSingle(),
-    supabase.from("instructors").select("slug, display_name, status").eq("id", id).maybeSingle(),
-  ]);
-  if (!profile) return null;
-
+  const db = await getDb();
+  const user = userById(db, id);
+  if (!user || !verifySession(db.secret, token, user.password)) return null;
+  const instructor = instructorOf(db, user.id);
   return {
-    id: profile.id,
-    email: profile.email,
-    role: profile.role,
-    fullName: profile.full_name,
-    phone: profile.phone,
-    instructor: instructor
-      ? { slug: instructor.slug, displayName: instructor.display_name, status: instructor.status }
-      : null,
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    fullName: user.full_name,
+    phone: user.phone,
+    instructor: instructor ? { slug: instructor.slug, displayName: instructor.display_name, status: instructor.status } : null,
   };
 });
+
+/** Signs this account in on this device (server actions and route handlers only). */
+export async function startSession(secret: string, user: Pick<User, "id" | "password">) {
+  (await cookies()).set(SESSION_COOKIE, sessionToken(secret, user.id, user.password), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: SESSION_DAYS * 86400,
+  });
+}
+
+export async function endSession() {
+  (await cookies()).delete(SESSION_COOKIE);
+}
 
 export async function requireViewer(next: string): Promise<Viewer> {
   const viewer = await getViewer();
@@ -62,15 +69,20 @@ export async function requireAdmin(): Promise<Viewer> {
 }
 
 /** Where a person belongs after signing in. */
-export function homeFor(viewer: Viewer): string {
+export function homeFor(viewer: Pick<Viewer, "role" | "instructor">): string {
   if (viewer.role === "admin") return "/admin";
   if (viewer.instructor?.status === "approved") return "/dashboard";
   return "/me";
 }
 
-export function adminEmails(): string[] {
-  return (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+/** Only same-site paths. */
+export function safeNext(next: string | null | undefined): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/account";
+  return next;
+}
+
+/** The caller's address, for throttling only. */
+export async function clientIp(): Promise<string> {
+  const h = await headers();
+  return (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
 }

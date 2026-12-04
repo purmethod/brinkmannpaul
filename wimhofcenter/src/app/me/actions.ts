@@ -2,20 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import { getViewer } from "@/lib/auth";
-import { notifyPromoted } from "@/lib/notify";
-import { createClient } from "@/lib/supabase/server";
+import { messageOf, transact } from "@/lib/db";
+import { cancelRegistration as cancelRule, updateMyDetails as updateDetailsRule } from "@/lib/db/rules";
 
 export async function cancelRegistration(formData: FormData) {
   const viewer = await getViewer();
   if (!viewer) return;
   const id = String(formData.get("registration_id") ?? "");
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("cancel_registration", { p_registration_id: id });
-  if (error) {
-    console.error("[cancel]", error.message);
+  try {
+    await transact((db, now) => cancelRule(db, id, { id: viewer.id, admin: false }, now));
+  } catch (error) {
+    messageOf(error);
     return;
   }
-  await notifyPromoted((data ?? []).map((row) => row.promoted_id).filter(Boolean));
   revalidatePath("/me");
   revalidatePath("/retreats");
   revalidatePath("/");
@@ -24,9 +23,8 @@ export async function cancelRegistration(formData: FormData) {
 export async function updateMyDetails(formData: FormData) {
   const viewer = await getViewer();
   if (!viewer) return;
-  const fullName = String(formData.get("full_name") ?? "").trim().slice(0, 120);
-  const phone = String(formData.get("phone") ?? "").trim().slice(0, 40);
-  const supabase = await createClient();
-  await supabase.from("profiles").update({ full_name: fullName || null, phone: phone || null }).eq("id", viewer.id);
+  const fullName = String(formData.get("full_name") ?? "");
+  const phone = String(formData.get("phone") ?? "");
+  await transact((db, now) => updateDetailsRule(db, viewer.id, fullName, phone, now)).catch((e) => messageOf(e));
   revalidatePath("/me");
 }

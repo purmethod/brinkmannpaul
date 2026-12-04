@@ -1,16 +1,12 @@
 import Link from "next/link";
 import { StatusPill } from "@/components/status-pill";
 import { formatDateTime } from "@/lib/format";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 
 export default async function ApplicationsPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("applications")
-    .select("id, full_name, email, country, cert_level, years_experience, sessions_led, referral_code, status, created_at")
-    .order("created_at", { ascending: false });
-  const pending = (data ?? []).filter((a) => a.status === "pending");
-  const decided = (data ?? []).filter((a) => a.status !== "pending");
+  const data = [...(await getDb()).applications].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  const pending = data.filter((a) => a.status === "pending");
+  const decided = data.filter((a) => a.status !== "pending");
 
   const list = (rows: typeof pending) => (
     <div className="hairline">

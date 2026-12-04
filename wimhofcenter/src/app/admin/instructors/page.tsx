@@ -1,20 +1,19 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
 import { setInstructorStatus } from "../actions";
 
 export default async function AdminInstructorsPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("instructors")
-    .select("id, slug, display_name, country, cert_level, status, referral_codes(code, used_at)")
-    .order("approved_at");
+  const db = await getDb();
+  const data = [...db.instructors]
+    .sort((a, b) => ((a.approved_at ?? "") < (b.approved_at ?? "") ? -1 : 1))
+    .map((i) => ({ ...i, referral_codes: db.codes.filter((c) => c.instructor_id === i.id) }));
   return (
     <div>
       <h1 className="headline mb-8">Instructors</h1>
       <div className="hairline">
-        {(data ?? []).map((i) => (
+        {data.map((i) => (
           <div key={i.id} className="grid grid-cols-12 items-center gap-3 border-b border-line py-5">
             <Link href={`/instructors/${i.slug}`} className="col-span-12 font-serif text-[1.5rem] leading-tight hover:underline sm:col-span-4">{i.display_name}</Link>
             <span className="meta col-span-4 sm:col-span-2">Level {i.cert_level}</span>

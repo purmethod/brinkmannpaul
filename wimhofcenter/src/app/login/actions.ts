@@ -1,37 +1,37 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-bits";
-import { isConfigured } from "@/lib/env";
-import { allowLoginRequest, createLoginLink, safeNext } from "@/lib/login-link";
-import { sendMail } from "@/lib/mail";
+import { clientIp, homeFor, safeNext, startSession } from "@/lib/auth";
+import { allowRequest, getDb, hasStore } from "@/lib/db";
+import { instructorOf, normEmail, userByEmail } from "@/lib/db/rules";
+import { verifyPassword } from "@/lib/password";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/** Checked when the address has no account, so both answers take the same time. */
+const NOBODY = `s1$AAAAAAAAAAAAAAAAAAAAAA$${"0".repeat(64)}`;
 
-export async function requestLoginLink(_: FormState, formData: FormData): Promise<FormState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+export async function signIn(_: FormState, formData: FormData): Promise<FormState> {
+  const email = normEmail(String(formData.get("email") ?? ""));
+  const password = String(formData.get("password") ?? "");
   const next = safeNext(String(formData.get("next") ?? ""));
-  if (!EMAIL.test(email) || email.length > 200) {
-    return { error: "Please enter a valid e-mail address.", fields: { email } };
-  }
-  if (!isConfigured) return { error: "Sign-in opens soon." };
+  const fields = { email };
+  if (!EMAIL.test(email) || email.length > 200) return { error: "Please enter a valid e-mail address.", fields };
+  if (!password) return { error: "Please enter your password.", fields };
+  if (!hasStore()) return { error: "Sign-in opens soon.", fields };
 
-  try {
-    if (!(await allowLoginRequest(email))) {
-      return { error: "Too many links requested. Please wait a few minutes.", fields: { email } };
-    }
-    const link = await createLoginLink(email, next);
-    const sent = await sendMail({
-      to: email,
-      subject: "Your sign-in link",
-      heading: "Welcome to the house.",
-      paragraphs: ["Use this link to sign in. It works once and expires in one hour."],
-      cta: { label: "Sign in", url: link },
-      footnote: "If you did not ask for this, you can ignore this e-mail.",
-    });
-    if (!sent) return { error: "We could not send the e-mail. Please try again.", fields: { email } };
-  } catch (error) {
-    console.error("[login]", error);
-    return { error: "Something went wrong. Please try again.", fields: { email } };
+  const ip = await clientIp();
+  if (!(await allowRequest(`login:${email}`, 8, 15)) || !(await allowRequest(`login-ip:${ip}`, 40, 15))) {
+    return { error: "Too many attempts. Please wait a few minutes.", fields };
   }
-  return { ok: true, message: `We sent a link to ${email}. Open it on this device to continue.`, fields: { email } };
+
+  const db = await getDb();
+  const user = userByEmail(db, email);
+  const ok = await verifyPassword(password, user?.password ?? NOBODY);
+  if (!user || !ok) return { error: "E-mail or password is not right.", fields };
+
+  await startSession(db.secret, user);
+  const i = instructorOf(db, user.id);
+  const instructor = i ? { slug: i.slug, displayName: i.display_name, status: i.status } : null;
+  redirect(next === "/account" ? homeFor({ role: user.role, instructor }) : next);
 }

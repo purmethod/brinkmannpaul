@@ -2,19 +2,10 @@
 
 import { useActionState } from "react";
 import { FormMessage, SubmitButton, type FormState } from "@/components/form-bits";
-import { requestLoginLink } from "./actions";
+import { signIn } from "./actions";
 
-export function LoginForm({ next, cta = "Send link" }: { next: string; cta?: string }) {
-  const [state, action] = useActionState<FormState, FormData>(requestLoginLink, null);
-
-  if (state?.ok) {
-    return (
-      <div className="notice" role="status">
-        <p className="font-serif text-[1.6rem] leading-tight">Check your inbox.</p>
-        <p className="mt-2 text-mute">{state.message}</p>
-      </div>
-    );
-  }
+export function LoginForm({ next }: { next: string }) {
+  const [state, action] = useActionState<FormState, FormData>(signIn, null);
 
   return (
     <form action={action} className="flex flex-col gap-6" noValidate>
@@ -25,16 +16,20 @@ export function LoginForm({ next, cta = "Send link" }: { next: string; cta?: str
           className="input"
           type="email"
           name="email"
-          autoComplete="email"
+          autoComplete="username"
           inputMode="email"
           required
           defaultValue={state?.fields?.email}
           placeholder="you@example.com"
         />
       </label>
+      <label className="field">
+        <span className="field-label">Password</span>
+        <input className="input" type="password" name="password" autoComplete="current-password" required />
+      </label>
       <FormMessage state={state} />
       <div>
-        <SubmitButton pendingLabel="Sending…">{cta}</SubmitButton>
+        <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
       </div>
     </form>
   );

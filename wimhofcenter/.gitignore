@@ -47,3 +47,6 @@ next-env.d.ts
 supabase/.temp
 supabase/.branches
 !.env.example
+
+# the local store (STORE_DIR)
+/.data*/

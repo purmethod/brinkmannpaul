@@ -1,37 +1,30 @@
 import Link from "next/link";
 import { StatusPill } from "@/components/status-pill";
 import { formatShortRange, todayIso } from "@/lib/format";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
+import { upcomingRetreats } from "@/lib/db/views";
 
 export default async function AdminPage() {
-  const supabase = await createClient();
+  const db = await getDb();
   const today = todayIso();
-  const [apps, review, upcoming, people, requests] = await Promise.all([
-    supabase.from("applications").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("retreats").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase
-      .from("retreats")
-      .select("id, slug, title, starts_on, ends_on, capacity, seats_taken, waitlist_count, status, instructor:instructors(display_name)")
-      .eq("status", "approved")
-      .gte("ends_on", today)
-      .order("starts_on")
-      .limit(6),
-    supabase.from("registrations").select("id", { count: "exact", head: true }).neq("status", "cancelled"),
-    supabase.from("house_bookings").select("id", { count: "exact", head: true }).eq("status", "requested"),
-  ]);
+  const upcoming = upcomingRetreats(db, today, 6);
+  const paidPlaques = db.plaques.filter((p) => p.status === "paid").length;
+  const newIdeas = db.ideas.filter((i) => i.status === "new").length;
 
   const tiles = [
-    { href: "/admin/applications", label: "Applications waiting", value: apps.count ?? 0 },
-    { href: "/admin/retreats", label: "Retreats in review", value: review.count ?? 0 },
-    { href: "/admin/calendar", label: "Date requests", value: requests.count ?? 0 },
-    { href: "/admin/registrations", label: "Registrations", value: people.count ?? 0 },
+    { href: "/admin/applications", label: "Applications waiting", value: db.applications.filter((a) => a.status === "pending").length },
+    { href: "/admin/retreats", label: "Retreats in review", value: db.retreats.filter((r) => r.status === "pending").length },
+    { href: "/admin/calendar", label: "Date requests", value: db.bookings.filter((b) => b.status === "requested").length },
+    { href: "/admin/registrations", label: "Registrations", value: db.registrations.filter((g) => g.status !== "cancelled").length },
+    { href: "/admin/build", label: "Plaques to review", value: paidPlaques },
+    { href: "/admin/build", label: "New ideas", value: newIdeas },
   ];
 
   return (
     <div className="grid gap-20">
-      <section className="grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-4">
+      <section className="grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-3">
         {tiles.map((t) => (
-          <Link key={t.href} href={t.href} className="flex min-h-40 flex-col justify-between bg-paper p-5 transition-colors hover:bg-mist md:min-h-52 md:p-7">
+          <Link key={t.label} href={t.href} className="flex min-h-40 flex-col justify-between bg-paper p-5 transition-colors hover:bg-mist md:min-h-52 md:p-7">
             <span className="eyebrow text-mute">{t.label}</span>
             <span className="font-serif text-[4.5rem] leading-none">{t.value}</span>
           </Link>
@@ -41,10 +34,10 @@ export default async function AdminPage() {
       <section>
         <h2 className="title mb-6">Coming up</h2>
         <div className="hairline">
-          {(upcoming.data ?? []).length === 0 ? (
+          {upcoming.length === 0 ? (
             <p className="py-8 text-mute">No public retreat ahead.</p>
           ) : (
-            upcoming.data!.map((r) => (
+            upcoming.map((r) => (
               <Link key={r.id} href={`/admin/registrations?retreat=${r.id}`} className="grid grid-cols-12 items-baseline gap-3 border-b border-line py-5 hover:bg-ink/[0.02]">
                 <span className="meta col-span-12 text-mute sm:col-span-2">{formatShortRange(r.starts_on, r.ends_on)}</span>
                 <span className="col-span-12 font-serif text-[1.5rem] leading-tight sm:col-span-5">{r.title}</span>

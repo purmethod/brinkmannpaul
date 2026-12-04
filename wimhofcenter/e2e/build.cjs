@@ -1,9 +1,9 @@
 /**
  * End-to-end: help build the center. Idea → support through Stripe → a place on the house →
- * payment arrives (signed webhook) → the admin accepts the text → it appears on the house.
- * Needs: local Supabase (npm run db:reset), node e2e/stripe-mock.cjs, and the app on :3000 with
- *   MAIL_OUTBOX_DIR=.mail-outbox STRIPE_SECRET_KEY=sk_test_mock STRIPE_WEBHOOK_SECRET=whsec_test
- *   STRIPE_API_BASE=http://127.0.0.1:12111
+ * payment arrives (return page, signed webhook, or the admin's check) → the admin accepts the text →
+ * it appears on the house.
+ * Needs: a seeded local store (STORE_DIR=.data-e2e node scripts/seed.mts), node e2e/stripe-mock.cjs,
+ * and the app on :3000 with the settings in .env.local (README, Tests).
  *   node e2e/build.cjs
  */
 const { chromium, devices } = require("playwright");
@@ -13,8 +13,7 @@ const path = require("node:path");
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const MOCK = process.env.STRIPE_MOCK_URL ?? "http://127.0.0.1:12111";
-const SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? "whsec_test";
-const OUTBOX = path.resolve(__dirname, "..", ".mail-outbox");
+const SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? "whsec_local_test";
 const SHOTS = path.resolve(__dirname, "screenshots");
 const stamp = Date.now().toString(36);
 const IDEA_FROM = `eve.${stamp}@example.com`;
@@ -27,24 +26,6 @@ const ok = (label) => console.log(`ok ${++step}  ${label}`);
 function assert(cond, label) {
   if (!cond) throw new Error(`FAIL: ${label}`);
   ok(label);
-}
-
-function mails(to, since) {
-  if (!fs.existsSync(OUTBOX)) return [];
-  return fs
-    .readdirSync(OUTBOX)
-    .filter((f) => Number(f.split("-")[0]) >= since)
-    .sort()
-    .map((f) => JSON.parse(fs.readFileSync(path.join(OUTBOX, f), "utf8")))
-    .filter((m) => m.to.includes(to));
-}
-async function waitMail(to, since, match = () => true) {
-  for (let i = 0; i < 40; i++) {
-    const found = mails(to, since).filter(match);
-    if (found.length) return found[found.length - 1];
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`no mail to ${to}`);
 }
 
 async function sessions() {
@@ -62,15 +43,15 @@ async function webhook(type, session, { secret = SECRET, t = Math.floor(Date.now
   });
 }
 
-async function signIn(context, email, next = "/account") {
+const pay = (id) => fetch(`${MOCK}/pay/${id}`, { method: "POST" });
+
+async function signIn(context, email, password, next = "/account") {
   const page = await context.newPage();
-  const since = Date.now();
   await page.goto(`${BASE}/login?next=${encodeURIComponent(next)}`);
   await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', password);
   await page.click('button[type="submit"]');
-  await page.getByText("Check your inbox").waitFor();
-  const mail = await waitMail(email, since, (m) => m.subject === "Your sign-in link");
-  await page.goto(mail.cta.url);
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
   return page;
 }
 
@@ -102,7 +83,6 @@ const placesLeft = async (page, label) =>
   assert(await page.getByRole("heading", { level: 1, name: "Build it with us." }).isVisible(), "Help build the center opens");
 
   // ── 01 an idea
-  let since = Date.now();
   await page.fill('textarea[name="idea"]', "Too short");
   await page.fill('#idea input[name="full_name"]', "Eve Idea");
   await page.fill('#idea input[name="email"]', IDEA_FROM);
@@ -112,11 +92,8 @@ const placesLeft = async (page, label) =>
   await page.getByRole("button", { name: "Send the idea" }).click();
   await page.locator("#idea").getByText("Your idea is with us.").waitFor();
   ok("an idea is sent");
-  const ideaMail = await waitMail("admin@example.com", since, (m) => m.subject.startsWith("An idea for the house"));
-  assert(ideaMail.text.includes("A sauna by the ice bath"), "the admin gets the idea by e-mail");
 
   // ── 02 support through Stripe
-  since = Date.now();
   let before = (await sessions()).length;
   await page.locator("#support label.chip", { hasText: /^€50$/ }).click();
   assert(await page.getByRole("button", { name: "Support with €50 →" }).isVisible(), "the button names the chosen amount");
@@ -140,13 +117,26 @@ const placesLeft = async (page, label) =>
   assert((await webhook("checkout.session.completed", paidSupport, { secret: "whsec_wrong" })).status === 400, "a webhook with a wrong signature is refused");
   assert((await webhook("checkout.session.completed", paidSupport, { t: Math.floor(Date.now() / 1000) - 3600 })).status === 400, "an old webhook cannot be replayed");
   assert((await webhook("checkout.session.completed", paidSupport)).status === 200, "the paid support is accepted");
-  await waitMail(PAYER, since, (m) => m.subject.startsWith("Thank you"));
-  ok("the supporter gets a thank-you e-mail");
-  await waitMail("admin@example.com", since, (m) => m.subject.startsWith("Support · €75"));
-  ok("the admin hears about it");
-  await webhook("checkout.session.completed", paidSupport);
-  await new Promise((r) => setTimeout(r, 800));
-  assert(mails(PAYER, since).length === 1, "the same payment told twice is recorded once");
+  assert((await webhook("checkout.session.completed", paidSupport)).status === 200, "the same payment told twice is accepted again (and recorded once, see the admin)");
+
+  // without the webhook: the return page asks Stripe itself
+  await page.goto(`${BASE}/build`);
+  await page.locator("#support label.chip", { hasText: /^€50$/ }).click();
+  await page.getByRole("button", { name: "Support with €50 →" }).click();
+  await page.waitForURL(/\/build\/thanks\?for=support&session_id=cs_/);
+  all = await sessions();
+  const returned = all[all.length - 1];
+  await pay(returned.id);
+  await page.reload();
+  ok("a payment seen on the return page is recorded (asked from Stripe, not from the URL)");
+
+  // a payment nobody reported: paid at Stripe, tab closed before the return page
+  await page.goto(`${BASE}/build`);
+  await page.locator("#support label.chip", { hasText: /^€250$/ }).click();
+  await page.getByRole("button", { name: "Support with €250 →" }).click();
+  await page.waitForURL(/\/build\/thanks/);
+  all = await sessions();
+  const silent = all[all.length - 1];
 
   // ── 03 a place on the house
   page = await visitor.newPage();
@@ -164,7 +154,6 @@ const placesLeft = async (page, label) =>
   // the browser asks for the confirmation first
   assert(await page.locator('input[name="review"]:invalid').count() === 1, "the buyer confirms the text is read first");
   await page.locator("#place label.check").click();
-  since = Date.now();
   before = (await sessions()).length;
   await page.getByRole("button", { name: "Secure my place · €1,000 →" }).click();
   await page.waitForURL(/\/build\/thanks\?for=plaque/);
@@ -201,29 +190,33 @@ const placesLeft = async (page, label) =>
   const paidPlace = { id: placeSession.id, amount_total: 100000, currency: "eur", payment_status: "paid", client_reference_id: plaqueId,
     metadata: { kind: "plaque", plaque_id: plaqueId }, customer_details: { email: BUYER, name: "Ada Lovelace" } };
   assert((await webhook("checkout.session.completed", paidPlace)).status === 200, "the payment for the place arrives");
-  const buyerMail = await waitMail(BUYER, since, (m) => m.subject.startsWith("Your place on the house"));
-  assert(buyerMail.text.includes(TEXT.toLowerCase()) && buyerMail.text.includes("the door"), "the buyer gets a confirmation with the text and the spot");
-  await waitMail("admin@example.com", since, (m) => m.subject.startsWith("A place on the house · The door"));
-  ok("the admin is told a text waits for review");
 
   // ── the admin reviews
   const adminCtx = await ctx();
-  const admin = await signIn(adminCtx, "admin@example.com", "/admin/build");
+  const admin = await signIn(adminCtx, "admin@example.com", "demo-password", "/admin/build");
   watch(admin);
+  await admin.goto(`${BASE}/admin`);
+  assert(Number(await admin.locator("a", { hasText: "Plaques to review" }).locator(".font-serif").textContent()) >= 1, "the admin overview counts the text to review");
   await admin.goto(`${BASE}/admin/build`);
   const row = admin.locator("article", { hasText: BUYER });
   assert(await row.getByText("To review", { exact: true }).isVisible(), "the paid place waits for review");
-  since = Date.now();
   await row.locator('input[name="inscription"]').fill(TEXT);
   await row.locator('select[name="status"]').selectOption("approved");
   await row.getByRole("button", { name: "Save" }).click();
   await row.getByText("Saved.").waitFor();
-  const accepted = await waitMail(BUYER, since, (m) => m.subject.startsWith("Your text is accepted"));
-  assert(accepted.text.includes(TEXT), "accepting the text tells the buyer");
+  ok("the admin accepts the text");
   await admin.goto(`${BASE}/admin/build`);
   assert(await admin.locator("article", { hasText: IDEA_FROM }).getByText("A sauna by the ice bath").isVisible()
-    && await admin.locator("tr", { hasText: PAYER }).getByText("Sam Payer").isVisible(),
-    "the admin sees the idea and the support");
+    && await admin.locator("tr", { hasText: PAYER }).count() === 1,
+    "the admin sees the idea, and the support once");
+  assert(await admin.locator("tr", { hasText: "Mock Payer" }).filter({ hasText: "€50" }).count() >= 1, "the support recorded on the return page is there");
+
+  await pay(silent.id);
+  await admin.getByRole("button", { name: "Check payments with Stripe" }).click();
+  await admin.getByText("1 payment recorded.").waitFor();
+  await admin.getByRole("button", { name: "Check payments with Stripe" }).click();
+  await admin.getByText("Everything is up to date.").waitFor();
+  ok("the admin's check finds the payment nobody reported, once");
   await shot(admin, "admin-build");
 
   // the spot is complete when the admin says so

@@ -22,8 +22,9 @@ export default function PrivacyPage() {
       </p>
       <h2>Where it lives</h2>
       <p>
-        Data is stored with Supabase (database and private file storage) and e-mail is sent through Resend. The site
-        is hosted on Vercel. We set only the cookie that keeps you signed in.
+        The site and its data, files included, are kept privately with Vercel, our host. Your password is stored only
+        as a salted hash, never as it is. Payments go through Stripe. We send no e-mail and set only the cookie that
+        keeps you signed in.
       </p>
       <h2>Your rights</h2>
       <p>

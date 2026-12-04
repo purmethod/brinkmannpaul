@@ -7,7 +7,8 @@ import { contraindications } from "@/content/site";
 import { getViewer } from "@/lib/auth";
 import { formatPrice, formatRange, plural, seatsLabel, todayIso } from "@/lib/format";
 import { getRetreat } from "@/lib/queries";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
+import { waitlistPosition } from "@/lib/db/rules";
 import { RegisterForm } from "./register-form";
 
 export async function generateMetadata({ params }: PageProps<"/retreats/[slug]">): Promise<Metadata> {
@@ -38,17 +39,9 @@ export default async function RetreatPage({ params }: PageProps<"/retreats/[slug
   const open = isPublic && retreat.starts_on > todayIso();
   const full = retreat.seats_taken >= retreat.capacity;
 
-  let registration: { status: string } | null = null;
-  if (viewer) {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("registrations")
-      .select("status")
-      .eq("retreat_id", retreat.id)
-      .eq("user_id", viewer.id)
-      .maybeSingle();
-    registration = data;
-  }
+  const db = await getDb();
+  const registration = viewer ? db.registrations.find((g) => g.retreat_id === retreat.id && g.user_id === viewer.id) ?? null : null;
+  const position = registration ? waitlistPosition(db, registration.id) : null;
 
   const facts = [
     { label: "Dates", value: formatRange(retreat.starts_on, retreat.ends_on) },
@@ -152,6 +145,11 @@ export default async function RetreatPage({ params }: PageProps<"/retreats/[slug
               <div className="notice" role="status">
                 <p className="font-serif text-[1.6rem] leading-tight">
                   {registration.status === "confirmed" ? "Your place is held." : "You are on the waitlist."}
+                </p>
+                <p className="mt-3 text-mute">
+                  {registration.status === "confirmed"
+                    ? "Your booking is in your account. We will be in touch about payment and what to bring."
+                    : `Number ${position} on the waitlist. If a place opens, it moves to you by itself.`}
                 </p>
                 <Link href="/me" className="link mt-3 inline-block">Your retreats</Link>
               </div>

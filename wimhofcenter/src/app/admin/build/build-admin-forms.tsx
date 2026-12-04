@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { FormMessage, SubmitButton, type FormState } from "@/components/form-bits";
-import { updatePlaque, updateSpot } from "../actions";
+import { checkPayments, updatePlaque, updateSpot } from "../actions";
 
 const STATUS_OPTIONS = [
   { value: "paid", label: "Paid · text to review" },
@@ -56,6 +56,17 @@ export function SpotForm({ spotKey, label, places, euros, left }: { spotKey: str
         </label>
         <SubmitButton className="btn btn-line btn-sm" pendingLabel="Saving…">Save</SubmitButton>
       </div>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+/** Asks Stripe for the last week's payments and records any the house has not seen yet. */
+export function CheckPayments() {
+  const [state, action] = useActionState<FormState, FormData>(checkPayments, null);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-4">
+      <SubmitButton className="btn btn-line btn-sm" pendingLabel="Asking Stripe…">Check payments with Stripe</SubmitButton>
       <FormMessage state={state} />
     </form>
   );

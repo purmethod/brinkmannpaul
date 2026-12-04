@@ -2,11 +2,11 @@
 
 import { randomUUID } from "node:crypto";
 import type { FormState } from "@/components/form-bits";
-import { adminEmails } from "@/lib/auth";
-import { isConfigured, siteUrl } from "@/lib/env";
-import { sendMail } from "@/lib/mail";
-import { extensionFor, IMAGE_TYPES, MAX_UPLOAD } from "@/lib/media";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { clientIp, getViewer, startSession } from "@/lib/auth";
+import { allowRequest, hasStore, messageOf, transact } from "@/lib/db";
+import { RuleError, submitApplication as submitRule } from "@/lib/db/rules";
+import { extensionFor, IMAGE_TYPES, MAX_UPLOAD, removeFiles, storeFile } from "@/lib/media";
+import { hashPassword, passwordProblem } from "@/lib/password";
 
 const CERT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -19,9 +19,11 @@ function int(value: FormDataEntryValue | null): number | null {
 }
 
 export async function submitApplication(_: ApplyState, formData: FormData): Promise<ApplyState> {
+  const viewer = await getViewer();
+  const password = String(formData.get("password") ?? "");
   const f = {
     full_name: String(formData.get("full_name") ?? "").trim(),
-    email: String(formData.get("email") ?? "").trim().toLowerCase(),
+    email: viewer ? viewer.email : String(formData.get("email") ?? "").trim().toLowerCase(),
     country: String(formData.get("country") ?? "").trim(),
     cert_level: String(formData.get("cert_level") ?? ""),
     years: String(formData.get("years") ?? "").trim(),
@@ -52,6 +54,10 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
   if (f.website && !/^https?:\/\/\S+\.\S+/.test(f.website)) return fail("Your website starts with https://");
   if (f.instagram.length > 80) return fail("Please check your Instagram name.");
   if (f.bio.length > 1000) return fail("About you can be 1000 characters at most.");
+  if (!viewer) {
+    const problem = passwordProblem(password);
+    if (problem) return fail(problem);
+  }
 
   // the rule, before anything is stored: Level 2+, or an invitation
   if (level < 2 && !f.referral_code) {
@@ -68,76 +74,77 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
   if (hasPhoto && !IMAGE_TYPES.includes(photo.type)) return fail("The portrait can be a JPG, PNG or WebP photo.");
   if (hasPhoto && photo.size > MAX_UPLOAD) return fail("The portrait can be 4 MB at most.");
 
-  if (!isConfigured) return fail("Applications open soon.");
+  if (!hasStore()) return fail("Applications open soon.");
+  if (!(await allowRequest(`apply:${f.email}`, 5, 60)) || !(await allowRequest(`apply-ip:${await clientIp()}`, 10, 60))) {
+    return fail("Too many attempts. Please try again in an hour.");
+  }
 
-  const admin = createAdminClient();
   const folder = `applications/${randomUUID()}`;
   const path = `${folder}/certificate.${extensionFor(file.type)}`;
   const photoPath = hasPhoto ? `${folder}/portrait.${extensionFor(photo.type)}` : null;
-  const uploads = await Promise.all([
-    admin.storage.from("certificates").upload(path, file, { contentType: file.type, upsert: false }),
-    hasPhoto && photoPath
-      ? admin.storage.from("certificates").upload(photoPath, photo, { contentType: photo.type, upsert: false })
-      : Promise.resolve({ error: null }),
-  ]);
   const stored = [path, ...(photoPath ? [photoPath] : [])];
-  if (uploads.some((u) => u.error)) {
-    console.error("[apply] upload", uploads.map((u) => u.error?.message).filter(Boolean).join("; "));
-    await admin.storage.from("certificates").remove(stored);
+  try {
+    await Promise.all([storeFile(path, file), hasPhoto && photoPath ? storeFile(photoPath, photo) : Promise.resolve()]);
+  } catch (error) {
+    console.error("[apply] upload", error);
+    await removeFiles(stored);
     return fail("Your files could not be uploaded. Please try again.");
   }
 
-  const { data, error } = await admin
-    .rpc("submit_application", {
-      p_full_name: f.full_name,
-      p_email: f.email,
-      p_country: f.country,
-      p_cert_level: level,
-      p_certificate_path: path,
-      p_years_experience: years,
-      p_sessions_led: sessions,
-      p_video_url: f.video_url,
-      p_motivation: f.motivation,
-      p_referral_code: f.referral_code,
-      p_phone: f.phone,
-      p_website: f.website,
-      p_instagram: f.instagram,
-      p_bio: f.bio,
-      p_photo_path: photoPath ?? undefined,
-    })
-    .single();
-
-  if (error || !data || data.outcome !== "pending") {
-    await admin.storage.from("certificates").remove(stored);
-    if (error) {
-      console.error("[apply]", error.message);
-      return fail("Something went wrong. Please try again.");
+  const hash = viewer ? null : await hashPassword(password);
+  let result;
+  try {
+    result = await transact((db, now) => {
+      const r = submitRule(
+        db,
+        applicationInput(f, level, years!, sessions!, path, photoPath),
+        viewer ? { userId: viewer.id } : { passwordHash: hash! },
+        now,
+      );
+      return {
+        outcome: r.outcome,
+        session: !viewer && r.user ? { secret: db.secret, user: { id: r.user.id, password: r.user.password } } : null,
+      };
+    });
+  } catch (error) {
+    await removeFiles(stored);
+    if (error instanceof RuleError && error.code === "exists") {
+      return { error: "This e-mail already has an account. Please sign in first, then apply.", fields: { ...f, known: "1" } };
     }
-    return { outcome: (data?.outcome ?? "declined") as NonNullable<ApplyState>["outcome"], fields: f };
+    return fail(messageOf(error));
   }
 
-  await Promise.all([
-    sendMail({
-      to: f.email,
-      subject: "Your application · Wim Hof Center",
-      heading: "Thank you for applying.",
-      paragraphs: [
-        `${f.full_name.split(" ")[0]}, your application to teach at the Wim Hof Center has arrived.`,
-        "We look at every application ourselves: your certificate, your experience and your video. You will hear from us by e-mail.",
-      ],
-    }),
-    sendMail({
-      to: adminEmails(),
-      subject: `New application · ${f.full_name} · Level ${level}${f.referral_code ? " · invited" : ""}`,
-      heading: "A new instructor has applied.",
-      paragraphs: [
-        `${f.full_name} (${f.country}${f.phone ? `, ${f.phone}` : ""}), Level ${level}, ${years} years, ${sessions} workshops/retreats.`,
-        f.referral_code ? `Invited with code ${f.referral_code}.` : "No invitation code.",
-        `“${f.motivation}”`,
-      ],
-      cta: { label: "Review the application", url: `${siteUrl()}/admin/applications/${data.application_id}` },
-    }),
-  ]);
-
+  if (result.outcome !== "pending") {
+    await removeFiles(stored);
+    return { outcome: result.outcome, fields: f };
+  }
+  if (result.session) await startSession(result.session.secret, result.session.user);
   return { ok: true, outcome: "pending" };
+}
+
+function applicationInput(
+  f: { full_name: string; email: string; country: string; video_url: string; motivation: string; referral_code: string; phone: string; website: string; instagram: string; bio: string },
+  level: number,
+  years: number,
+  sessions: number,
+  certificatePath: string,
+  photoPath: string | null,
+) {
+  return {
+    full_name: f.full_name,
+    email: f.email,
+    country: f.country,
+    cert_level: level,
+    certificate_path: certificatePath,
+    years_experience: years,
+    sessions_led: sessions,
+    video_url: f.video_url,
+    motivation: f.motivation,
+    referral_code: f.referral_code || null,
+    phone: f.phone || null,
+    website: f.website || null,
+    instagram: f.instagram || null,
+    bio: f.bio || null,
+    photo_path: photoPath,
+  };
 }

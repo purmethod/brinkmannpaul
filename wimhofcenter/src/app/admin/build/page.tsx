@@ -1,22 +1,22 @@
 import { StatusPill } from "@/components/status-pill";
 import { formatDateTime, formatPrice } from "@/lib/format";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
+import { getPlaqueSpots } from "@/lib/queries";
 import { markIdea } from "../actions";
-import { PlaqueForm, SpotForm } from "./build-admin-forms";
+import { CheckPayments, PlaqueForm, SpotForm } from "./build-admin-forms";
 
 export default async function AdminBuildPage() {
-  const supabase = await createClient();
-  const [plaques, spots, ideas, support] = await Promise.all([
-    supabase
-      .from("plaques")
-      .select("id, full_name, email, inscription, note, status, amount_cents, currency, paid_at, created_at, spot_info:plaque_spots(label)")
-      .in("status", ["paid", "approved", "installed", "cancelled"])
-      .order("paid_at", { ascending: false, nullsFirst: false })
-      .limit(300),
-    supabase.rpc("plaque_places"),
-    supabase.from("ideas").select("id, full_name, email, idea, link, status, created_at").neq("status", "archived").order("created_at", { ascending: false }).limit(200),
-    supabase.from("contributions").select("id, full_name, email, amount_cents, currency, created_at").order("created_at", { ascending: false }).limit(500),
-  ]);
+  const db = await getDb();
+  const labels = new Map(db.spots.map((s) => [s.key, s.label]));
+  const plaques = {
+    data: db.plaques
+      .filter((p) => ["paid", "approved", "installed", "cancelled"].includes(p.status))
+      .sort((a, b) => ((a.paid_at ?? "") < (b.paid_at ?? "") ? 1 : -1))
+      .map((p) => ({ ...p, spot_info: { label: labels.get(p.spot) ?? p.spot } })),
+  };
+  const spots = { data: await getPlaqueSpots() };
+  const ideas = { data: db.ideas.filter((i) => i.status !== "archived").sort((a, b) => (a.created_at < b.created_at ? 1 : -1)) };
+  const support = { data: [...db.contributions].sort((a, b) => (a.created_at < b.created_at ? 1 : -1)) };
 
   const places = plaques.data ?? [];
   const toReview = places.filter((p) => p.status === "paid").length;
@@ -46,9 +46,12 @@ export default async function AdminBuildPage() {
       <section aria-labelledby="places-title">
         <h2 id="places-title" className="title mb-2">Places on the house</h2>
         <p className="mb-8 max-w-[60ch] text-[15px] text-mute">
-          Read each text before it goes into wood. Accepting it and marking it as on the house each send the buyer an e-mail.
+          Read each text before it goes into wood. Write to the buyer yourself when it is accepted or on the house.
           To cancel, refund the payment in Stripe first.
         </p>
+        <div className="mb-10">
+          <CheckPayments />
+        </div>
         <div className="hairline">
           {places.length === 0 ? (
             <p className="py-8 text-mute">No place sold yet.</p>

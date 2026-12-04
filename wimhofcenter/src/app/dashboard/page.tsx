@@ -3,19 +3,17 @@ import { CopyCode } from "./copy-code";
 import { StatusPill } from "@/components/status-pill";
 import { requireInstructor } from "@/lib/auth";
 import { formatShortRange, seatsLabel } from "@/lib/format";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
+import { seatsTaken, waitlistCount } from "@/lib/db/rules";
 
 export default async function DashboardPage() {
   const viewer = await requireInstructor();
-  const supabase = await createClient();
-  const [{ data: retreats }, { data: codes }] = await Promise.all([
-    supabase
-      .from("retreats")
-      .select("id, slug, title, starts_on, ends_on, capacity, seats_taken, waitlist_count, status, review_note")
-      .eq("instructor_id", viewer.id)
-      .order("starts_on", { ascending: false }),
-    supabase.from("referral_codes").select("code, used_at").eq("instructor_id", viewer.id).order("created_at"),
-  ]);
+  const db = await getDb();
+  const retreats = db.retreats
+    .filter((r) => r.instructor_id === viewer.id)
+    .sort((a, b) => (a.starts_on < b.starts_on ? 1 : -1))
+    .map((r) => ({ ...r, seats_taken: seatsTaken(db, r.id), waitlist_count: waitlistCount(db, r.id) }));
+  const codes = db.codes.filter((c) => c.instructor_id === viewer.id).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
 
   return (
     <div className="grid gap-20 lg:grid-cols-12 lg:gap-12">
@@ -25,7 +23,7 @@ export default async function DashboardPage() {
           <Link href="/dashboard/retreats/new" className="btn btn-ink btn-sm mb-2">New retreat</Link>
         </div>
         <div className="hairline">
-          {(retreats ?? []).length === 0 ? (
+          {retreats.length === 0 ? (
             <div className="py-12 text-mute">
               <p>No retreat yet. Choose your days in the house calendar, then create the retreat.</p>
               <Link href="/dashboard/calendar" className="arrow-link mt-6 text-ink">
@@ -33,7 +31,7 @@ export default async function DashboardPage() {
               </Link>
             </div>
           ) : (
-            retreats!.map((r) => (
+            retreats.map((r) => (
               <Link
                 key={r.id}
                 href={`/dashboard/retreats/${r.id}`}
@@ -60,7 +58,7 @@ export default async function DashboardPage() {
           Three codes to pass on. Each lets one instructor apply, even before Level 2. Choose well.
         </p>
         <ul className="hairline">
-          {(codes ?? []).map((c) => (
+          {codes.map((c) => (
             <li key={c.code} className="flex items-center justify-between gap-4 border-b border-line py-4">
               <span className={`meta text-[15px] ${c.used_at ? "text-mute line-through" : ""}`}>{c.code}</span>
               {c.used_at ? <span className="pill" data-tone="off">Used</span> : <CopyCode code={c.code} />}

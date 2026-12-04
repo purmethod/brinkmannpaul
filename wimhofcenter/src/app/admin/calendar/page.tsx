@@ -1,38 +1,39 @@
 import { ConfirmButton } from "@/components/confirm-button";
 import type { CalendarDay } from "@/components/house-calendar";
 import { addDays, calendarWindow, formatRange, todayIso } from "@/lib/format";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
+import { instructorOf } from "@/lib/db/rules";
+import { houseCalendar } from "@/lib/db/views";
 import { decideBooking, releaseBlock } from "../actions";
 import { AdminCalendar } from "./admin-calendar";
 import { BedsForm } from "./beds-form";
 
 export default async function AdminCalendarPage() {
-  const supabase = await createClient();
   const today = todayIso();
   const { from, to } = calendarWindow(today);
-  const [{ data: days }, { data: blocks }, { data: bookings }, { data: settings }] = await Promise.all([
-    supabase.rpc("house_calendar", { p_from: from, p_to: to }),
-    supabase.from("house_blocks").select("id, starts_on, ends_on, note").gte("ends_on", today).order("starts_on"),
-    supabase
-      .from("house_bookings")
-      .select("id, starts_on, ends_on, status, note, instructor:instructors(display_name), retreats(title, status)")
-      .in("status", ["requested", "confirmed"])
-      .gte("ends_on", today)
-      .order("starts_on"),
-    supabase.from("house_settings").select("beds").maybeSingle(),
-  ]);
+  const db = await getDb();
+  const days = houseCalendar(db, from, to, null);
+  const blocks = db.blocks.filter((b) => b.ends_on >= today).sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1));
+  const bookings = db.bookings
+    .filter((b) => (b.status === "requested" || b.status === "confirmed") && b.ends_on >= today)
+    .sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1))
+    .map((b) => {
+      const i = instructorOf(db, b.instructor_id);
+      return { ...b, instructor: i ? { display_name: i.display_name } : null, retreats: db.retreats.filter((r) => r.booking_id === b.id) };
+    });
+  const settings = db.settings;
 
   // the admin sees who is in the house
   const labels = new Map<string, string>();
-  for (const b of bookings ?? []) {
+  for (const b of bookings) {
     const retreat = b.retreats.find((r) => ["draft", "pending", "approved"].includes(r.status));
     const label = `${b.instructor?.display_name ?? ""}${retreat ? ` · ${retreat.title}` : " · held"}`;
     for (let d = b.starts_on; d <= b.ends_on; d = addDays(d, 1)) labels.set(d, label);
   }
-  for (const b of blocks ?? []) {
+  for (const b of blocks) {
     for (let d = b.starts_on; d <= b.ends_on; d = addDays(d, 1)) labels.set(d, `Closed${b.note ? ` · ${b.note}` : ""}`);
   }
-  const withLabels: CalendarDay[] = ((days ?? []) as CalendarDay[]).map((d) => ({ ...d, mine: false, label: labels.get(d.day) ?? null }));
+  const withLabels: CalendarDay[] = (days as CalendarDay[]).map((d) => ({ ...d, mine: false, label: labels.get(d.day) ?? null }));
 
   return (
     <div className="grid gap-20">

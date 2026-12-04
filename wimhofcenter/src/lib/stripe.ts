@@ -39,7 +39,7 @@ export async function createCheckout(input: CheckoutInput): Promise<{ id: string
 
   const params: Record<string, string | number | undefined> = {
     mode: "payment",
-    success_url: `${site}/build/thanks?for=${input.kind}`,
+    success_url: `${site}/build/thanks?for=${input.kind}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}/build#${input.kind === "plaque" ? "place" : "support"}`,
     "line_items[0][quantity]": 1,
     "line_items[0][price_data][currency]": "eur",
@@ -103,3 +103,28 @@ export type StripeSession = {
   customer_details?: { email?: string | null; name?: string | null } | null;
   customer_email?: string | null;
 };
+
+async function stripeGet<T>(path: string): Promise<T | null> {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) return null;
+  const base = (process.env.STRIPE_API_BASE ?? "https://api.stripe.com").replace(/\/$/, "");
+  const res = await fetch(`${base}${path}`, { headers: { Authorization: `Bearer ${key}` }, cache: "no-store" });
+  if (!res.ok) {
+    console.error("[stripe]", res.status, path.split("?")[0]);
+    return null;
+  }
+  return (await res.json()) as T;
+}
+
+/** One Checkout Session, asked from Stripe itself (so a return URL cannot be faked). */
+export async function getCheckout(id: string): Promise<StripeSession | null> {
+  if (!/^cs_[a-zA-Z0-9_]{10,200}$/.test(id)) return null;
+  return stripeGet<StripeSession>(`/v1/checkout/sessions/${id}`);
+}
+
+/** The Checkout Sessions of the last `days` days, newest first (at most 100). */
+export async function recentCheckouts(days = 7): Promise<StripeSession[]> {
+  const since = Math.floor(Date.now() / 1000) - days * 86400;
+  const list = await stripeGet<{ data: StripeSession[] }>(`/v1/checkout/sessions?limit=100&created[gte]=${since}`);
+  return list?.data ?? [];
+}

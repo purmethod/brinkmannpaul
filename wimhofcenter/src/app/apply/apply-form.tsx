@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState, type ChangeEvent } from "react";
 import { FormMessage, SubmitButton } from "@/components/form-bits";
 import { submitApplication, type ApplyState } from "./actions";
@@ -40,7 +41,7 @@ function Section({ n, title, children }: { n: string; title: string; children: R
   );
 }
 
-export function ApplyForm() {
+export function ApplyForm({ account }: { account: string | null }) {
   const [state, action] = useActionState<ApplyState, FormData>(submitApplication, null);
   const [level, setLevel] = useState<string>(state?.fields?.cert_level ?? "");
   const [code, setCode] = useState<string>(state?.fields?.referral_code ?? "");
@@ -80,8 +81,11 @@ export function ApplyForm() {
       <div role="status" className="py-6">
         <p className="headline">Thank you.</p>
         <p className="lede mt-8 max-w-[28ch] text-mute">
-          Your application has arrived. We look at every one ourselves and write to you by e-mail.
+          Your application has arrived. We look at every one ourselves. Your account shows where it stands.
         </p>
+        <Link href="/me" className="arrow-link mt-10 text-[15px]">
+          Your account <span aria-hidden="true">→</span>
+        </Link>
       </div>
     );
   }
@@ -116,10 +120,25 @@ export function ApplyForm() {
           <span className="field-label">Full name</span>
           <input className="input" name="full_name" autoComplete="name" required defaultValue={value("full_name")} />
         </label>
-        <label className="field">
-          <span className="field-label">E-mail</span>
-          <input className="input" name="email" type="email" autoComplete="email" inputMode="email" required defaultValue={value("email")} />
-        </label>
+        {account ? (
+          <div className="field">
+            <span className="field-label">E-mail</span>
+            <p className="input flex items-center text-mute">{account}</p>
+            <input type="hidden" name="email" value={account} />
+          </div>
+        ) : (
+          <>
+            <label className="field">
+              <span className="field-label">E-mail</span>
+              <input className="input" name="email" type="email" autoComplete="username" inputMode="email" required defaultValue={value("email")} />
+            </label>
+            <label className="field">
+              <span className="field-label">Choose a password</span>
+              <input className="input" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={200} />
+              <span className="field-hint">At least 8 characters. Your account for the house: you sign in with it once you are chosen.</span>
+            </label>
+          </>
+        )}
         <label className="field">
           <span className="field-label">Phone · optional</span>
           <input className="input" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="+31 6 …" defaultValue={value("phone")} />
@@ -236,6 +255,11 @@ export function ApplyForm() {
         ) : null}
         {state?.outcome === "member" ? (
           <p className="field-hint" role="status">You already teach here. Sign in through Account.</p>
+        ) : null}
+        {state?.fields?.known ? (
+          <p className="field-hint" role="status">
+            <Link href="/login?next=%2Fapply" className="link">Sign in</Link>, then send your application.
+          </p>
         ) : null}
         <div>
           <SubmitButton pendingLabel="Sending…">Send application</SubmitButton>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getViewer } from "@/lib/auth";
 import { ApplyForm } from "./apply-form";
 
 export const metadata: Metadata = {
@@ -6,7 +7,8 @@ export const metadata: Metadata = {
   description: "Not every instructor teaches here. Every instructor here is chosen.",
 };
 
-export default function ApplyPage() {
+export default async function ApplyPage() {
+  const viewer = await getViewer();
   return (
     <>
       <section className="bg-ink text-paper">
@@ -28,7 +30,7 @@ export default function ApplyPage() {
           </p>
         </div>
         <div className="min-w-0 md:col-span-7 md:col-start-6">
-          <ApplyForm />
+          <ApplyForm account={viewer?.email ?? null} />
         </div>
       </section>
     </>

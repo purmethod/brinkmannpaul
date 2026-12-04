@@ -4,32 +4,22 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
 import { requireInstructor } from "@/lib/auth";
 import { addDays, formatDateTime, formatRange, todayIso } from "@/lib/format";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
+import { seatsTaken, waitlistCount } from "@/lib/db/rules";
 import { withdrawRetreat } from "../../actions";
 import { RetreatForm } from "../../retreat-form";
-import { getBeds } from "@/lib/queries";
 
 export default async function DashboardRetreatPage({ params, searchParams }: PageProps<"/dashboard/retreats/[id]">) {
   const viewer = await requireInstructor();
   const { id } = await params;
   const { saved } = await searchParams;
-  const supabase = await createClient();
-  const { data: retreat } = await supabase
-    .from("retreats")
-    .select("id, slug, title, starts_on, ends_on, duration_days, capacity, price_cents, currency, summary, description, program, status, seats_taken, waitlist_count, review_note")
-    .eq("id", id)
-    .eq("instructor_id", viewer.id)
-    .maybeSingle();
-  if (!retreat) notFound();
-
-  const { data: people } = await supabase
-    .from("registrations")
-    .select("id, full_name, email, phone, status, created_at")
-    .eq("retreat_id", retreat.id)
-    .neq("status", "cancelled")
-    .order("created_at");
-  const confirmed = (people ?? []).filter((p) => p.status === "confirmed");
-  const waiting = (people ?? []).filter((p) => p.status === "waitlisted");
+  const db = await getDb();
+  const found = db.retreats.find((r) => r.id === id && r.instructor_id === viewer.id);
+  if (!found) notFound();
+  const retreat = { ...found, seats_taken: seatsTaken(db, found.id), waitlist_count: waitlistCount(db, found.id) };
+  const people = db.registrations.filter((g) => g.retreat_id === retreat.id && g.status !== "cancelled");
+  const confirmed = people.filter((p) => p.status === "confirmed");
+  const waiting = people.filter((p) => p.status === "waitlisted");
 
   return (
     <div className="grid gap-20">
@@ -87,7 +77,7 @@ export default async function DashboardRetreatPage({ params, searchParams }: Pag
 
       <section className="max-w-4xl">
         <h2 className="title mb-10">Details</h2>
-        <RetreatForm minDate={addDays(todayIso(), 1)} initial={retreat} beds={await getBeds()} />
+        <RetreatForm minDate={addDays(todayIso(), 1)} initial={retreat} beds={db.settings.beds} />
       </section>
 
       {retreat.status !== "approved" && retreat.status !== "cancelled" ? (

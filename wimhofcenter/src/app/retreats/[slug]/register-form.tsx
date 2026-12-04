@@ -6,8 +6,8 @@ import { FormMessage, SubmitButton, type FormState } from "@/components/form-bit
 import { registerForRetreat } from "./actions";
 
 /**
- * Book a place. Signed in, the e-mail is fixed; otherwise it is asked for and the place
- * is held straight away (no sign-in first).
+ * Book a place. Signed in, the e-mail is fixed; otherwise e-mail and a password are asked for,
+ * the account is made with the booking and the place is held straight away.
  */
 export function RegisterForm({
   retreatId,
@@ -29,7 +29,6 @@ export function RegisterForm({
   const [state, action] = useActionState<FormState, FormData>(registerForRetreat, null);
 
   if (state?.ok) {
-    const sentTo = state.fields?.email ?? email ?? "your e-mail";
     const waitlisted = state.message?.startsWith("waitlisted");
     const already = state.message === "already";
     const position = state.message?.split(":")[1];
@@ -40,16 +39,12 @@ export function RegisterForm({
         </p>
         <p className="mt-4 text-mute">
           {waitlisted
-            ? `Number ${position} on the waitlist. If a place opens, it is yours and we write to you at once.`
-            : `A confirmation is on its way to ${sentTo}.`}
+            ? `Number ${position} on the waitlist. If a place opens, it moves to you by itself. You see it in your account.`
+            : "Your booking is in your account. We will be in touch about payment and what to bring."}
         </p>
-        {email ? (
-          <Link href="/me" className="arrow-link mt-8 text-[15px]">
-            Your retreats <span aria-hidden="true">→</span>
-          </Link>
-        ) : (
-          <p className="mt-4 text-[15px] text-mute">The e-mail holds a link to see and manage your booking.</p>
-        )}
+        <Link href="/me" className="arrow-link mt-8 text-[15px]">
+          Your retreats <span aria-hidden="true">→</span>
+        </Link>
       </div>
     );
   }
@@ -71,7 +66,14 @@ export function RegisterForm({
       ) : (
         <label className="field">
           <span className="field-label">E-mail</span>
-          <input className="input" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={v("email")} />
+          <input className="input" name="email" type="email" autoComplete="username" inputMode="email" required maxLength={200} defaultValue={v("email")} />
+        </label>
+      )}
+      {email ? null : (
+        <label className="field">
+          <span className="field-label">Choose a password</span>
+          <input className="input" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={200} />
+          <span className="field-hint">At least 8 characters. With it you see and manage your booking.</span>
         </label>
       )}
       <label className="field">
@@ -95,12 +97,17 @@ export function RegisterForm({
       </label>
 
       <FormMessage state={state} />
+      {state?.fields?.known ? (
+        <p className="text-[15px]">
+          <Link href={`/login?next=${encodeURIComponent(returnTo)}`} className="link">Sign in</Link>, then book with one click.
+        </p>
+      ) : null}
       <div>
         <SubmitButton pendingLabel="Holding your place…">{full ? "Join the waitlist" : "Book my place"}</SubmitButton>
       </div>
       {!email ? (
         <p className="text-[13px] text-mute">
-          No account needed. Been here before?{" "}
+          Your account is made with the booking. Been here before?{" "}
           <Link href={`/login?next=${encodeURIComponent(returnTo)}`} className="link">Sign in</Link>
         </p>
       ) : null}

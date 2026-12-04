@@ -1,6 +1,8 @@
 /**
- * End-to-end: application → approval → retreat → approval → registration → waitlist → promotion.
- * Needs: local Supabase (npm run db:reset), the app on :3000 with MAIL_OUTBOX_DIR=.mail-outbox, Playwright.
+ * End-to-end: application → approval → retreat → approval → registration → waitlist → promotion,
+ * with the house's own accounts (e-mail and password) and no e-mail at all.
+ * Needs: a seeded local store (STORE_DIR=.data-e2e node scripts/seed.mts), the app on :3000 with
+ * the settings in .env.local (README, Tests), Playwright.
  *   node e2e/flow.cjs
  */
 const { chromium, devices } = require("playwright");
@@ -8,12 +10,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
-const OUTBOX = path.resolve(__dirname, "..", ".mail-outbox");
 const SHOTS = path.resolve(__dirname, "screenshots");
 const stamp = Date.now().toString(36);
 const NEW_INSTRUCTOR = `ines.${stamp}@example.com`;
 const PART_A = `anna.${stamp}@example.com`;
 const PART_B = `bram.${stamp}@example.com`;
+const PW = "breath-and-ice-1";
 
 let step = 0;
 function ok(label) {
@@ -24,39 +26,19 @@ function assert(cond, label) {
   ok(label);
 }
 
-function mails(to, since) {
-  if (!fs.existsSync(OUTBOX)) return [];
-  return fs
-    .readdirSync(OUTBOX)
-    .filter((f) => Number(f.split("-")[0]) >= since)
-    .sort()
-    .map((f) => JSON.parse(fs.readFileSync(path.join(OUTBOX, f), "utf8")))
-    .filter((m) => m.to.includes(to));
-}
-async function waitMail(to, since, match = () => true) {
-  for (let i = 0; i < 40; i++) {
-    const found = mails(to, since).filter(match);
-    if (found.length) return found[found.length - 1];
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`no mail to ${to}`);
-}
-
 function day(offset) {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + offset);
   return d.toISOString().slice(0, 10);
 }
 
-async function signIn(context, email, next = "/account") {
+async function signIn(context, email, password, next = "/account") {
   const page = await context.newPage();
-  const since = Date.now();
   await page.goto(`${BASE}/login?next=${encodeURIComponent(next)}`);
   await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', password);
   await page.click('button[type="submit"]');
-  await page.getByText("Check your inbox").waitFor();
-  const mail = await waitMail(email, since, (m) => m.subject === "Your sign-in link");
-  await page.goto(mail.cta.url);
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"));
   return page;
 }
 
@@ -93,6 +75,7 @@ async function shot(page, name) {
     await page.goto(`${BASE}/apply`);
     await page.fill('input[name="full_name"]', "Ines Example");
     await page.fill('input[name="email"]', NEW_INSTRUCTOR);
+    await page.fill('input[name="password"]', PW);
     await page.fill('input[name="phone"]', "+351 912 345 678");
     await page.fill('input[name="country"]', "Portugal");
     await page.setInputFiles('input[name="photo"]', portrait);
@@ -112,31 +95,42 @@ async function shot(page, name) {
   await page.getByText("By invitation or Level 2+.").first().waitFor();
   assert(true, "Level 1 without invitation: friendly decline “By invitation or Level 2+.”");
 
-  // ── 2. Level 2 application is accepted, applicant and house get mail
-  let since = Date.now();
+  // ── 2. Level 2 application is accepted; the applicant's account is made with it
   await fillApplication(2);
   await page.getByText("Thank you.").waitFor();
-  await waitMail(NEW_INSTRUCTOR, since);
-  const adminNote = await waitMail("admin@example.com", since, (m) => m.subject.startsWith("New application"));
-  assert(adminNote.cta.url.includes("/admin/applications/"), "Level 2 application stored; confirmation to applicant, note to the house");
+  await page.getByRole("link", { name: /Your account/ }).click();
+  await page.waitForURL(/\/me$/);
+  await page.getByText("Your application to teach has arrived.").waitFor();
+  assert(true, "Level 2 application stored; the applicant is signed in and sees it waiting");
   await shot(page, "01-apply-thanks");
 
-  // ── 3. admin approves → account + 3 codes + sign-in link by mail
+  // ── 3. admin signs in with a password, approves → instructor + 3 codes
   const adminCtx = await ctx();
-  const admin = await signIn(adminCtx, "admin@example.com");
+  const wrong = await adminCtx.newPage();
+  await wrong.goto(`${BASE}/login`);
+  await wrong.fill('input[name="email"]', "admin@example.com");
+  await wrong.fill('input[name="password"]', "not-the-password");
+  await wrong.click('button[type="submit"]');
+  await wrong.getByText("E-mail or password is not right.").waitFor();
+  assert(true, "a wrong password is refused");
+  const admin = await signIn(adminCtx, "admin@example.com", "demo-password");
   watch(admin);
   await admin.waitForURL(/\/admin$/);
-  assert(true, "admin signs in by magic link and lands on /admin");
+  assert(true, "admin signs in with e-mail and password and lands on /admin");
   await shot(admin, "02-admin-overview");
-  await admin.goto(adminNote.cta.url);
-  await admin.getByText("Ines Example").first().waitFor();
+  await admin.goto(`${BASE}/admin/applications`);
+  await admin.getByText("Ines Example").first().click();
+  await admin.waitForURL(/\/admin\/applications\/[0-9a-f-]+$/);
+  const certHref = await admin.getByRole("link", { name: /Open the certificate/ }).getAttribute("href");
+  const portraitSrc = await admin.locator('img[alt^="Portrait of"]').getAttribute("src");
+  assert((await admin.request.get(`${BASE}${certHref}`)).status() === 200, "the admin opens the certificate");
+  assert((await (await ctx()).request.get(`${BASE}${certHref}`)).status() === 404, "the certificate is not public");
+  assert((await (await ctx()).request.get(`${BASE}${portraitSrc}`)).status() === 404, "the portrait of an applicant is not public");
   await shot(admin, "03-admin-application");
-  since = Date.now();
   await admin.click('button:has-text("Approve")');
   await admin.getByText("Approved").first().waitFor();
-  const welcome = await waitMail(NEW_INSTRUCTOR, since, (m) => m.subject.startsWith("Welcome to the house"));
-  const codes = welcome.text.match(/WH-[A-Z0-9]{4}-[A-Z0-9]{4}/g) ?? [];
-  assert(codes.length === 3, "approval mail carries 3 invitation codes");
+  assert((await admin.getByRole("link", { name: "Write to Ines ↗" }).getAttribute("href")).startsWith(`mailto:${NEW_INSTRUCTOR}?subject=Welcome`),
+    "after approval the admin has a prepared letter to the new instructor");
 
   // what the applicant wrote is now the public profile, portrait included
   const profileCtx = await ctx();
@@ -145,14 +139,13 @@ async function shot(page, name) {
   await profile.getByText("Ines teaches on the Atlantic coast").waitFor();
   assert((await profile.locator('img[src*="portrait"]').count()) > 0, "application data becomes the public profile (bio + portrait)");
 
-  // ── 4. the new instructor opens the dashboard from the mail
+  // ── 4. the new instructor signs in with the password chosen when applying
   const insCtx = await ctx();
-  const ins = await insCtx.newPage();
+  const ins = await signIn(insCtx, NEW_INSTRUCTOR, PW);
   watch(ins);
-  await ins.goto(welcome.cta.url);
   await ins.waitForURL(/\/dashboard$/);
-  for (const c of codes) await ins.getByText(c).waitFor();
-  assert(true, "approved instructor lands in the dashboard and sees the 3 codes");
+  const codes = (await ins.locator("li .meta").allTextContents()).filter((t) => /^WH-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(t));
+  assert(codes.length === 3, "approved instructor lands in the dashboard and sees the 3 codes");
   await shot(ins, "04-dashboard");
 
   // ── 5. house calendar → choose 3 days → create retreat (1 place, to test the waitlist)
@@ -174,12 +167,11 @@ async function shot(page, name) {
   await ins.fill('input[name="summary"]', "Three days of breath and cold in the house.");
   await ins.fill('textarea[name="description"]', "A small group, three days, one rhythm.");
   await ins.fill('textarea[name="program"]', "Day 1: Arrival\nDay 2: Ice\nDay 3: Closing");
-  since = Date.now();
   await ins.click('button:has-text("Submit for review")');
   await ins.waitForURL(/\/dashboard\/retreats\/[0-9a-f-]+\?saved=pending/);
   await ins.getByText("In review").first().waitFor();
-  await waitMail("admin@example.com", since, (m) => m.subject.startsWith("Retreat for review"));
-  assert(true, "retreat submitted: in review, days held, house notified");
+  await admin.goto(`${BASE}/admin`);
+  assert(Number(await admin.locator("a", { hasText: "Retreats in review" }).locator(".font-serif").textContent()) >= 1, "retreat submitted: in review, days held, counted on the admin overview");
 
   // not public yet
   const anon = await ctx();
@@ -190,14 +182,13 @@ async function shot(page, name) {
   // ── 6. admin approves the retreat → public
   await admin.goto(`${BASE}/admin/retreats`);
   await shot(admin, "06-admin-review");
-  since = Date.now();
   await admin.locator("article", { hasText: title }).locator('button:has-text("Approve")').click();
   await admin.getByText("Nothing waits for your approval.").waitFor();
-  await waitMail(NEW_INSTRUCTOR, since, (m) => m.subject.startsWith("Approved"));
   await pub.goto(`${BASE}/retreats`);
   await pub.reload();
   await pub.getByText(title).waitFor();
-  assert(true, "approved retreat appears publicly; instructor notified");
+  assert(true, "approved retreat appears publicly");
+  assert((await (await ctx()).request.get(`${BASE}/files/data/db.json`)).status() === 404, "the house's data is never served as a file");
   // the public house calendar links the retreat's days
   await pub.getByRole("button", { name: "Show the whole year" }).click();
   await pub.locator(`a[aria-label^="${day(60)}: ${title} with Ines Example"]`).waitFor();
@@ -207,7 +198,7 @@ async function shot(page, name) {
   const retreatUrl = pub.url().replace(/#join$/, "");
   await shot(pub, "07-retreat-public");
 
-  // ── 7. participant A books directly: no account, no sign-in first
+  // ── 7. participant A books directly: the account is made with the booking
   async function book(email, name, phone) {
     const c = await ctx(devices["iPhone 15 Pro"]);
     const p = await c.newPage();
@@ -215,6 +206,7 @@ async function shot(page, name) {
     await p.goto(retreatUrl);
     await p.fill('input[name="full_name"]', name);
     await p.fill('input[name="email"]', email);
+    await p.fill('input[name="password"]', PW);
     await p.fill('input[name="phone"]', phone);
     const submit = p.locator('#join button[type="submit"]');
     // the form refuses without the two confirmations
@@ -223,42 +215,43 @@ async function shot(page, name) {
     await p.check('input[name="health"]');
     await p.check('input[name="waiver"]');
     await shot(p, `08-book-${name.split(" ")[0].toLowerCase()}`);
-    const s2 = Date.now();
     await submit.click();
-    return { c, p, s2 };
+    return { c, p };
   }
 
   const a = await book(PART_A, "Anna Example", "+31 6 1234 5678");
   await a.p.getByText("Your place is held.").waitFor();
-  const aMail = await waitMail(PART_A, a.s2, (m) => m.subject.startsWith("You're in"));
-  await waitMail(NEW_INSTRUCTOR, a.s2, (m) => m.subject.startsWith("New participant"));
-  assert(true, "participant A books without an account → place held, confirmation + note to the instructor");
-  await a.p.goto(aMail.cta.url);
+  assert(true, "participant A books without signing in first → place held, account made");
+  await a.p.getByRole("link", { name: /Your retreats/ }).click();
   await a.p.waitForURL(/\/me$/);
   await a.p.getByText(title).first().waitFor();
-  assert(true, "the confirmation link signs A in and shows the booking");
+  assert(true, "A is signed in and sees the booking");
+  await ins.goto(`${BASE}/dashboard`);
+  assert((await ins.locator("a", { hasText: title }).textContent()).includes("1/1"), "the instructor sees the place taken");
 
-  // the same address again: one place, no double booking
+  // the same address again, not signed in: sign in first, then it is the same place
   const again = await ctx();
   const ap = await again.newPage();
   await ap.goto(retreatUrl);
   await ap.fill('input[name="full_name"]', "Anna Example");
   await ap.fill('input[name="email"]', PART_A);
+  await ap.fill('input[name="password"]', "someone-else-1");
   await ap.fill('input[name="phone"]', "+31 6 1234 5678");
   await ap.check('input[name="health"]');
   await ap.check('input[name="waiver"]');
   await ap.click('#join button[type="submit"]');
-  await ap.getByText("You are already on the list.").waitFor();
-  assert(true, "booking twice with the same e-mail keeps one place");
+  await ap.getByText("This e-mail already has an account. Please sign in to book.").waitFor();
+  assert(true, "a known e-mail cannot book without its password");
+  const ap2 = await signIn(again, PART_A, PW, new URL(retreatUrl).pathname);
+  await ap2.getByText("Your place is held.").waitFor();
+  assert(true, "signed in, A sees the place is already held: no double booking");
 
   // ── 8. participant B: the only place is taken → waitlist
   const b = await book(PART_B, "Bram Example", "+31 6 8765 4321");
   await b.p.getByText("You are on the waitlist.").waitFor();
-  const bMail = await waitMail(PART_B, b.s2, (m) => m.subject.startsWith("Waitlist"));
-  assert(true, "participant B → waitlist (number 1) + mail");
+  await b.p.getByText("Number 1 on the waitlist.").waitFor();
+  assert(true, "participant B → waitlist (number 1)");
   await shot(b.p, "09-waitlist-mobile");
-  await b.p.goto(bMail.cta.url);
-  await b.p.waitForURL(/\/me$/);
 
   // ── 9. the instructor sees exactly these participants
   await ins.goto(`${BASE}/dashboard`);
@@ -268,15 +261,13 @@ async function shot(page, name) {
   assert(true, "instructor sees the participant list of the own retreat");
   await shot(ins, "10-instructor-participants");
 
-  // ── 10. A cancels → B moves up automatically and is told
+  // ── 10. A cancels → B moves up automatically
   await a.p.goto(`${BASE}/me`);
-  const s3 = Date.now();
   await a.p.click('button:has-text("Cancel")');
   await a.p.getByText("Cancelled").first().waitFor();
-  await waitMail(PART_B, s3, (m) => m.subject.startsWith("A place opened"));
   await b.p.goto(`${BASE}/me`);
   await b.p.getByText("Confirmed").first().waitFor();
-  assert(true, "A cancels → B promoted from the waitlist + mail");
+  assert(true, "A cancels → B promoted from the waitlist, sees it in the account");
   await shot(b.p, "11-me-mobile");
 
   // ── 11. admin: all registrations + CSV export
@@ -337,6 +328,7 @@ async function shot(page, name) {
   await page.goto(`${BASE}/apply`);
   await page.fill('input[name="full_name"]', "Lio Invited");
   await page.fill('input[name="email"]', `lio.${stamp}@example.com`);
+  await page.fill('input[name="password"]', PW);
   await page.fill('input[name="country"]', "Spain");
   await page.selectOption('select[name="cert_level"]', "1");
   await page.getByText("Level 1 instructors join by invitation").waitFor();
@@ -351,6 +343,36 @@ async function shot(page, name) {
   await ins.goto(`${BASE}/dashboard`);
   await ins.getByText("Used").first().waitFor();
   assert(true, "Level 1 with a valid invitation is accepted; the code shows as used");
+
+  // ── 15. passwords: change your own, the admin resets a forgotten one
+  await b.p.goto(`${BASE}/me`);
+  await b.p.fill('input[name="current"]', PW);
+  await b.p.fill('input[name="next"]', "a-new-password-2");
+  await b.p.click('button:has-text("Change password")');
+  await b.p.getByText("Your new password is set.").waitFor();
+  await b.p.goto(`${BASE}/me`);
+  assert(/\/me$/.test(b.p.url()), "after changing the password this device stays signed in");
+  const otherDevice = await ctx();
+  const od = await otherDevice.newPage();
+  await od.goto(`${BASE}/login`);
+  await od.fill('input[name="email"]', PART_B);
+  await od.fill('input[name="password"]', PW);
+  await od.click('button[type="submit"]');
+  await od.getByText("E-mail or password is not right.").waitFor();
+  assert(true, "the old password no longer works");
+
+  await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_A)}`);
+  await admin.getByRole("button", { name: "New password" }).click();
+  const fresh = (await admin.locator("span.select-all").textContent()).trim();
+  assert(/^[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/.test(fresh), "the admin makes a new password for a guest who forgot theirs");
+  await a.p.goto(`${BASE}/me`);
+  assert(/\/login/.test(a.p.url()), "the reset ends the guest's old login");
+  const back = await signIn(await ctx(), PART_A, fresh);
+  await back.waitForURL(/\/me$/);
+  assert(true, "the guest signs in with the new password");
+
+  // ── 16. the first-admin setup is closed once there is an admin
+  assert((await (await ctx()).request.get(`${BASE}/setup`)).status() === 404, "/setup is gone once the house has its admin");
 
   if (errors.length) throw new Error(`page errors: ${errors.join(" | ")}`);
   console.log(`\nall ${step} steps passed`);

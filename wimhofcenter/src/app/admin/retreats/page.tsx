@@ -3,19 +3,16 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/form-bits";
 import { StatusPill } from "@/components/status-pill";
 import { formatPrice, formatRange, plural, todayIso } from "@/lib/format";
-import { createClient } from "@/lib/supabase/server";
+import { getDb } from "@/lib/db";
+import { allRetreats } from "@/lib/db/views";
 import { approveRetreat, cancelRetreat, rejectRetreat } from "../actions";
 
 export default async function AdminRetreatsPage() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("retreats")
-    .select("id, slug, title, starts_on, ends_on, duration_days, capacity, seats_taken, waitlist_count, price_cents, currency, summary, status, submitted_at, instructor:instructors(display_name)")
-    .order("starts_on");
+  const data = allRetreats(await getDb());
   const today = todayIso();
-  const review = (data ?? []).filter((r) => r.status === "pending");
-  const live = (data ?? []).filter((r) => r.status === "approved" && (r.ends_on ?? r.starts_on) >= today);
-  const rest = (data ?? []).filter((r) => !review.includes(r) && !live.includes(r) && r.status !== "draft");
+  const review = data.filter((r) => r.status === "pending");
+  const live = data.filter((r) => r.status === "approved" && (r.ends_on ?? r.starts_on) >= today);
+  const rest = data.filter((r) => !review.includes(r) && !live.includes(r) && r.status !== "draft");
 
   return (
     <div className="grid gap-20">

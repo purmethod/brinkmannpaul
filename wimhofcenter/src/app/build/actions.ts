@@ -1,28 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-bits";
 import { INSCRIPTION_MAX } from "@/content/build";
-import { adminEmails } from "@/lib/auth";
-import { isConfigured, siteUrl } from "@/lib/env";
-import { allowRequest } from "@/lib/login-link";
-import { sendMail } from "@/lib/mail";
+import { clientIp } from "@/lib/auth";
+import { allowRequest, hasStore, messageOf, transact } from "@/lib/db";
+import { addIdea, attachPlaqueSession, releasePlaque, reservePlaque } from "@/lib/db/rules";
 import { createCheckout, stripeReady } from "@/lib/stripe";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const HOLD_MINUTES = 35; // the checkout itself closes after 31
 
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim();
-}
-
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
-/** An idea for the house: stored for the admin, who also gets it by e-mail. */
+/** An idea for the house: stored for the admin, who reads it in the build overview. */
 export async function sendIdea(_: FormState, formData: FormData): Promise<FormState> {
   const f = {
     full_name: text(formData, "full_name"),
@@ -39,28 +31,18 @@ export async function sendIdea(_: FormState, formData: FormData): Promise<FormSt
   if (f.idea.length > 2000) return fail("Your idea can be 2000 characters at most.");
   if (f.link && !/^https?:\/\/\S+\.\S+/.test(f.link)) return fail("A link starts with https://");
   if (f.link.length > 500) return fail("Please shorten the link.");
-  if (!isConfigured) return fail("Ideas open soon. Until then, write to hello@wimhofcenter.com.");
+  if (!hasStore()) return fail("Ideas open soon. Until then, write to hello@wimhofcenter.com.");
 
   const ip = await clientIp();
   if (!(await allowRequest(`idea:${f.email}`, 3, 60)) || !(await allowRequest(`idea-ip:${ip}`, 10, 60))) {
     return fail("Thank you, that is plenty for now. Please try again in an hour.");
   }
 
-  const { error } = await createAdminClient()
-    .from("ideas")
-    .insert({ full_name: f.full_name, email: f.email, idea: f.idea, link: f.link || null });
-  if (error) {
-    console.error("[idea]", error.message);
-    return fail("Something went wrong. Please try again.");
+  try {
+    await transact((db, now) => addIdea(db, { full_name: f.full_name, email: f.email, idea: f.idea, link: f.link || null }, now));
+  } catch (error) {
+    return fail(messageOf(error));
   }
-
-  await sendMail({
-    to: adminEmails(),
-    subject: `An idea for the house · ${f.full_name}`,
-    heading: "An idea for the house.",
-    paragraphs: [`${f.full_name} (${f.email}):`, `“${f.idea}”`, ...(f.link ? [f.link] : [])],
-    cta: { label: "All ideas", url: `${siteUrl()}/admin/build` },
-  });
   return { ok: true, message: "idea" };
 }
 
@@ -115,51 +97,43 @@ export async function reservePlace(_: FormState, formData: FormData): Promise<Fo
   if (!EMAIL.test(f.email) || f.email.length > 200) return fail("Please enter a valid e-mail address.");
   if (f.note.length > 1000) return fail("Your note can be 1000 characters at most.");
   if (formData.get("review") !== "on") return fail("Please confirm that we read the text before it is made.");
-  if (!isConfigured || !stripeReady()) return fail("Places on the house open soon. Until then, write to hello@wimhofcenter.com.");
+  if (!hasStore() || !stripeReady()) return fail("Places on the house open soon. Until then, write to hello@wimhofcenter.com.");
 
   const ip = await clientIp();
   if (!(await allowRequest(`place:${f.email}`, 5, 60)) || !(await allowRequest(`place-ip:${ip}`, 15, 60))) {
     return fail("Too many attempts. Please try again in an hour.");
   }
 
-  const admin = createAdminClient();
-  const { data: hold, error } = await admin
-    .rpc("reserve_plaque", {
-      p_spot: f.spot,
-      p_full_name: f.full_name,
-      p_email: f.email,
-      p_inscription: f.inscription,
-      p_note: f.note,
-      p_minutes: HOLD_MINUTES,
-    })
-    .single();
-  if (error || !hold) {
-    console.error("[place]", error?.message);
-    return fail("Something went wrong. Please try again.");
+  let hold;
+  try {
+    hold = await transact((db, now) =>
+      reservePlaque(db, { spot: f.spot, full_name: f.full_name, email: f.email, inscription: f.inscription, note: f.note || null }, now, HOLD_MINUTES),
+    );
+  } catch (error) {
+    return fail(messageOf(error));
   }
   if (hold.outcome === "unknown") return fail("Please choose where your plaque goes.");
-  if (hold.outcome === "full" || !hold.plaque_id || !hold.amount_cents) {
-    return fail(`${hold.spot_label ?? "This spot"} is complete. Please choose another place.`);
-  }
+  if (hold.outcome === "full" || !hold.plaque) return fail(`${hold.label ?? "This spot"} is complete. Please choose another place.`);
+  const plaque = hold.plaque;
 
   let url: string;
   try {
     const session = await createCheckout({
       kind: "plaque",
-      amountCents: hold.amount_cents,
-      name: `A place on the house · ${hold.spot_label}`,
+      amountCents: plaque.amount_cents,
+      name: `A place on the house · ${hold.label}`,
       description: `Wooden plaque: “${f.inscription}”. The text is read before it is made.`,
       email: f.email,
-      reference: hold.plaque_id,
-      metadata: { plaque_id: hold.plaque_id, spot: f.spot },
+      reference: plaque.id,
+      metadata: { plaque_id: plaque.id, spot: f.spot },
       expiresInMinutes: 31,
     });
-    await admin.from("plaques").update({ stripe_session_id: session.id }).eq("id", hold.plaque_id);
+    await transact((db, now) => attachPlaqueSession(db, plaque.id, session.id, now));
     url = session.url;
     revalidatePath("/build"); // one place fewer while the checkout runs
   } catch (e) {
     console.error("[place] checkout", e instanceof Error ? e.message : e);
-    await admin.from("plaques").update({ status: "expired" }).eq("id", hold.plaque_id).eq("status", "held");
+    await transact((db, now) => releasePlaque(db, plaque.id, now)).catch(() => undefined);
     return fail("The payment page could not open. Please try again.");
   }
   redirect(url);
