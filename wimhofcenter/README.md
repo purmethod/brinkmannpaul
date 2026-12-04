@@ -25,7 +25,7 @@ All in `src/content/site.ts` and `public/`:
 | What | Where |
 | --- | --- |
 | Hero video (ice, breath, fog) | `public/media/hero.mp4` → `site.heroVideo` (h264, muted, ~10 s loop, < 4 MB) |
-| Official Wim Hof logo | `public/brand/…svg` → `site.logo` |
+| Logo | done: `brand/wim-hof-center-logo.svg` (official). The header sets the same wordmark in type; the iPhone icon and the share image are `src/app/apple-icon.png` and `src/app/opengraph-image.png` |
 | Images of the house in Stroe | `public/house/…jpg` → `house.heroImage`, `house.rooms[].image` |
 | Texts of the house, the one sentence, pillars | `src/content/site.ts` |
 | Waiver, privacy, imprint (drafts) | `src/app/waiver`, `src/app/privacy`, `src/app/imprint` |

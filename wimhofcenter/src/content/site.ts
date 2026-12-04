@@ -11,7 +11,7 @@ export const site = {
   heroVideo: null as string | null,
   /** Still frame shown before the video plays, e.g. "/media/hero.jpg". */
   heroPoster: null as string | null,
-  /** The official Wim Hof logo, e.g. "/brand/wim-hof-logo.svg". Until then the name is set in type. */
+  /** A logo image for the header, e.g. "/brand/logo.svg". Empty: the name is set in type, the wordmark of the official logo (brand/wim-hof-center-logo.svg). */
   logo: null as string | null,
   description: "One house. Hand-picked instructors. Retreats by invitation.",
   contactEmail: "hello@wimhofcenter.com",
