@@ -918,3 +918,5 @@ one purpose: build.
 
 - ritualplantseeds.higgsfield.app (Ritual Plant Shop, live) — Kandidat für echten Link statt mailto
 - brand-site Brinkmann (brinkmann.higgsfield.app, Atelier Neuroarchitektur/Mikrobiom/Kunst) — „Das Präparat"
+
+- Intro (Paul, 4.12.2026): wieder Unterschrift und darunter „trust is my currency“ in Pauls Handschrift (`assets/intro-handwriting-signed.mp4`, Standbild `intro-handwriting-split-complete.png`); das Porträt blendet ein, sobald der Stift nach „currency“ absetzt (9,5 s).
