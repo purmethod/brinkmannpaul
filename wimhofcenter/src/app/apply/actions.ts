@@ -5,7 +5,7 @@ import type { FormState } from "@/components/form-bits";
 import { adminEmails } from "@/lib/auth";
 import { isConfigured, siteUrl } from "@/lib/env";
 import { sendMail } from "@/lib/mail";
-import { extensionFor, MAX_UPLOAD } from "@/lib/media";
+import { extensionFor, IMAGE_TYPES, MAX_UPLOAD } from "@/lib/media";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const CERT_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
@@ -29,6 +29,10 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
     video_url: String(formData.get("video_url") ?? "").trim(),
     motivation: String(formData.get("motivation") ?? "").trim(),
     referral_code: String(formData.get("referral_code") ?? "").trim().toUpperCase(),
+    phone: String(formData.get("phone") ?? "").trim(),
+    instagram: String(formData.get("instagram") ?? "").trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/$/, ""),
+    website: String(formData.get("website") ?? "").trim(),
+    bio: String(formData.get("bio") ?? "").trim(),
   };
   const fail = (error: string): ApplyState => ({ error, fields: f });
 
@@ -44,6 +48,10 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
   if (!/^https?:\/\/\S+\.\S+/.test(f.video_url)) return fail("Please add the link to your 2-minute video.");
   if (f.motivation.length < 1) return fail("Please tell us why you want to teach here.");
   if (f.motivation.length > 500) return fail("Your motivation can be 500 characters at most.");
+  if (f.phone && !/^[+0-9 ()./-]{5,40}$/.test(f.phone)) return fail("Please check your phone number.");
+  if (f.website && !/^https?:\/\/\S+\.\S+/.test(f.website)) return fail("Your website starts with https://");
+  if (f.instagram.length > 80) return fail("Please check your Instagram name.");
+  if (f.bio.length > 1000) return fail("About you can be 1000 characters at most.");
 
   // the rule, before anything is stored: Level 2+, or an invitation
   if (level < 2 && !f.referral_code) {
@@ -55,14 +63,28 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
   if (!CERT_TYPES.includes(file.type)) return fail("The certificate can be a PDF or a photo (JPG, PNG, HEIC).");
   if (file.size > MAX_UPLOAD) return fail("The certificate can be 4 MB at most.");
 
+  const photo = formData.get("photo");
+  const hasPhoto = photo instanceof File && photo.size > 0;
+  if (hasPhoto && !IMAGE_TYPES.includes(photo.type)) return fail("The portrait can be a JPG, PNG or WebP photo.");
+  if (hasPhoto && photo.size > MAX_UPLOAD) return fail("The portrait can be 4 MB at most.");
+
   if (!isConfigured) return fail("Applications open soon.");
 
   const admin = createAdminClient();
-  const path = `applications/${randomUUID()}/certificate.${extensionFor(file.type)}`;
-  const upload = await admin.storage.from("certificates").upload(path, file, { contentType: file.type, upsert: false });
-  if (upload.error) {
-    console.error("[apply] upload", upload.error.message);
-    return fail("The certificate could not be uploaded. Please try again.");
+  const folder = `applications/${randomUUID()}`;
+  const path = `${folder}/certificate.${extensionFor(file.type)}`;
+  const photoPath = hasPhoto ? `${folder}/portrait.${extensionFor(photo.type)}` : null;
+  const uploads = await Promise.all([
+    admin.storage.from("certificates").upload(path, file, { contentType: file.type, upsert: false }),
+    hasPhoto && photoPath
+      ? admin.storage.from("certificates").upload(photoPath, photo, { contentType: photo.type, upsert: false })
+      : Promise.resolve({ error: null }),
+  ]);
+  const stored = [path, ...(photoPath ? [photoPath] : [])];
+  if (uploads.some((u) => u.error)) {
+    console.error("[apply] upload", uploads.map((u) => u.error?.message).filter(Boolean).join("; "));
+    await admin.storage.from("certificates").remove(stored);
+    return fail("Your files could not be uploaded. Please try again.");
   }
 
   const { data, error } = await admin
@@ -77,11 +99,16 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
       p_video_url: f.video_url,
       p_motivation: f.motivation,
       p_referral_code: f.referral_code,
+      p_phone: f.phone,
+      p_website: f.website,
+      p_instagram: f.instagram,
+      p_bio: f.bio,
+      p_photo_path: photoPath ?? undefined,
     })
     .single();
 
   if (error || !data || data.outcome !== "pending") {
-    await admin.storage.from("certificates").remove([path]);
+    await admin.storage.from("certificates").remove(stored);
     if (error) {
       console.error("[apply]", error.message);
       return fail("Something went wrong. Please try again.");
@@ -104,7 +131,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
       subject: `New application · ${f.full_name} · Level ${level}${f.referral_code ? " · invited" : ""}`,
       heading: "A new instructor has applied.",
       paragraphs: [
-        `${f.full_name} (${f.country}), Level ${level}, ${years} years, ${sessions} workshops/retreats.`,
+        `${f.full_name} (${f.country}${f.phone ? `, ${f.phone}` : ""}), Level ${level}, ${years} years, ${sessions} workshops/retreats.`,
         f.referral_code ? `Invited with code ${f.referral_code}.` : "No invitation code.",
         `“${f.motivation}”`,
       ],

@@ -4,12 +4,16 @@ import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { RetreatRow } from "@/components/retreat-row";
 import { house, pillars, site } from "@/content/site";
-import { getUpcomingRetreats } from "@/lib/queries";
+import { formatDay, todayIso } from "@/lib/format";
+import { getUpcomingRetreats, nowAndNext } from "@/lib/queries";
 
 export const revalidate = 60;
 
 export default async function Home() {
-  const retreats = await getUpcomingRetreats(3);
+  const today = todayIso();
+  const retreats = await getUpcomingRetreats(4);
+  const { now } = nowAndNext(retreats, today);
+  const shown = retreats.slice(0, 3);
 
   return (
     <>
@@ -88,11 +92,26 @@ export default async function Home() {
             All retreats <span aria-hidden="true">→</span>
           </Link>
         </div>
+        {now?.instructor ? (
+          <Link
+            href={`/instructors/${now.instructor.slug}`}
+            className="mb-6 flex items-center gap-3 text-[15px] text-mute transition-colors hover:text-ink"
+          >
+            <span aria-hidden="true" className="relative flex h-3 w-3 items-center justify-center">
+              <span className="breath absolute inset-0 rounded-full bg-glacier" />
+              <span className="relative h-1.5 w-1.5 rounded-full bg-ink" />
+            </span>
+            <span>
+              Now in the house: <span className="text-ink">{now.instructor.display_name}</span>, until{" "}
+              {formatDay(now.ends_on ?? now.starts_on)}
+            </span>
+          </Link>
+        ) : null}
         <div className="hairline">
-          {retreats.length === 0 ? (
+          {shown.length === 0 ? (
             <p className="py-12 text-mute">New retreats are announced here. Few, and by invitation.</p>
           ) : (
-            retreats.map((r) => <RetreatRow key={r.id} retreat={r} />)
+            shown.map((r) => <RetreatRow key={r.id} retreat={r} today={today} />)
           )}
         </div>
       </section>

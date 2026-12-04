@@ -54,7 +54,7 @@ values ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-0000000
 
 -- ── anon
 select pg_temp.as_anon();
-select pg_temp.check((select count(*) from public.retreats) = 2, 'anon sees only the 2 approved retreats');
+select pg_temp.check((select count(*) from public.retreats) = 3, 'anon sees only the 3 approved retreats');
 select pg_temp.check((select count(*) from public.instructors) = 3, 'anon sees the 3 approved instructors');
 select pg_temp.fails('select * from public.applications', 'anon cannot read applications');
 select pg_temp.fails('select * from public.registrations', 'anon cannot read registrations');
@@ -69,7 +69,7 @@ reset role;
 select pg_temp.as_user('00000000-0000-4000-a000-000000000101');
 select pg_temp.check((select count(*) from public.profiles) = 1, 'participant sees only own profile');
 select pg_temp.check((select count(*) from public.applications) = 0, 'participant sees no applications');
-select pg_temp.check((select count(*) from public.retreats) = 2, 'participant sees approved retreats only');
+select pg_temp.check((select count(*) from public.retreats) = 3, 'participant sees approved retreats only');
 update public.profiles set role = 'admin' where id = '00000000-0000-4000-a000-000000000101';
 select pg_temp.check((select role from public.profiles where id = '00000000-0000-4000-a000-000000000101') = 'participant',
   'participant cannot make themselves admin');
@@ -236,6 +236,67 @@ reset role;
 select pg_temp.as_anon();
 select pg_temp.check((select count(*) from storage.objects where bucket_id = 'certificates') = 0, 'anon cannot list certificates');
 reset role;
+
+-- ── beds, the public house calendar, direct booking
+select pg_temp.as_anon();
+select pg_temp.check((select beds from public.house_settings) = 20, 'anon reads the number of beds (20)');
+select pg_temp.check((select instructor_name = 'Lena Vos' and places_left between 0 and 12
+  from public.house_schedule(current_date, current_date + 60) where retreat_slug = 'three-days-of-cold-and-breath'),
+  'house calendar shows a public retreat with its instructor and free places');
+select pg_temp.check((select count(*) from public.house_schedule(current_date, current_date + 60) where kind = 'closed') = 1,
+  'house calendar shows closed days');
+select pg_temp.check((select bool_and(retreat_title is null and instructor_name is null)
+  from public.house_schedule(current_date, current_date + 400) where kind <> 'retreat'),
+  'reserved and closed days carry no names');
+select pg_temp.fails($$select * from public.house_schedule(current_date, current_date + 800)$$, 'house calendar refuses huge ranges');
+select pg_temp.fails($$select * from public.register_for_retreat_as('00000000-0000-4000-a000-000000000101',
+  (select id from public.retreats where slug = 'winter-immersion'), 'Pia', '+31 6 1234 5678', true, true)$$,
+  'anon cannot book on anyone''s behalf');
+select pg_temp.fails($$update public.house_settings set beds = 30$$, 'anon cannot change the beds');
+reset role;
+
+select pg_temp.as_user('00000000-0000-4000-a000-000000000101');
+select pg_temp.fails($$select * from public.register_for_retreat_as('00000000-0000-4000-a000-000000000102',
+  (select id from public.retreats where slug = 'winter-immersion'), 'Paul', '+31 6 1234 5678', true, true)$$,
+  'a participant cannot book for someone else');
+update public.house_settings set beds = 5;
+reset role;
+select pg_temp.check((select beds from public.house_settings) = 20, 'a participant cannot change the beds');
+
+select pg_temp.as_user('00000000-0000-4000-a000-000000000011');
+select pg_temp.fails($$insert into public.retreats (instructor_id, title, starts_on, duration_days, capacity, price_cents, description)
+  values ('00000000-0000-4000-a000-000000000011', 'Too big', current_date + 260, 2, 21, 100, 'x')$$,
+  'no retreat takes more participants than the house has beds');
+insert into public.retreats (instructor_id, title, starts_on, duration_days, capacity, price_cents, description)
+  values ('00000000-0000-4000-a000-000000000011', 'Full house', current_date + 260, 2, 20, 100, 'x');
+select pg_temp.check((select capacity = 20 from public.retreats where title = 'Full house'), 'a retreat can fill all 20 beds');
+reset role;
+select pg_temp.as_anon();
+select pg_temp.check(not exists (select 1 from public.house_schedule(current_date, current_date + 400) where retreat_title = 'Full house')
+  and exists (select 1 from public.house_schedule(current_date + 260, current_date + 261) where kind = 'reserved'),
+  'a retreat in review shows only as taken days, without its name');
+reset role;
+
+select pg_temp.as_user('00000000-0000-4000-a000-000000000001');
+update public.house_settings set beds = 18;
+select pg_temp.check((select beds from public.house_settings) = 18, 'the admin sets the number of beds');
+select pg_temp.fails($$update public.retreats set capacity = 19 where title = 'Full house'$$, 'capacity follows the new number of beds');
+reset role;
+
+-- direct booking runs on the server (service role)
+set local role service_role;
+select pg_temp.check((select status = 'confirmed' and is_new from public.register_for_retreat_as('00000000-0000-4000-a000-000000000102',
+  (select id from public.retreats where slug = 'winter-immersion'), 'Paul Guest', '+31 6 1234 5678', true, true)),
+  'direct booking holds a place');
+select pg_temp.check((select not is_new from public.register_for_retreat_as('00000000-0000-4000-a000-000000000102',
+  (select id from public.retreats where slug = 'winter-immersion'), 'Paul Guest', '+31 6 1234 5678', true, true)),
+  'booking twice keeps one place');
+select pg_temp.fails($$select * from public.register_for_retreat_as('00000000-0000-4000-a000-000000000102',
+  (select id from public.retreats where slug = 'winter-immersion'), 'Paul Guest', '+31 6 1234 5678', false, true)$$,
+  'direct booking needs the health statement');
+reset role;
+select pg_temp.check((select count(*) from public.registrations r join public.retreats t on t.id = r.retreat_id
+  where t.slug = 'winter-immersion' and r.email = 'paul@example.com') = 1, 'one registration per person and retreat');
 
 select 'all tests passed' as result;
 rollback;

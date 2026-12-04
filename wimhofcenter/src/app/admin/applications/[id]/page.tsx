@@ -12,20 +12,24 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
   const { data: a } = await supabase.from("applications").select("*").eq("id", id).maybeSingle();
   if (!a) notFound();
 
-  const [{ data: cert }, { data: inviter }] = await Promise.all([
+  const [{ data: cert }, { data: inviter }, { data: portrait }] = await Promise.all([
     supabase.storage.from("certificates").createSignedUrl(a.certificate_path, 600),
     a.referral_code
       ? supabase.from("referral_codes").select("instructor:instructors(display_name, slug)").eq("code", a.referral_code).maybeSingle()
       : Promise.resolve({ data: null }),
+    a.photo_path ? supabase.storage.from("certificates").createSignedUrl(a.photo_path, 600) : Promise.resolve({ data: null }),
   ]);
 
   const facts = [
     ["E-mail", <a key="e" className="link" href={`mailto:${a.email}`}>{a.email}</a>],
+    ["Phone", a.phone ? <a key="p" className="link" href={`tel:${a.phone.replace(/[^+0-9]/g, "")}`}>{a.phone}</a> : "—"],
     ["Country", a.country],
     ["Level", `Level ${a.cert_level}`],
     ["Experience", `${a.years_experience} years`],
     ["Led", `${a.sessions_led} workshops & retreats`],
     ["Invited by", inviter?.instructor ? `${inviter.instructor.display_name} (${a.referral_code})` : "—"],
+    ["Instagram", a.instagram ? <a key="i" className="link" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer">@{a.instagram}</a> : "—"],
+    ["Website", a.website ? <a key="w" className="link break-all" href={a.website} target="_blank" rel="noreferrer">{a.website.replace(/^https?:\/\//, "")}</a> : "—"],
     ["Applied", formatDateTime(a.created_at)],
   ] as const;
 
@@ -34,8 +38,20 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
       <div className="lg:col-span-7">
         <Link href="/admin/applications" className="eyebrow mb-6 inline-block text-mute">← Applications</Link>
         <div className="mb-6"><StatusPill status={a.status === "approved" ? "approved" : a.status} label={a.status === "approved" ? "Approved" : undefined} /></div>
-        <h1 className="headline">{a.full_name}</h1>
+        <div className="flex items-end gap-6">
+          {portrait?.signedUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={portrait.signedUrl} alt={`Portrait of ${a.full_name}`} className="h-28 w-22 shrink-0 rounded-[4px] object-cover" />
+          ) : null}
+          <h1 className="headline">{a.full_name}</h1>
+        </div>
         <blockquote className="lede mt-10 border-l border-line pl-6 text-mute">“{a.motivation}”</blockquote>
+        {a.bio ? (
+          <div className="mt-10">
+            <p className="eyebrow mb-3 text-mute">About · for the public profile</p>
+            <p className="max-w-[60ch] whitespace-pre-line text-[16px] leading-[1.65]">{a.bio}</p>
+          </div>
+        ) : null}
         <dl className="hairline mt-12">
           {facts.map(([k, v]) => (
             <div key={k} className="grid grid-cols-3 gap-4 border-b border-line py-4">

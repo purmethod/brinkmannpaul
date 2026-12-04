@@ -142,13 +142,14 @@ export async function holdDates(_: FormState, formData: FormData): Promise<FormS
   if (error) return { error: friendly(error.message) };
   await sendMail({
     to: adminEmails(),
-    subject: `Dates requested · ${viewer.instructor?.displayName}`,
-    heading: "An instructor asks for the house.",
-    paragraphs: [`${viewer.instructor?.displayName} would like to hold ${formatRange(start, end)}.${note ? ` “${note}”` : ""}`],
+    subject: `House booked · ${viewer.instructor?.displayName} · ${formatRange(start, end)}`,
+    heading: "An instructor has booked the house.",
+    paragraphs: [`${viewer.instructor?.displayName} has booked the house for ${formatRange(start, end)}. Confirm or decline in the calendar.${note ? ` “${note}”` : ""}`],
     cta: { label: "Open the calendar", url: `${siteUrl()}/admin/calendar` },
   });
   revalidatePath("/dashboard/calendar");
-  return { ok: true, message: `${formatRange(start, end)} are held for you. Create the retreat for these days when you are ready.` };
+  revalidatePath("/retreats");
+  return { ok: true, message: `The house is booked for you, ${formatRange(start, end)}. Create the retreat for these days when you are ready.` };
 }
 
 export async function withdrawBooking(formData: FormData) {
@@ -158,6 +159,7 @@ export async function withdrawBooking(formData: FormData) {
   const { error } = await supabase.from("house_bookings").update({ status: "cancelled" }).eq("id", id);
   if (error) console.error("[booking]", error.message);
   revalidatePath("/dashboard/calendar");
+  revalidatePath("/retreats");
 }
 
 export async function saveProfile(_: FormState, formData: FormData): Promise<FormState> {

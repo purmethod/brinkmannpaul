@@ -82,11 +82,22 @@ async function shot(page, name) {
   const cert = path.join(require("node:os").tmpdir(), `cert-${stamp}.pdf`);
   fs.writeFileSync(cert, "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
 
+  // a tiny portrait (1×1 PNG)
+  const portrait = {
+    name: "ines.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAEBgIApD5fRAAAAABJRU5ErkJggg==", "base64"),
+  };
+
   async function fillApplication(level, code = "") {
     await page.goto(`${BASE}/apply`);
     await page.fill('input[name="full_name"]', "Ines Example");
     await page.fill('input[name="email"]', NEW_INSTRUCTOR);
+    await page.fill('input[name="phone"]', "+351 912 345 678");
     await page.fill('input[name="country"]', "Portugal");
+    await page.setInputFiles('input[name="photo"]', portrait);
+    await page.fill('textarea[name="bio"]', "Ines teaches on the Atlantic coast: breath at dawn, cold water at noon.");
+    await page.fill('input[name="instagram"]', "@ines.breath");
     await page.selectOption('select[name="cert_level"]', String(level));
     await page.fill('input[name="years"]', "5");
     await page.fill('input[name="sessions"]', "48");
@@ -127,6 +138,13 @@ async function shot(page, name) {
   const codes = welcome.text.match(/WH-[A-Z0-9]{4}-[A-Z0-9]{4}/g) ?? [];
   assert(codes.length === 3, "approval mail carries 3 invitation codes");
 
+  // what the applicant wrote is now the public profile, portrait included
+  const profileCtx = await ctx();
+  const profile = await profileCtx.newPage();
+  await profile.goto(`${BASE}/instructors/ines-example`);
+  await profile.getByText("Ines teaches on the Atlantic coast").waitFor();
+  assert((await profile.locator('img[src*="portrait"]').count()) > 0, "application data becomes the public profile (bio + portrait)");
+
   // ── 4. the new instructor opens the dashboard from the mail
   const insCtx = await ctx();
   const ins = await insCtx.newPage();
@@ -148,6 +166,9 @@ async function shot(page, name) {
   assert((await ins.inputValue('input[name="starts_on"]')) === day(60), "calendar selection carries over into the new retreat");
   const title = `Atlantic Breath ${stamp}`;
   await ins.fill('input[name="title"]', title);
+  await ins.getByText("The house sleeps 20.").waitFor();
+  await ins.fill('input[name="capacity"]', "21");
+  assert(await ins.locator('input[name="capacity"]:invalid').count(), "a retreat cannot take more participants than the 20 beds");
   await ins.fill('input[name="capacity"]', "1");
   await ins.fill('input[name="price"]', "490");
   await ins.fill('input[name="summary"]', "Three days of breath and cold in the house.");
@@ -177,48 +198,67 @@ async function shot(page, name) {
   await pub.reload();
   await pub.getByText(title).waitFor();
   assert(true, "approved retreat appears publicly; instructor notified");
-  await pub.click(`text=${title}`);
-  await pub.waitForURL(/\/retreats\/atlantic-breath/);
-  const retreatUrl = pub.url();
+  // the public house calendar links the retreat's days
+  await pub.getByRole("button", { name: "Show the whole year" }).click();
+  await pub.locator(`a[aria-label^="${day(60)}: ${title} with Ines Example"]`).waitFor();
+  assert(true, "public house calendar shows the retreat with its instructor on its days");
+  await pub.getByRole("link", { name: `Book ${title}` }).click();
+  await pub.waitForURL(/\/retreats\/atlantic-breath.*#join/);
+  const retreatUrl = pub.url().replace(/#join$/, "");
   await shot(pub, "07-retreat-public");
 
-  // ── 7. participant A: magic link from the retreat page, register → confirmed
-  async function register(email, name, phone) {
+  // ── 7. participant A books directly: no account, no sign-in first
+  async function book(email, name, phone) {
     const c = await ctx(devices["iPhone 15 Pro"]);
     const p = await c.newPage();
     watch(p);
     await p.goto(retreatUrl);
-    const s = Date.now();
-    await p.fill('input[name="email"]', email);
-    await p.click('button:has-text("Continue")');
-    await p.getByText("Check your inbox").waitFor();
-    const m = await waitMail(email, s, (x) => x.subject === "Your sign-in link");
-    await p.goto(m.cta.url);
-    await p.waitForURL(/\/retreats\//);
     await p.fill('input[name="full_name"]', name);
+    await p.fill('input[name="email"]', email);
     await p.fill('input[name="phone"]', phone);
+    const submit = p.locator('#join button[type="submit"]');
     // the form refuses without the two confirmations
-    await p.click('button[type="submit"]:has-text("Join")');
-    assert(await p.locator('input[name="health"]:invalid').count(), "registration needs the health confirmation");
+    await submit.click();
+    assert(await p.locator('input[name="health"]:invalid').count(), "booking needs the health confirmation");
     await p.check('input[name="health"]');
     await p.check('input[name="waiver"]');
-    await shot(p, `08-register-${name.split(" ")[0].toLowerCase()}`);
+    await shot(p, `08-book-${name.split(" ")[0].toLowerCase()}`);
     const s2 = Date.now();
-    await p.click('button[type="submit"]:has-text("Join")');
+    await submit.click();
     return { c, p, s2 };
   }
 
-  const a = await register(PART_A, "Anna Example", "+31 6 1234 5678");
+  const a = await book(PART_A, "Anna Example", "+31 6 1234 5678");
   await a.p.getByText("Your place is held.").waitFor();
-  await waitMail(PART_A, a.s2, (m) => m.subject.startsWith("You're in"));
-  assert(true, "participant A registers → confirmed + confirmation mail");
+  const aMail = await waitMail(PART_A, a.s2, (m) => m.subject.startsWith("You're in"));
+  await waitMail(NEW_INSTRUCTOR, a.s2, (m) => m.subject.startsWith("New participant"));
+  assert(true, "participant A books without an account → place held, confirmation + note to the instructor");
+  await a.p.goto(aMail.cta.url);
+  await a.p.waitForURL(/\/me$/);
+  await a.p.getByText(title).first().waitFor();
+  assert(true, "the confirmation link signs A in and shows the booking");
+
+  // the same address again: one place, no double booking
+  const again = await ctx();
+  const ap = await again.newPage();
+  await ap.goto(retreatUrl);
+  await ap.fill('input[name="full_name"]', "Anna Example");
+  await ap.fill('input[name="email"]', PART_A);
+  await ap.fill('input[name="phone"]', "+31 6 1234 5678");
+  await ap.check('input[name="health"]');
+  await ap.check('input[name="waiver"]');
+  await ap.click('#join button[type="submit"]');
+  await ap.getByText("You are already on the list.").waitFor();
+  assert(true, "booking twice with the same e-mail keeps one place");
 
   // ── 8. participant B: the only place is taken → waitlist
-  const b = await register(PART_B, "Bram Example", "+31 6 8765 4321");
+  const b = await book(PART_B, "Bram Example", "+31 6 8765 4321");
   await b.p.getByText("You are on the waitlist.").waitFor();
-  await waitMail(PART_B, b.s2, (m) => m.subject.startsWith("Waitlist"));
+  const bMail = await waitMail(PART_B, b.s2, (m) => m.subject.startsWith("Waitlist"));
   assert(true, "participant B → waitlist (number 1) + mail");
   await shot(b.p, "09-waitlist-mobile");
+  await b.p.goto(bMail.cta.url);
+  await b.p.waitForURL(/\/me$/);
 
   // ── 9. the instructor sees exactly these participants
   await ins.goto(`${BASE}/dashboard`);
@@ -258,7 +298,39 @@ async function shot(page, name) {
   await pub.goto(`${BASE}/dashboard`);
   assert(/\/login\?next=%2Fdashboard/.test(pub.url()), "signed-out visitor is sent to /login");
 
-  // ── 13. invitation: a Level 1 instructor with a code from the new instructor gets through
+  // ── 13. now in the house, the house calendar, the beds
+  await pub.goto(`${BASE}/retreats`);
+  await pub.getByText("Now in the house").first().waitFor();
+  await pub.getByRole("heading", { name: "Maya Lindqvist" }).waitFor();
+  assert(true, "retreats page shows who is in the house now");
+  await shot(pub, "13-retreats-now-calendar");
+  await pub.goto(`${BASE}/house`);
+  await pub.getByText("Beds").waitFor();
+  assert((await pub.locator("dd", { hasText: /^20$/ }).count()) === 1, "the house page says 20 beds");
+
+  await ins.goto(`${BASE}/dashboard/calendar`);
+  await ins.click(`button[aria-label^="${day(80)},"]`);
+  await ins.click(`button[aria-label^="${day(81)},"]`);
+  await ins.click('button:has-text("Book the house")');
+  await ins.getByText("The house is booked for you").waitFor();
+  await pub.goto(`${BASE}/retreats`);
+  await pub.reload();
+  await pub.getByRole("button", { name: "Show the whole year" }).click();
+  await pub.locator(`[aria-label="${day(80)}: taken"]`).waitFor();
+  assert(true, "an instructor books the house by the day; the public calendar shows the days as taken, without a name");
+
+  await admin.goto(`${BASE}/admin/calendar`);
+  await admin.fill('input[name="beds"]', "18");
+  await admin.click('button:has-text("Save")');
+  await admin.getByText("The house sleeps 18.").waitFor();
+  await ins.goto(`${BASE}/dashboard/retreats/new`);
+  await ins.getByText("The house sleeps 18.").waitFor();
+  await admin.fill('input[name="beds"]', "20");
+  await admin.click('button:has-text("Save")');
+  await admin.getByText("The house sleeps 20.").waitFor();
+  assert(true, "the admin sets the number of beds; the retreat form follows");
+
+  // ── 14. invitation: a Level 1 instructor with a code from the new instructor gets through
   const invited = await ctx();
   page = await invited.newPage();
   watch(page);

@@ -4,12 +4,13 @@ import { addDays, calendarWindow, formatRange, todayIso } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { decideBooking, releaseBlock } from "../actions";
 import { AdminCalendar } from "./admin-calendar";
+import { BedsForm } from "./beds-form";
 
 export default async function AdminCalendarPage() {
   const supabase = await createClient();
   const today = todayIso();
   const { from, to } = calendarWindow(today);
-  const [{ data: days }, { data: blocks }, { data: bookings }] = await Promise.all([
+  const [{ data: days }, { data: blocks }, { data: bookings }, { data: settings }] = await Promise.all([
     supabase.rpc("house_calendar", { p_from: from, p_to: to }),
     supabase.from("house_blocks").select("id, starts_on, ends_on, note").gte("ends_on", today).order("starts_on"),
     supabase
@@ -18,6 +19,7 @@ export default async function AdminCalendarPage() {
       .in("status", ["requested", "confirmed"])
       .gte("ends_on", today)
       .order("starts_on"),
+    supabase.from("house_settings").select("beds").maybeSingle(),
   ]);
 
   // the admin sees who is in the house
@@ -38,6 +40,11 @@ export default async function AdminCalendarPage() {
         <h1 className="headline mb-4">The house</h1>
         <p className="mb-14 max-w-[56ch] text-mute">Tap a first and a last day to close the house. Requests and retreats appear here as instructors book.</p>
         <AdminCalendar days={withLabels} today={today} />
+      </section>
+
+      <section>
+        <h2 className="eyebrow mb-6 text-mute">The house sleeps</h2>
+        <BedsForm beds={settings?.beds ?? 20} />
       </section>
 
       <section className="grid gap-16 lg:grid-cols-2">

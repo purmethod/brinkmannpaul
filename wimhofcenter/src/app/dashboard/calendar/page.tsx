@@ -2,6 +2,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
 import { requireInstructor } from "@/lib/auth";
 import { calendarWindow, formatRange, todayIso } from "@/lib/format";
+import { getBeds } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import type { CalendarDay } from "@/components/house-calendar";
 import { withdrawBooking } from "../actions";
@@ -12,7 +13,7 @@ export default async function CalendarPage() {
   const supabase = await createClient();
   const today = todayIso();
   const { from, to } = calendarWindow(today);
-  const [{ data: days }, { data: bookings }] = await Promise.all([
+  const [{ data: days }, { data: bookings }, beds] = await Promise.all([
     supabase.rpc("house_calendar", { p_from: from, p_to: to }),
     supabase
       .from("house_bookings")
@@ -21,14 +22,16 @@ export default async function CalendarPage() {
       .in("status", ["requested", "confirmed"])
       .gte("ends_on", today)
       .order("starts_on"),
+    getBeds(),
   ]);
 
   return (
     <div>
       <h1 className="headline mb-4">The house</h1>
       <p className="mb-14 max-w-[56ch] text-mute">
-        One group at a time. Tap the first and the last day of your stretch, then hold the days or create your retreat
-        on them right away.
+        The whole house is yours, by the day: {beds} beds, one group at a time. Tap the first and the last day of your
+        stretch, then book the house for those days, or create your retreat on them right away. The house confirms every
+        booking.
       </p>
 
       {(bookings ?? []).length ? (

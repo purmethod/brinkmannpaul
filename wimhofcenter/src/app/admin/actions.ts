@@ -47,6 +47,17 @@ export async function approveApplication(formData: FormData) {
     .single();
   if (error || !result) throw error ?? new Error("Approval failed.");
 
+  // the portrait from the application becomes the profile photo
+  if (app.photo_path) {
+    const { data: blob } = await admin.storage.from("certificates").download(app.photo_path);
+    if (blob) {
+      const path = `${userId}/portrait-${Date.now()}.${app.photo_path.split(".").pop() ?? "jpg"}`;
+      const up = await admin.storage.from("media").upload(path, blob, { contentType: blob.type || "image/jpeg", upsert: false });
+      if (up.error) console.error("[approve] portrait", up.error.message);
+      else await admin.from("instructors").update({ photo_path: path }).eq("id", userId).is("photo_path", null);
+    }
+  }
+
   const link = await createLoginLink(app.email, "/dashboard");
   await sendMail({
     to: app.email,
@@ -182,6 +193,17 @@ export async function cancelRetreat(formData: FormData) {
 }
 
 // ── house calendar
+
+export async function setBeds(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const beds = Number(String(formData.get("beds") ?? "").trim());
+  if (!Number.isInteger(beds) || beds < 1 || beds > 200) return { error: "Enter a number of beds between 1 and 200." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("house_settings").update({ beds }).eq("id", true);
+  if (error) return { error: error.message };
+  refresh();
+  return { ok: true, message: `The house sleeps ${beds}. New retreats take at most ${beds} participants.` };
+}
 
 export async function blockDays(_: FormState, formData: FormData): Promise<FormState> {
   const viewer = await requireAdmin();

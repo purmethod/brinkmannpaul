@@ -3,13 +3,23 @@ import Link from "next/link";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { house } from "@/content/site";
+import { getBeds } from "@/lib/queries";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "The House",
   description: house.intro,
 };
 
-export default function HousePage() {
+export default async function HousePage() {
+  const beds = await getBeds();
+  const facts = [
+    { label: "Beds", value: String(beds) },
+    { label: "Groups", value: "One at a time" },
+    { label: "Booked", value: "By the day" },
+    { label: "Where", value: "Stroe, Veluwe" },
+  ];
   return (
     <>
       <section className="wrap pt-36 md:pt-48">
@@ -25,6 +35,17 @@ export default function HousePage() {
           <Reveal className="aspect-[4/5] overflow-hidden md:aspect-[21/10]">
             <Picture src={house.heroImage} alt="The house in Stroe" label="Image · The house" priority />
           </Reveal>
+          <dl className="hairline mt-10 grid grid-cols-2 md:grid-cols-4">
+            {facts.map((f) => (
+              <div key={f.label} className="py-6 pr-4">
+                <dt className="eyebrow mb-3 text-mute">{f.label}</dt>
+                <dd className="font-serif text-[2rem] leading-none">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link href="/retreats#calendar" className="arrow-link mt-2 text-[15px]">
+            See when the house is free <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </section>
 

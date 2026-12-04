@@ -17,7 +17,7 @@ export type RetreatValues = {
   status?: string;
 };
 
-export function RetreatForm({ initial, minDate }: { initial: RetreatValues; minDate: string }) {
+export function RetreatForm({ initial, minDate, beds }: { initial: RetreatValues; minDate: string; beds: number }) {
   const [state, action] = useActionState<FormState, FormData>(saveRetreat, null);
   const locked = initial.status === "approved";
   const v = (k: string, fallback: string | number | null | undefined) => state?.fields?.[k] ?? (fallback == null ? "" : String(fallback));
@@ -48,7 +48,8 @@ export function RetreatForm({ initial, minDate }: { initial: RetreatValues; minD
       </label>
       <label className="field md:col-span-1">
         <span className="field-label">Max. participants</span>
-        <input className="input" type="number" inputMode="numeric" name="capacity" min={1} max={60} required disabled={locked} defaultValue={v("capacity", initial.capacity)} />
+        <input className="input" type="number" inputMode="numeric" name="capacity" min={1} max={beds} required disabled={locked} defaultValue={v("capacity", initial.capacity)} />
+        <span className="field-hint block">The house sleeps {beds}.</span>
       </label>
       <label className="field md:col-span-2">
         <span className="field-label">Price · EUR per person</span>

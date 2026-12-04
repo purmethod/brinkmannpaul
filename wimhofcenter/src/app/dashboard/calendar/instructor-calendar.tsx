@@ -22,7 +22,7 @@ export function InstructorCalendar({ days, today }: { days: CalendarDay[]; today
               <Link href={`/dashboard/retreats/new?start=${sel.start}&days=${sel.days}`} className="btn btn-ink btn-sm">
                 Create retreat
               </Link>
-              <SubmitButton className="btn btn-line btn-sm" pendingLabel="Holding…">Hold these days</SubmitButton>
+              <SubmitButton className="btn btn-line btn-sm" pendingLabel="Booking…">Book the house</SubmitButton>
             </div>
           </form>
         ) : (

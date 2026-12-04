@@ -7,12 +7,14 @@ Its own Vercel project with root directory `wimhofcenter/`.
 
 ## The flow
 
-1. **Apply** (`/apply`): no account needed. Rule in the database: Level 2+ **or** a valid invitation code; otherwise a kind “By invitation or Level 2+.” and nothing is stored. The certificate goes into the private bucket `certificates`.
-2. **Admin** (`/admin/applications`) approves → the account is created, role `instructor`, public profile, **3 invitation codes**, welcome mail with a sign-in link. Decline → kind mail, the invitation code goes back to the instructor who gave it.
-3. **Instructor** (`/dashboard`): house calendar (open / requested / booked / closed, one group at a time), hold days or create a retreat on them (title, date, days, places, price, description, programme, image), participant list per retreat, profile with portrait.
+1. **Apply** (`/apply`): no account needed. Two parts: *about you* (name, e-mail, phone, country, portrait, bio, Instagram, website) and *your teaching* (level, certificate, experience, video, motivation, invitation code). Rule in the database: Level 2+ **or** a valid invitation code; otherwise a kind “By invitation or Level 2+.” and nothing is stored. Certificate and portrait go into the private bucket `certificates`.
+2. **Admin** (`/admin/applications`) approves → the account is created, role `instructor`, public profile from the application (bio, links, portrait), **3 invitation codes**, welcome mail with a sign-in link. Decline → kind mail, the invitation code goes back to the instructor who gave it.
+3. **Instructor** (`/dashboard`): books the whole house **by the day** in the house calendar (open / requested / booked / closed, one group at a time), or creates a retreat on the chosen days (title, date, days, places up to the number of beds, price, description, programme, image), participant list per retreat, profile with portrait.
 4. **Admin** (`/admin/retreats`) approves → public, the days are confirmed. Send back with a note → days released.
-5. **Participants**: sign in by magic link straight from the retreat page, name, phone, health confirmation (contraindications from wimhofmethod.com), liability waiver. Full → waitlist. Cancel in `/me` → the first person waiting moves up and gets a mail.
-6. **Admin**: calendar (close/open days, release holds), all registrations, payment status, CSV export, revoke/restore instructors.
+5. **Participants** (`/retreats`): see who is in the house now, all open retreats with instructor, places and price, and the **house calendar** (free / retreat / taken / closed; tap a retreat day to open it). **Book directly** on the retreat page, no account first: name, e-mail, phone, health confirmation (contraindications from wimhofmethod.com), liability waiver. The place is held at once; the confirmation mail carries a sign-in link to `/me`. Full → waitlist. Cancel in `/me` → the first person waiting moves up and gets a mail. Direct booking is throttled per address and per connection.
+6. **Admin**: calendar (close/open days, confirm or decline bookings, **number of beds**, default 20), all registrations, payment status, CSV export, revoke/restore instructors.
+
+**Beds:** `house_settings.beds` (20). No retreat takes more participants than there are beds, enforced in the database for everyone.
 
 Phase 2 (Stripe): `registrations.paid_status` (`unpaid | pending | paid | refunded | waived`) is in place; the admin sets it by hand until Stripe is wired.
 
@@ -32,7 +34,7 @@ Until a file is set, a quiet placeholder shows. No stock photography.
 
 ## Security
 
-- RLS on every table. Instructors see only their own retreats, bookings and participants; other bookings appear in the calendar without names (`house_calendar()`).
+- RLS on every table. Instructors see only their own retreats, bookings and participants; other bookings appear in the calendar without names (`house_calendar()`). The public calendar (`house_schedule()`) names only public retreats; taken and closed days carry no names or reasons.
 - Status, roles, seats and slugs are guarded by triggers: no client can approve itself, publish a retreat, change a role or the seat count.
 - Seats and waitlist are decided atomically in `register_for_retreat()` (row lock).
 - Private buckets only: `certificates` (admin reads via signed URL), `media` (portraits, retreat images; signed URLs for approved instructors).
@@ -54,9 +56,9 @@ Sign in as `admin@example.com`, `lena@example.com`, `tomasz@example.com`, `maya@
 ## Tests
 
 ```bash
-npm run db:reset && npm run test:db   # 58 RLS and rule checks, rolled back
+npm run db:reset && npm run test:db   # 76 RLS and rule checks, rolled back
 npm run build && npm start            # with MAIL_OUTBOX_DIR=.mail-outbox
-npm run db:reset && node e2e/flow.cjs # 22 steps: apply → approve → retreat → approve → register → waitlist → promotion
+npm run db:reset && node e2e/flow.cjs # 31 steps: apply → approve → retreat → approve → direct booking → waitlist → promotion, calendar, beds
 ```
 
 ## Production

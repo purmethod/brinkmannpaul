@@ -7,6 +7,7 @@ import { addDays, formatDateTime, formatRange, todayIso } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { withdrawRetreat } from "../../actions";
 import { RetreatForm } from "../../retreat-form";
+import { getBeds } from "@/lib/queries";
 
 export default async function DashboardRetreatPage({ params, searchParams }: PageProps<"/dashboard/retreats/[id]">) {
   const viewer = await requireInstructor();
@@ -86,7 +87,7 @@ export default async function DashboardRetreatPage({ params, searchParams }: Pag
 
       <section className="max-w-4xl">
         <h2 className="title mb-10">Details</h2>
-        <RetreatForm minDate={addDays(todayIso(), 1)} initial={retreat} />
+        <RetreatForm minDate={addDays(todayIso(), 1)} initial={retreat} beds={await getBeds()} />
       </section>
 
       {retreat.status !== "approved" && retreat.status !== "cancelled" ? (

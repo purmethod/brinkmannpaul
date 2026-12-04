@@ -8,7 +8,6 @@ import { getViewer } from "@/lib/auth";
 import { formatPrice, formatRange, plural, seatsLabel, todayIso } from "@/lib/format";
 import { getRetreat } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
-import { LoginForm } from "@/app/login/login-form";
 import { RegisterForm } from "./register-form";
 
 export async function generateMetadata({ params }: PageProps<"/retreats/[slug]">): Promise<Metadata> {
@@ -140,7 +139,7 @@ export default async function RetreatPage({ params }: PageProps<"/retreats/[slug
 
         <aside id="join" className="md:col-span-4 md:col-start-9">
           <div className="md:sticky md:top-28">
-            <p className="eyebrow mb-3 text-mute">{full ? "Waitlist" : "Join"}</p>
+            <p className="eyebrow mb-3 text-mute">{full ? "Waitlist" : "Book your place"}</p>
             <p className="title mb-2">{formatPrice(retreat.price_cents, retreat.currency)}</p>
             <p className="meta mb-10 text-mute">
               {seatsLabel(retreat.capacity, retreat.seats_taken)}
@@ -156,20 +155,16 @@ export default async function RetreatPage({ params }: PageProps<"/retreats/[slug
                 </p>
                 <Link href="/me" className="link mt-3 inline-block">Your retreats</Link>
               </div>
-            ) : viewer ? (
+            ) : (
               <RegisterForm
                 retreatId={retreat.id}
-                email={viewer.email}
-                defaultName={viewer.fullName ?? ""}
-                defaultPhone={viewer.phone ?? ""}
+                email={viewer?.email ?? null}
+                defaultName={viewer?.fullName ?? ""}
+                defaultPhone={viewer?.phone ?? ""}
                 full={full}
                 contraindications={contraindications}
+                returnTo={`/retreats/${retreat.slug}#join`}
               />
-            ) : (
-              <div>
-                <p className="mb-8 text-mute">Enter your e-mail. We send you a link that brings you back here, signed in.</p>
-                <LoginForm next={`/retreats/${retreat.slug}#join`} cta={full ? "Continue to waitlist" : "Continue"} />
-              </div>
             )}
           </div>
         </aside>

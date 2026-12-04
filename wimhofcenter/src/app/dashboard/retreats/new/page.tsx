@@ -1,4 +1,5 @@
 import { addDays, todayIso } from "@/lib/format";
+import { getBeds } from "@/lib/queries";
 import { RetreatForm } from "../../retreat-form";
 
 export default async function NewRetreatPage({ searchParams }: PageProps<"/dashboard/retreats/new">) {
@@ -6,6 +7,7 @@ export default async function NewRetreatPage({ searchParams }: PageProps<"/dashb
   const tomorrow = addDays(todayIso(), 1);
   const start = typeof params.start === "string" && params.start > todayIso() ? params.start : "";
   const days = Math.min(Math.max(Number(params.days) || 3, 1), 14);
+  const beds = await getBeds();
   return (
     <div className="max-w-4xl">
       <h1 className="headline mb-4">New retreat</h1>
@@ -14,7 +16,8 @@ export default async function NewRetreatPage({ searchParams }: PageProps<"/dashb
       </p>
       <RetreatForm
         minDate={tomorrow}
-        initial={{ title: "", starts_on: start, duration_days: days, capacity: 12, price_cents: 0, summary: "", description: "", program: "" }}
+        beds={beds}
+        initial={{ title: "", starts_on: start, duration_days: days, capacity: Math.min(12, beds), price_cents: 0, summary: "", description: "", program: "" }}
       />
     </div>
   );

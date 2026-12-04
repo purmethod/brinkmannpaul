@@ -1,4 +1,4 @@
--- Seed for local development and staging: 1 admin, 3 instructors, 2 retreats.
+-- Seed for local development and staging: 1 admin, 3 instructors, 3 retreats (2 ahead, 1 in the house now).
 -- Demo people (example.com). Never run this on the production database.
 
 do $$
@@ -82,6 +82,15 @@ Day 3: Long breath session, final immersion, closing circle',
 Day 2: Cold, breath, forest
 Day 3: The long session
 Day 4: Integration and departure',
+     'approved'),
+    -- in the house right now, so "now in the house" has someone to show
+    (maya_id, 'breath-at-first-light', 'Breath at First Light',
+     current_date - 1, 3, 14, 98000, 'EUR',
+     'Three slow days: breath before sunrise, the cold at noon, rest in the afternoon.',
+     'A gentle start for those new to the method. Maya keeps the group small and the days unhurried.',
+     'Day 1: Arrival, first breath
+Day 2: Dawn breath, ice bath, forest walk
+Day 3: Closing session and departure',
      'approved')
   on conflict (slug) do nothing;
 

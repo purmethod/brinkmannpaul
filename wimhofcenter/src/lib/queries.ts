@@ -25,8 +25,59 @@ export async function getUpcomingRetreats(limit = 50) {
     console.error("[retreats]", error.message);
     return [];
   }
-  const images = await signedMedia(supabase, data.map((r) => r.cover_path));
-  return data.map((r) => ({ ...r, cover: r.cover_path ? images[r.cover_path] ?? null : null }));
+  const images = await signedMedia(supabase, data.flatMap((r) => [r.cover_path, r.instructor?.photo_path]));
+  return data.map((r) => ({
+    ...r,
+    cover: r.cover_path ? images[r.cover_path] ?? null : null,
+    instructorPhoto: r.instructor?.photo_path ? images[r.instructor.photo_path] ?? null : null,
+  }));
+}
+
+/** The retreat in the house today, else the next one to arrive. */
+export function nowAndNext<T extends { starts_on: string; ends_on: string | null }>(retreats: T[], today = todayIso()) {
+  const now = retreats.find((r) => r.starts_on <= today && (r.ends_on ?? r.starts_on) >= today) ?? null;
+  const next = retreats.find((r) => r.starts_on > today) ?? null;
+  return { now, next };
+}
+
+export type ScheduleEntry = {
+  kind: "retreat" | "reserved" | "closed";
+  starts_on: string;
+  ends_on: string;
+  retreat_slug: string | null;
+  retreat_title: string | null;
+  instructor_name: string | null;
+  places_left: number | null;
+};
+
+/** The public house calendar: public retreats by name, other taken or closed days without. */
+export async function getHouseSchedule(from: string, to: string): Promise<ScheduleEntry[]> {
+  if (!isConfigured) return [];
+  const supabase = createPublicClient();
+  const { data, error } = await supabase.rpc("house_schedule", { p_from: from, p_to: to });
+  if (error) {
+    console.error("[schedule]", error.message);
+    return [];
+  }
+  return (data ?? []).map((e) => ({
+    kind: e.kind as ScheduleEntry["kind"],
+    starts_on: e.starts_on,
+    ends_on: e.ends_on,
+    retreat_slug: e.retreat_slug,
+    retreat_title: e.retreat_title,
+    instructor_name: e.instructor_name,
+    places_left: e.places_left,
+  }));
+}
+
+export const DEFAULT_BEDS = 20;
+
+/** How many people the house sleeps (set by the admin). */
+export async function getBeds(): Promise<number> {
+  if (!isConfigured) return DEFAULT_BEDS;
+  const supabase = createPublicClient();
+  const { data } = await supabase.from("house_settings").select("beds").maybeSingle();
+  return data?.beds ?? DEFAULT_BEDS;
 }
 
 /** One retreat as the viewer may see it: public if approved, otherwise only for its instructor and the admin. */

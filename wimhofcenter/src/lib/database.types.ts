@@ -3,36 +3,18 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "applications": {
                   Row: {
-                    "cert_level": number,"certificate_path": string,"country": string,"created_at": string,"email": string,"full_name": string,"id": string,"instructor_id": string | null,"motivation": string,"referral_code": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sessions_led": number,"status": Database["public"]['Enums']["instructor_status"],"video_url": string,"years_experience": number
+                    "bio": string | null,"cert_level": number,"certificate_path": string,"country": string,"created_at": string,"email": string,"full_name": string,"id": string,"instagram": string | null,"instructor_id": string | null,"motivation": string,"phone": string | null,"photo_path": string | null,"referral_code": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sessions_led": number,"status": Database["public"]['Enums']["instructor_status"],"video_url": string,"website": string | null,"years_experience": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "cert_level": number,"certificate_path": string,"country": string,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"instructor_id"?: string | null,"motivation": string,"referral_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sessions_led": number,"status"?: Database["public"]['Enums']["instructor_status"],"video_url": string,"years_experience": number
+                    "bio"?: string | null,"cert_level": number,"certificate_path": string,"country": string,"created_at"?: string,"email": string,"full_name": string,"id"?: string,"instagram"?: string | null,"instructor_id"?: string | null,"motivation": string,"phone"?: string | null,"photo_path"?: string | null,"referral_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sessions_led": number,"status"?: Database["public"]['Enums']["instructor_status"],"video_url": string,"website"?: string | null,"years_experience": number
                   }
                   Update: {
-                    "cert_level"?: number,"certificate_path"?: string,"country"?: string,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"instructor_id"?: string | null,"motivation"?: string,"referral_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sessions_led"?: number,"status"?: Database["public"]['Enums']["instructor_status"],"video_url"?: string,"years_experience"?: number
+                    "bio"?: string | null,"cert_level"?: number,"certificate_path"?: string,"country"?: string,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"instagram"?: string | null,"instructor_id"?: string | null,"motivation"?: string,"phone"?: string | null,"photo_path"?: string | null,"referral_code"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sessions_led"?: number,"status"?: Database["public"]['Enums']["instructor_status"],"video_url"?: string,"website"?: string | null,"years_experience"?: number
                   }
                   Relationships: [
                     {
@@ -88,6 +70,20 @@ isOneToOne: false
       referencedRelation: "instructors"
       referencedColumns: ["id"]
     }
+                  ]
+                },"house_settings": {
+                  Row: {
+                    "beds": number,"id": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "beds"?: number,"id"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "beds"?: number,"id"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"instructors": {
                   Row: {
@@ -231,9 +227,17 @@ isOneToOne: false
               "promoted_id": string
             }[]
                            },
+"house_beds":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "house_calendar":
 { Args: { "p_from": string,"p_to": string }; Returns: {
               "day": string,"mine": boolean,"state": string
+            }[]
+                           },
+"house_schedule":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "ends_on": string,"instructor_name": string,"instructor_slug": string,"kind": string,"places_left": number,"retreat_slug": string,"retreat_title": string,"starts_on": string
             }[]
                            },
 "is_admin":
@@ -259,6 +263,11 @@ isOneToOne: false
               "registration_id": string,"status": Database["public"]['Enums']["registration_status"],"waitlist_position": number
             }[]
                            },
+"register_for_retreat_as":
+{ Args: { "p_full_name": string,"p_health_confirmed": boolean,"p_phone": string,"p_retreat_id": string,"p_user_id": string,"p_waiver_accepted": boolean }; Returns: {
+              "is_new": boolean,"registration_id": string,"status": Database["public"]['Enums']["registration_status"],"waitlist_position": number
+            }[]
+                           },
 "reject_application":
 { Args: { "p_application_id": string }; Returns: undefined
                            },
@@ -266,7 +275,7 @@ isOneToOne: false
 { Args: { "value": string }; Returns: string
                            },
 "submit_application":
-{ Args: { "p_cert_level": number,"p_certificate_path": string,"p_country": string,"p_email": string,"p_full_name": string,"p_motivation": string,"p_referral_code": string,"p_sessions_led": number,"p_video_url": string,"p_years_experience": number }; Returns: {
+{ Args: { "p_bio"?: string,"p_cert_level": number,"p_certificate_path": string,"p_country": string,"p_email": string,"p_full_name": string,"p_instagram"?: string,"p_motivation": string,"p_phone"?: string,"p_photo_path"?: string,"p_referral_code": string,"p_sessions_led": number,"p_video_url": string,"p_website"?: string,"p_years_experience": number }; Returns: {
               "application_id": string,"outcome": string
             }[]
                            }
@@ -386,11 +395,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
+  "public": {
           Enums: {
             "app_role": ["admin", "instructor", "participant"],"booking_status": ["requested", "confirmed", "declined", "cancelled"],"instructor_status": ["pending", "approved", "rejected"],"paid_status": ["unpaid", "pending", "paid", "refunded", "waived"],"registration_status": ["confirmed", "waitlisted", "cancelled"],"retreat_status": ["draft", "pending", "approved", "rejected", "cancelled"]
           }
