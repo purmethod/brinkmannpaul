@@ -1,0 +1,241 @@
+-- Row-level security and rule tests. Run against a freshly seeded database:
+--   npm run test:db
+-- Everything runs in one transaction and is rolled back at the end.
+\set ON_ERROR_STOP on
+begin;
+
+create function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+end $$;
+
+create function pg_temp.as_anon() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  execute 'set local role anon';
+end $$;
+
+create function pg_temp.check(ok boolean, label text) returns void language plpgsql as $$
+begin
+  if not coalesce(ok, false) then
+    raise exception 'FAIL: %', label;
+  end if;
+  raise notice 'ok  %', label;
+end $$;
+
+-- expects the statement to fail
+create function pg_temp.fails(stmt text, label text) returns void language plpgsql as $$
+begin
+  begin
+    execute stmt;
+  exception when others then
+    raise notice 'ok  % (%)', label, sqlerrm;
+    return;
+  end;
+  raise exception 'FAIL: % (statement succeeded)', label;
+end $$;
+
+grant execute on all functions in schema pg_temp to anon, authenticated;
+
+-- fixtures (as postgres): a participant, a pending application, a draft retreat of Maya
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, email_change,
+  email_change_token_new, recovery_token)
+values
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-a000-000000000101', 'authenticated',
+   'authenticated', 'pia@example.com', '', now(), '{}', '{}', now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-a000-000000000102', 'authenticated',
+   'authenticated', 'paul@example.com', '', now(), '{}', '{}', now(), now(), '', '', '', '');
+
+insert into public.retreats (id, instructor_id, title, starts_on, duration_days, capacity, price_cents, description, status)
+values ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000013',
+        'Maya draft', current_date + 70, 2, 1, 50000, 'Draft text', 'draft');
+
+-- ── anon
+select pg_temp.as_anon();
+select pg_temp.check((select count(*) from public.retreats) = 2, 'anon sees only the 2 approved retreats');
+select pg_temp.check((select count(*) from public.instructors) = 3, 'anon sees the 3 approved instructors');
+select pg_temp.fails('select * from public.applications', 'anon cannot read applications');
+select pg_temp.fails('select * from public.registrations', 'anon cannot read registrations');
+select pg_temp.fails('select * from public.profiles', 'anon cannot read profiles');
+select pg_temp.fails($$select public.register_for_retreat((select id from public.retreats limit 1), 'X Y', '+4912345', true, true)$$,
+  'anon cannot register');
+select pg_temp.fails($$select public.submit_application('A B','a@b.cd','NL',2::smallint,'x',1::smallint,1,'https://v','m',null)$$,
+  'anon cannot call submit_application directly');
+reset role;
+
+-- ── participant Pia
+select pg_temp.as_user('00000000-0000-4000-a000-000000000101');
+select pg_temp.check((select count(*) from public.profiles) = 1, 'participant sees only own profile');
+select pg_temp.check((select count(*) from public.applications) = 0, 'participant sees no applications');
+select pg_temp.check((select count(*) from public.retreats) = 2, 'participant sees approved retreats only');
+update public.profiles set role = 'admin' where id = '00000000-0000-4000-a000-000000000101';
+select pg_temp.check((select role from public.profiles where id = '00000000-0000-4000-a000-000000000101') = 'participant',
+  'participant cannot make themselves admin');
+select pg_temp.fails($$select public.house_calendar(current_date, current_date + 10)$$, 'participant cannot read the house calendar');
+select pg_temp.fails($$insert into public.retreats (instructor_id, title, starts_on, duration_days, capacity, price_cents, description)
+  values ('00000000-0000-4000-a000-000000000101', 'Mine', current_date + 90, 2, 5, 100, 'x')$$, 'participant cannot create retreats');
+select pg_temp.fails($$select public.register_for_retreat((select id from public.retreats where slug = 'winter-immersion'), 'Pia P', '+4912345', false, true)$$,
+  'registration needs the health confirmation');
+select pg_temp.check((select status from public.register_for_retreat(
+  (select id from public.retreats where slug = 'winter-immersion'), 'Pia Participant', '+49 170 0000101', true, true)) = 'confirmed',
+  'participant registers → confirmed');
+select pg_temp.check((select count(*) from public.registrations) = 1, 'participant sees own registration');
+update public.registrations set paid_status = 'paid';
+select pg_temp.check((select paid_status from public.registrations limit 1) = 'unpaid', 'participant cannot mark as paid');
+reset role;
+
+-- ── participant Paul fills the last seat of a 1-seat retreat, Pia goes to the waitlist
+update public.retreats set status = 'approved' where id = '00000000-0000-4000-b000-000000000001';
+select pg_temp.as_user('00000000-0000-4000-a000-000000000102');
+select pg_temp.check((select status from public.register_for_retreat('00000000-0000-4000-b000-000000000001', 'Paul P', '+49 170 0000102', true, true)) = 'confirmed',
+  'first registration takes the only seat');
+reset role;
+select pg_temp.as_user('00000000-0000-4000-a000-000000000101');
+select pg_temp.check((select status from public.register_for_retreat('00000000-0000-4000-b000-000000000001', 'Pia P', '+49 170 0000101', true, true)) = 'waitlisted',
+  'second registration goes to the waitlist');
+select pg_temp.check((select seats_taken = 1 and waitlist_count = 1 from public.retreats where id = '00000000-0000-4000-b000-000000000001'),
+  'seat and waitlist counters are right');
+select pg_temp.fails($$select public.cancel_registration((select id from public.registrations g where g.user_id = '00000000-0000-4000-a000-000000000102' limit 1))$$,
+  'participant cannot cancel someone else''s registration');
+reset role;
+select pg_temp.as_user('00000000-0000-4000-a000-000000000102');
+select pg_temp.check((select count(*) from public.cancel_registration(
+  (select id from public.registrations where retreat_id = '00000000-0000-4000-b000-000000000001'))) = 1,
+  'cancelling the seat promotes one person from the waitlist');
+reset role;
+select pg_temp.check((select status from public.registrations
+  where user_id = '00000000-0000-4000-a000-000000000101' and retreat_id = '00000000-0000-4000-b000-000000000001') = 'confirmed',
+  'Pia moved up from the waitlist');
+
+-- ── instructor Lena
+select pg_temp.as_user('00000000-0000-4000-a000-000000000011');
+select pg_temp.check((select count(*) from public.retreats where instructor_id <> '00000000-0000-4000-a000-000000000011' and status <> 'approved') = 0,
+  'instructor does not see other instructors'' unpublished retreats');
+select pg_temp.check((select count(*) from public.registrations) = 0, 'Lena sees no participants of other instructors');
+select pg_temp.check((select count(*) from public.referral_codes) = 3, 'instructor sees own 3 referral codes');
+select pg_temp.check((select count(*) from public.house_bookings where instructor_id <> '00000000-0000-4000-a000-000000000011') = 0,
+  'instructor sees only own bookings');
+select pg_temp.check((select count(*) from public.house_calendar(current_date, current_date + 60) where state = 'booked') > 0,
+  'instructor sees booked days in the house calendar');
+select pg_temp.check((select count(*) from public.house_calendar(current_date, current_date + 60) where state = 'blocked') = 4,
+  'instructor sees the 4 blocked days');
+update public.instructors set status = 'rejected', cert_level = 3, headline = 'New line' where id = '00000000-0000-4000-a000-000000000011';
+select pg_temp.check((select status = 'approved' and headline = 'New line' from public.instructors where id = '00000000-0000-4000-a000-000000000011'),
+  'instructor edits own profile but not status');
+update public.instructors set headline = 'hijack' where id = '00000000-0000-4000-a000-000000000012';
+select pg_temp.check((select headline <> 'hijack' from public.instructors where id = '00000000-0000-4000-a000-000000000012'),
+  'instructor cannot edit another instructor');
+select pg_temp.fails($$insert into public.retreats (instructor_id, title, starts_on, duration_days, capacity, price_cents, description, status)
+  values ('00000000-0000-4000-a000-000000000011', 'Self approved', current_date + 120, 2, 5, 100, 'x', 'approved')$$,
+  'instructor cannot publish a retreat themselves');
+select pg_temp.fails($$insert into public.retreats (instructor_id, title, starts_on, duration_days, capacity, price_cents, description)
+  values ('00000000-0000-4000-a000-000000000011', 'On Tomasz''s dates', current_date + 50, 2, 5, 100, 'x')$$,
+  'instructor cannot take dates already held by someone else');
+select pg_temp.fails($$insert into public.retreats (instructor_id, title, starts_on, duration_days, capacity, price_cents, description)
+  values ('00000000-0000-4000-a000-000000000011', 'In maintenance', current_date + 36, 2, 5, 100, 'x')$$,
+  'instructor cannot book blocked days');
+insert into public.retreats (instructor_id, title, starts_on, duration_days, capacity, price_cents, description)
+  values ('00000000-0000-4000-a000-000000000011', 'Spring Breath', current_date + 100, 3, 8, 90000, 'Spring');
+select pg_temp.check((select r.status = 'pending' and b.status = 'requested' and b.ends_on = current_date + 102
+  from public.retreats r join public.house_bookings b on b.id = r.booking_id where r.title = 'Spring Breath'),
+  'new retreat waits for review and holds its 3 days');
+select pg_temp.fails($$update public.retreats set status = 'approved' where title = 'Spring Breath'$$,
+  'instructor cannot approve own retreat');
+reset role;
+select pg_temp.check((select status from public.retreats where title = 'Spring Breath') = 'pending',
+  'instructor update to approved was refused');
+
+-- Lena sees the participants of her own retreat only
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, email_change,
+  email_change_token_new, recovery_token)
+values ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-a000-000000000103', 'authenticated',
+   'authenticated', 'ola@example.com', '', now(), '{}', '{}', now(), now(), '', '', '', '');
+select pg_temp.as_user('00000000-0000-4000-a000-000000000103');
+select public.register_for_retreat((select id from public.retreats where slug = 'three-days-of-cold-and-breath'), 'Ola O', '+48 600 000 103', true, true);
+reset role;
+select pg_temp.as_user('00000000-0000-4000-a000-000000000011');
+select pg_temp.check((select count(*) from public.registrations) = 1, 'Lena sees exactly the participant of her retreat');
+reset role;
+select pg_temp.as_user('00000000-0000-4000-a000-000000000012');
+select pg_temp.check((select count(*) from public.registrations where retreat_id = (select id from public.retreats where slug = 'three-days-of-cold-and-breath')) = 0,
+  'Tomasz cannot see Lena''s participants');
+reset role;
+
+-- ── applications: the rule "Level 2+ or invitation"
+select pg_temp.check((select outcome from public.submit_application('Level One', 'one@example.com', 'NL', 1::smallint, 'p', 1::smallint, 2, 'https://v', 'm', null)) = 'declined',
+  'level 1 without a code is declined');
+select pg_temp.check((select outcome from public.submit_application('Level One', 'one@example.com', 'NL', 1::smallint, 'p', 1::smallint, 2, 'https://v', 'm', 'WH-NOPE-0000')) = 'declined',
+  'level 1 with an unknown code is declined');
+select pg_temp.check((select outcome from public.submit_application('Level One', 'one@example.com', 'NL', 1::smallint, 'p', 1::smallint, 2, 'https://v', 'm', 'wh-lena-0001')) = 'pending',
+  'level 1 with a valid code is accepted for review');
+select pg_temp.check((select outcome from public.submit_application('Other', 'other@example.com', 'NL', 1::smallint, 'p', 1::smallint, 2, 'https://v', 'm', 'WH-LENA-0001')) = 'declined',
+  'a used code does not work twice');
+select pg_temp.check((select outcome from public.submit_application('Level Two', 'two@example.com', 'DE', 2::smallint, 'p', 3::smallint, 20, 'https://v', 'm', null)) = 'pending',
+  'level 2 without a code is accepted for review');
+select pg_temp.check((select outcome from public.submit_application('Level Two', 'two@example.com', 'DE', 2::smallint, 'p', 3::smallint, 20, 'https://v', 'm', null)) = 'duplicate',
+  'one pending application per email');
+
+-- non-admin cannot approve
+select pg_temp.as_user('00000000-0000-4000-a000-000000000011');
+select pg_temp.fails($$select public.approve_application((select id from public.applications limit 1), '00000000-0000-4000-a000-000000000101')$$,
+  'instructor cannot approve applications');
+reset role;
+
+-- ── admin
+select pg_temp.as_user('00000000-0000-4000-a000-000000000001');
+select pg_temp.check((select count(*) from public.applications) = 2, 'admin sees all applications');
+select pg_temp.check((select count(*) from public.registrations) >= 3, 'admin sees all registrations');
+select public.reject_application((select id from public.applications where email = 'one@example.com'));
+select pg_temp.check((select used_by_application is null from public.referral_codes where code = 'WH-LENA-0001'),
+  'rejection gives the invitation code back');
+select pg_temp.fails($$select public.approve_application((select id from public.applications where email = 'two@example.com'), '00000000-0000-4000-a000-000000000101')$$,
+  'approval needs the account of the applicant');
+reset role;
+-- the server creates the account for two@example.com, then the admin approves
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, email_change,
+  email_change_token_new, recovery_token)
+values ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-a000-000000000104', 'authenticated',
+   'authenticated', 'two@example.com', '', now(), '{}', '{}', now(), now(), '', '', '', '');
+select pg_temp.as_user('00000000-0000-4000-a000-000000000001');
+select pg_temp.check((select array_length(codes, 1) = 3 and instructor_slug = 'level-two'
+  from public.approve_application((select id from public.applications where email = 'two@example.com'), '00000000-0000-4000-a000-000000000104')),
+  'approval creates the instructor with 3 codes');
+update public.retreats set status = 'approved' where title = 'Spring Breath';
+select pg_temp.check((select b.status = 'confirmed' from public.retreats r join public.house_bookings b on b.id = r.booking_id
+  where r.title = 'Spring Breath'), 'approving a retreat confirms its house booking');
+select pg_temp.fails($$insert into public.house_blocks (starts_on, ends_on) values (current_date + 101, current_date + 101)$$,
+  'admin cannot block days of a confirmed retreat');
+insert into public.house_blocks (starts_on, ends_on, note) values (current_date + 200, current_date + 201, 'Family');
+reset role;
+select pg_temp.as_user('00000000-0000-4000-a000-000000000011');
+delete from public.house_blocks;
+reset role;
+select pg_temp.check((select count(*) from public.house_blocks) = 2, 'instructor cannot remove blocks');
+
+-- a revoked instructor can no longer create retreats
+update public.instructors set status = 'rejected' where id = '00000000-0000-4000-a000-000000000013';
+select pg_temp.as_user('00000000-0000-4000-a000-000000000013');
+select pg_temp.fails($$insert into public.retreats (instructor_id, title, starts_on, duration_days, capacity, price_cents, description)
+  values ('00000000-0000-4000-a000-000000000013', 'After revoke', current_date + 150, 2, 5, 100, 'x')$$,
+  'revoked instructor cannot create retreats');
+reset role;
+select pg_temp.as_anon();
+select pg_temp.check((select count(*) from public.instructors where slug = 'maya-lindqvist') = 0, 'revoked instructor disappears from the public');
+reset role;
+
+select pg_temp.as_user('00000000-0000-4000-a000-000000000104');
+select pg_temp.check((select role from public.profiles where id = '00000000-0000-4000-a000-000000000104') = 'instructor',
+  'approved applicant now has the instructor role');
+reset role;
+
+-- storage: certificates are private, media readable only for approved instructors
+select pg_temp.as_anon();
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'certificates') = 0, 'anon cannot list certificates');
+reset role;
+
+select 'all tests passed' as result;
+rollback;

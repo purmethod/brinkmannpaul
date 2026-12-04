@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { ApplyForm } from "./apply-form";
+
+export const metadata: Metadata = {
+  title: "Apply to teach",
+  description: "Not every instructor teaches here. Every instructor here is chosen.",
+};
+
+export default function ApplyPage() {
+  return (
+    <>
+      <section className="bg-ink text-paper">
+        <div className="wrap pb-24 pt-36 md:pb-36 md:pt-48">
+          <p className="eyebrow rise mb-8 text-paper/55">Apply to teach</p>
+          <h1 className="headline rise max-w-[18ch]" style={{ ["--rise-delay" as string]: "0.15s" }}>
+            Not every instructor teaches here. <span className="italic text-glacier">Every instructor here is chosen.</span>
+          </h1>
+          <p className="eyebrow rise mt-14 text-paper/70" style={{ ["--rise-delay" as string]: "0.35s" }}>
+            By invitation or Level 2+
+          </p>
+        </div>
+      </section>
+      <section className="wrap grid gap-16 py-20 md:grid-cols-12 md:py-32">
+        <div className="md:col-span-4">
+          <p className="text-[18px] leading-[1.65] text-mute">
+            Tell us who you are and how you teach. We read every application ourselves. Approved instructors receive
+            access to the house calendar and three invitations of their own to pass on.
+          </p>
+        </div>
+        <div className="md:col-span-7 md:col-start-6">
+          <ApplyForm />
+        </div>
+      </section>
+    </>
+  );
+}

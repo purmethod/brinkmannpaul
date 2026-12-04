@@ -1,0 +1,84 @@
+/**
+ * Everything Paul fills in himself lives here and in /public.
+ * Drop a file into /public and set its path; null shows the quiet placeholder.
+ */
+export const site = {
+  name: "Wim Hof Center",
+  place: "Stroe · The Netherlands",
+  /** The one sentence on the home page. */
+  heroLine: "Where breath meets ice.",
+  /** Fullscreen hero video (ice, breath, fog), e.g. "/media/hero.mp4" (h264, muted, ~10 s loop). */
+  heroVideo: null as string | null,
+  /** Still frame shown before the video plays, e.g. "/media/hero.jpg". */
+  heroPoster: null as string | null,
+  /** The official Wim Hof logo, e.g. "/brand/wim-hof-logo.svg". Until then the name is set in type. */
+  logo: null as string | null,
+  description: "One house. Hand-picked instructors. Retreats by invitation.",
+  contactEmail: "hello@wimhofcenter.com",
+};
+
+export type HouseRoom = {
+  key: string;
+  title: string;
+  text: string;
+  /** e.g. "/house/ice-bath.jpg" (3:2 or 4:5, ~2400 px on the long side, < 400 KB) */
+  image: string | null;
+  alt: string;
+};
+
+export const house = {
+  title: "The House",
+  intro: "A house in the woods of Stroe, on the Veluwe. Breath, cold and quiet, for a few days at a time.",
+  heroImage: null as string | null,
+  rooms: [
+    {
+      key: "house",
+      title: "The house",
+      text: "One house, one group at a time. Nothing to rush to, nothing to prove.",
+      image: null,
+      alt: "The house in Stroe",
+    },
+    {
+      key: "rooms",
+      title: "The rooms",
+      text: "Rooms kept simple, made for deep sleep after the cold.",
+      image: null,
+      alt: "A room in the house",
+    },
+    {
+      key: "ice",
+      title: "The ice bath",
+      text: "Where every retreat meets the cold. A little longer each day.",
+      image: null,
+      alt: "The ice bath",
+    },
+    {
+      key: "nature",
+      title: "The nature",
+      text: "Forest and heath around the house. Barefoot at dawn, quiet at dusk.",
+      image: null,
+      alt: "Forest and heath around the house",
+    },
+  ] satisfies HouseRoom[],
+};
+
+/** The method's three pillars. */
+export const pillars = [
+  { n: "01", title: "Breath", text: "Conscious breathing that changes how the body responds to stress." },
+  { n: "02", title: "Cold", text: "Gradual exposure to the cold, done with care and with a guide." },
+  { n: "03", title: "Commitment", text: "Patience and practice. The method works when you do." },
+];
+
+/**
+ * Health: what participants confirm before they join.
+ * Source: wimhofmethod.com (FAQ and safety warnings). Review with the house's own medical advice.
+ */
+export const contraindications = [
+  "Pregnancy",
+  "Epilepsy",
+  "Cardiovascular disease, such as coronary heart disease, heart failure or a history of stroke",
+  "High blood pressure treated with medication",
+  "Kidney failure",
+  "Cold urticaria",
+  "Raynaud's syndrome (type II)",
+];

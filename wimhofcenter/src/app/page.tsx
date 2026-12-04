@@ -1,0 +1,137 @@
+import Link from "next/link";
+import { Breath } from "@/components/breath";
+import { Picture } from "@/components/picture";
+import { Reveal } from "@/components/reveal";
+import { RetreatRow } from "@/components/retreat-row";
+import { house, pillars, site } from "@/content/site";
+import { getUpcomingRetreats } from "@/lib/queries";
+
+export const revalidate = 60;
+
+export default async function Home() {
+  const retreats = await getUpcomingRetreats(3);
+
+  return (
+    <>
+      {/* hero: video (ice, breath, fog), one circle, one sentence, two doors */}
+      <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-ink text-paper">
+        {site.heroVideo ? (
+          <video
+            className="absolute inset-0 -z-10 h-full w-full object-cover opacity-70"
+            src={site.heroVideo}
+            poster={site.heroPoster ?? undefined}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+          />
+        ) : (
+          <div aria-hidden="true" className="absolute inset-[-20%] -z-10">
+            <div className="fog h-full w-full" />
+          </div>
+        )}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/40 via-transparent to-ink/70" />
+
+        <div className="absolute left-1/2 top-[44%] w-[min(78vw,560px)] -translate-x-1/2 -translate-y-1/2">
+          <Breath />
+        </div>
+
+        <div className="wrap relative mt-auto pb-[max(40px,env(safe-area-inset-bottom))] pt-40 md:pb-16">
+          <p className="eyebrow rise mb-6 text-paper/60" style={{ ["--rise-delay" as string]: "0.2s" }}>
+            {site.place}
+          </p>
+          <h1 className="display rise max-w-[12ch]" style={{ ["--rise-delay" as string]: "0.35s" }}>
+            {site.heroLine}
+          </h1>
+          <div className="rise mt-10 flex flex-col gap-3 sm:flex-row" style={{ ["--rise-delay" as string]: "0.6s" }}>
+            <Link href="/retreats" className="btn btn-light">Join a Retreat</Link>
+            <Link href="/apply" className="btn btn-light-line">Apply to Teach</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* the house in three lines */}
+      <section className="wrap py-28 md:py-44">
+        <Reveal>
+          <p className="eyebrow mb-10 text-mute">The house</p>
+        </Reveal>
+        <Reveal>
+          <p className="headline max-w-[16ch]">
+            One house. Hand‑picked instructors. Retreats by invitation.
+          </p>
+        </Reveal>
+      </section>
+
+      <section className="wrap pb-28 md:pb-44">
+        <ol className="grid gap-px overflow-hidden rounded-[2px] bg-line md:grid-cols-3">
+          {pillars.map((p, i) => (
+            <Reveal as="li" key={p.n} delay={i * 0.12} className="flex min-h-[200px] flex-col justify-between bg-paper py-8 pr-6 md:min-h-[340px] md:px-8 md:first:pl-0">
+              <span className="meta text-mute">{p.n}</span>
+              <div>
+                <h2 className="title">{p.title}</h2>
+                <p className="mt-4 max-w-[30ch] text-mute">{p.text}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+      </section>
+
+      {/* next retreats */}
+      <section className="wrap pb-28 md:pb-44">
+        <div className="mb-8 flex items-end justify-between gap-6">
+          <Reveal>
+            <h2 className="headline">Retreats</h2>
+          </Reveal>
+          <Link href="/retreats" className="arrow-link mb-2 text-[15px]">
+            All retreats <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+        <div className="hairline">
+          {retreats.length === 0 ? (
+            <p className="py-12 text-mute">New retreats are announced here. Few, and by invitation.</p>
+          ) : (
+            retreats.map((r) => <RetreatRow key={r.id} retreat={r} />)
+          )}
+        </div>
+      </section>
+
+      {/* the house */}
+      <section className="pb-28 md:pb-44">
+        <Link href="/house" className="group block">
+          <div className="wrap">
+            <Reveal className="aspect-[4/5] overflow-hidden md:aspect-[16/8]">
+              <div className="h-full w-full transition-transform duration-[1600ms] ease-[var(--ease-calm)] group-hover:scale-[1.02]">
+                <Picture src={house.heroImage} alt="The house in Stroe" label="Image · The house" />
+              </div>
+            </Reveal>
+            <div className="mt-6 flex items-baseline justify-between gap-6">
+              <p className="title">The House</p>
+              <span className="arrow-link text-[15px]">
+                Step inside <span aria-hidden="true">→</span>
+              </span>
+            </div>
+          </div>
+        </Link>
+      </section>
+
+      {/* teach */}
+      <section className="bg-ink text-paper">
+        <div className="wrap py-28 md:py-44">
+          <Reveal>
+            <p className="eyebrow mb-10 text-paper/55">Instructors</p>
+          </Reveal>
+          <Reveal>
+            <p className="headline max-w-[18ch]">
+              Not every instructor teaches here. <span className="italic text-glacier">Every instructor here is chosen.</span>
+            </p>
+          </Reveal>
+          <Reveal delay={0.15} className="mt-12">
+            <Link href="/apply" className="btn btn-light">Apply to Teach</Link>
+          </Reveal>
+        </div>
+      </section>
+    </>
+  );
+}

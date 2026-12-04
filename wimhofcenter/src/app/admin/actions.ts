@@ -1,0 +1,242 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import type { FormState } from "@/components/form-bits";
+import { requireAdmin } from "@/lib/auth";
+import { siteUrl } from "@/lib/env";
+import { formatRange } from "@/lib/format";
+import { createLoginLink } from "@/lib/login-link";
+import { sendMail } from "@/lib/mail";
+import { notifyPromoted } from "@/lib/notify";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+const first = (name: string) => name.split(" ")[0];
+
+function refresh() {
+  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
+}
+
+// ── applications
+
+export async function approveApplication(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createClient();
+  const { data: app } = await supabase.from("applications").select("*").eq("id", id).single();
+  if (!app || app.status !== "pending") redirect(`/admin/applications/${id}`);
+
+  // the applicant's account: existing (e.g. a participant) or new
+  const admin = createAdminClient();
+  const { data: existing } = await admin.from("profiles").select("id").eq("email", app.email.toLowerCase()).maybeSingle();
+  let userId = existing?.id;
+  if (!userId) {
+    const created = await admin.auth.admin.createUser({
+      email: app.email,
+      email_confirm: true,
+      user_metadata: { full_name: app.full_name },
+    });
+    if (created.error || !created.data.user) throw created.error ?? new Error("Could not create the account.");
+    userId = created.data.user.id;
+  }
+
+  const { data: result, error } = await supabase
+    .rpc("approve_application", { p_application_id: id, p_user_id: userId })
+    .single();
+  if (error || !result) throw error ?? new Error("Approval failed.");
+
+  const link = await createLoginLink(app.email, "/dashboard");
+  await sendMail({
+    to: app.email,
+    subject: "Welcome to the house · Wim Hof Center",
+    heading: "You have been chosen.",
+    paragraphs: [
+      `${first(app.full_name)}, the house would like you to teach at the Wim Hof Center.`,
+      "Your dashboard is open: the house calendar, your retreats, your profile. Sign in with the link below. Next time, sign in with your e-mail at wimhofcenter.com/login.",
+      `Three invitations are yours to pass on, one instructor each:\n${result.codes.join("\n")}`,
+    ],
+    cta: { label: "Open your dashboard", url: link },
+    footnote: "This sign-in link works once and expires in one hour.",
+  });
+  refresh();
+  redirect(`/admin/applications/${id}`);
+}
+
+export async function rejectApplication(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createClient();
+  const { data: app } = await supabase.from("applications").select("full_name, email, status").eq("id", id).single();
+  const { error } = await supabase.rpc("reject_application", { p_application_id: id });
+  if (error) throw error;
+  if (app) {
+    await sendMail({
+      to: app.email,
+      subject: "Your application · Wim Hof Center",
+      heading: "Thank you for applying.",
+      paragraphs: [
+        `${first(app.full_name)}, thank you for the time you gave your application, and for your video.`,
+        "The house teaches with a very small circle of instructors, and we are not able to invite you at this moment. This is not a judgement on your teaching. We wish you strength and joy in your practice.",
+      ],
+    });
+  }
+  refresh();
+  redirect(`/admin/applications/${id}`);
+}
+
+// ── retreats
+
+async function instructorEmail(instructorId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("email, full_name").eq("id", instructorId).single();
+  return data;
+}
+
+export async function approveRetreat(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createClient();
+  const { data: r, error } = await supabase
+    .from("retreats")
+    .update({ status: "approved", review_note: null })
+    .eq("id", id)
+    .select("title, slug, starts_on, ends_on, instructor_id")
+    .single();
+  if (error || !r) throw error ?? new Error("Not found");
+  const to = await instructorEmail(r.instructor_id);
+  if (to) {
+    await sendMail({
+      to: to.email,
+      subject: `Approved · ${r.title}`,
+      heading: "Your retreat is public.",
+      paragraphs: [
+        `${r.title}, ${formatRange(r.starts_on, r.ends_on)}, is now open for registration. The days in the house are confirmed.`,
+      ],
+      cta: { label: "View the retreat", url: `${siteUrl()}/retreats/${r.slug}` },
+    });
+  }
+  refresh();
+}
+
+export async function rejectRetreat(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const note = String(formData.get("note") ?? "").trim().slice(0, 500);
+  const supabase = await createClient();
+  const { data: r, error } = await supabase
+    .from("retreats")
+    .update({ status: "rejected", review_note: note || null })
+    .eq("id", id)
+    .select("id, title, instructor_id")
+    .single();
+  if (error || !r) throw error ?? new Error("Not found");
+  const to = await instructorEmail(r.instructor_id);
+  if (to) {
+    await sendMail({
+      to: to.email,
+      subject: `Not approved · ${r.title}`,
+      heading: "Your retreat needs another look.",
+      paragraphs: [
+        `The house did not approve ${r.title} as it stands. The days in the house are released.`,
+        ...(note ? [`The house: “${note}”`] : []),
+        "You can change the retreat and submit it again.",
+      ],
+      cta: { label: "Open the retreat", url: `${siteUrl()}/dashboard/retreats/${r.id}` },
+    });
+  }
+  refresh();
+}
+
+export async function cancelRetreat(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createClient();
+  const { data: r, error } = await supabase
+    .from("retreats")
+    .update({ status: "cancelled" })
+    .eq("id", id)
+    .select("title, starts_on, ends_on")
+    .single();
+  if (error || !r) throw error ?? new Error("Not found");
+  const { data: people } = await supabase
+    .from("registrations")
+    .select("email, full_name")
+    .eq("retreat_id", id)
+    .in("status", ["confirmed", "waitlisted"]);
+  await Promise.all(
+    (people ?? []).map((p) =>
+      sendMail({
+        to: p.email,
+        subject: `Cancelled · ${r.title}`,
+        heading: "This retreat will not take place.",
+        paragraphs: [
+          `${first(p.full_name)}, we are sorry: ${r.title}, ${formatRange(r.starts_on, r.ends_on)}, has been cancelled.`,
+          "We will contact you personally about any payment.",
+        ],
+      }),
+    ),
+  );
+  refresh();
+}
+
+// ── house calendar
+
+export async function blockDays(_: FormState, formData: FormData): Promise<FormState> {
+  const viewer = await requireAdmin();
+  const start = String(formData.get("start") ?? "");
+  const end = String(formData.get("end") ?? "");
+  const note = String(formData.get("note") ?? "").trim().slice(0, 200);
+  const supabase = await createClient();
+  const { error } = await supabase.from("house_blocks").insert({ starts_on: start, ends_on: end, note: note || null, created_by: viewer.id });
+  if (error) return { error: error.message.replace(/^.*?: /, "") };
+  refresh();
+  return { ok: true, message: `${formatRange(start, end)} closed.` };
+}
+
+export async function releaseBlock(formData: FormData) {
+  await requireAdmin();
+  const supabase = await createClient();
+  await supabase.from("house_blocks").delete().eq("id", String(formData.get("id") ?? ""));
+  refresh();
+}
+
+export async function decideBooking(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const decision = formData.get("decision") === "confirm" ? "confirmed" : "declined";
+  const supabase = await createClient();
+  const { error } = await supabase.from("house_bookings").update({ status: decision }).eq("id", id);
+  if (error) console.error("[booking]", error.message);
+  refresh();
+}
+
+// ── registrations
+
+export async function setPaidStatus(formData: FormData) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const status = String(formData.get("paid_status") ?? "unpaid") as "unpaid" | "pending" | "paid" | "refunded" | "waived";
+  await supabase.from("registrations").update({ paid_status: status }).eq("id", String(formData.get("id") ?? ""));
+  refresh();
+}
+
+export async function adminCancelRegistration(formData: FormData) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("cancel_registration", { p_registration_id: String(formData.get("id") ?? "") });
+  if (error) throw error;
+  await notifyPromoted((data ?? []).map((r) => r.promoted_id).filter(Boolean));
+  refresh();
+}
+
+// ── instructors
+
+export async function setInstructorStatus(formData: FormData) {
+  await requireAdmin();
+  const status = formData.get("status") === "approved" ? "approved" : "rejected";
+  const supabase = await createClient();
+  await supabase.from("instructors").update({ status }).eq("id", String(formData.get("id") ?? ""));
+  refresh();
+}
