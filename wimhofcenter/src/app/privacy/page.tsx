@@ -22,9 +22,10 @@ export default function PrivacyPage() {
       </p>
       <h2>Where it lives</h2>
       <p>
-        The site and its data, files included, are kept privately with Vercel, our host. Your password is stored only
-        as a salted hash, never as it is. Payments go through Stripe. We send no e-mail and set only the cookie that
-        keeps you signed in.
+        The site runs on Vercel, our host. Records such as accounts, applications and bookings are kept in a private
+        database with Neon, connected through Vercel; files such as certificates and portraits are kept privately with
+        Vercel. Your password is stored only as a salted hash, never as it is. Payments go through Stripe. We send no
+        e-mail and set only the cookie that keeps you signed in.
       </p>
       <h2>Your rights</h2>
       <p>

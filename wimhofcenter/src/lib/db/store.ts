@@ -1,26 +1,20 @@
 /**
- * The house's own storage. No database server: JSON documents and files in a private store.
+ * The house's files: certificates, portraits, covers, and the daily copy of the data.
+ * The data itself lives in Postgres (`pg.ts`).
  *
  * - On Vercel: the private Vercel Blob store connected to the project (BLOB_READ_WRITE_TOKEN or OIDC).
  * - Locally and in tests: a folder (STORE_DIR, e.g. ".data").
- *
- * Every write is a compare-and-swap on the document's ETag: read, change, write only if nobody
- * wrote in between, else read again and repeat. That is what keeps the last bed or the last
- * place on the house from going to two people at once.
  */
-import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, rename, rm, stat, writeFile, copyFile as fsCopyFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile, copyFile as fsCopyFile } from "node:fs/promises";
 import path from "node:path";
 
 export type StoredFile = { body: ReadableStream<Uint8Array> | Uint8Array; contentType: string; size: number | null };
 
 export interface Driver {
   kind: "blob" | "folder";
-  /** The document and its version, or null if it does not exist yet. */
-  read(name: string): Promise<{ text: string; etag: string } | null>;
-  /** Writes only if the document is still at `etag` (null: only if it does not exist). False on a conflict. */
-  write(name: string, text: string, etag: string | null): Promise<boolean>;
-  /** A copy kept apart from the live document (daily backups). */
+  /** A document of the earlier store (data/<name>.json), or null. Read once, to move it into Postgres. */
+  read(name: string): Promise<{ text: string } | null>;
+  /** A copy kept apart from the live data (daily backups). */
   keep(name: string, text: string, days: number): Promise<void>;
   putFile(filePath: string, body: Uint8Array, contentType: string): Promise<void>;
   getFile(filePath: string): Promise<StoredFile | null>;
@@ -38,45 +32,11 @@ const safe = (p: string) => {
 
 function folderDriver(dir: string): Driver {
   const abs = (p: string) => path.join(dir, safe(p));
-  const etagOf = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 32);
-
-  async function lock(file: string): Promise<() => Promise<void>> {
-    const lockDir = `${file}.lock`;
-    await mkdir(path.dirname(file), { recursive: true });
-    for (let i = 0; i < 400; i++) {
-      try {
-        await mkdir(lockDir);
-        return () => rm(lockDir, { recursive: true, force: true });
-      } catch {
-        // a lock left by a crashed process is gone after 10 seconds
-        const info = await stat(lockDir).catch(() => null);
-        if (info && Date.now() - info.mtimeMs > 10_000) await rm(lockDir, { recursive: true, force: true });
-        await new Promise((r) => setTimeout(r, 5));
-      }
-    }
-    throw new Error("store busy");
-  }
-
   return {
     kind: "folder",
     async read(name) {
       const text = await readFile(abs(docPath(name)), "utf8").catch(() => null);
-      return text === null ? null : { text, etag: etagOf(text) };
-    },
-    async write(name, text, etag) {
-      const file = abs(docPath(name));
-      const unlock = await lock(file);
-      try {
-        const current = await readFile(file, "utf8").catch(() => null);
-        const currentEtag = current === null ? null : etagOf(current);
-        if (currentEtag !== etag) return false;
-        const tmp = `${file}.${randomBytes(4).toString("hex")}.tmp`;
-        await writeFile(tmp, text);
-        await rename(tmp, file);
-        return true;
-      } finally {
-        await unlock();
-      }
+      return text === null ? null : { text };
     },
     async keep(name, text) {
       const file = abs(`backups/${name}.json`);
@@ -124,27 +84,9 @@ function blobDriver(): Driver {
     kind: "blob",
     async read(name) {
       const { get } = await sdk();
-      const result = await get(docPath(name), { access: "private", useCache: false });
+      const result = await get(docPath(name), { access: "private", useCache: false }).catch(() => null);
       if (!result || result.statusCode !== 200 || !result.stream) return null;
-      return { text: await text(result.stream), etag: result.blob.etag };
-    },
-    async write(name, body, etag) {
-      const { put, BlobPreconditionFailedError } = await sdk();
-      try {
-        await put(docPath(name), body, {
-          access: "private",
-          contentType: "application/json",
-          addRandomSuffix: false,
-          cacheControlMaxAge: 60,
-          ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }),
-        });
-        return true;
-      } catch (error) {
-        if (error instanceof BlobPreconditionFailedError) return false;
-        // creating a document someone else has just created: a conflict, read again
-        if (!etag && (await this.read(name))) return false;
-        throw error;
-      }
+      return { text: await text(result.stream) };
     },
     async keep(name, body, days) {
       const { put } = await sdk();
@@ -204,49 +146,4 @@ export function setDriver(d: Driver | null) {
 
 export function folderStore(dir: string): Driver {
   return folderDriver(path.resolve(dir));
-}
-
-// ───────────── documents
-
-export class StoreBusyError extends Error {
-  constructor() {
-    super("The house is busy. Please try again.");
-  }
-}
-
-/** Reads a document; `init` when it does not exist yet. */
-export async function readDoc<D>(name: string, init: () => D): Promise<D> {
-  const d = getDriver();
-  if (!d) return init();
-  const current = await d.read(name);
-  return current ? (JSON.parse(current.text) as D) : init();
-}
-
-/**
- * Changes a document atomically. `change` gets the latest version and edits it in place; it may
- * run more than once (when someone wrote in between), so it must only touch the document.
- * Throwing inside `change` stores nothing.
- */
-export async function transactDoc<D, T>(
-  name: string,
-  init: () => D,
-  change: (doc: D) => T | Promise<T>,
-  onWritten?: (text: string) => void,
-): Promise<T> {
-  const d = getDriver();
-  if (!d) throw new Error("The store is not set up.");
-  for (let attempt = 0; attempt < 12; attempt++) {
-    const current = await d.read(name);
-    const before = current?.text ?? null;
-    const doc = current ? (JSON.parse(current.text) as D) : init();
-    const result = await change(doc);
-    const after = JSON.stringify(doc);
-    if (after === before) return result; // nothing changed
-    if (await d.write(name, after, current?.etag ?? null)) {
-      onWritten?.(after);
-      return result;
-    }
-    await new Promise((r) => setTimeout(r, 15 + Math.random() * 40 * (attempt + 1)));
-  }
-  throw new StoreBusyError();
 }

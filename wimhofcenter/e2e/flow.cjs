@@ -1,7 +1,7 @@
 /**
  * End-to-end: application → approval → retreat → approval → registration → waitlist → promotion,
  * with the house's own accounts (e-mail and password) and no e-mail at all.
- * Needs: a seeded local store (STORE_DIR=.data-e2e node scripts/seed.mts), the app on :3000 with
+ * Needs: a seeded local database (DATABASE_URL=postgres://… npm run seed; files in STORE_DIR=.data-e2e), the app on :3000 with
  * the settings in .env.local (README, Tests), Playwright.
  *   node e2e/flow.cjs
  */

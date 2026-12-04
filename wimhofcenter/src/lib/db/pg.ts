@@ -1,0 +1,489 @@
+/**
+ * The house's data in Postgres (Neon on Vercel, any Postgres locally).
+ *
+ * Real tables with types, keys and checks, all in their own schema `whc`, so the database can be
+ * shared without touching anything else in it. The house rules stay plain TypeScript
+ * (`rules.ts`): a change takes the house's write lock, loads the data, applies the rule and writes
+ * back only the rows that changed, in one transaction. One change at a time: the last bed and the
+ * last place on the house cannot go to two people.
+ *
+ * DATABASE_URL (set by the Neon integration) or POSTGRES_URL. The tables are made on first use.
+ */
+import pg from "pg";
+import type { PoolClient } from "pg";
+import { emptyDb } from "./rules.ts";
+import type { Db } from "./types.ts";
+
+const { Pool } = pg;
+
+// ───────────── tables
+
+type ColType = "uuid" | "text" | "int" | "bool" | "date" | "ts";
+type Col = { name: string; type: ColType; sql: string };
+type Table = { key: TableKey; pk: string; pkType: "uuid" | "text"; cols: Col[] };
+type TableKey = Exclude<keyof Db, "version" | "secret" | "settings">;
+
+const SQL: Record<ColType, string> = { uuid: "uuid", text: "text", int: "integer", bool: "boolean", date: "date", ts: "timestamptz" };
+const LATER = "DEFERRABLE INITIALLY DEFERRED";
+const oneOf = (...values: string[]) => `CHECK (%s IN (${values.map((v) => `'${v}'`).join(", ")}))`;
+
+/** "name type extra" → a column; `%s` in extra is the column's name. */
+function cols(spec: string): Col[] {
+  return spec
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [name, type, ...rest] = line.split(/\s+/);
+      const extra = rest.join(" ").replaceAll("%s", `"${name}"`);
+      return { name, type: type as ColType, sql: `"${name}" ${SQL[type as ColType]}${extra ? ` ${extra}` : ""}` };
+    });
+}
+
+const INSTRUCTOR_STATUS = oneOf("pending", "approved", "rejected");
+
+const TABLES: Table[] = [
+  {
+    key: "users", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      email text NOT NULL UNIQUE ${LATER}
+      full_name text
+      phone text
+      role text NOT NULL ${oneOf("admin", "instructor", "participant")}
+      password text NOT NULL
+      created_at ts NOT NULL
+      updated_at ts NOT NULL`),
+  },
+  {
+    key: "instructors", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY REFERENCES whc.users(id) ${LATER}
+      slug text NOT NULL UNIQUE ${LATER}
+      display_name text NOT NULL
+      country text
+      cert_level int NOT NULL
+      years_experience int
+      sessions_led int
+      headline text
+      bio text
+      photo_path text
+      instagram text
+      website text
+      video_url text
+      status text NOT NULL ${INSTRUCTOR_STATUS}
+      approved_at ts
+      created_at ts NOT NULL
+      updated_at ts NOT NULL`),
+  },
+  {
+    key: "applications", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      user_id uuid REFERENCES whc.users(id) ${LATER}
+      full_name text NOT NULL
+      email text NOT NULL
+      country text NOT NULL
+      cert_level int NOT NULL
+      certificate_path text NOT NULL
+      years_experience int NOT NULL
+      sessions_led int NOT NULL
+      video_url text NOT NULL
+      motivation text NOT NULL
+      referral_code text
+      phone text
+      website text
+      instagram text
+      bio text
+      photo_path text
+      status text NOT NULL ${INSTRUCTOR_STATUS}
+      reviewed_by uuid
+      reviewed_at ts
+      instructor_id uuid
+      created_at ts NOT NULL`),
+  },
+  {
+    key: "codes", pk: "code", pkType: "text",
+    cols: cols(`
+      code text PRIMARY KEY
+      instructor_id uuid NOT NULL REFERENCES whc.instructors(id) ${LATER}
+      used_by_application uuid
+      used_at ts
+      created_at ts NOT NULL`),
+  },
+  {
+    key: "blocks", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      starts_on date NOT NULL
+      ends_on date NOT NULL
+      note text
+      created_by uuid
+      created_at ts NOT NULL`),
+  },
+  {
+    key: "bookings", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      instructor_id uuid NOT NULL REFERENCES whc.instructors(id) ${LATER}
+      starts_on date NOT NULL
+      ends_on date NOT NULL
+      status text NOT NULL ${oneOf("requested", "confirmed", "declined", "cancelled")}
+      note text
+      decided_at ts
+      created_at ts NOT NULL
+      updated_at ts NOT NULL`),
+  },
+  {
+    key: "retreats", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      instructor_id uuid NOT NULL REFERENCES whc.instructors(id) ${LATER}
+      booking_id uuid
+      slug text NOT NULL UNIQUE ${LATER}
+      title text NOT NULL
+      starts_on date NOT NULL
+      duration_days int NOT NULL
+      ends_on date NOT NULL
+      capacity int NOT NULL
+      price_cents int NOT NULL
+      currency text NOT NULL
+      summary text
+      description text NOT NULL
+      program text
+      cover_path text
+      status text NOT NULL ${oneOf("draft", "pending", "approved", "rejected", "cancelled")}
+      review_note text
+      submitted_at ts
+      approved_at ts
+      created_at ts NOT NULL
+      updated_at ts NOT NULL`),
+  },
+  {
+    key: "registrations", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      retreat_id uuid NOT NULL REFERENCES whc.retreats(id) ${LATER}
+      user_id uuid NOT NULL REFERENCES whc.users(id) ${LATER}
+      full_name text NOT NULL
+      email text NOT NULL
+      phone text NOT NULL
+      health_confirmed bool NOT NULL
+      waiver_accepted bool NOT NULL
+      status text NOT NULL ${oneOf("confirmed", "waitlisted", "cancelled")}
+      paid_status text NOT NULL ${oneOf("unpaid", "pending", "paid", "refunded", "waived")}
+      confirmed_at ts
+      cancelled_at ts
+      created_at ts NOT NULL
+      updated_at ts NOT NULL`),
+  },
+  {
+    key: "ideas", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      full_name text NOT NULL
+      email text NOT NULL
+      idea text NOT NULL
+      link text
+      status text NOT NULL ${oneOf("new", "read", "archived")}
+      created_at ts NOT NULL`),
+  },
+  {
+    key: "spots", pk: "key", pkType: "text",
+    cols: cols(`
+      key text PRIMARY KEY
+      label text NOT NULL
+      description text NOT NULL
+      places int NOT NULL
+      price_cents int NOT NULL
+      sort int NOT NULL`),
+  },
+  {
+    key: "plaques", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      spot text NOT NULL REFERENCES whc.spots(key) ${LATER}
+      full_name text NOT NULL
+      email text NOT NULL
+      inscription text NOT NULL
+      note text
+      status text NOT NULL ${oneOf("held", "paid", "approved", "installed", "expired", "cancelled")}
+      held_until ts
+      amount_cents int NOT NULL
+      currency text NOT NULL
+      stripe_session_id text
+      paid_at ts
+      created_at ts NOT NULL
+      updated_at ts NOT NULL`),
+  },
+  {
+    key: "contributions", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      stripe_session_id text NOT NULL UNIQUE ${LATER}
+      amount_cents int NOT NULL
+      currency text NOT NULL
+      email text
+      full_name text
+      created_at ts NOT NULL`),
+  },
+];
+
+const q = (name: string) => `"${name}"`;
+const tableName = (t: Table) => `whc.${q(t.key)}`;
+
+/** The tables, made once; `seq` keeps every list in the order the rules left it. */
+const SCHEMA = [
+  "CREATE SCHEMA IF NOT EXISTS whc",
+  `CREATE TABLE IF NOT EXISTS whc.house (
+    id integer PRIMARY KEY CHECK (id = 1),
+    secret text NOT NULL,
+    beds integer NOT NULL CHECK (beds BETWEEN 1 AND 500),
+    updated_at timestamptz NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  ...TABLES.map((t) => `CREATE TABLE IF NOT EXISTS ${tableName(t)} (\n  ${[...t.cols.map((c) => c.sql), '"seq" bigint NOT NULL'].join(",\n  ")}\n)`),
+  "CREATE TABLE IF NOT EXISTS whc.limits (hash text NOT NULL, at timestamptz NOT NULL DEFAULT now())",
+  "CREATE INDEX IF NOT EXISTS limits_hash_at ON whc.limits (hash, at)",
+  "CREATE INDEX IF NOT EXISTS limits_at ON whc.limits (at)",
+].join(";\n");
+
+const LOAD = `SELECT json_build_object(
+  'house', (SELECT row_to_json(h) FROM whc.house h WHERE id = 1),
+  ${TABLES.map((t) => `'${t.key}', COALESCE((SELECT json_agg(x ORDER BY x.seq) FROM ${tableName(t)} x), '[]'::json)`).join(",\n  ")}
+) AS db`;
+
+/** Keys for the house's locks (any two numbers no other app here uses). */
+const WRITE_LOCK = 7_700_101;
+const SCHEMA_LOCK = 7_700_100;
+
+// ───────────── connection
+
+export class BusyError extends Error {
+  constructor() {
+    super("The house is busy. Please try again.");
+  }
+}
+
+type Config = { url: string; importFrom?: () => Promise<Db | null> };
+let config: Config | null | undefined;
+let pool: pg.Pool | null = null;
+let ready: Promise<void> | null = null;
+
+function envUrl() {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+}
+
+/** Use this database (tests, scripts); `importFrom` gives the data for an empty database once. */
+export async function configure(next: Config | null) {
+  await closeDb();
+  config = next;
+}
+
+/** Called by the app: where to take the data from when the tables are still empty. */
+export function setImportSource(importFrom: () => Promise<Db | null>) {
+  const current = currentConfig();
+  if (current && !current.importFrom) current.importFrom = importFrom;
+}
+
+function currentConfig(): Config | null {
+  if (config === undefined) config = envUrl() ? { url: envUrl() } : null;
+  return config;
+}
+
+/** Is a database set up? Without one the public pages still show, empty. */
+export function hasDatabase(): boolean {
+  return currentConfig() !== null;
+}
+
+function getPool(): pg.Pool {
+  const c = currentConfig();
+  if (!c) throw new Error("No database is set up (DATABASE_URL).");
+  if (!pool) {
+    pool = new Pool({ connectionString: c.url, max: 4, idleTimeoutMillis: 15_000, connectionTimeoutMillis: 15_000 });
+    pool.on("error", (error) => console.error("[db] idle connection", error.message));
+  }
+  return pool;
+}
+
+export async function closeDb() {
+  const p = pool;
+  pool = null;
+  ready = null;
+  if (p) await p.end().catch(() => undefined);
+}
+
+async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client = await getPool().connect();
+  let broken: Error | undefined;
+  try {
+    await client.query("BEGIN");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch((e: Error) => (broken = e));
+    if ((error as { code?: string }).code === "55P03") throw new BusyError(); // waited too long for the lock
+    throw error;
+  } finally {
+    client.release(broken);
+  }
+}
+
+/** The tables, once per instance. An empty database gets the old store's data, or a fresh house. */
+function ensureReady(): Promise<void> {
+  ready ??= inTransaction(async (client) => {
+    await client.query("SELECT pg_advisory_xact_lock($1)", [SCHEMA_LOCK]);
+    await client.query(SCHEMA);
+    const { rowCount } = await client.query("SELECT 1 FROM whc.house WHERE id = 1");
+    if (rowCount) return;
+    const imported = (await currentConfig()?.importFrom?.()) ?? null;
+    if (imported) console.info("[db] took over the data of the old store");
+    await writeChanges(client, emptySnapshot(), imported ?? emptyDb());
+  }).catch((error) => {
+    ready = null;
+    throw error;
+  });
+  return ready;
+}
+
+// ───────────── reading
+
+type Snapshot = { house: string | null; rows: Record<TableKey, Map<string, { json: string; seq: number }>>; maxSeq: Record<TableKey, number> };
+
+function emptySnapshot(): Snapshot {
+  const rows = {} as Snapshot["rows"];
+  const maxSeq = {} as Snapshot["maxSeq"];
+  for (const t of TABLES) {
+    rows[t.key] = new Map();
+    maxSeq[t.key] = 0;
+  }
+  return { house: null, rows, maxSeq };
+}
+
+const houseJson = (db: Db) => JSON.stringify([db.secret, db.settings.beds, db.settings.updated_at]);
+
+type Raw = { house: { secret: string; beds: number; updated_at: string } | null } & Record<TableKey, Record<string, unknown>[]>;
+
+/** Timestamps come back as the rules wrote them: ISO with milliseconds, in UTC. */
+function fromRaw(raw: Raw): { db: Db; snap: Snapshot } {
+  const snap = emptySnapshot();
+  const base = emptyDb();
+  const db: Db = {
+    ...base,
+    secret: raw.house?.secret ?? base.secret,
+    settings: raw.house ? { beds: raw.house.beds, updated_at: new Date(raw.house.updated_at).toISOString() } : base.settings,
+  };
+  for (const t of TABLES) {
+    const stamps = t.cols.filter((c) => c.type === "ts").map((c) => c.name);
+    const list = (raw[t.key] ?? []).map((row) => {
+      const seq = Number(row.seq);
+      delete row.seq;
+      for (const name of stamps) if (row[name] != null) row[name] = new Date(row[name] as string).toISOString();
+      snap.rows[t.key].set(String(row[t.pk]), { json: JSON.stringify(row), seq });
+      snap.maxSeq[t.key] = Math.max(snap.maxSeq[t.key], seq);
+      return row;
+    });
+    (db as Record<TableKey, unknown>)[t.key] = list;
+  }
+  if (raw.house) snap.house = houseJson(db);
+  return { db, snap };
+}
+
+async function load(client: PoolClient | pg.Pool): Promise<{ db: Db; snap: Snapshot }> {
+  const { rows } = await client.query<{ db: Raw }>(LOAD);
+  return fromRaw(rows[0].db);
+}
+
+/** All of the house's data, as the rules and pages read it. */
+export async function loadDb(): Promise<Db> {
+  await ensureReady();
+  return (await load(getPool())).db;
+}
+
+// ───────────── writing
+
+/** Writes the rows that differ from the snapshot. True when anything was written. */
+async function writeChanges(client: PoolClient, snap: Snapshot, db: Db): Promise<boolean> {
+  let wrote = false;
+  if (snap.house !== houseJson(db)) {
+    await client.query(
+      `INSERT INTO whc.house (id, secret, beds, updated_at) VALUES (1, $1, $2, $3)
+       ON CONFLICT (id) DO UPDATE SET secret = EXCLUDED.secret, beds = EXCLUDED.beds, updated_at = EXCLUDED.updated_at`,
+      [db.secret, db.settings.beds, db.settings.updated_at],
+    );
+    wrote = true;
+  }
+
+  for (const t of TABLES) {
+    const before = snap.rows[t.key];
+    const list = db[t.key] as unknown as Record<string, unknown>[];
+    const seen = new Set<string>();
+    const changed: Record<string, unknown>[] = [];
+    // keep the list's order: a row keeps its place while the order holds, else it moves to the end
+    let last = 0;
+    let next = snap.maxSeq[t.key];
+    for (const row of list) {
+      const id = String(row[t.pk]);
+      if (seen.has(id)) throw new Error(`[db] ${t.key}: ${id} twice`);
+      seen.add(id);
+      const old = before.get(id);
+      const json = JSON.stringify(row);
+      const seq = old && old.seq > last ? old.seq : ++next;
+      last = seq;
+      if (!old || old.json !== json || old.seq !== seq) changed.push({ ...row, seq });
+    }
+    const gone = [...before.keys()].filter((id) => !seen.has(id));
+
+    if (gone.length) {
+      await client.query(`DELETE FROM ${tableName(t)} WHERE ${q(t.pk)} = ANY($1::${t.pkType}[])`, [gone]);
+      wrote = true;
+    }
+    if (changed.length) {
+      const names = [...t.cols.map((c) => q(c.name)), q("seq")];
+      const updates = names.filter((n) => n !== q(t.pk)).map((n) => `${n} = EXCLUDED.${n}`);
+      await client.query(
+        `INSERT INTO ${tableName(t)} (${names.join(", ")})
+         SELECT ${names.join(", ")} FROM jsonb_populate_recordset(NULL::${tableName(t)}, $1::jsonb)
+         ON CONFLICT (${q(t.pk)}) DO UPDATE SET ${updates.join(", ")}`,
+        [JSON.stringify(changed)],
+      );
+      wrote = true;
+    }
+  }
+  return wrote;
+}
+
+/**
+ * Changes the house's data atomically, one change at a time. `change` gets the latest data and
+ * edits it in place; throwing inside it (a RuleError) stores nothing and reaches the caller.
+ * `onWritten` runs after the commit, when something was written.
+ */
+export async function transact<T>(change: (db: Db, now: string) => T, onWritten?: (db: Db) => void): Promise<T> {
+  await ensureReady();
+  let written: Db | null = null;
+  const result = await inTransaction(async (client) => {
+    await client.query("SET LOCAL lock_timeout = '10s'");
+    await client.query("SELECT pg_advisory_xact_lock($1)", [WRITE_LOCK]);
+    const { db, snap } = await load(client);
+    const out = change(db, new Date().toISOString());
+    if (await writeChanges(client, snap, db)) written = db;
+    return out;
+  });
+  if (written && onWritten) onWritten(written);
+  return result;
+}
+
+// ───────────── throttle
+
+/** At most `limit` times in `minutes` for this hash. Older than a day is forgotten. */
+export async function allow(hash: string, limit: number, minutes: number): Promise<boolean> {
+  await ensureReady();
+  const { rowCount } = await getPool().query(
+    `WITH gone AS (DELETE FROM whc.limits WHERE at < now() - interval '1 day'),
+          recent AS (SELECT count(*)::int AS n FROM whc.limits WHERE hash = $1 AND at > now() - make_interval(mins => $3::int))
+     INSERT INTO whc.limits (hash) SELECT $1 FROM recent WHERE n < $2::int RETURNING 1`,
+    [hash, limit, minutes],
+  );
+  return (rowCount ?? 0) > 0;
+}

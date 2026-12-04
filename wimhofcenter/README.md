@@ -2,10 +2,10 @@
 
 One house. Hand-picked instructors. Retreats by invitation.
 
-Next.js 16 (App Router, TypeScript) · Tailwind 4 · Vercel · Vercel Blob (private) · Stripe. Nothing else.
+Next.js 16 (App Router, TypeScript) · Tailwind 4 · Vercel · Neon Postgres · Vercel Blob (private) · Stripe. Nothing else.
 Its own Vercel project with root directory `wimhofcenter/`.
 
-Everything is built in-house: accounts and login, data, files, rules. No database server, no auth service, no mail service.
+Built in-house: accounts and login, the house rules, file access. No auth service, no mail service.
 
 ## The flow
 
@@ -25,11 +25,12 @@ Everything is built in-house: accounts and login, data, files, rules. No databas
 
 ## How it works
 
-- **Data:** one JSON document, `data/db.json`, in the private Vercel Blob store connected to the project (`src/lib/db/`). Every change is a compare-and-swap on the document's ETag: read, apply the rule, write only if nobody wrote in between, else repeat. That keeps the last bed and the last place on the house from going to two people. The rules are plain TypeScript in `src/lib/db/rules.ts` (seats, waitlist, one group at a time, closed days, beds, invitations, plaques).
-- **Backups:** the first change of each day writes `backups/db-YYYY-MM-DD.json` to the same store, kept 30 days.
-- **Files:** certificates, portraits and covers in the same private store, served by `/files/…` after a check: portraits and covers of approved instructors are public, everything from an application only for the admin.
-- **Login:** e-mail and password. Passwords are salted scrypt hashes; the login is an HTTP-only cookie signed with a key kept in the document, valid 30 days. A new password ends every older login. Sign-in, booking, applying and setup are throttled (hashes only, `data/limits.json`).
-- **Locally and in tests** the store is a folder (`STORE_DIR`).
+- **Data:** Postgres (Neon on Vercel, `DATABASE_URL`), real tables with keys, checks and foreign keys, all in the schema `whc` (`src/lib/db/pg.ts`). The tables are made on first use. The rules are plain TypeScript in `src/lib/db/rules.ts` (seats, waitlist, one group at a time, closed days, beds, invitations, plaques): a change takes the house's write lock, loads the data, applies the rule and writes back only the rows that changed, in one transaction. One change at a time keeps the last bed and the last place on the house from going to two people.
+- **Backups:** Neon keeps its own history; on top, the first change of each day writes `backups/db-YYYY-MM-DD.json` to the private Blob store, kept 30 days.
+- **Files:** certificates, portraits and covers in the private Vercel Blob store, served by `/files/…` after a check: portraits and covers of approved instructors are public, everything from an application only for the admin.
+- **Login:** e-mail and password. Passwords are salted scrypt hashes; the login is an HTTP-only cookie signed with a key kept in the database, valid 30 days. A new password ends every older login. Sign-in, booking, applying and setup are throttled (hashes only, table `whc.limits`).
+- **Moving in:** an empty database takes over the data of the earlier Blob document store (`data/db.json`) once, login key included.
+- **Locally and in tests** the files are a folder (`STORE_DIR`), the data any Postgres.
 
 ## What Paul fills in himself
 
@@ -49,18 +50,20 @@ Until a file is set, a quiet placeholder shows. No stock photography.
 
 ```bash
 npm install
-cp .env.example .env.local        # STORE_DIR=.data, ADMIN_SETUP_CODE=…
-STORE_DIR=.data npm run seed      # demo: admin@example.com, lena@, tomasz@, maya@example.com · password "demo-password"
+cp .env.example .env.local        # DATABASE_URL=postgres://localhost/whc, STORE_DIR=.data, ADMIN_SETUP_CODE=…
+DATABASE_URL=postgres://localhost/whc npm run seed   # demo: admin@example.com, lena@, tomasz@, maya@example.com · password "demo-password"
 npm run dev
 ```
 
 ## Tests
 
 ```bash
-npm test                                   # 34 checks: rules, waitlist, plaques, store under load, passwords, logins
-STORE_DIR=.data-e2e npm run seed           # a fresh folder for each run
+TEST_DATABASE_URL=postgres://localhost/whc_test npm test   # 38 checks: rules, waitlist, plaques, passwords, logins, files,
+                                           # and the database: round trip, 12 bookings at once for 3 places, order, throttle, takeover
+                                           # (without TEST_DATABASE_URL the 7 database checks are skipped)
+DATABASE_URL=postgres://localhost/whc_e2e npm run seed     # an empty database for each run (DROP SCHEMA whc CASCADE)
 node e2e/stripe-mock.cjs &                 # a stand-in for the Stripe API on :12111
-npm run build && npm start                 # with .env.local: STORE_DIR=.data-e2e, ADMIN_SETUP_CODE, STRIPE_* for the mock
+npm run build && npm start                 # with .env.local: DATABASE_URL, STORE_DIR=.data-e2e, ADMIN_SETUP_CODE, STRIPE_* for the mock
 node e2e/flow.cjs                          # 44 steps: apply → approve → retreat → booking → waitlist → promotion, files, passwords, setup
 node e2e/build.cjs                         # 36 steps: idea → support → a place on the house → return page, webhook, admin check → review
 ```
@@ -68,6 +71,7 @@ node e2e/build.cjs                         # 36 steps: idea → support → a pl
 ## Production
 
 1. Vercel: project `wimhofcenter`, root directory `wimhofcenter`, domain `wimhofcenter.com`.
-2. Vercel → Storage: a **private** Blob store, connected to the project (sets `BLOB_READ_WRITE_TOKEN`).
-3. Variables: `ADMIN_SETUP_CODE` (a long random code), `STRIPE_SECRET_KEY`; optional `STRIPE_WEBHOOK_SECRET` with a webhook to `https://wimhofcenter.com/api/stripe/webhook` and the four events in `.env.example`.
-4. Open `https://wimhofcenter.com/setup` once: setup code, name, e-mail, password → the house's admin. The page is gone afterwards.
+2. Vercel → Storage: a **Neon** database (region Frankfurt), connected to the project (sets `DATABASE_URL`).
+3. Vercel → Storage: a **private** Blob store, connected to the project (sets `BLOB_READ_WRITE_TOKEN`).
+4. Variables: `ADMIN_SETUP_CODE` (a long random code), `STRIPE_SECRET_KEY`; optional `STRIPE_WEBHOOK_SECRET` with a webhook to `https://wimhofcenter.com/api/stripe/webhook` and the four events in `.env.example`.
+5. Open `https://wimhofcenter.com/setup` once: setup code, name, e-mail, password → the house's admin. The page is gone afterwards.

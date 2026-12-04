@@ -2,7 +2,7 @@
  * End-to-end: help build the center. Idea → support through Stripe → a place on the house →
  * payment arrives (return page, signed webhook, or the admin's check) → the admin accepts the text →
  * it appears on the house.
- * Needs: a seeded local store (STORE_DIR=.data-e2e node scripts/seed.mts), node e2e/stripe-mock.cjs,
+ * Needs: a seeded local database (DATABASE_URL=postgres://… npm run seed; files in STORE_DIR=.data-e2e), node e2e/stripe-mock.cjs,
  * and the app on :3000 with the settings in .env.local (README, Tests).
  *   node e2e/build.cjs
  */

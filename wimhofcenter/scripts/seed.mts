@@ -1,19 +1,22 @@
 /**
- * Demo data for a local store (never production): an admin, three instructors, three retreats, closed days.
- *   STORE_DIR=.data node scripts/seed.mts
+ * Demo data for a local database (never production): an admin, three instructors, three retreats, closed days.
+ *   DATABASE_URL=postgres://localhost/whc node scripts/seed.mts
  * Every demo account signs in with the password "demo-password".
  */
-import { folderStore, transactDoc, setDriver } from "../src/lib/db/store.ts";
+import { closeDb, transact } from "../src/lib/db/pg.ts";
 import * as R from "../src/lib/db/rules.ts";
 import type { Db } from "../src/lib/db/types.ts";
 import { hashPassword } from "../src/lib/password.ts";
 
-const dir = process.env.STORE_DIR;
-if (!dir) {
-  console.error("Set STORE_DIR, e.g. STORE_DIR=.data node scripts/seed.mts");
+const url = process.env.DATABASE_URL ?? "";
+if (!url) {
+  console.error("Set DATABASE_URL to a local database, e.g. DATABASE_URL=postgres://localhost/whc node scripts/seed.mts");
   process.exit(1);
 }
-setDriver(folderStore(dir));
+if (/neon\.tech|vercel|amazonaws/.test(url) && process.env.SEED_ANYWAY !== "yes") {
+  console.error("This looks like a hosted database. Demo data goes into a local one only.");
+  process.exit(1);
+}
 
 const day = (offset: number) => {
   const d = new Date();
@@ -66,8 +69,8 @@ const retreats = [
   },
 ];
 
-await transactDoc("db", () => R.emptyDb(now), (db: Db) => {
-  if (db.users.length) throw new Error("The store already has data. Seed an empty STORE_DIR.");
+await transact((db: Db) => {
+  if (db.users.length) throw new Error("The database already has data. Seed an empty one.");
   const admin = R.setupAdmin(db, { email: "admin@example.com", password, full_name: "House Admin" }, now);
 
   const ids = people.map((p) => {
@@ -104,4 +107,5 @@ await transactDoc("db", () => R.emptyDb(now), (db: Db) => {
   R.blockDays(db, day(35), day(38), "Maintenance", admin.id, now);
 });
 
-console.log(`Seeded ${dir}: admin@example.com and three instructors, password "demo-password".`);
+await closeDb();
+console.log('Seeded: admin@example.com and three instructors, password "demo-password".');
