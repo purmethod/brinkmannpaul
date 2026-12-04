@@ -31,12 +31,14 @@ export default async function InstructorPage({ params }: PageProps<"/instructors
   return (
     <>
       <section className="wrap grid gap-12 pt-32 md:grid-cols-12 md:gap-12 md:pt-48">
-        <div className="md:col-span-5">
-          <div className="rise aspect-[4/5] overflow-hidden">
-            <Picture src={i.photo} alt={i.display_name} label="Portrait" priority />
+        {i.photo ? (
+          <div className="md:col-span-5">
+            <div className="rise aspect-[4/5] overflow-hidden">
+              <Picture src={i.photo} alt={i.display_name} priority />
+            </div>
           </div>
-        </div>
-        <div className="flex flex-col md:col-span-6 md:col-start-7">
+        ) : null}
+        <div className={`flex flex-col ${i.photo ? "md:col-span-6 md:col-start-7" : "md:col-span-8"}`}>
           <Link href="/instructors" className="eyebrow rise mb-8 text-mute">← Instructors</Link>
           <h1 className="headline rise" style={{ ["--rise-delay" as string]: "0.15s" }}>{i.display_name}</h1>
           {i.headline ? (

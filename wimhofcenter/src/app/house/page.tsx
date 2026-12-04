@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HouseFacts } from "@/components/house-facts";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { house, site } from "@/content/site";
@@ -14,12 +15,7 @@ export const metadata: Metadata = {
 
 export default async function HousePage() {
   const beds = await getBeds();
-  const facts = [
-    { label: "Beds", value: String(beds) },
-    { label: "Groups", value: "One at a time" },
-    { label: "Booked", value: "By the day" },
-    { label: "Where", value: "Śnieżka, Poland" },
-  ];
+  const pictured = house.rooms.some((room) => room.image);
   return (
     <>
       <section className="wrap pt-36 md:pt-48">
@@ -32,17 +28,14 @@ export default async function HousePage() {
 
       <section className="mt-20 md:mt-32">
         <div className="wrap">
-          <Reveal className="aspect-[4/5] overflow-hidden md:aspect-[21/10]">
-            <Picture src={house.heroImage} alt={house.rooms[0].alt} label="Image · The house" priority />
+          {house.heroImage ? (
+            <Reveal className="mb-10 aspect-[4/5] overflow-hidden md:aspect-[21/10]">
+              <Picture src={house.heroImage} alt={house.rooms[0].alt} priority />
+            </Reveal>
+          ) : null}
+          <Reveal>
+            <HouseFacts beds={beds} className="hairline" />
           </Reveal>
-          <dl className="hairline mt-10 grid grid-cols-2 md:grid-cols-4">
-            {facts.map((f) => (
-              <div key={f.label} className="py-6 pr-4">
-                <dt className="eyebrow mb-3 text-mute">{f.label}</dt>
-                <dd className="font-serif text-[2rem] leading-none">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
           <Link href="/retreats#calendar" className="arrow-link mt-2 text-[15px]">
             See when the house is free <span aria-hidden="true">→</span>
           </Link>
@@ -50,22 +43,41 @@ export default async function HousePage() {
       </section>
 
       <section className="wrap py-28 md:py-44">
-        <div className="flex flex-col gap-28 md:gap-44">
-          {house.rooms.map((room, i) => (
-            <article key={room.key} className="grid items-end gap-8 md:grid-cols-12 md:gap-12">
-              <Reveal
-                className={`aspect-[4/5] overflow-hidden md:col-span-7 ${i % 2 ? "md:order-2 md:col-start-6" : ""}`}
-              >
-                <Picture src={room.image} alt={room.alt} label={`Image · ${room.title}`} />
-              </Reveal>
-              <Reveal delay={0.1} className={`md:col-span-4 ${i % 2 ? "md:order-1 md:col-start-1" : "md:col-start-9"}`}>
-                <p className="meta mb-5 text-mute">0{i + 1}</p>
-                <h2 className="headline">{room.title}</h2>
-                <p className="mt-6 max-w-[34ch] text-[18px] text-mute">{room.text}</p>
-              </Reveal>
-            </article>
-          ))}
-        </div>
+        {pictured ? (
+          <div className="flex flex-col gap-28 md:gap-44">
+            {house.rooms.map((room, i) => (
+              <article key={room.key} className="grid items-end gap-8 md:grid-cols-12 md:gap-12">
+                {room.image ? (
+                  <Reveal className={`aspect-[4/5] overflow-hidden md:col-span-7 ${i % 2 ? "md:order-2 md:col-start-6" : ""}`}>
+                    <Picture src={room.image} alt={room.alt} />
+                  </Reveal>
+                ) : null}
+                <Reveal
+                  delay={0.1}
+                  className={room.image ? `md:col-span-4 ${i % 2 ? "md:order-1 md:col-start-1" : "md:col-start-9"}` : "md:col-span-6"}
+                >
+                  <p className="meta mb-5 text-mute">0{i + 1}</p>
+                  <h2 className="headline">{room.title}</h2>
+                  <p className="mt-6 max-w-[34ch] text-[18px] text-mute">{room.text}</p>
+                </Reveal>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <ol className="grid gap-px overflow-hidden bg-line md:grid-cols-2">
+            {house.rooms.map((room, i) => (
+              <li key={room.key} className="bg-paper py-10 md:p-12 md:odd:pl-0">
+                <Reveal delay={(i % 2) * 0.12} className="flex h-full min-h-[180px] flex-col justify-between md:min-h-[284px]">
+                  <span className="meta text-mute">0{i + 1}</span>
+                  <div>
+                    <h2 className="headline">{room.title}</h2>
+                    <p className="mt-6 max-w-[34ch] text-[18px] text-mute">{room.text}</p>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
 
       <section className="wrap pb-28 md:pb-44">

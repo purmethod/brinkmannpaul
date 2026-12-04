@@ -1,6 +1,6 @@
 /**
  * Everything Paul fills in himself lives here and in /public.
- * Drop a file into /public and set its path; null shows the quiet placeholder.
+ * Drop a file into /public and set its path. Without one the pages are laid out without an image: no empty frames.
  */
 export const site = {
   name: "Wim Hof Center",

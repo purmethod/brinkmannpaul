@@ -8,7 +8,6 @@ export const metadata: Metadata = { title: "Privacy" };
 export default function PrivacyPage() {
   return (
     <TextPage eyebrow="Your data" title="Privacy">
-      <p className="notice">Draft. The controller&rsquo;s full details are added before launch.</p>
       <p>We keep only what the house needs, and nothing more.</p>
       <h2>Participants</h2>
       <p>

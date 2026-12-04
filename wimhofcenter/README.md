@@ -44,7 +44,7 @@ All in `src/content/site.ts` and `public/`:
 | Texts of the house, pillars | `src/content/site.ts` |
 | Waiver, privacy, imprint (drafts) | `src/app/waiver`, `src/app/privacy`, `src/app/imprint` |
 
-Until a file is set, a quiet placeholder shows. No stock photography.
+Until a file is set, the pages are laid out without that image: no empty frames, no placeholders. No stock photography.
 
 ## Local
 

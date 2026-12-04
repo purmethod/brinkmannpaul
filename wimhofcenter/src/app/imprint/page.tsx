@@ -13,7 +13,6 @@ export default function ImprintPage() {
       <p>
         <a className="link" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
       </p>
-      <p className="notice">Legal entity, address, registration and VAT number follow.</p>
     </TextPage>
   );
 }

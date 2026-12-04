@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { Breath } from "@/components/breath";
+import { HouseFacts } from "@/components/house-facts";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { RetreatRow } from "@/components/retreat-row";
 import { house, pillars, site } from "@/content/site";
 import { formatDay, todayIso } from "@/lib/format";
-import { getUpcomingRetreats, nowAndNext } from "@/lib/queries";
+import { getBeds, getUpcomingRetreats, nowAndNext } from "@/lib/queries";
 
 export const revalidate = 60;
 
 export default async function Home() {
   const today = todayIso();
-  const retreats = await getUpcomingRetreats(4);
+  const [retreats, beds] = await Promise.all([getUpcomingRetreats(4), getBeds()]);
   const { now } = nowAndNext(retreats, today);
   const shown = retreats.slice(0, 3);
 
@@ -73,13 +74,15 @@ export default async function Home() {
       <section className="wrap pb-28 md:pb-44">
         <ol className="grid gap-px overflow-hidden rounded-[2px] bg-line md:grid-cols-3">
           {pillars.map((p, i) => (
-            <Reveal as="li" key={p.n} delay={i * 0.12} className="flex min-h-[200px] flex-col justify-between bg-paper py-8 pr-6 md:min-h-[340px] md:px-8 md:first:pl-0">
-              <span className="meta text-mute">{p.n}</span>
-              <div>
-                <h2 className="title">{p.title}</h2>
-                <p className="mt-4 max-w-[30ch] text-mute">{p.text}</p>
-              </div>
-            </Reveal>
+            <li key={p.n} className="bg-paper py-8 pr-6 md:px-8 md:first:pl-0">
+              <Reveal delay={i * 0.12} className="flex h-full min-h-[136px] flex-col justify-between md:min-h-[276px]">
+                <span className="meta text-mute">{p.n}</span>
+                <div>
+                  <h2 className="title">{p.title}</h2>
+                  <p className="mt-4 max-w-[30ch] text-mute">{p.text}</p>
+                </div>
+              </Reveal>
+            </li>
           ))}
         </ol>
       </section>
@@ -118,23 +121,43 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* the house */}
-      <section className="pb-28 md:pb-44">
-        <Link href="/house" className="group block">
-          <div className="wrap">
+      {/* the house: its picture once there is one, until then its facts */}
+      <section className="wrap pb-28 md:pb-44">
+        {house.heroImage ? (
+          <Link href="/house" className="group block">
             <Reveal className="aspect-[4/5] overflow-hidden md:aspect-[16/8]">
               <div className="h-full w-full transition-transform duration-[1600ms] ease-[var(--ease-calm)] group-hover:scale-[1.02]">
-                <Picture src={house.heroImage} alt={house.rooms[0].alt} label="Image · The house" />
+                <Picture src={house.heroImage} alt={house.rooms[0].alt} />
               </div>
             </Reveal>
             <div className="mt-6 flex items-baseline justify-between gap-6">
-              <p className="title">The House</p>
+              <h2 className="title">{house.title}</h2>
               <span className="arrow-link text-[15px]">
                 Step inside <span aria-hidden="true">→</span>
               </span>
             </div>
+          </Link>
+        ) : (
+          <div className="hairline pt-10 md:pt-14">
+            <div className="grid gap-10 md:grid-cols-12">
+              <Reveal className="md:col-span-6">
+                <p className="eyebrow mb-8 text-mute">{site.place}</p>
+                <h2 className="headline">{house.title}</h2>
+              </Reveal>
+              <Reveal delay={0.1} className="md:col-span-5 md:col-start-8 md:self-end">
+                <p className="text-[18px] leading-[1.65] text-mute">{house.intro}</p>
+                <p className="mt-8">
+                  <Link href="/house" className="arrow-link text-[15px]">
+                    Step inside <span aria-hidden="true">→</span>
+                  </Link>
+                </p>
+              </Reveal>
+            </div>
+            <Reveal delay={0.15}>
+              <HouseFacts beds={beds} className="mt-12 border-t border-line md:mt-16" />
+            </Reveal>
           </div>
-        </Link>
+        )}
       </section>
 
       {/* help build */}

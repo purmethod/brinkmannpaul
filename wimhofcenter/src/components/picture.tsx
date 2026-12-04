@@ -1,51 +1,47 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
 /**
- * An image, or — until Paul sets one — a quiet tonal placeholder with its caption.
+ * A real image or nothing. Pages place it only when there is one, so no empty frame ever shows.
+ * If the file behind a stored path is gone, the image takes its frame (the nearest
+ * overflow-hidden box around it) out of the page instead of showing a broken icon.
  * No stock photography, ever.
  */
 export function Picture({
   src,
   alt,
-  label,
   className = "",
   priority = false,
-  dark = false,
 }: {
   src: string | null | undefined;
   alt: string;
-  label?: string;
   className?: string;
   priority?: boolean;
-  dark?: boolean;
 }) {
-  if (src) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={src}
-        alt={alt}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        className={`h-full w-full object-cover ${className}`}
-      />
-    );
-  }
+  const ref = useRef<HTMLImageElement>(null);
+
+  // an image that failed before hydration fires no onError, so check once on mount
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) hide(img);
+  }, [src]);
+
+  if (!src) return null;
   return (
-    <div
-      role="img"
-      aria-label={alt}
-      className={`relative flex h-full w-full items-end overflow-hidden ${
-        dark ? "bg-[#151515] text-white/45" : "bg-mist text-mute"
-      } ${className}`}
-    >
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 ${
-          dark
-            ? "bg-[radial-gradient(70%_60%_at_70%_20%,rgb(159_195_209/0.16),transparent_70%)]"
-            : "bg-[radial-gradient(70%_60%_at_70%_20%,rgb(255_255_255/0.7),transparent_70%),radial-gradient(60%_50%_at_20%_100%,rgb(159_195_209/0.25),transparent_70%)]"
-        }`}
-      />
-      <span className="eyebrow relative p-5">{label ?? alt}</span>
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={ref}
+      src={src}
+      alt={alt}
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      onError={(e) => hide(e.currentTarget)}
+      className={`h-full w-full object-cover ${className}`}
+    />
   );
+}
+
+function hide(img: HTMLImageElement) {
+  (img.closest<HTMLElement>(".overflow-hidden") ?? img).hidden = true;
 }

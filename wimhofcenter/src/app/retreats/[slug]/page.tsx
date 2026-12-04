@@ -112,9 +112,11 @@ export default async function RetreatPage({ params }: PageProps<"/retreats/[slug
           {retreat.instructor ? (
             <Reveal className="mt-20">
               <Link href={`/instructors/${retreat.instructor.slug}`} className="group flex items-center gap-6">
-                <div className="h-24 w-20 shrink-0 overflow-hidden">
-                  <Picture src={retreat.instructorPhoto} alt={retreat.instructor.display_name} label=" " />
-                </div>
+                {retreat.instructorPhoto ? (
+                  <div className="h-24 w-20 shrink-0 overflow-hidden">
+                    <Picture src={retreat.instructorPhoto} alt={retreat.instructor.display_name} />
+                  </div>
+                ) : null}
                 <div>
                   <p className="eyebrow mb-2 text-mute">Your instructor</p>
                   <p className="title group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">

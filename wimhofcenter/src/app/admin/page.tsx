@@ -22,6 +22,7 @@ export default async function AdminPage() {
 
   return (
     <div className="grid gap-20">
+      <h1 className="sr-only">The house today</h1>
       <section className="grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-3">
         {tiles.map((t) => (
           <Link key={t.label} href={t.href} className="flex min-h-40 flex-col justify-between bg-paper p-5 transition-colors hover:bg-mist md:min-h-52 md:p-7">

@@ -21,12 +21,14 @@ export function ProfileForm({ initial, photo }: { initial: Profile; photo: strin
   return (
     <form action={action} className="grid gap-x-10 gap-y-9 md:grid-cols-2" encType="multipart/form-data">
       <div className="flex items-end gap-6 md:col-span-2">
-        <div className="h-36 w-28 shrink-0 overflow-hidden">
-          <Picture src={photo} alt="Your portrait" label="Portrait" />
-        </div>
+        {photo ? (
+          <div className="h-36 w-28 shrink-0 overflow-hidden">
+            <Picture src={photo} alt="Your portrait" />
+          </div>
+        ) : null}
         <label className="file flex-1">
           <span className="btn btn-line btn-sm pointer-events-none">New portrait</span>
-          <span className="text-[15px] text-mute">4:5, up to 4 MB</span>
+          <span className="text-[15px] text-mute">{photo ? "4:5, up to 4 MB" : "No portrait yet · 4:5, up to 4 MB"}</span>
           <input className="sr-only" type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/avif" />
         </label>
       </div>

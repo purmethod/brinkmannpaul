@@ -34,6 +34,7 @@ export default async function AdminBuildPage() {
 
   return (
     <div className="grid gap-24">
+      <h1 className="sr-only">Help build the center</h1>
       <section className="grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-4">
         {tiles.map((t) => (
           <div key={t.label} className="flex min-h-40 flex-col justify-between bg-paper p-5 md:min-h-52 md:p-7">

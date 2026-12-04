@@ -8,7 +8,6 @@ export const metadata: Metadata = { title: "Liability waiver" };
 export default function WaiverPage() {
   return (
     <TextPage eyebrow="Before you join" title="Liability waiver">
-      <p className="notice">Draft. The final text is set by the house before registrations open.</p>
       <p>
         Breathing exercises and cold exposure place real demands on the body. By joining a retreat at the Wim Hof
         Center you confirm that you take part voluntarily and at your own risk.

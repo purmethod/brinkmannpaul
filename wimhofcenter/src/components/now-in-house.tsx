@@ -14,10 +14,12 @@ export function NowInHouse({ now, next }: { now: R | null; next: R | null }) {
 
   return (
     <div className="grid items-end gap-10 md:grid-cols-12 md:gap-12">
-      <Reveal className="aspect-[4/5] overflow-hidden md:col-span-5">
-        <Picture src={r.instructorPhoto} alt={r.instructor.display_name} label={`Portrait · ${r.instructor.display_name}`} />
-      </Reveal>
-      <Reveal delay={0.1} className="md:col-span-6 md:col-start-7">
+      {r.instructorPhoto ? (
+        <Reveal className="aspect-[4/5] overflow-hidden md:col-span-5">
+          <Picture src={r.instructorPhoto} alt={r.instructor.display_name} />
+        </Reveal>
+      ) : null}
+      <Reveal delay={0.1} className={r.instructorPhoto ? "md:col-span-6 md:col-start-7" : "md:col-span-8"}>
         <p className="eyebrow mb-8 flex items-center gap-3 text-mute">
           {now ? (
             <span aria-hidden="true" className="relative flex h-3 w-3 items-center justify-center">

@@ -29,17 +29,24 @@ export default async function InstructorsPage() {
           <ul className="grid gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
             {instructors.map((i, n) => (
               <Reveal as="li" key={i.id} delay={(n % 3) * 0.1}>
-                <Link href={`/instructors/${i.slug}`} className="group block">
-                  <div className="aspect-[4/5] overflow-hidden">
-                    <div className="h-full w-full transition-transform duration-[1400ms] ease-[var(--ease-calm)] group-hover:scale-[1.03]">
-                      <Picture src={i.photo} alt={i.display_name} label="Portrait" />
+                <Link href={`/instructors/${i.slug}`} className={`group block ${i.photo ? "" : "hairline pt-6"}`}>
+                  {i.photo ? (
+                    <div className="mb-5 aspect-[4/5] overflow-hidden">
+                      <div className="h-full w-full transition-transform duration-[1400ms] ease-[var(--ease-calm)] group-hover:scale-[1.03]">
+                        <Picture src={i.photo} alt={i.display_name} />
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-5 flex items-baseline justify-between gap-4">
+                  ) : null}
+                  <div className="flex items-baseline justify-between gap-4">
                     <p className="title">{i.display_name}</p>
                     <p className="meta shrink-0 text-mute">L{i.cert_level}</p>
                   </div>
                   <p className="mt-1 text-[15px] text-mute">{[i.country, i.headline].filter(Boolean).join(" · ")}</p>
+                  {i.photo ? null : (
+                    <span className="arrow-link mt-6 text-[15px]">
+                      Meet {i.display_name.split(" ")[0]} <span aria-hidden="true">→</span>
+                    </span>
+                  )}
                 </Link>
               </Reveal>
             ))}
