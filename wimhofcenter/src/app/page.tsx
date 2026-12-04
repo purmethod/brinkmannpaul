@@ -17,7 +17,7 @@ export default async function Home() {
 
   return (
     <>
-      {/* hero: video (ice, breath, fog), one circle, one sentence, two doors */}
+      {/* hero: video (ice, breath, fog), the breathing circle with room around it, the place, three doors */}
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-ink text-paper">
         {site.heroVideo ? (
           <video
@@ -38,18 +38,19 @@ export default async function Home() {
         )}
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/40 via-transparent to-ink/70" />
 
-        <div className="absolute left-1/2 top-[44%] w-[min(78vw,560px)] -translate-x-1/2 -translate-y-1/2">
-          <Breath />
+        {/* the circle takes the free space above the place and the buttons, and never runs into them */}
+        <div className="flex flex-1 items-center justify-center pb-6 pt-24 md:pt-28">
+          <div className="w-[max(160px,min(78vw,560px,calc(100svh_-_400px)))] sm:w-[max(200px,min(70vw,560px,calc(100svh_-_300px)))]">
+            <Breath />
+          </div>
         </div>
 
-        <div className="wrap relative mt-auto pb-[max(40px,env(safe-area-inset-bottom))] pt-40 md:pb-16">
-          <p className="eyebrow rise mb-6 text-paper/60" style={{ ["--rise-delay" as string]: "0.2s" }}>
+        <div className="wrap relative pb-[max(40px,env(safe-area-inset-bottom))] md:pb-16">
+          <h1 className="sr-only">{site.name} · {site.place}</h1>
+          <p aria-hidden="true" className="eyebrow rise mb-5 text-paper/70" style={{ ["--rise-delay" as string]: "0.4s" }}>
             {site.place}
           </p>
-          <h1 className="display rise max-w-[12ch]" style={{ ["--rise-delay" as string]: "0.35s" }}>
-            {site.heroLine}
-          </h1>
-          <div className="rise mt-10 flex flex-col gap-3 sm:flex-row" style={{ ["--rise-delay" as string]: "0.6s" }}>
+          <div className="rise flex flex-col gap-3 sm:flex-row" style={{ ["--rise-delay" as string]: "0.6s" }}>
             <Link href="/retreats" className="btn btn-light">Join a Retreat</Link>
             <Link href="/apply" className="btn btn-light-line">Apply to Teach</Link>
             <Link href="/build" className="btn btn-light-line">Help Build the Center</Link>

@@ -5,8 +5,6 @@
 export const site = {
   name: "Wim Hof Center",
   place: "Śnieżka · Poland",
-  /** The one sentence on the home page. */
-  heroLine: "Where breath meets ice.",
   /** Fullscreen hero video (ice, breath, fog), e.g. "/media/hero.mp4" (h264, muted, ~10 s loop). */
   heroVideo: null as string | null,
   /** Still frame shown before the video plays, e.g. "/media/hero.jpg". */
