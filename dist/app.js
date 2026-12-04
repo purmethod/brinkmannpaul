@@ -141,9 +141,9 @@
   animation.addEventListener("waiting", armFallback);
   animation.addEventListener("stalled", () => { if (animation.readyState < 3) armFallback(); });
   animation.addEventListener("ended", showStill, { once: true });
-  // The pen lifts at 4.7s of the video; after that the finished name is only
-  // held. The portrait fades in from that moment, not from the end of the file.
-  const written = 4.7;
+  // The signature, then "trust is my currency" in paul's hand; the pen lifts at
+  // 9.5s of the video. The portrait fades in from that moment, not from the end of the file.
+  const written = 9.5;
   const markWritten = () => gate.classList.add("is-written");
   if ("requestVideoFrameCallback" in animation) {
     const watch = (now, frame) => {
