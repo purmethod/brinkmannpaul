@@ -298,5 +298,62 @@ reset role;
 select pg_temp.check((select count(*) from public.registrations r join public.retreats t on t.id = r.retreat_id
   where t.slug = 'winter-immersion' and r.email = 'paul@example.com') = 1, 'one registration per person and retreat');
 
+-- ───────────── help build the center: ideas, a place on the house, support
+
+-- what everyone may see: places left and the accepted texts, nothing else
+select pg_temp.as_anon();
+select pg_temp.check((select count(*) from public.plaque_places()) = 3, 'everyone sees the three spots on the house');
+select pg_temp.check((select places_left from public.plaque_places() where key = 'door') = 8, 'the door has eight places');
+select pg_temp.check((select count(*) from public.plaque_wall()) = 0, 'no text is on the house yet');
+select pg_temp.fails($$select * from public.reserve_plaque('door', 'Anon', 'anon@example.com', 'ANON')$$, 'a visitor cannot hold a place directly');
+select pg_temp.fails($$insert into public.ideas (full_name, email, idea) values ('Anon', 'a@b.cd', 'An idea from outside')$$, 'a visitor cannot write ideas directly');
+select pg_temp.fails($$insert into public.contributions (stripe_session_id, amount_cents) values ('cs_fake', 100)$$, 'a visitor cannot record support');
+select pg_temp.fails($$update public.plaque_spots set places = 500$$, 'a visitor cannot change the number of places');
+select pg_temp.fails($$select 1 from public.ideas$$, 'a visitor cannot read ideas');
+select pg_temp.fails($$select 1 from public.plaques$$, 'a visitor cannot read who bought a place');
+select pg_temp.fails($$select 1 from public.contributions$$, 'a visitor cannot read payments');
+reset role;
+
+-- the server holds places; the last one goes to one buyer only
+set local role service_role;
+update public.plaque_spots set places = 2 where key = 'door';
+select pg_temp.check((select outcome = 'held' and amount_cents = 100000 from public.reserve_plaque('door', 'Ada One', 'ADA@example.com ', 'ADA ONE')), 'a place is held for the buyer at €1,000');
+select pg_temp.check((select outcome = 'held' from public.reserve_plaque('door', 'Bo Two', 'bo@example.com', 'BO TWO')), 'the second place is held');
+select pg_temp.check((select outcome = 'full' and plaque_id is null from public.reserve_plaque('door', 'Cy Three', 'cy@example.com', 'CY THREE')), 'a full spot holds no more places');
+select pg_temp.check((select outcome = 'unknown' from public.reserve_plaque('roof', 'Di Four', 'di@example.com', 'DI')), 'an unknown spot is refused');
+select pg_temp.check((select email = 'ada@example.com' from public.plaques where inscription = 'ADA ONE'), 'the e-mail is kept in lower case');
+-- a checkout that ran out frees its place
+update public.plaques set held_until = now() - interval '1 minute' where inscription = 'BO TWO';
+select pg_temp.check((select places_left from public.plaque_places() where key = 'door') = 1, 'an unfinished checkout frees its place');
+select pg_temp.check((select outcome = 'held' from public.reserve_plaque('door', 'Cy Three', 'cy@example.com', 'CY THREE')), 'the freed place can be held again');
+update public.plaques set status = 'paid', paid_at = now() where inscription = 'ADA ONE';
+insert into public.ideas (full_name, email, idea) values ('Eve Idea', 'eve@example.com', 'A sauna next to the ice bath.');
+insert into public.contributions (stripe_session_id, amount_cents, email) values ('cs_test_1', 5000, 'eve@example.com');
+select pg_temp.fails($$insert into public.contributions (stripe_session_id, amount_cents) values ('cs_test_1', 5000)$$, 'one payment is recorded once');
+select pg_temp.fails($$insert into public.plaques (spot, full_name, email, inscription, amount_cents) values ('door', 'X', 'x@example.com', repeat('A', 61), 100000)$$, 'a text on the house has 60 characters at most');
+reset role;
+
+-- a participant reads none of it
+select pg_temp.as_user('00000000-0000-4000-a000-000000000101');
+select pg_temp.check((select count(*) from public.ideas) = 0 and (select count(*) from public.plaques) = 0
+  and (select count(*) from public.contributions) = 0, 'a participant reads no ideas, plaques or payments');
+select pg_temp.fails($$select * from public.reserve_plaque('door', 'P', 'p@example.com', 'P')$$, 'a participant cannot hold a place directly');
+update public.plaques set status = 'approved';
+reset role;
+select pg_temp.check((select count(*) from public.plaques where status = 'approved') = 0, 'a participant cannot accept texts');
+
+-- the admin reads and reviews
+select pg_temp.as_user('00000000-0000-4000-a000-000000000001');
+select pg_temp.check((select count(*) from public.ideas) = 1 and (select count(*) from public.contributions) = 1, 'the admin reads ideas and support');
+update public.plaques set status = 'approved', inscription = 'ADA ONE · 2027' where inscription = 'ADA ONE';
+update public.ideas set status = 'read';
+update public.plaque_spots set places = 3 where key = 'door';
+select pg_temp.fails($$update public.plaques set amount_cents = 1 where inscription = 'ADA ONE · 2027'$$, 'the admin cannot change what was paid');
+reset role;
+select pg_temp.as_anon();
+select pg_temp.check((select array_agg(inscription) from public.plaque_wall()) = array['ADA ONE · 2027'], 'an accepted text appears on the wall, without the name or e-mail');
+select pg_temp.check((select places_left from public.plaque_places() where key = 'door') = 1, 'the admin adds places to a spot');
+reset role;
+
 select 'all tests passed' as result;
 rollback;

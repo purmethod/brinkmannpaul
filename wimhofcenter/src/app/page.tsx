@@ -52,6 +52,7 @@ export default async function Home() {
           <div className="rise mt-10 flex flex-col gap-3 sm:flex-row" style={{ ["--rise-delay" as string]: "0.6s" }}>
             <Link href="/retreats" className="btn btn-light">Join a Retreat</Link>
             <Link href="/apply" className="btn btn-light-line">Apply to Teach</Link>
+            <Link href="/build" className="btn btn-light-line">Help Build the Center</Link>
           </div>
         </div>
       </section>
@@ -133,6 +134,23 @@ export default async function Home() {
             </div>
           </div>
         </Link>
+      </section>
+
+      {/* help build */}
+      <section className="wrap pb-28 md:pb-44">
+        <div className="hairline grid gap-10 pt-10 md:grid-cols-12 md:pt-14">
+          <Reveal className="md:col-span-6">
+            <p className="eyebrow mb-8 text-mute">Help build the center</p>
+            <p className="headline max-w-[12ch]">Build the house with us.</p>
+          </Reveal>
+          <Reveal delay={0.1} className="md:col-span-5 md:col-start-8 md:self-end">
+            <p className="text-[18px] leading-[1.65] text-mute">
+              Bring an idea, support the build, or leave your name on the house: a wooden plaque at the entrance, on the door or
+              along the stairs.
+            </p>
+            <Link href="/build" className="btn btn-ink mt-10">Help Build the Center</Link>
+          </Reveal>
+        </div>
       </section>
 
       {/* teach */}

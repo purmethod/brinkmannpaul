@@ -31,6 +31,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"contributions": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"currency": string,"email": string | null,"full_name": string | null,"id": string,"stripe_session_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"currency"?: string,"email"?: string | null,"full_name"?: string | null,"id"?: string,"stripe_session_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"currency"?: string,"email"?: string | null,"full_name"?: string | null,"id"?: string,"stripe_session_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"house_blocks": {
                   Row: {
                     "created_at": string,"created_by": string | null,"ends_on": string,"id": string,"note": string | null,"starts_on": string
@@ -85,6 +99,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"ideas": {
+                  Row: {
+                    "created_at": string,"email": string,"full_name": string,"id": string,"idea": string,"link": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"full_name": string,"id"?: string,"idea": string,"link"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"idea"?: string,"link"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"instructors": {
                   Row: {
                     "approved_at": string | null,"bio": string | null,"cert_level": number,"country": string | null,"created_at": string,"display_name": string,"headline": string | null,"id": string,"instagram": string | null,"photo_path": string | null,"sessions_led": number | null,"slug": string,"status": Database["public"]['Enums']["instructor_status"],"updated_at": string,"video_url": string | null,"website": string | null,"years_experience": number | null
@@ -118,6 +146,40 @@ isOneToOne: true
                   }
                   Relationships: [
                     
+                  ]
+                },"plaque_spots": {
+                  Row: {
+                    "description": string,"key": string,"label": string,"places": number,"price_cents": number,"sort": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description"?: string,"key": string,"label": string,"places": number,"price_cents"?: number,"sort"?: number
+                  }
+                  Update: {
+                    "description"?: string,"key"?: string,"label"?: string,"places"?: number,"price_cents"?: number,"sort"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"plaques": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"currency": string,"email": string,"full_name": string,"held_until": string | null,"id": string,"inscription": string,"note": string | null,"paid_at": string | null,"spot": string,"status": string,"stripe_session_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"currency"?: string,"email": string,"full_name": string,"held_until"?: string | null,"id"?: string,"inscription": string,"note"?: string | null,"paid_at"?: string | null,"spot": string,"status"?: string,"stripe_session_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"currency"?: string,"email"?: string,"full_name"?: string,"held_until"?: string | null,"id"?: string,"inscription"?: string,"note"?: string | null,"paid_at"?: string | null,"spot"?: string,"status"?: string,"stripe_session_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plaques_spot_fkey"
+      columns: ["spot"]
+isOneToOne: false
+      referencedRelation: "plaque_spots"
+      referencedColumns: ["key"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -252,6 +314,19 @@ isOneToOne: false
 "new_referral_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"plaque_is_taken":
+{ Args: { "p_held_until": string,"p_status": string }; Returns: boolean
+                           },
+"plaque_places":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "description": string,"key": string,"label": string,"places": number,"places_left": number,"price_cents": number
+            }[]
+                           },
+"plaque_wall":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "inscription": string,"spot_label": string
+            }[]
+                           },
 "promote_waitlist":
 { Args: { "p_retreat_id": string }; Returns: string[]
                            },
@@ -270,6 +345,11 @@ isOneToOne: false
                            },
 "reject_application":
 { Args: { "p_application_id": string }; Returns: undefined
+                           },
+"reserve_plaque":
+{ Args: { "p_email": string,"p_full_name": string,"p_inscription": string,"p_minutes"?: number,"p_note"?: string,"p_spot": string }; Returns: {
+              "amount_cents": number,"outcome": string,"plaque_id": string,"spot_label": string
+            }[]
                            },
 "slugify":
 { Args: { "value": string }; Returns: string

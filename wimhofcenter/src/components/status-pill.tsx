@@ -12,6 +12,12 @@ const TONES: Record<string, { label: string; tone?: string }> = {
   paid: { label: "Paid", tone: "live" },
   refunded: { label: "Refunded", tone: "off" },
   waived: { label: "Waived", tone: "off" },
+  held: { label: "In checkout", tone: "wait" },
+  expired: { label: "Not finished", tone: "off" },
+  installed: { label: "On the house", tone: "live" },
+  new: { label: "New", tone: "wait" },
+  read: { label: "Read", tone: "off" },
+  archived: { label: "Archived", tone: "off" },
 };
 
 export function StatusPill({ status, label }: { status: string; label?: string }) {

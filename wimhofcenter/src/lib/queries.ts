@@ -132,3 +132,39 @@ export async function getInstructor(slug: string) {
   ]);
   return { ...data, photo: data.photo_path ? images[data.photo_path] ?? null : null, retreats: retreats ?? [] };
 }
+
+// ───────────── help build the center
+
+export type PlaqueSpot = {
+  key: string;
+  label: string;
+  description: string;
+  places: number;
+  places_left: number;
+  price_cents: number;
+};
+
+/** Without a database the page still shows the three spots, as not yet open. */
+const DEFAULT_SPOTS: PlaqueSpot[] = [
+  { key: "entrance", label: "The entrance", description: "Beside the way in. The first thing everyone sees.", places: 12, places_left: 12, price_cents: 100000 },
+  { key: "door", label: "The door", description: "On the door itself. Touched by every hand that enters.", places: 8, places_left: 8, price_cents: 100000 },
+  { key: "stairs", label: "The stairs", description: "Along the stairs, one step at a time.", places: 24, places_left: 24, price_cents: 100000 },
+];
+
+/** The spots on the house and the places each has left. */
+export async function getPlaqueSpots(): Promise<PlaqueSpot[]> {
+  if (!isConfigured) return DEFAULT_SPOTS;
+  const { data, error } = await createPublicClient().rpc("plaque_places");
+  if (error) {
+    console.error("[plaques]", error.message);
+    return DEFAULT_SPOTS;
+  }
+  return data ?? [];
+}
+
+/** The texts that are on the house (accepted by the admin). */
+export async function getPlaqueWall(): Promise<{ spot_label: string; inscription: string }[]> {
+  if (!isConfigured) return [];
+  const { data } = await createPublicClient().rpc("plaque_wall");
+  return data ?? [];
+}

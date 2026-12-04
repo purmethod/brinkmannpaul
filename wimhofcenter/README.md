@@ -14,6 +14,12 @@ Its own Vercel project with root directory `wimhofcenter/`.
 5. **Participants** (`/retreats`): see who is in the house now, all open retreats with instructor, places and price, and the **house calendar** (free / retreat / taken / closed; tap a retreat day to open it). **Book directly** on the retreat page, no account first: name, e-mail, phone, health confirmation (contraindications from wimhofmethod.com), liability waiver. The place is held at once; the confirmation mail carries a sign-in link to `/me`. Full → waitlist. Cancel in `/me` → the first person waiting moves up and gets a mail. Direct booking is throttled per address and per connection.
 6. **Admin**: calendar (close/open days, confirm or decline bookings, **number of beds**, default 20), all registrations, payment status, CSV export, revoke/restore instructors.
 
+7. **Help build the center** (`/build`, third button on the home page):
+   - **Share an idea**: name, e-mail, the idea, an optional link. Goes to the admin by mail and to `/admin/build`.
+   - **Support the build**: €25 / €50 / €100 / €250 / €500 or any amount from €5, paid on Stripe Checkout (card, Apple Pay, Google Pay …). Support, not a tax-deductible donation.
+   - **A place on the house**: a small wooden plaque at the entrance (12), on the door (8) or along the stairs (24), €1,000 a place, up to 40 characters. The place is held for 35 minutes while the buyer pays; Stripe closes the checkout after 31. Paid → the text goes to review in `/admin/build`; accept it (mail to the buyer), mark it as on the house (mail), or cancel it after a refund in Stripe. Accepted texts appear on `/build` without name or e-mail. Places and price per spot are set in `/admin/build`.
+   - Stripe talks to the house through a signed webhook (`/api/stripe/webhook`); every step can arrive twice without harm.
+
 **Beds:** `house_settings.beds` (20). No retreat takes more participants than there are beds, enforced in the database for everyone.
 
 Phase 2 (Stripe): `registrations.paid_status` (`unpaid | pending | paid | refunded | waived`) is in place; the admin sets it by hand until Stripe is wired.
@@ -56,14 +62,17 @@ Sign in as `admin@example.com`, `lena@example.com`, `tomasz@example.com`, `maya@
 ## Tests
 
 ```bash
-npm run db:reset && npm run test:db   # 76 RLS and rule checks, rolled back
-npm run build && npm start            # with MAIL_OUTBOX_DIR=.mail-outbox
+npm run db:reset && npm run test:db   # 102 RLS and rule checks, rolled back
+node e2e/stripe-mock.cjs &            # a stand-in for the Stripe API on :12111
+npm run build && STRIPE_SECRET_KEY=sk_test_mock STRIPE_WEBHOOK_SECRET=whsec_test STRIPE_API_BASE=http://127.0.0.1:12111 npm start
 npm run db:reset && node e2e/flow.cjs # 31 steps: apply → approve → retreat → approve → direct booking → waitlist → promotion, calendar, beds
+node e2e/build.cjs                    # 37 steps: idea → support via Stripe → a place on the house → signed webhooks → review → on the page
 ```
 
 ## Production
 
 1. Supabase: new project (EU region). `npx supabase link --project-ref <ref>` then `npx supabase db push` (or paste `supabase/migrations/*.sql` into the SQL editor). **Do not run `seed.sql` in production.**
 2. Resend: verify `wimhofcenter.com`, create an API key.
-3. Vercel: project `wimhofcenter`, root directory `wimhofcenter`, the variables from `.env.example`, domain `wimhofcenter.com`.
-4. Sign in once with the address in `ADMIN_EMAILS`: it becomes admin.
+3. Stripe: API key, and a webhook endpoint `https://wimhofcenter.com/api/stripe/webhook` with the four events in `.env.example`; its signing secret is `STRIPE_WEBHOOK_SECRET`.
+4. Vercel: project `wimhofcenter`, root directory `wimhofcenter`, the variables from `.env.example`, domain `wimhofcenter.com`.
+5. Sign in once with the address in `ADMIN_EMAILS`: it becomes admin.

@@ -16,6 +16,7 @@ export function SiteFooter() {
             <Link href="/retreats" className="link">Retreats</Link>
             <Link href="/instructors" className="link">Instructors</Link>
             <Link href="/apply" className="link">Apply to teach</Link>
+            <Link href="/build" className="link">Help build</Link>
             <Link href="/account" className="link">Account</Link>
             <a href={`mailto:${site.contactEmail}`} className="link">Contact</a>
           </nav>

@@ -1,0 +1,105 @@
+import "server-only";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { siteUrl } from "@/lib/env";
+
+/**
+ * Stripe without the SDK: Checkout Sessions over the REST API and signed webhooks.
+ * STRIPE_SECRET_KEY creates sessions; STRIPE_WEBHOOK_SECRET checks what Stripe sends back.
+ * STRIPE_API_BASE points the tests at a stand-in for Stripe.
+ */
+export function stripeReady(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
+export type CheckoutKind = "support" | "plaque";
+
+export type CheckoutInput = {
+  kind: CheckoutKind;
+  amountCents: number;
+  name: string;
+  description?: string;
+  email?: string;
+  reference: string;
+  metadata?: Record<string, string>;
+  /** Stripe allows 30 minutes to 24 hours; the place stays held a little longer than that. */
+  expiresInMinutes?: number;
+};
+
+function encode(params: Record<string, string | number | undefined>): string {
+  const body = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== "") body.append(k, String(v));
+  return body.toString();
+}
+
+export async function createCheckout(input: CheckoutInput): Promise<{ id: string; url: string }> {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new Error("Stripe is not configured");
+  const base = (process.env.STRIPE_API_BASE ?? "https://api.stripe.com").replace(/\/$/, "");
+  const site = siteUrl();
+
+  const params: Record<string, string | number | undefined> = {
+    mode: "payment",
+    success_url: `${site}/build/thanks?for=${input.kind}`,
+    cancel_url: `${site}/build#${input.kind === "plaque" ? "place" : "support"}`,
+    "line_items[0][quantity]": 1,
+    "line_items[0][price_data][currency]": "eur",
+    "line_items[0][price_data][unit_amount]": input.amountCents,
+    "line_items[0][price_data][product_data][name]": input.name,
+    "line_items[0][price_data][product_data][description]": input.description,
+    customer_email: input.email,
+    client_reference_id: input.reference,
+    "metadata[kind]": input.kind,
+    "payment_intent_data[description]": input.name,
+    "payment_intent_data[metadata][kind]": input.kind,
+    expires_at: input.expiresInMinutes ? Math.floor(Date.now() / 1000) + input.expiresInMinutes * 60 : undefined,
+  };
+  for (const [k, v] of Object.entries(input.metadata ?? {})) {
+    params[`metadata[${k}]`] = v;
+    params[`payment_intent_data[metadata][${k}]`] = v;
+  }
+
+  const res = await fetch(`${base}/v1/checkout/sessions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Idempotency-Key": `${input.kind}-${input.reference}`,
+    },
+    body: encode(params),
+    cache: "no-store",
+  });
+  const json = (await res.json().catch(() => ({}))) as { id?: string; url?: string; error?: { message?: string } };
+  if (!res.ok || !json.id || !json.url) {
+    throw new Error(`Stripe ${res.status}: ${json.error?.message ?? "no session"}`);
+  }
+  return { id: json.id, url: json.url };
+}
+
+/**
+ * Checks the Stripe-Signature header: t=<unix time>,v1=<hex hmac of "t.payload">.
+ * Old events (more than five minutes) are refused, so a captured request cannot be replayed.
+ */
+export function verifyStripeSignature(payload: string, header: string | null, secret: string, toleranceSeconds = 300): boolean {
+  if (!header || !secret) return false;
+  const parts = header.split(",").map((p) => p.trim().split("="));
+  const t = parts.find(([k]) => k === "t")?.[1];
+  const signatures = parts.filter(([k]) => k === "v1").map(([, v]) => v ?? "");
+  if (!t || !/^\d+$/.test(t) || signatures.length === 0) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - Number(t)) > toleranceSeconds) return false;
+  const expected = Buffer.from(createHmac("sha256", secret).update(`${t}.${payload}`).digest("hex"));
+  return signatures.some((s) => {
+    const given = Buffer.from(s);
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  });
+}
+
+export type StripeSession = {
+  id: string;
+  amount_total: number | null;
+  currency: string | null;
+  payment_status: "paid" | "unpaid" | "no_payment_required";
+  client_reference_id: string | null;
+  metadata: Record<string, string> | null;
+  customer_details?: { email?: string | null; name?: string | null } | null;
+  customer_email?: string | null;
+};

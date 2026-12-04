@@ -11,6 +11,7 @@ const NAV = [
   { href: "/retreats", label: "Retreats" },
   { href: "/instructors", label: "Instructors" },
   { href: "/apply", label: "Apply" },
+  { href: "/build", label: "Help build" },
 ];
 
 export function SiteHeader() {

@@ -262,3 +262,81 @@ export async function setInstructorStatus(formData: FormData) {
   await supabase.from("instructors").update({ status }).eq("id", String(formData.get("id") ?? ""));
   refresh();
 }
+
+// ───────────── help build the center
+
+const PLAQUE_STATUSES = ["paid", "approved", "installed", "cancelled"];
+
+/** Review a paid place: correct the text, accept it, mark it as on the house, or cancel it. */
+export async function updatePlaque(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  const inscription = String(formData.get("inscription") ?? "").trim().replace(/\s+/g, " ");
+  if (!PLAQUE_STATUSES.includes(status)) return { error: "Choose a status." };
+  if (inscription.length < 1 || inscription.length > 60) return { error: "The text has 1 to 60 characters." };
+
+  const supabase = await createClient();
+  const { data: before } = await supabase
+    .from("plaques")
+    .select("status, email, full_name, spot_info:plaque_spots(label)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!before) return { error: "This place was not found." };
+  if (before.status === "held" || before.status === "expired") return { error: "This place was never paid." };
+
+  const { error } = await supabase.from("plaques").update({ status, inscription }).eq("id", id);
+  if (error) return { error: error.message };
+
+  const where = (before.spot_info?.label ?? "the house").toLowerCase();
+  if (status !== before.status && status === "approved") {
+    await sendMail({
+      to: before.email,
+      subject: "Your text is accepted · Wim Hof Center",
+      heading: "Your text goes into wood.",
+      paragraphs: [
+        `${first(before.full_name)}, your plaque for ${where} reads: “${inscription}”.`,
+        "We write to you again when it is on the house.",
+      ],
+    });
+  }
+  if (status !== before.status && status === "installed") {
+    await sendMail({
+      to: before.email,
+      subject: "Your plaque is on the house · Wim Hof Center",
+      heading: "Your name is on the house.",
+      paragraphs: [
+        `${first(before.full_name)}, your plaque is in its place at ${where}: “${inscription}”.`,
+        "Come and see it. Thank you for building the house with us.",
+      ],
+      cta: { label: "See the house", url: `${siteUrl()}/house` },
+    });
+  }
+  refresh();
+  return { ok: true, message: status === "cancelled" ? "Cancelled. Refund the payment in Stripe." : "Saved." };
+}
+
+/** How many places a spot has, and what one costs. */
+export async function updateSpot(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const key = String(formData.get("key") ?? "");
+  const places = Number(String(formData.get("places") ?? "").trim());
+  const euros = Number(String(formData.get("price") ?? "").trim());
+  if (!Number.isInteger(places) || places < 0 || places > 500) return { error: "Places: a number from 0 to 500." };
+  if (!Number.isInteger(euros) || euros < 1 || euros > 100000) return { error: "Price: whole euros from 1 to 100,000." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("plaque_spots").update({ places, price_cents: euros * 100 }).eq("key", key);
+  if (error) return { error: error.message };
+  refresh();
+  return { ok: true, message: "Saved." };
+}
+
+export async function markIdea(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!["new", "read", "archived"].includes(status)) return;
+  const supabase = await createClient();
+  await supabase.from("ideas").update({ status }).eq("id", id);
+  refresh();
+}
