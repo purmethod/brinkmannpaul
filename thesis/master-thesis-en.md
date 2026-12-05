@@ -14,23 +14,25 @@ These questions, about the dwindling of our resources and about how we will buil
 
 The more I strove for better grades, more unusual designs and the materials they called for, the louder these questions became. The high standard I set for myself led to a conflict I could not resolve. As an architecture student, you want to prove what you can do. At the same time, you question the purpose, the function and the recyclability of the materials and projects you choose. Above all, I was increasingly occupied by where the building materials we specify in our designs come from, and how they are made.
 
-I worked on every design task in my studies with great enthusiasm and dedication. But by the end, an even more unusual design or an even more realistic visualisation no longer convinced me.
+An even more unusual design, an even more realistic visualisation could no longer excite me. I solved these tasks and requirements in my studies with absolute enthusiasm and dedication.
 
 To close these passionate years of study with one more design, without addressing these questions, did not seem meaningful to me, at least not for my own thinking. Is university not the place to reflect and to question? Where else would one have the chance, if not here?
 
 So my personal development and the work on these questions moved to the foreground. A design would have given me great pleasure. In view of the questions and problems facing the world, however, it seemed too easy.
 
-This thesis is my attempt to engage with the subject. My training lies in design, in construction and in interdisciplinary thinking, where my teachers formed me. Writing is the greater challenge for me, and that is exactly why I want to take on these questions here, answer them as far as I can, and open a discussion.
+For me, this is an attempt to engage with the subject, although I know that my strengths do not lie in writing texts, but where my wonderful teachers trained me during my studies: in design, in construction and in interdisciplinary thinking.
+
+Precisely because this is a challenge for me, I want to take up my questions here and try to answer them for myself as far as possible, or to open a discussion.
 
 # introduction
 
-We build higher, larger and deeper, and outside Europe on an even more extreme scale. At the same time, key building resources such as sand, gravel and several metals are already scarce in many regions. This raises the question: how do we go on? Why do we do what we do? Why do we exploit the planet, knowingly or unknowingly? What drives us?
+We build higher, larger and deeper, and outside Europe this happens on an even more extreme scale. Given that many of our resources will last only a few more decades, the question arises: how do we go on? Why do we do what we do? Why do we exploit the planet, knowingly or unknowingly? What drives us?
 
-This thesis does not want to stop at naming facts or adding further crisis scenarios; many who write about climate change already do that. Hardly anyone asks why humanity, historically, keeps bringing itself to the edge of collapse. The following chapters therefore look at technical, architectural and philosophical approaches that show possible corridors for action, and that invite us to rethink and to develop ourselves further.
+This thesis will try not to stop at the facts, naming them and showing further horror scenarios. It feels as if everyone who deals with climate change is doing that at the moment. Hardly anyone asks why humanity, historically, keeps bringing itself to the edge of collapse. The following chapters therefore look at technical, architectural and philosophical approaches that show possible corridors for action, and that invite us to rethink and to develop ourselves further.
 
-If it is human nature to keep striving for more, we have to ask how long we can continue to do so, and what this "more" should be. Should it not be our own inner development rather than an ever-growing thirst for consumption? Does development not also imply intellectual and moral progress? So far, we can point above all to material and technical progress.
+If it is human nature to keep striving for more, we have to ask how long we can continue to do so, and what this "more" should be. Should it not be our own inner development rather than an ever-growing thirst for consumption? Does development not also imply intellectual and moral progress? So far we can only point to material and technical progress; spiritual development has made no progress at all, or why are wars still being fought?
 
-"Architecture begins when you carefully put two bricks together", said Mies van der Rohe. [1] Should we not rethink this statement and ask where architecture really begins? Only when the bricks are joined, or much earlier: in their production, or even when the raw materials are taken from the earth's crust? And who carries the responsibility for these two bricks?
+"Architecture begins with the careful joining of two bricks", said Mies van der Rohe. [1] Should we not rethink this statement and ask where architecture really begins? Only when the bricks are joined, or much earlier: in their production, or even when the raw materials are taken from the earth's crust? And who carries the responsibility for these two bricks?
 
 Engineers and architects are trained in interdisciplinary thinking and in bringing different voices together. It seems obvious who has to take on this responsibility. Who, if not us?
 
@@ -270,6 +272,8 @@ Four scenarios follow. Scenario I describes the creation of an equal building st
 
 ## scenario i: the same building standard for everyone
 
+Scenario I: the same building standard for everyone
+
 A considerable share of the world's population lives in inadequate conditions, with limited living space and often poor sanitation. Arithmetically, every person on earth owns 148 tonnes of building materials. A closer look at this figure reveals the differences within the world's population, and a problem that has so far received little attention. In the industrialised nations, building materials amount to about 335 tonnes per person, while the people of the Global South, about 82 per cent of the world's population or about 6.6 billion people, own about 75 tonnes per person.
 
 Creating a built infrastructure in the countries of the Global South that matches the standard of the industrialised countries would immediately require about 1,700 gigatonnes of building materials. That is roughly 1.5 times the existing built environment, which in 2020 comprised around 1,170 gigatonnes. The enormous figure of 1,700 gigatonnes becomes tangible if we imagine it as a wall around the equator, 30 centimetres thick, 40,000 kilometres long and about 56 kilometres high. Its top would reach the stratopause, where, because the ozone layer absorbs ultraviolet radiation, temperatures are around freezing point.
@@ -283,6 +287,8 @@ An equal building standard at the level of the industrialised countries for ever
 Sobek concludes that, if collapse is to be avoided, the building standard of the industrialised countries cannot be replicated for the people of the Global South, and that this admission must be the starting point for all further considerations. Any approach to an equal building standard would have to use entirely new tools and methods that have not yet been discussed. [5]
 
 ## scenario ii: the same building standard for future generations
+
+Scenario II: the same building standard for future generations
 
 The world currently sees about 4.4 births and 1.8 deaths every second, a net increase of about 2.6 people per second. Because fertility rates keep falling, this figure tends to decline. Births and deaths are unevenly distributed across the globe. In many countries with high birth rates, the death rate is comparatively low, so young people cannot simply move into the homes of those who have died, as is possible in countries with stagnating or shrinking populations such as Germany.
 
@@ -298,6 +304,8 @@ To make such a reduction achievable, the building standards for the people of th
 
 ## scenario iii: migration to the north
 
+Scenario III: migration to the north due to climate change
+
 Most of humanity, about 4.8 billion people, lives in the so-called 20/40-degree zone between the 20th and 40th parallels north. This zone extends over a north-south distance of about 2,200 kilometres. Climatic changes in this zone could trigger massive migration to the north and, with it, a large-scale relocation of human settlements.
 
 Rising average annual temperatures, together with heatwaves and periods of heat and drought, could lead to crop failures, large-scale forest dieback and the temporary drying-up of rivers and lakes. This could result in mass migration that often crosses national borders and has significant consequences for foreign policy. Such scenarios are already happening in parts of Africa, the Middle East and Asia, although in Europe we prefer to look away.
@@ -307,6 +315,8 @@ A rough estimate for migration from the 20/40-degree zone to the north: if 20, 4
 Looking at the material demand of these three scenarios, it becomes clear that the resulting quantities of material, with the energy and emissions they entail, could far exceed even the worst assumptions formulated so far, even if no further building materials were processed in the industrialised countries at all. [5]
 
 ## scenario iv: an ageing population, using germany as an example
+
+Scenario IV: the effects of an ageing population, using Germany as an example
 
 The decline in fertility in many countries is partly due to family policies such as the one-child policy, and partly to changing lifestyles and personal goals, such as more women in employment or new priorities in life. This generally shifts the age structure of the population.
 
@@ -341,8 +351,6 @@ In a world marked by a growing population and the resulting scarcity of natural 
 Beyond that, it is our responsibility as a society to use resources sparingly and to use available land as efficiently as possible. This requires continuous review and evaluation of our building and usage practices with regard to their long-term ecological effects. Only such conscious and thoroughly considered planning can ensure that future generations find a liveable and sustainable environment.
 
 The question of the "how" of space is therefore not only of scientific interest; it lies at the heart of global responsibility and ethical reflection. Answering it plays a central role in shaping our future and preserving our planet.
-
-Architecture does not begin with joining two bricks. It begins with the decision whether, and how much, we need to build at all.
 
 # bibliography
 

@@ -126,7 +126,7 @@ for (const [, id, item] of items) {
   const story = item.slice(item.indexOf('class="item-story"'));
   assert.ok(/<p[ >]/.test(story), `${id} has copy`);
   // art and about paul are text only: about paul lost its cv links on paul's request (1 december).
-  if (id !== 'art' && id !== 'cv') assert.ok(/<a [^>]*href="(mailto:|https:|weekends\/|skyn\/|rye\/|cyclemax\/|cutcake\/|compaz\/|research\/|\/pure\/|\/pact"|\/assets\/docs\/)/.test(story), `${id} has a call to action`);
+  if (id !== 'art' && id !== 'cv') assert.ok(/<a [^>]*href="(mailto:|https:|weekends\/|skyn\/|rye\/|cyclemax\/|cutcake\/|compaz\/|research\/|\/pure\/|\/pact"|\/assets\/docs\/|\/master-thesis\/)/.test(story), `${id} has a call to action`);
 }
 assert.ok(!html.includes('souralf<'), 'link label uses the âlf name');
 assert.ok(html.includes('<noscript>'));

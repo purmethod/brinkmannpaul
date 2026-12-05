@@ -78,3 +78,28 @@ a:focus-visible, button:focus-visible, .book:focus-visible { outline: 2px solid 
 .book-controls .count { min-width: 104px; text-align: center; font-size: 12px; letter-spacing: .2em; color: var(--muted); }
 @media (hover: hover) { .book-controls .turn:not(:disabled):hover { background: var(--ink); color: var(--paper); } }
 @media (prefers-reduced-motion: reduce) { .leaf { transition: none; } }
+
+/* languages in the book's header */
+.book-langs { display: flex; gap: 2px; }
+.book-langs a { min-width: 32px; justify-content: center; text-decoration: none; color: var(--muted); }
+.book-langs a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 520px) { .book-head { padding: 0 10px; gap: 6px; font-size: 11px; } .book-langs a { min-width: 26px; } }
+
+/* the language choice before the book */
+.chooser { overflow: auto; }
+.choose { max-width: 980px; margin: 0 auto; padding: 40px 20px 56px; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 56px; align-items: start; }
+.choose-cover { width: 100%; height: auto; display: block; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 12px 32px rgba(0, 0, 0, .07); background: var(--paper); }
+.choose-k { margin: 0 0 18px; font-size: 12px; line-height: 1.7; letter-spacing: .08em; color: var(--muted); }
+.choose-list ul { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.choose-list li { display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--soft-line); }
+.choose-list li.own { background: var(--paper); }
+.choose-list .pick { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 0 12px; text-decoration: none; }
+.choose-list .name { font-size: 24px; letter-spacing: .02em; }
+.choose-list .what { font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+.choose-list .pdf { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 12px; color: var(--muted); text-underline-offset: 4px; }
+@media (hover: hover) { .choose-list .pick:hover { background: var(--paper); } .choose-list .pick:hover .what { color: var(--ink); } }
+@media (max-width: 700px) {
+  .choose { grid-template-columns: 1fr; gap: 24px; padding: 20px 16px 40px; }
+  .choose-cover { width: 46%; margin: 0 auto; }
+  .choose-list .name { font-size: 20px; }
+}
