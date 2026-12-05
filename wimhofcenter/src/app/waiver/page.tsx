@@ -24,7 +24,7 @@ export default function WaiverPage() {
       </p>
       <h2>Liability</h2>
       <p>
-        To the extent permitted by law, the Wim Hof Center and its instructors are not liable for injury, illness or
+        To the extent permitted by law, the Wim Hof Stiftung, its Wim Hof Center and the instructors are not liable for injury, illness or
         loss arising from your participation, except in case of intent or gross negligence.
       </p>
     </TextPage>

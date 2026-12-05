@@ -48,8 +48,8 @@ export function SiteHeader() {
         className={`pointer-events-none fixed inset-x-0 top-0 z-40 text-white mix-blend-difference transition-transform duration-500 ease-[var(--ease-calm)] ${hidden ? "-translate-y-full" : ""}`}
       >
         <div className="wrap flex h-[72px] items-center justify-between md:h-[88px]">
-          <Link href="/" className="pointer-events-auto" aria-label="Wim Hof Center, home">
-            <Logo />
+          <Link href="/" className="pointer-events-auto" aria-label={`${site.foundation} · ${site.name}, home`}>
+            <Logo foundation />
           </Link>
           <nav aria-label="Main" className="pointer-events-auto hidden items-center gap-9 text-[14px] md:flex">
             {NAV.map((item) => (
@@ -87,8 +87,8 @@ export function SiteHeader() {
         className="fixed inset-0 z-50 bg-ink text-paper md:hidden"
       >
         <div className="wrap flex h-[72px] items-center justify-between">
-          <Link href="/" aria-label="Wim Hof Center, home">
-            <Logo />
+          <Link href="/" aria-label={`${site.foundation} · ${site.name}, home`}>
+            <Logo foundation />
           </Link>
           <button type="button" className="-mr-2 flex h-11 items-center px-2 text-[14px]" onClick={() => setOpen(false)}>
             Close

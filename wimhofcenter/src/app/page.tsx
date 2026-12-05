@@ -47,7 +47,7 @@ export default async function Home() {
         </div>
 
         <div className="wrap relative pb-[max(40px,env(safe-area-inset-bottom))] md:pb-16">
-          <h1 className="sr-only">{site.name} · {site.place}</h1>
+          <h1 className="sr-only">{site.name} · {site.place} · {site.foundation}</h1>
           <p aria-hidden="true" className="eyebrow rise mb-5 text-paper/70" style={{ ["--rise-delay" as string]: "0.4s" }}>
             {site.place}
           </p>

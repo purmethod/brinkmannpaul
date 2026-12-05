@@ -20,7 +20,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: `${site.name} · Śnieżka, Poland`, template: `%s · ${site.name}` },
   description: site.description,
-  openGraph: { siteName: site.name, type: "website", description: site.description },
+  openGraph: { siteName: `${site.name} · ${site.foundation}`, type: "website", description: site.description },
+  publisher: site.foundation,
   formatDetection: { telephone: false },
 };
 

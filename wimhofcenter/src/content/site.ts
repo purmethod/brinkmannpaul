@@ -4,6 +4,8 @@
  */
 export const site = {
   name: "Wim Hof Center",
+  /** The foundation the house belongs to: set above the name in the header, named in the footer and the imprint. */
+  foundation: "Wim Hof Stiftung",
   place: "Śnieżka · Poland",
   /** Fullscreen hero video (ice, breath, fog), e.g. "/media/hero.mp4" (h264, muted, ~10 s loop). */
   heroVideo: null as string | null,
