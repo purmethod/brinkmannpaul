@@ -71,7 +71,7 @@ node e2e/build.cjs                         # 36 steps: idea → support → a pl
 ## Production
 
 1. Vercel: project `wimhofcenter`, root directory `wimhofcenter`, domain `wimhofcenter.com`.
-2. Vercel → Storage: a **Neon** database (region Frankfurt), connected to the project (sets `DATABASE_URL`).
+2. `DATABASE_URL`: the team's **Neon** database (the one `cutcake` uses, us-east-1), copied as a sensitive variable; the house keeps to its own schema `whc`. The functions run in `iad1` (project setting), next to the database: a change takes several round trips, each one stays inside Virginia. If the Neon password is ever reset, copy the new `DATABASE_URL` again.
 3. Vercel → Storage: a **private** Blob store, connected to the project (sets `BLOB_READ_WRITE_TOKEN`).
 4. Variables: `ADMIN_SETUP_CODE` (a long random code), `STRIPE_SECRET_KEY`; optional `STRIPE_WEBHOOK_SECRET` with a webhook to `https://wimhofcenter.com/api/stripe/webhook` and the four events in `.env.example`.
 5. Open `https://wimhofcenter.com/setup` once: setup code, name, e-mail, password → the house's admin. The page is gone afterwards.

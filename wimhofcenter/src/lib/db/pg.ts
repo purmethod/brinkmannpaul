@@ -274,6 +274,14 @@ function envUrl() {
   return process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 }
 
+/**
+ * Neon's URLs say sslmode=require. node-postgres already checks the certificate for it, warns on every
+ * start that pg v9 will stop doing so, and asks for verify-full. Say verify-full, so the check stays.
+ */
+function strictSsl(url: string) {
+  return url.replace(/([?&]sslmode=)(prefer|require|verify-ca)(?=&|$)/, "$1verify-full");
+}
+
 /** Use this database (tests, scripts); `importFrom` gives the data for an empty database once. */
 export async function configure(next: Config | null) {
   await closeDb();
@@ -300,7 +308,7 @@ function getPool(): pg.Pool {
   const c = currentConfig();
   if (!c) throw new Error("No database is set up (DATABASE_URL).");
   if (!pool) {
-    pool = new Pool({ connectionString: c.url, max: 4, idleTimeoutMillis: 15_000, connectionTimeoutMillis: 15_000 });
+    pool = new Pool({ connectionString: strictSsl(c.url), max: 4, idleTimeoutMillis: 15_000, connectionTimeoutMillis: 15_000 });
     pool.on("error", (error) => console.error("[db] idle connection", error.message));
   }
   return pool;
