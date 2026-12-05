@@ -324,7 +324,7 @@ ${alternates()}
 <header class="book-head">
   <a href="${sitePath}#master-thesis">paul brinkmann, m.sc.</a>
   ${langNav(lang, '../')}
-  <a href="${pdfUrl(lang)}" download>${esc(L.download)}</a>
+  <a href="${pdfUrl(lang)}" target="_blank" rel="noopener">${esc(L.download)}</a>
 </header>
 <main class="book" id="book" tabindex="-1" aria-label="${esc(meta.title)}, ${esc(L.label)}, ${pages.length}" dir="ltr">
 <div class="stage"><div class="spread" lang="${lang}">
@@ -347,7 +347,7 @@ ${renderPages(pages, L, '../', true).replace(/<section class="page"/g, `<section
 function chooserHtml() {
   const items = available.map(l => {
     const L = LANGS[l];
-    return `<li lang="${l}" dir="${L.dir}" data-lang="${l}"><a class="pick" href="${l}/"><span class="name">${esc(L.name)}</span><span class="what">${esc(L.read)}</span></a><a class="pdf" href="${pdfUrl(l)}" download>${esc(L.pdf)}</a></li>`;
+    return `<li lang="${l}" dir="${L.dir}" data-lang="${l}"><a class="pick" href="${l}/"><span class="name">${esc(L.name)}</span><span class="what">${esc(L.read)}</span></a><a class="pdf" href="${pdfUrl(l)}" target="_blank" rel="noopener">${esc(L.pdf)}</a></li>`;
   }).join('\n    ');
   return `<!doctype html>
 <html lang="en">
@@ -379,8 +379,17 @@ ${alternates()}
 // the reader's own language comes first and is marked
 (() => {
   const list = document.querySelector('.choose-list ul');
-  const langs = (navigator.languages || [navigator.language || '']).map(l => String(l).slice(0, 2));
-  const own = langs.find(l => list.querySelector('[data-lang="' + l + '"]'));
+  // (no backslashes here: this script sits in a template string)
+  let from = null;
+  try {
+    const u = new URL(document.referrer);
+    if (u.hostname.endsWith('brinkmannpaul.com')) {
+      const seg = u.pathname.split('/')[1];
+      from = ['de', 'fr', 'es', 'ar', 'ru'].includes(seg) ? seg : 'en';
+    }
+  } catch (e) { from = null; }
+  const langs = [from].concat((navigator.languages || [navigator.language || '']).map(l => String(l).slice(0, 2)));
+  const own = langs.find(l => l && list.querySelector('[data-lang="' + l + '"]'));
   if (!own) return;
   const li = list.querySelector('[data-lang="' + own + '"]');
   li.classList.add('own');

@@ -25,12 +25,12 @@
   <div class="choose-list">
     <p class="choose-k">choose a language · sprache wählen · choisir une langue · elige un idioma · اختر لغة · выберите язык</p>
     <ul>
-    <li lang="en" dir="ltr" data-lang="en"><a class="pick" href="en/"><span class="name">english</span><span class="what">read the book</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-en.pdf" download>pdf</a></li>
-    <li lang="de" dir="ltr" data-lang="de"><a class="pick" href="de/"><span class="name">deutsch</span><span class="what">buch öffnen</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-de.pdf" download>pdf</a></li>
-    <li lang="fr" dir="ltr" data-lang="fr"><a class="pick" href="fr/"><span class="name">français</span><span class="what">ouvrir le livre</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-fr.pdf" download>pdf</a></li>
-    <li lang="es" dir="ltr" data-lang="es"><a class="pick" href="es/"><span class="name">español</span><span class="what">abrir el libro</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-es.pdf" download>pdf</a></li>
-    <li lang="ar" dir="rtl" data-lang="ar"><a class="pick" href="ar/"><span class="name">العربية</span><span class="what">افتح الكتاب</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-ar.pdf" download>pdf</a></li>
-    <li lang="ru" dir="ltr" data-lang="ru"><a class="pick" href="ru/"><span class="name">русский</span><span class="what">открыть книгу</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-ru.pdf" download>pdf</a></li>
+    <li lang="en" dir="ltr" data-lang="en"><a class="pick" href="en/"><span class="name">english</span><span class="what">read the book</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-en.pdf" target="_blank" rel="noopener">pdf</a></li>
+    <li lang="de" dir="ltr" data-lang="de"><a class="pick" href="de/"><span class="name">deutsch</span><span class="what">buch öffnen</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-de.pdf" target="_blank" rel="noopener">pdf</a></li>
+    <li lang="fr" dir="ltr" data-lang="fr"><a class="pick" href="fr/"><span class="name">français</span><span class="what">ouvrir le livre</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-fr.pdf" target="_blank" rel="noopener">pdf</a></li>
+    <li lang="es" dir="ltr" data-lang="es"><a class="pick" href="es/"><span class="name">español</span><span class="what">abrir el libro</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-es.pdf" target="_blank" rel="noopener">pdf</a></li>
+    <li lang="ar" dir="rtl" data-lang="ar"><a class="pick" href="ar/"><span class="name">العربية</span><span class="what">افتح الكتاب</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-ar.pdf" target="_blank" rel="noopener">pdf</a></li>
+    <li lang="ru" dir="ltr" data-lang="ru"><a class="pick" href="ru/"><span class="name">русский</span><span class="what">открыть книгу</span></a><a class="pdf" href="/assets/docs/paul-brinkmann-master-thesis-ru.pdf" target="_blank" rel="noopener">pdf</a></li>
     </ul>
   </div>
 </main>
@@ -38,8 +38,17 @@
 // the reader's own language comes first and is marked
 (() => {
   const list = document.querySelector('.choose-list ul');
-  const langs = (navigator.languages || [navigator.language || '']).map(l => String(l).slice(0, 2));
-  const own = langs.find(l => list.querySelector('[data-lang="' + l + '"]'));
+  // (no backslashes here: this script sits in a template string)
+  let from = null;
+  try {
+    const u = new URL(document.referrer);
+    if (u.hostname.endsWith('brinkmannpaul.com')) {
+      const seg = u.pathname.split('/')[1];
+      from = ['de', 'fr', 'es', 'ar', 'ru'].includes(seg) ? seg : 'en';
+    }
+  } catch (e) { from = null; }
+  const langs = [from].concat((navigator.languages || [navigator.language || '']).map(l => String(l).slice(0, 2)));
+  const own = langs.find(l => l && list.querySelector('[data-lang="' + l + '"]'));
   if (!own) return;
   const li = list.querySelector('[data-lang="' + own + '"]');
   li.classList.add('own');
