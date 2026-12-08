@@ -316,7 +316,7 @@ ${alternates()}
 <meta property="og:description" content="${esc(L.desc)}">
 <meta property="og:image" content="https://brinkmannpaul.com/assets/og-image.jpg">
 <link rel="icon" type="image/svg+xml" href="${FAVICON}">
-<link rel="stylesheet" href="../book.css?v=4">
+<link rel="stylesheet" href="../book.css?v=5">
 <style>${pageCss}</style>
 </head>
 <body>
@@ -359,7 +359,7 @@ function chooserHtml() {
 <link rel="canonical" href="https://brinkmannpaul.com/master-thesis/">
 ${alternates()}
 <link rel="icon" type="image/svg+xml" href="${FAVICON}">
-<link rel="stylesheet" href="book.css?v=4">
+<link rel="stylesheet" href="book.css?v=5">
 </head>
 <body class="chooser">
 <header class="book-head">

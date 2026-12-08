@@ -95,11 +95,18 @@ a:focus-visible, button:focus-visible, .book:focus-visible { outline: 2px solid 
 .choose-list li.own { background: var(--paper); }
 .choose-list .pick { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 0 12px; text-decoration: none; }
 .choose-list .name { font-size: 24px; letter-spacing: .02em; }
-.choose-list .what { font-size: 12px; letter-spacing: .08em; color: var(--muted); }
-.choose-list .pdf { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 12px; color: var(--muted); text-underline-offset: 4px; }
-@media (hover: hover) { .choose-list .pick:hover { background: var(--paper); } .choose-list .pick:hover .what { color: var(--ink); } }
+.choose-list .what {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  background: var(--ink); color: var(--paper); font-size: 13px; letter-spacing: .06em; white-space: nowrap;
+}
+.choose-list .pdf { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 12px; color: var(--muted); text-decoration: none; }
+@media (hover: hover) { .choose-list .pick:hover { background: var(--paper); } .choose-list .pick:hover .what { opacity: .85; } .choose-list .pdf:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; } }
+.choose-list .pick:focus-visible .what { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (max-width: 700px) {
   .choose { grid-template-columns: 1fr; gap: 24px; padding: 20px 16px 40px; }
-  .choose-cover { width: 46%; margin: 0 auto; }
+  .choose-cover { width: 30%; margin: 0 auto; }
   .choose-list .name { font-size: 20px; }
+  .choose-list .pick { min-height: 56px; padding: 6px 8px; gap: 10px; }
+  .choose-list .what { padding: 0 12px; font-size: 12px; }
+  .choose-list .pdf { padding: 0 8px; }
 }
