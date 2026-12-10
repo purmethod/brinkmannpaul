@@ -41,10 +41,10 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
       {rows.length === 0 ? (
         <p className="hairline py-8 text-mute">No sign-ups{retreatId ? " for this weekend" : ""} yet.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="table min-w-[920px]">
             <thead>
-              <tr><th>Name</th><th>Contact</th><th>Weekend</th><th>Status</th><th>Payment</th><th>Signed up</th><th><span className="sr-only">Actions</span></th></tr>
+              <tr><th>Name</th><th>Contact</th><th>Weekend</th><th>Status</th><th>Payment</th><th>Signed up</th><th className="relative"><span className="sr-only">Actions</span></th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (

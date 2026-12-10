@@ -38,3 +38,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: before payments open, step 2 reads "Pay when payment opens" (home, /retreats, weekend pages) — live.
 - 2026-12-10: hidden honeypot field on every public form (weekend, instructor, sign-in link, ideas): bots get no account, no place, no mail — live.
 - 2026-12-10: admin checklist looks up the mail DNS of hello@wimhofcenter.com (MX, SPF, DMARC); today none exist, so mail to that address bounces — Paul must set up a mailbox — live.
+- 2026-12-10: contact page /contact (name, e-mail, message): messages go to Admin → Messages with a prepared reply, and by e-mail once mail runs; footer, error page, login and /me point there instead of the address that bounces — live.

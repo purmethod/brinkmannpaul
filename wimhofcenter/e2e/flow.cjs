@@ -477,6 +477,28 @@ async function shot(page, name) {
   await pub.getByRole("button", { name: "Apply free" }).first().waitFor();
   assert(true, "all weekends open again");
 
+  // ── 11b. the contact page: a question reaches the admin, in the admin and by e-mail
+  const asker = `dora.${stamp}@example.com`;
+  const cp = await (await ctx(devices["iPhone 15 Pro"])).newPage();
+  watch(cp);
+  await pub.goto(`${BASE}/`);
+  assert((await pub.locator('footer a[href="/contact"]').count()) === 1, "the footer's Contact opens the contact page");
+  await cp.goto(`${BASE}/contact`);
+  await cp.fill('input[name="full_name"]', "Dora Example");
+  await cp.fill('input[name="email"]', asker);
+  await cp.fill('textarea[name="message"]', "Can I bring my sister to the same weekend?");
+  await cp.getByRole("button", { name: "Send" }).click();
+  await cp.getByText("Thank you. Your message is with us.").waitFor();
+  assert(true, "a question in three fields: name, e-mail, message");
+  await waitMail((m) => m.subject === "Message from Dora Example" && m.body.includes(asker), "the admin gets it by e-mail");
+  await admin.goto(`${BASE}/admin/messages`);
+  const msg = admin.locator("article", { hasText: "Can I bring my sister" });
+  await msg.locator(".pill", { hasText: "New" }).waitFor();
+  assert((await msg.locator(`a[href^="mailto:${asker}?subject="]`).count()) === 1, "and in the admin, with a prepared reply");
+  await msg.getByRole("button", { name: "Mark answered" }).click();
+  await admin.locator("article", { hasText: "Can I bring my sister" }).locator(".pill", { hasText: "Answered" }).waitFor();
+  assert(true, "the admin marks it answered");
+
   // ── 12. access rules in the app
   await b.p.goto(`${BASE}/admin`);
   assert(/\/me$/.test(b.p.url()), "participant opening /admin ends up in /me");

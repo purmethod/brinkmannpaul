@@ -12,7 +12,6 @@ import { recordPaid } from "@/lib/payments";
 import { getCheckout, stripeReady } from "@/lib/stripe";
 import { PasswordForm } from "@/app/account/password-form";
 import { hasPassword } from "@/lib/password";
-import { site } from "@/content/site";
 import { cancelRegistration, moveWeekend, updateMyDetails } from "./actions";
 
 export const metadata: Metadata = { title: "Your weekends", robots: { index: false } };
@@ -186,7 +185,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                       </form>
                     ) : (
                       <p className="mt-4 text-[14px]">
-                        No weekend has a free place right now. <a href={`mailto:${site.contactEmail}`} className="link">Write to the house</a>.
+                        No weekend has a free place right now. <Link href="/contact" className="link">Write to the house</Link>.
                       </p>
                     )}
                   </details>

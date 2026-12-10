@@ -163,6 +163,18 @@ export type Idea = {
   created_at: string;
 };
 
+/** A question from the contact page, for the admin; answered by e-mail. */
+export type MessageStatus = "new" | "answered" | "archived";
+
+export type Message = {
+  id: string;
+  full_name: string;
+  email: string;
+  message: string;
+  status: MessageStatus;
+  created_at: string;
+};
+
 export type PlaqueSpotRow = {
   key: string;
   label: string;
@@ -231,6 +243,7 @@ export type Db = {
   team: TeamMember[];
   registrations: Registration[];
   ideas: Idea[];
+  messages: Message[];
   spots: PlaqueSpotRow[];
   plaques: Plaque[];
   contributions: Contribution[];

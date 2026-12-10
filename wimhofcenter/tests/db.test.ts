@@ -62,6 +62,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     R.markRegistrationPaid(db, regs[1].id, "cs_test_3", NOW);
     R.setBeds(db, 18, NOW);
     R.setOpenWeekends(db, 6, NOW);
+    R.addMessage(db, { full_name: "Ann Lee", email: "ann@example.com", message: "A question about March." }, NOW);
     return copy(db);
   });
   const loaded = await loadDb();

@@ -33,6 +33,7 @@ export function emptyDb(now = new Date().toISOString()): Db {
     team: [],
     registrations: [],
     ideas: [],
+    messages: [],
     spots: DEFAULT_SPOTS.map((s) => ({ ...s })),
     plaques: [],
     contributions: [],
@@ -1330,6 +1331,47 @@ export function addIdea(db: Db, input: { full_name: string; email: string; idea:
     status: "new",
     created_at: now,
   });
+}
+
+// ───────────── the contact page
+
+export const MESSAGE_MAX = 3000;
+
+/** A question from the contact page: kept for the admin, who hears of it by e-mail when mail runs. */
+export function addMessage(db: Db, input: { full_name: string; email: string; message: string }, now: string) {
+  const fullName = input.full_name.trim();
+  const email = normEmail(input.email);
+  const text = input.message.trim();
+  if (fullName.length < 2 || fullName.length > 120) throw new RuleError("Please enter your name.");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) throw new RuleError("Please enter a valid e-mail address.");
+  if (text.length < 5) throw new RuleError("Please write a few words.");
+  if (text.length > MESSAGE_MAX) throw new RuleError(`Your message can be ${MESSAGE_MAX} characters at most.`);
+  const message = { id: randomUUID(), full_name: fullName, email, message: text, status: "new" as const, created_at: now };
+  db.messages.push(message);
+  for (const admin of db.users.filter((u) => u.role === "admin")) {
+    queueMail(
+      db,
+      {
+        to: admin.email,
+        topic: `message:${message.id}`,
+        subject: `Message from ${fullName}`,
+        body: [
+          hello(admin.full_name),
+          `${fullName} (${email}) writes through the contact page:`,
+          text,
+          `Answer by replying to ${email}. All messages:`,
+          signInLink(db, admin.id, now, "/admin/messages"),
+        ].join("\n\n"),
+      },
+      now,
+    );
+  }
+  return message;
+}
+
+export function markMessage(db: Db, messageId: string, status: "new" | "answered" | "archived") {
+  const m = db.messages.find((x) => x.id === messageId);
+  if (m) m.status = status;
 }
 
 export function markIdea(db: Db, ideaId: string, status: "new" | "read" | "archived") {
