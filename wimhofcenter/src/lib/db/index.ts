@@ -5,7 +5,8 @@ import { after } from "next/server";
 import { getDriver } from "./store";
 import { allow, BusyError, hasDatabase, loadDb, setImportSource, transact as transactPg } from "./pg";
 import { RuleError } from "./rules";
-import { emptyDb, holdsDue, sweepHolds } from "./rules";
+import { smtpConfig } from "../smtp";
+import { emptyDb, holdsDue, pauseHolds, sweepHolds } from "./rules";
 import type { Db } from "./types";
 
 export { RuleError };
@@ -26,10 +27,11 @@ export const hasStore = () => hasDatabase();
  * whose 24 hours are over goes to the next person first, so every page shows what is true now.
  */
 export async function readDbNow(): Promise<Db> {
+  const run = holdsRun();
   if (!hasDatabase()) return emptyDb();
   try {
     const db = await loadDb();
-    if (!holdsDue(db, new Date().toISOString())) return db;
+    if (!run || !holdsDue(db, new Date().toISOString())) return db;
     await transact(() => null);
     void import("../outbox").then((m) => m.sendOutboxSoon()).catch(() => undefined);
     return await loadDb();
@@ -63,10 +65,26 @@ function backupOnce(db: Db) {
  * A RuleError inside stores nothing and reaches the caller.
  */
 export function transact<T>(change: (db: Db, now: string) => T): Promise<T> {
+  const run = holdsRun();
   return transactPg((db, now) => {
-    sweepHolds(db, now);
-    return change(db, now);
+    if (run) sweepHolds(db, now);
+    const out = change(db, now);
+    if (!run) pauseHolds(db);
+    return out;
   }, backupOnce);
+}
+
+/**
+ * The 24 hours to pay run only once the house takes payments (STRIPE_SECRET_KEY) and sends mail
+ * (SMTP_URL): nobody loses a place they had no way to pay for.
+ */
+export function holdsRun(): boolean {
+  if (!process.env.STRIPE_SECRET_KEY) return false;
+  try {
+    return smtpConfig() !== null;
+  } catch {
+    return false;
+  }
 }
 
 /** The sentence for the person, or a plain one when something else went wrong. */

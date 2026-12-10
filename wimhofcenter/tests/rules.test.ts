@@ -263,6 +263,25 @@ test("not paid within 24 hours: the place goes on to the first person waiting, w
   assert.ok(out.slice(1, 17).every((o) => o.registration.status === "confirmed"));
 });
 
+test("before the house takes payments, the 24 hours do not run; once it does, each hold starts with a fresh mail", () => {
+  const { db } = house();
+  const [a] = fill(db, 1);
+  const g = a.registration;
+  const signupMail = db.mails.find((m) => m.topic.startsWith(`signup:${g.id}`))!;
+  R.pauseHolds(db);
+  assert.equal(g.hold_until, null);
+  assert.equal(signupMail.error, R.NOT_SENT, "the mail with a deadline does not go out");
+  assert.equal(R.claimMails(db, NOW).length, 0);
+  // days later, payments open: the hold starts now, with a mail that has the right time
+  const open = "2027-03-05T08:00:00.000Z";
+  assert.equal(R.sweepHolds(db, open), 1);
+  assert.equal(g.status, "confirmed");
+  assert.equal(g.hold_until, "2027-03-06T08:00:00.000Z");
+  const holdMail = db.mails.find((m) => m.topic.startsWith(`hold:${g.id}`))!;
+  assert.match(holdMail.body, /Pay within 24 hours, by Saturday 6 March, 09:00 \(Polish time\)/);
+  assert.deepEqual(R.claimMails(db, open).map((m) => m.id), [holdMail.id]);
+});
+
 test("a freed place goes to the first person waiting; a paid place is not cancelled, only moved", () => {
   const { db } = house();
   const out = fill(db, 19);

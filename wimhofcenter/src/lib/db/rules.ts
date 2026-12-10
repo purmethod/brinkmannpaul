@@ -827,6 +827,29 @@ export function cancelRegistration(db: Db, registrationId: string, actor: { id: 
   return wasConfirmed ? promoteWaitlist(db, g.retreat_id, now) : [];
 }
 
+/** Marks a waiting mail that is not to go out any more; the admin sees why. */
+export const NOT_SENT = "Not sent: payment was not open yet. The link to pay goes out when it opens.";
+
+/**
+ * While the house cannot take payments and send mail, the 24 hours do not run: no held place has a
+ * deadline, and no "pay within 24 hours" mail waits with a time that has passed. Once both are set
+ * up, sweepHolds starts each hold and sends the link to pay.
+ */
+export function pauseHolds(db: Db): void {
+  for (const g of db.registrations) {
+    if (g.hold_until && g.status === "confirmed" && (g.paid_status === "unpaid" || g.paid_status === "pending")) g.hold_until = null;
+  }
+  const held = new Set(
+    db.registrations.filter((g) => g.status === "confirmed" && g.paid_status === "unpaid" && !g.hold_until).map((g) => g.id),
+  );
+  for (const m of db.mails) {
+    if (m.sent_at || m.tries >= MAX_TRIES || !/^(signup|promoted):/.test(m.topic)) continue;
+    if (!held.has(m.topic.split(":")[1])) continue;
+    m.tries = MAX_TRIES;
+    m.error = NOT_SENT;
+  }
+}
+
 /** A held place not paid in time, or one held without a time (from before holds). */
 function holdState(db: Db, g: Registration, now: string): "start" | "over" | null {
   if (g.status !== "confirmed" || (g.paid_status !== "unpaid" && g.paid_status !== "pending")) return null;
