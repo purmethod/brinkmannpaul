@@ -62,7 +62,7 @@ export function SiteHeader() {
         } ${hidden && !open ? "-translate-y-full" : ""}`}
       >
         <div className="wrap flex h-[76px] items-center justify-between md:h-[92px]">
-          <Link href="/" className="pointer-events-auto" aria-label={`${site.foundation} · ${site.name}, home`}>
+          <Link href="/" className="pointer-events-auto" aria-label={`${site.foundation} ${site.name}, home`}>
             <Logo foundation />
           </Link>
           <nav aria-label="Main" className="pointer-events-auto hidden items-center gap-9 text-[14px] lg:flex">

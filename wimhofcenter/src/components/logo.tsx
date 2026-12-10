@@ -16,7 +16,7 @@ export function Logo({ className = "", foundation = false }: { className?: strin
   if (!foundation) return <span className={className}>{name}</span>;
   return (
     <span className={`inline-flex flex-col items-start ${className}`}>
-      <span className={line}>{site.foundation}</span>
+      <span className={line}>{site.foundation}</span>{" "}
       {name}
     </span>
   );
