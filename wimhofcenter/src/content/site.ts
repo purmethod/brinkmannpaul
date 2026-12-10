@@ -65,6 +65,26 @@ export const house = {
   ] satisfies HouseRoom[],
 };
 
+/**
+ * The idea of the house, in Paul's words, made plain: instructors find it hard to fill a retreat;
+ * here the participants come first, and when a weekend is full the instructors are told.
+ */
+export const idea = {
+  title: "Where the method was born.",
+  intro:
+    "Instructors of the Wim Hof Method find it hard to fill a retreat. Here the participants come first: they apply for a weekend and pay. When a weekend is full, every instructor of the house gets an e-mail: this weekend is yours to lead.",
+  sides: [
+    {
+      title: "For participants",
+      text: "Breathe, take the cold and climb Śnieżka to the waterfall, at the place where the Wim Hof Method was born. There is no other place like it.",
+    },
+    {
+      title: "For instructors",
+      text: "No more searching for participants. The house fills the weekend; you lead it, at the place where the method was born.",
+    },
+  ],
+};
+
 /** The method's three pillars. */
 export const pillars = [
   { n: "01", title: "Breath", text: "Conscious breathing that changes how the body responds to stress." },

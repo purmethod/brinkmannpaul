@@ -7,6 +7,7 @@ import { getDb } from "@/lib/db";
 import { allWeekends, weekends as weekendList } from "@/lib/db/views";
 import { cancelRetreat, releaseBlock, releaseLead, reopenRetreat } from "../actions";
 import { BedsForm } from "./beds-form";
+import { PriceForm } from "./price-form";
 import { BlockForm } from "./block-form";
 
 export default async function AdminWeekendsPage() {
@@ -22,8 +23,9 @@ export default async function AdminWeekendsPage() {
       <section className="min-w-0">
         <h1 className="headline mb-4">Weekends</h1>
         <p className="mb-12 max-w-[60ch] text-mute">
-          Thursday to Sunday, {year[0]?.places ?? 17} places each. A weekend is made with its first sign-up; when it is full,
-          every instructor gets an e-mail, and the first to take it on leads it.
+          Thursday to Sunday, {year[0]?.places ?? 17} places each. A weekend is made with its first application. A place is
+          held 24 hours for payment, then goes to the next person waiting. When a weekend is full, every instructor gets an
+          e-mail, and the first to take it on leads it.
         </p>
         <WeekendCalendar weekends={year} today={today} />
       </section>
@@ -44,7 +46,7 @@ export default async function AdminWeekendsPage() {
                   <span className="meta text-[13px] text-mute">{placesText(w)}</span>
                 </div>
                 <p className="mt-2 text-[14px] text-mute">
-                  {w.lead ? `Led by ${w.lead.display_name} · ${w.price_cents ? euros(w.price_cents, w.currency) : "free"}` : w.filled ? "Waiting for an instructor" : "Filling"}
+                  {w.lead ? `Led by ${w.lead.display_name}` : w.filled ? "Waiting for an instructor" : "Filling"} · {w.price_cents ? euros(w.price_cents, w.currency) : "free"}
                   {w.team.length ? ` · team: ${w.team.map((t) => t.display_name).join(", ")}` : ""}
                 </p>
               </div>
@@ -98,6 +100,8 @@ export default async function AdminWeekendsPage() {
         <div>
           <h2 className="title mb-6">The house sleeps</h2>
           <BedsForm beds={db.settings.beds} />
+          <h2 className="title mb-6 mt-14">A place costs</h2>
+          <PriceForm cents={db.settings.price_cents} />
         </div>
       </section>
     </div>

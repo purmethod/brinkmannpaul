@@ -60,7 +60,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     R.addContribution(db, { stripe_session_id: "cs_test_2", amount_cents: 5000, currency: "eur", email: null, full_name: null }, NOW);
     R.blockDays(db, "2027-05-01", "2027-05-03", "Repairs", h.admin.id, NOW);
     R.signUp(db, h.guests[4], "2027-04-15", guest, TODAY, NOW);
-    R.leadWeekend(db, h.instructorId, h.retreatId, 45000, TODAY, NOW);
+    R.leadWeekend(db, h.instructorId, h.retreatId, TODAY, NOW);
     R.markRegistrationPaid(db, regs[1].id, "cs_test_3", NOW);
     R.setBeds(db, 18, NOW);
     return copy(db);

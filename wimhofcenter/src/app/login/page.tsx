@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getViewer, homeFor, safeNext } from "@/lib/auth";
 import { site } from "@/content/site";
+import { LinkForm } from "./link-form";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -19,15 +20,24 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <p className="eyebrow rise mb-8 text-mute">Account</p>
         <h1 className="headline rise" style={{ ["--rise-delay" as string]: "0.15s" }}>Sign in</h1>
         <p className="rise mt-8 max-w-[36ch] text-[18px] text-mute" style={{ ["--rise-delay" as string]: "0.3s" }}>
-          Your account comes with your first booking or your application to teach.
+          Your account comes with your first application. No password? We e-mail you a link.
         </p>
+        {params.link === "old" ? (
+          <p className="notice mt-8 max-w-[40ch]" role="alert">That link has run out. Ask for a new one here.</p>
+        ) : null}
       </div>
       <div className="rise md:col-span-5 md:col-start-8" style={{ ["--rise-delay" as string]: "0.4s" }}>
-        <LoginForm next={next} />
+        <LinkForm />
+        <details className="mt-12">
+          <summary className="link cursor-pointer text-[15px]">Sign in with a password</summary>
+          <div className="mt-6">
+            <LoginForm next={next} />
+          </div>
+        </details>
         <div className="mt-10 flex flex-col gap-2 text-[15px] text-mute">
           <p>
-            No account yet? <Link className="link" href="/retreats">Book a retreat</Link> or{" "}
-            <Link className="link" href="/apply">apply to teach</Link>.
+            No account yet? <Link className="link" href="/retreats">Apply for a retreat</Link> or{" "}
+            <Link className="link" href="/apply">apply as an instructor</Link>.
           </p>
           <p>
             Forgot your password? Write to{" "}

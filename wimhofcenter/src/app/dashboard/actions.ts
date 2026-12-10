@@ -14,19 +14,15 @@ import { todayIso } from "@/lib/format";
 import { sendOutboxSoon } from "@/lib/outbox";
 import { uploadImage } from "@/lib/media";
 
-/** Take a full weekend on: lead it, at this price per participant. */
+/** Take a full weekend on: lead it. */
 export async function leadWeekend(_: FormState, formData: FormData): Promise<FormState> {
   const viewer = await requireInstructor();
   const id = String(formData.get("retreat_id") ?? "");
-  const raw = String(formData.get("price") ?? "").trim().replace(",", ".");
-  const fields = { price: raw };
-  if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) return { error: "Enter the price per participant in euros, for example 450.", fields };
-  const cents = Math.round(Number(raw) * 100);
   let thursday: string;
   try {
-    thursday = (await transact((db, now) => leadRule(db, viewer.id, id, cents, todayIso(), now))).starts_on;
+    thursday = (await transact((db, now) => leadRule(db, viewer.id, id, todayIso(), now))).starts_on;
   } catch (error) {
-    return { error: messageOf(error), fields };
+    return { error: messageOf(error) };
   }
   sendOutboxSoon();
   refresh();

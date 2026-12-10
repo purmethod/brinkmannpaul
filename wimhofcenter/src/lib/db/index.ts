@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { getDriver } from "./store";
 import { allow, BusyError, hasDatabase, loadDb, setImportSource, transact as transactPg } from "./pg";
 import { RuleError } from "./rules";
-import { emptyDb } from "./rules";
+import { emptyDb, holdsDue, sweepHolds } from "./rules";
 import type { Db } from "./types";
 
 export { RuleError };
@@ -21,10 +21,17 @@ setImportSource(async () => {
 /** Is the database set up? Without one the public pages still show, empty. */
 export const hasStore = () => hasDatabase();
 
-/** Read now, not from this request's earlier read: after a change made while rendering. */
+/**
+ * Read now, not from this request's earlier read: after a change made while rendering. A held place
+ * whose 24 hours are over goes to the next person first, so every page shows what is true now.
+ */
 export async function readDbNow(): Promise<Db> {
   if (!hasDatabase()) return emptyDb();
   try {
+    const db = await loadDb();
+    if (!holdsDue(db, new Date().toISOString())) return db;
+    await transact(() => null);
+    void import("../outbox").then((m) => m.sendOutboxSoon()).catch(() => undefined);
     return await loadDb();
   } catch (error) {
     console.error("[db] read", error);
@@ -56,7 +63,10 @@ function backupOnce(db: Db) {
  * A RuleError inside stores nothing and reaches the caller.
  */
 export function transact<T>(change: (db: Db, now: string) => T): Promise<T> {
-  return transactPg(change, backupOnce);
+  return transactPg((db, now) => {
+    sweepHolds(db, now);
+    return change(db, now);
+  }, backupOnce);
 }
 
 /** The sentence for the person, or a plain one when something else went wrong. */

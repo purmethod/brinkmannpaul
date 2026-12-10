@@ -168,6 +168,7 @@ const TABLES: Table[] = [
       waiver_accepted bool NOT NULL
       status text NOT NULL ${oneOf("confirmed", "waitlisted", "cancelled")}
       paid_status text NOT NULL ${oneOf("unpaid", "pending", "paid", "refunded", "waived")}
+      hold_until ts
       stripe_session_id text
       paid_at ts
       confirmed_at ts
@@ -266,6 +267,15 @@ const SCHEMA = [
   "ALTER TABLE whc.registrations ADD COLUMN IF NOT EXISTS stripe_session_id text",
   "ALTER TABLE whc.registrations ADD COLUMN IF NOT EXISTS paid_at timestamptz",
   "DROP TABLE IF EXISTS whc.bookings",
+  // a place is held 24 hours for payment; the house has one price per place
+  "ALTER TABLE whc.registrations ADD COLUMN IF NOT EXISTS hold_until timestamptz",
+  // once, when the house gets its price: weekends opened before had none (the instructor set it)
+  `DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'whc' AND table_name = 'house' AND column_name = 'price_cents') THEN
+      ALTER TABLE whc.house ADD COLUMN price_cents integer NOT NULL DEFAULT 149000;
+      UPDATE whc.retreats SET price_cents = 149000 WHERE price_cents = 0 AND starts_on > current_date;
+    END IF;
+  END $$`,
 ].join(";\n");
 
 const LOAD = `SELECT json_build_object(
@@ -367,6 +377,11 @@ function ensureReady(): Promise<void> {
     if (rowCount) return;
     const imported = (await currentConfig()?.importFrom?.()) ?? null;
     if (imported) console.info("[db] took over the data of the old store");
+    if (imported) {
+      // older documents knew no price and no holds
+      imported.settings = { ...emptyDb().settings, ...imported.settings };
+      for (const g of imported.registrations) g.hold_until ??= null;
+    }
     await writeChanges(client, emptySnapshot(), imported ?? emptyDb());
   }).catch((error) => {
     ready = null;
@@ -389,9 +404,9 @@ function emptySnapshot(): Snapshot {
   return { house: null, rows, maxSeq };
 }
 
-const houseJson = (db: Db) => JSON.stringify([db.secret, db.settings.beds, db.settings.updated_at]);
+const houseJson = (db: Db) => JSON.stringify([db.secret, db.settings.beds, db.settings.price_cents, db.settings.updated_at]);
 
-type Raw = { house: { secret: string; beds: number; updated_at: string } | null } & Record<TableKey, Record<string, unknown>[]>;
+type Raw = { house: { secret: string; beds: number; price_cents?: number; updated_at: string } | null } & Record<TableKey, Record<string, unknown>[]>;
 
 /** Timestamps come back as the rules wrote them: ISO with milliseconds, in UTC. */
 function fromRaw(raw: Raw): { db: Db; snap: Snapshot } {
@@ -400,7 +415,9 @@ function fromRaw(raw: Raw): { db: Db; snap: Snapshot } {
   const db: Db = {
     ...base,
     secret: raw.house?.secret ?? base.secret,
-    settings: raw.house ? { beds: raw.house.beds, updated_at: new Date(raw.house.updated_at).toISOString() } : base.settings,
+    settings: raw.house
+      ? { beds: raw.house.beds, price_cents: raw.house.price_cents ?? base.settings.price_cents, updated_at: new Date(raw.house.updated_at).toISOString() }
+      : base.settings,
   };
   for (const t of TABLES) {
     const stamps = t.cols.filter((c) => c.type === "ts").map((c) => c.name);
@@ -436,9 +453,9 @@ async function writeChanges(client: PoolClient, snap: Snapshot, db: Db): Promise
   let wrote = false;
   if (snap.house !== houseJson(db)) {
     await client.query(
-      `INSERT INTO whc.house (id, secret, beds, updated_at) VALUES (1, $1, $2, $3)
-       ON CONFLICT (id) DO UPDATE SET secret = EXCLUDED.secret, beds = EXCLUDED.beds, updated_at = EXCLUDED.updated_at`,
-      [db.secret, db.settings.beds, db.settings.updated_at],
+      `INSERT INTO whc.house (id, secret, beds, price_cents, updated_at) VALUES (1, $1, $2, $3, $4)
+       ON CONFLICT (id) DO UPDATE SET secret = EXCLUDED.secret, beds = EXCLUDED.beds, price_cents = EXCLUDED.price_cents, updated_at = EXCLUDED.updated_at`,
+      [db.secret, db.settings.beds, db.settings.price_cents, db.settings.updated_at],
     );
     wrote = true;
   }
