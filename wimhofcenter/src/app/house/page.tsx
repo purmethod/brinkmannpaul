@@ -83,7 +83,7 @@ export default async function HousePage() {
       <section className="wrap pb-28 md:pb-44">
         <div className="hairline flex flex-col items-start gap-8 pt-14 md:flex-row md:items-end md:justify-between">
           <p className="headline max-w-[14ch]">Come and breathe here.</p>
-          <Link href="/retreats" className="btn btn-ink">Join a Retreat</Link>
+          <Link href="/retreats" className="btn btn-ink">Apply for a Retreat</Link>
         </div>
       </section>
     </>

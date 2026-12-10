@@ -126,7 +126,7 @@ export function SiteHeader() {
             className="rise btn btn-light mt-8 w-full"
             style={{ ["--rise-delay" as string]: `${menu.length * 0.04}s` }}
           >
-            Join a Retreat
+            Apply for a Retreat
           </Link>
           <p className="eyebrow mt-10 text-white/55">{site.place}</p>
         </nav>

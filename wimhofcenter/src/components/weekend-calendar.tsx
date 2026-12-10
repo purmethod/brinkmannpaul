@@ -28,7 +28,7 @@ function label(w: WeekendView) {
 }
 
 /**
- * The house month by month. Thursday to Sunday is a band, free, waitlist or booked: tap it to sign up.
+ * The house month by month. Thursday to Sunday is a band, free, waitlist or booked: tap it to apply.
  * Swipe or use the arrows for the next months.
  */
 export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: WeekendView[]; today: string; months?: number }) {

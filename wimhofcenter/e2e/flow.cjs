@@ -195,9 +195,9 @@ async function shot(page, name) {
   watch(pub);
   await pub.goto(`${BASE}/`);
   await pub.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
-  await pub.locator('main a[href="#weekends"]', { hasText: "Join a Retreat" }).click();
+  await pub.locator('main a[href="#weekends"]', { hasText: "Apply for a Retreat" }).click();
   await pub.waitForFunction(() => location.hash === "#weekends");
-  assert(true, "Join a Retreat leads straight to the weekend calendar on the home page");
+  assert(true, "Apply for a Retreat leads straight to the weekend calendar on the home page");
   await pub.locator(`a[aria-label="Weekend ${T5} to ${sunday(T5)}: free, 10 places free"]`).first().waitFor();
   await pub.locator(`[aria-label="Weekend ${T7} to ${sunday(T7)}: booked"]`).first().waitFor();
   await pub.locator(`a[aria-label="Weekend ${T3} to ${sunday(T3)}: waitlist"]`).first().waitFor();
@@ -246,16 +246,16 @@ async function shot(page, name) {
 
   await pub.locator(`a[aria-label^="Weekend ${T5} to"]`).first().click();
   await pub.waitForURL(new RegExp(`/retreats/weekend-${T5}$`));
-  await pub.getByText("10 places free.").first().waitFor();
+  await pub.getByText("Only 10 places left.").first().waitFor();
   assert(true, "a tap on the weekend's band opens the weekend with its places");
   const a = await signUp(PART_A, "Anna Example", "+31 6 1234 5678", { check: true });
-  await a.p.getByText("Your place is saved.").first().waitFor();
+  await a.p.getByText("Application received.").first().waitFor();
   await shot(a.p, "07-signed-up-phone");
   await a.p.getByRole("link", { name: "Your weekends" }).first().click();
   await a.p.waitForURL(/\/me$/);
-  await a.p.locator(".pill", { hasText: "Place saved" }).first().waitFor();
+  await a.p.locator(".pill", { hasText: "Applied" }).first().waitFor();
   assert(true, "A signs up without an account first → place saved, signed in, sees it in Your weekends");
-  await waitMail((m) => m.rcpt.includes(PART_A) && /^Your place: /.test(m.subject), "A gets a confirmation mail");
+  await waitMail((m) => m.rcpt.includes(PART_A) && /^Your application: /.test(m.subject), "A gets a confirmation mail");
 
   // the same address again: sign in first, then it is the same place
   const again = await ctx();
@@ -268,17 +268,17 @@ async function shot(page, name) {
   await ap.check('input[name="health"]');
   await ap.check('input[name="waiver"]');
   await ap.click('#join button[type="submit"]');
-  await ap.getByText("This e-mail already has an account. Please sign in to sign up.").waitFor();
+  await ap.getByText("This e-mail already has an account. Please sign in to apply.").waitFor();
   assert(true, "a known e-mail cannot sign up without its password");
   const ap2 = await signIn(again, PART_A, PW, new URL(weekendUrl).pathname);
-  await ap2.getByText("Your place is saved.").first().waitFor();
+  await ap2.getByText("Application received.").first().waitFor();
   assert(true, "signed in, A sees the place is already saved: no double sign-up");
 
   // ── 7. the weekend fills: 17 → every instructor gets an e-mail; the 18th waits
   const others = [];
   for (let i = 0; i < 9; i++) {
     const o = await signUp(`p${i}.${stamp}@example.com`, `Person ${i} Example`, `+48 600 200 ${String(i).padStart(3, "0")}`, { device: {} });
-    await o.p.getByText("Your place is saved.").first().waitFor();
+    await o.p.getByText("Application received.").first().waitFor();
     others.push(o);
   }
   assert(true, "nine more sign up: the weekend has its 17 participants");
@@ -384,7 +384,7 @@ async function shot(page, name) {
   await admin.click('button:has-text("Save")');
   await admin.getByText("15 places for participants").first().waitFor();
   await pub.goto(`${BASE}/retreats/weekend-${T11}`);
-  await pub.getByText("15 places free.").first().waitFor();
+  await pub.getByText("Only 15 places left.").first().waitFor();
   await admin.fill('input[name="beds"]', "20");
   await admin.click('button:has-text("Save")');
   await admin.getByText("17 places for participants").first().waitFor();

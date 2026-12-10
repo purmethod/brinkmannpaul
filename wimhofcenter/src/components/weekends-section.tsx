@@ -3,7 +3,7 @@ import { WeekendCalendar } from "@/components/weekend-calendar";
 import { HowItWorks } from "@/components/weekends";
 import type { WeekendView } from "@/lib/queries";
 
-/** Where "Join a Retreat" leads: the calendar to pick a weekend, then how to get a place. Nothing else. */
+/** Where "Apply for a Retreat" leads: the calendar to pick a weekend, then how to get a place. Nothing else. */
 export function WeekendsSection({
   weekends,
   today,
@@ -19,7 +19,7 @@ export function WeekendsSection({
   return (
     <section id="weekends" className="wrap scroll-mt-20 py-24 md:py-36" aria-labelledby="weekends-title">
       <Reveal>
-        <p className="eyebrow mb-8 text-mute">Thursday to Sunday</p>
+        <p className="eyebrow mb-8 text-mute">Only {places} places a weekend</p>
         <H id="weekends-title" className={heading === "h1" ? "display" : "headline"}>
           Choose your weekend.
         </H>

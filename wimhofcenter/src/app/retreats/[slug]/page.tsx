@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/retreats/[slug]">
   if (!w) return { title: "Retreat" };
   return {
     title: `Weekend ${formatWeekend(w.starts_on, true)}`,
-    description: `Weekend retreat at the Wim Hof Center, Thursday to Sunday, ${formatWeekend(w.starts_on, true)}. ${placesText(w)}. Signing up is free.`,
+    description: `Weekend retreat at the Wim Hof Center, Thursday to Sunday, ${formatWeekend(w.starts_on, true)}. ${placesText(w)}. Only ${w.places} places; applying is free.`,
   };
 }
 
@@ -109,23 +109,27 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
             {registration ? (
               <div className="notice" role="status">
                 <p className="font-serif text-[1.6rem] leading-tight">
-                  {registration.status === "confirmed" ? "Your place is saved." : "You are on the waitlist."}
+                  {registration.status !== "confirmed"
+                    ? "You are on the waitlist."
+                    : registration.paid_status === "paid" || registration.paid_status === "waived"
+                      ? "Your place is safe."
+                      : "Application received."}
                 </p>
                 <p className="mt-3 text-mute">
                   {registration.status === "confirmed"
                     ? w.lead
                       ? registration.paid_status === "paid" || registration.paid_status === "waived"
                         ? "All set. See you on Thursday."
-                        : "The weekend takes place. Pay your place in your account."
-                      : "When the weekend is full, you get an e-mail to pay."
+                        : "The weekend takes place. Pay in your account, and your place is safe."
+                      : "When the weekend is full, you get an e-mail with the price."
                     : `Number ${position} on the waitlist. If a place frees up, it moves to you by itself.`}
                 </p>
                 <Link href="/me" className="btn btn-ink btn-sm mt-6">Your weekends</Link>
               </div>
             ) : canSignUp ? (
               <>
-                <p className="eyebrow mb-3 text-mute">{full ? "Waitlist" : "Sign up · free"}</p>
-                <p className="title mb-2">{full ? "All places are taken." : `${w.left} ${w.left === 1 ? "place" : "places"} free.`}</p>
+                <p className="eyebrow mb-3 text-mute">{full ? "Waitlist" : "Apply · free"}</p>
+                <p className="title mb-2">{full ? "All places are taken." : `Only ${w.left} ${w.left === 1 ? "place" : "places"} left.`}</p>
                 <p className="meta mb-10 text-mute">
                   {full ? "Join the waitlist. If a place frees up, you get it." : "Nothing to pay now."}
                 </p>
@@ -135,7 +139,6 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                   defaultName={viewer?.fullName ?? ""}
                   defaultPhone={viewer?.phone ?? ""}
                   full={full}
-                  places={w.places}
                   contraindications={contraindications}
                   returnTo={`/retreats/${w.slug}#join`}
                 />
