@@ -1,7 +1,7 @@
 import { SubmitButton } from "@/components/form-bits";
 import { formatDateTime } from "@/lib/format";
 import { getDb } from "@/lib/db";
-import { MAX_TRIES } from "@/lib/db/rules";
+import { MAX_TRIES, NOT_SENT } from "@/lib/db/rules";
 import { mailConfigured } from "@/lib/outbox";
 import { retryMail } from "../actions";
 import { SendForm } from "./send-form";
@@ -41,8 +41,10 @@ export default async function AdminMailPage() {
         {mails.map((m) => {
           const state = m.sent_at
             ? { label: "Sent", tone: "live" }
-            : m.tries >= MAX_TRIES
-              ? { label: "Failed", tone: "off" }
+            : m.error === NOT_SENT
+              ? { label: "Not sent", tone: "off" }
+              : m.tries >= MAX_TRIES
+                ? { label: "Failed", tone: "off" }
               : m.error
                 ? { label: "Trying again", tone: "wait" }
                 : { label: "Waiting", tone: "wait" };

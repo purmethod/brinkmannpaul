@@ -127,7 +127,9 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
               : g.status === "waitlisted"
                 ? "If a place frees up, you get an e-mail and 24 hours to pay for it."
                 : !settled
-                  ? `Held for you until ${g.hold_until ? houseTime(g.hold_until) : "tomorrow"} (Polish time). Pay by then, or it goes to the next person.`
+                  ? g.hold_until
+                    ? `Held for you until ${houseTime(g.hold_until)} (Polish time). Pay by then, or it goes to the next person.`
+                    : "Payment opens soon: you get an e-mail with the link, then 24 hours to pay. Until then the place is yours."
                   : `${lead ? `Led by ${lead.display_name}. ` : ""}Your place is safe: arrive on Thursday, leave on Sunday.`;
             const canMove = upcoming && !off && g.status === "confirmed" && settled;
             return (

@@ -14,11 +14,14 @@ export function RegisterForm({
   email,
   defaultName,
   full,
+  paying,
 }: {
   thursday: string;
   email: string | null;
   defaultName: string;
   full: boolean;
+  /** can the house take payments yet? until then, the 24 hours do not run */
+  paying: boolean;
 }) {
   const [state, action] = useActionState<FormState, FormData>(signUpForWeekend, null);
 
@@ -37,7 +40,9 @@ export function RegisterForm({
             ? "Your weekends are in your account."
             : waitlisted
               ? `Number ${position} on the waitlist. If a place frees up, you get an e-mail and 24 hours to pay.`
-              : "We have sent you an e-mail with the link to pay. Pay within 24 hours, and the place is yours. If not, it goes to the next person."}
+              : paying
+                ? "We have sent you an e-mail with the link to pay. Pay within 24 hours, and the place is yours. If not, it goes to the next person."
+                : "Payment opens soon: you get an e-mail with the link, then 24 hours to pay. Until then the place is yours."}
         </p>
         {signedIn ? (
           <Link href="/me" className="btn btn-ink btn-sm mt-8">{waitlisted || already ? "Your weekends" : "Pay now"}</Link>

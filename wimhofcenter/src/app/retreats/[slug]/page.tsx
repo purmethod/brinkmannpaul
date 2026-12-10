@@ -5,7 +5,7 @@ import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { PlacesMeter, WeekendPill, placeSteps, placesText } from "@/components/weekends";
 import { getViewer } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import { getDb, holdsRun } from "@/lib/db";
 import { canPay, daysBetween, houseTime, waitlistPosition } from "@/lib/db/rules";
 import { stripeReady } from "@/lib/stripe";
 import { PayForm } from "@/components/pay-form";
@@ -118,7 +118,9 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                     ? `Number ${position}. If a place frees up, you get an e-mail and 24 hours to pay.`
                     : settled
                       ? "See you on Thursday."
-                      : `Pay by ${registration.hold_until ? houseTime(registration.hold_until) : "tomorrow"} (Polish time), or it goes to the next person.`}
+                      : registration.hold_until
+                        ? `Pay by ${houseTime(registration.hold_until)} (Polish time), or it goes to the next person.`
+                        : "Payment opens soon: you get an e-mail with the link, then 24 hours to pay. Until then the place is yours."}
                 </p>
                 <div className="mt-6 flex flex-col items-start gap-5">
                   {canPay(db, registration, today) && stripeReady() ? (
@@ -137,7 +139,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                 <p className="meta mb-10 mt-4 text-mute">
                   {full ? "All places are taken. If one frees up, you get an e-mail and 24 hours to pay." : "Nothing to pay now."}
                 </p>
-                <RegisterForm thursday={w.starts_on} email={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} full={full} />
+                <RegisterForm thursday={w.starts_on} email={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} full={full} paying={holdsRun()} />
               </>
             ) : (
               <div className="notice">
