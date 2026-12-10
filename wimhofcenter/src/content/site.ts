@@ -76,7 +76,7 @@ export const idea = {
   sides: [
     {
       title: "For participants",
-      text: "Breathe, take the cold and climb Śnieżka to the waterfall, at the place where the Wim Hof Method was born. There is no other place like it.",
+      text: "Breathe, take the cold, hike up to the waterfall and climb Śnieżka, at the place where the Wim Hof Method was born. There is no other place like it.",
     },
     {
       title: "For instructors",

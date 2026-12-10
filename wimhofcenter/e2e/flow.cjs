@@ -145,7 +145,7 @@ async function shot(page, name) {
   const applied = (await waitMail((m) => m.rcpt.includes(NEW_INSTRUCTOR) && m.subject === "Your application to teach: Wim Hof Center", "the applicant gets an e-mail"))[0];
   assert(linkIn(applied.body), "with a link that signs in");
   const toAdmin = (await waitMail((m) => m.rcpt.includes("admin@example.com") && m.subject === "Instructor application: Ines Example", "the admin gets an e-mail about it"))[0];
-  assert(toAdmin.body.includes("https://instructors.example.com/ines") && toAdmin.body.includes("/admin/applications/"), "with the profile link and the link to decide");
+  assert(toAdmin.body.includes("https://instructors.example.com/ines") && toAdmin.body.includes("%2Fadmin%2Fapplications%2F"), "with the profile link and the link to decide");
   await page.getByRole("link", { name: "Your account" }).click();
   await page.waitForURL(/\/me$/);
   await page.getByText("Your application to teach has arrived.").waitFor();
@@ -318,7 +318,7 @@ async function shot(page, name) {
   const told = new Set(leadMails.flatMap((m) => m.rcpt));
   assert(["lena@example.com", "tomasz@example.com", "maya@example.com", NEW_INSTRUCTOR, "admin@example.com"].every((e) => told.has(e)),
     "Lena, Tomasz, Maya, Ines and the admin each got it");
-  assert(leadMails[0].body.includes(`${BASE}/dashboard`) && leadMails[0].body.includes("17 participants have signed up"), "the mail says 17 participants and links the dashboard");
+  assert(leadMails[0].body.includes("next=%2Fdashboard") && leadMails[0].body.includes("17 participants have their place"), "the mail says 17 participants and signs in to the dashboard");
   const b = await signUp(PART_B, "Bram Example");
   await b.p.getByText("You are on the waitlist.").first().waitFor();
   await b.p.getByText(/^Number 1[. ]/).first().waitFor();
@@ -393,7 +393,7 @@ async function shot(page, name) {
   await sql("UPDATE whc.registrations SET hold_until = now() - interval '1 minute' WHERE email = $1 AND status = 'confirmed'", [PART_B]);
   await b.p.goto(`${BASE}/me`);
   await b.p.locator(".pill", { hasText: /^Cancelled$/ }).first().waitFor();
-  await waitMail((m) => m.rcpt.includes(PART_B) && /^Your held place has gone on/.test(m.subject), "B does not pay in 24 hours: the place goes on, B hears of it");
+  await waitMail((m) => m.rcpt.includes(PART_B) && /^Not paid in time: /.test(m.subject), "B does not pay in 24 hours: the place goes on, B hears of it");
   await pub.goto(weekendUrl);
   await pub.getByText("1 place free").first().waitFor();
   assert(true, "nobody waits any more: the weekend shows one place free again");
