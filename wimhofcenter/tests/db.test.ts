@@ -6,7 +6,7 @@
 import { after, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import pg from "pg";
-import { allow, closeDb, configure, loadDb, transact } from "../src/lib/db/pg.ts";
+import { allow, closeDb, configure, loadDb, lostConnection, transact } from "../src/lib/db/pg.ts";
 import * as R from "../src/lib/db/rules.ts";
 import type { Db } from "../src/lib/db/types.ts";
 
@@ -156,4 +156,74 @@ test("an empty database takes over the earlier store's data once, login key incl
   await configure({ url: URL!, importFrom: async () => (asked++, R.emptyDb()) });
   assert.equal((await loadDb()).secret, doc.secret);
   assert.equal(asked, 1);
+});
+
+test("a dropped connection is told apart from a refusal by the rules", () => {
+  assert.equal(lostConnection(Object.assign(new Error("terminating connection due to administrator command"), { code: "57P01" })), true);
+  assert.equal(lostConnection(Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" })), true);
+  assert.equal(lostConnection(new Error("Connection terminated unexpectedly")), true);
+  assert.equal(lostConnection(Object.assign(new Error("could not connect"), { code: "08006" })), true);
+  assert.equal(lostConnection(Object.assign(new Error("lock timeout"), { code: "55P03" })), false);
+  assert.equal(lostConnection(Object.assign(new Error("duplicate key"), { code: "23505" })), false);
+  assert.equal(lostConnection(new R.RuleError("This weekend is full.")), false);
+  assert.equal(lostConnection(null), false);
+});
+
+test("after the server closed every connection, the next read and change still work", { skip }, async () => {
+  await transact((db, now) => {
+    R.setBeds(db, 9, now);
+  });
+  const dropAll = async () => {
+    const admin = new pg.Client({ connectionString: URL });
+    await admin.connect();
+    await admin.query(
+      "SELECT pg_terminate_backend(pid, 5000) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()",
+    );
+    await admin.end();
+  };
+  await dropAll();
+  assert.equal((await loadDb()).settings.beds, 9);
+  await dropAll();
+  await transact((db, now) => {
+    R.setBeds(db, 11, now);
+  });
+  assert.equal((await loadDb()).settings.beds, 11);
+});
+
+/** The next transaction's client loses its connection on the statement `when` picks: nothing is sent. */
+function dropNext(when: (sql: string) => boolean) {
+  type Connect = (this: pg.Pool, ...args: unknown[]) => unknown;
+  const proto = pg.Pool.prototype as unknown as { connect: Connect };
+  const real = proto.connect;
+  proto.connect = function (this: pg.Pool, ...args: unknown[]) {
+    if (args.length) return real.apply(this, args); // pool.query, with a callback
+    proto.connect = real;
+    return (real.call(this) as Promise<pg.PoolClient>).then((client) => {
+      const query = client.query.bind(client) as (...q: unknown[]) => Promise<unknown>;
+      (client as unknown as { query: unknown }).query = (...q: unknown[]) => {
+        const sql = typeof q[0] === "string" ? q[0] : "";
+        if (!when(sql)) return query(...q);
+        (client as unknown as { query: unknown }).query = query;
+        return Promise.reject(Object.assign(new Error("terminating connection due to administrator command"), { code: "57P01" }));
+      };
+      return client;
+    });
+  };
+}
+
+test("a connection lost before COMMIT is tried once more; one lost at COMMIT is not", { skip }, async () => {
+  await transact((db, now) => {
+    R.setBeds(db, 9, now);
+  });
+  dropNext((sql) => sql.includes("lock_timeout"));
+  await transact((db, now) => {
+    R.setBeds(db, 12, now);
+  });
+  assert.equal((await loadDb()).settings.beds, 12);
+
+  dropNext((sql) => sql === "COMMIT");
+  await assert.rejects(transact((db, now) => {
+    R.setBeds(db, 14, now);
+  }), /administrator command/);
+  assert.equal((await loadDb()).settings.beds, 12);
 });

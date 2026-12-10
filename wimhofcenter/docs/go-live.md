@@ -1,0 +1,49 @@
+# Go-live: was nur Paul erledigen kann
+
+Die Seite läuft. Teilnehmer melden sich mit Name und E-Mail an, Instructors bewerben sich mit Name, E-Mail und zwei Häkchen. Drei Dinge fehlen noch, und alle drei brauchen Zugangsdaten, die nur du hast. Der Admin zeigt unter **Admin → Overview → „Before people can book“** live an, was noch fehlt. Jede Zeile verschwindet von selbst, sobald sie erledigt ist.
+
+## 1. Postfach für wimhofcenter.com
+
+Stand 10.12.2026: Die Domain hat **keinen MX-Eintrag**. Mails an hello@wimhofcenter.com kommen nicht an. Die Seite verlinkt deshalb überall das Kontaktformular (/contact). Die Nachrichten landen unter **Admin → Messages**.
+
+1. Bei einem Mail-Anbieter ein Postfach für `hello@wimhofcenter.com` einrichten. Der Anbieter muss SMTP-Versand erlauben.
+2. In **Vercel → Domains → wimhofcenter.com** die DNS-Einträge des Anbieters anlegen:
+   - MX
+   - SPF (TXT auf `wimhofcenter.com`, beginnt mit `v=spf1`)
+   - DKIM (TXT, Name gibt der Anbieter vor)
+   - DMARC: TXT `_dmarc` mit `v=DMARC1; p=none`
+
+## 2. Mail-Versand der Seite
+
+In **Vercel → Project wimhofcenter → Settings → Environment Variables** (Production) eintragen:
+
+| Variable | Wert |
+|---|---|
+| `SMTP_URL` | `smtps://hello%40wimhofcenter.com:PASSWORT@SMTP-SERVER:465` (`@` im Namen als `%40`) |
+| `MAIL_FROM` | `Wim Hof Center <hello@wimhofcenter.com>` |
+
+Danach neu deployen: **Deployments → … → Redeploy**. Zum Prüfen unter **Admin → Mail** auf „Send now“ klicken.
+
+## 3. Zahlung über Stripe
+
+1. **Stripe → Developers → API keys**: den Live-Secret-Key (`sk_live_…`) als `STRIPE_SECRET_KEY` in Vercel eintragen.
+2. **Stripe → Developers → Webhooks → Add endpoint**:
+   - URL: `https://wimhofcenter.com/api/stripe/webhook`
+   - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `checkout.session.async_payment_failed`
+   - Das Signing Secret (`whsec_…`) als `STRIPE_WEBHOOK_SECRET` in Vercel eintragen.
+3. Neu deployen.
+
+## Was beim Einschalten passiert
+
+Sobald Stripe **und** Mail eingetragen sind, startet die 24-Stunden-Frist. Jeder, der bis dahin einen Platz hält, bekommt eine Mail mit Zahllink und hat ab dann 24 Stunden Zeit. Wer nicht zahlt, gibt den Platz an die Warteliste weiter. Vorher läuft keine Frist, und niemand verliert seinen Platz.
+
+Mails, die bis dahin in der Outbox warten, gehen beim ersten Versand raus. Dazu gehören Bewerbungsbestätigungen und Nachrichten an dich.
+
+## Optional
+
+- `CRON_SECRET`: Ein langer Zufallswert schützt `/api/cron` (täglich 04:17 UTC). Ohne den Wert ist der Endpunkt auf 12 Aufrufe pro Stunde und IP begrenzt.
+- Wellen: unter **Admin → Weekends → Open for applications** eine Zahl eintragen, dann sind nur so viele Wochenenden buchbar. Die späteren zeigen „Opens soon“. Leer heißt: alle offen (Standard).
+
+## Bis dahin
+
+Teilnehmer und Instructors melden sich trotzdem an. Auf dem Gerät, auf dem sie sich angemeldet haben, sind sie eingeloggt. Für andere Geräte legen sie auf /me (Teilnehmer) bzw. im Profil (Instructors) ein Passwort fest, die Seite weist sie darauf hin. Neue Bewerbungen und Nachrichten siehst du im Admin, weil ohne Mail keine Benachrichtigung rausgeht.
