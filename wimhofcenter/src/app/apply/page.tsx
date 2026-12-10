@@ -39,6 +39,9 @@ export default async function ApplyPage() {
           <p className="lede rise mt-8 max-w-[34ch] text-paper/75" style={{ ["--rise-delay" as string]: "0.3s" }}>
             No more searching for participants. The house fills the weekend; you lead it.
           </p>
+          <a href="#apply" className="btn btn-light rise mt-10" style={{ ["--rise-delay" as string]: "0.4s" }}>
+            Apply to teach <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </section>
       <section className="wrap grid gap-14 py-16 md:grid-cols-12 md:gap-10 md:py-24">
