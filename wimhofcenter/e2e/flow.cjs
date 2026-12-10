@@ -127,7 +127,7 @@ async function shot(page, name) {
   let page = await applicant.newPage();
   watch(page);
   await page.goto(`${BASE}/apply`);
-  assert((await page.locator("#apply form input:visible").count()) === 4, "the form shows four things: name, e-mail, two ticks");
+  assert((await page.locator("#apply form input:visible:not([name=\"company\"])").count()) === 4, "the form shows four things: name, e-mail, two ticks");
   await page.fill('input[name="full_name"]', "Ines Example");
   await page.fill('input[name="email"]', NEW_INSTRUCTOR);
   await page.click('button:has-text("Apply to teach")');
@@ -264,7 +264,7 @@ async function shot(page, name) {
   assert(true, "a tap on the weekend's band opens the weekend with its places");
   await pub.getByRole("heading", { name: "Apply free" }).waitFor();
   await pub.getByText("Nothing to pay now.").first().waitFor();
-  assert((await pub.locator("#join form input:not([type=hidden])").count()) === 2, "applying asks for two things: name and e-mail");
+  assert((await pub.locator("#join form input:not([type=hidden]):not([name=\"company\"])").count()) === 2, "applying asks for two things: name and e-mail");
   assert((await pub.locator("dd", { hasText: "€1,490" }).count()) === 1, "the weekend says what a place costs: €1,490");
 
   const a = await signUp(PART_A, "Anna Example");
@@ -301,6 +301,18 @@ async function shot(page, name) {
   await again.p.getByText("You have already applied.").first().waitFor();
   await again.p.goto(`${BASE}/me`);
   assert(/\/login/.test(again.p.url()), "a known e-mail applies again: no double place, and that device is not signed in");
+
+  // a bot fills every field, the hidden one too: nothing is stored, no mail goes out
+  const bot = `bot.${stamp}@example.com`;
+  const botPage = await (await ctx()).newPage();
+  await botPage.goto(weekendUrl);
+  await botPage.fill('#join input[name="full_name"]', "Robot Example");
+  await botPage.fill('#join input[name="email"]', bot);
+  await botPage.evaluate(() => { document.querySelector('#join input[name="company"]').value = "ACME"; });
+  await botPage.locator('#join button[type="submit"]').click();
+  await botPage.waitForTimeout(1500);
+  const botRows = await sql("SELECT count(*)::int AS n FROM whc.users WHERE email = $1", [bot]);
+  assert(botRows[0].n === 0, "a bot that fills the hidden field gets no account and no place");
 
   // ── 7. the weekend fills: 17 → every instructor gets an e-mail; the 18th waits
   const others = [];

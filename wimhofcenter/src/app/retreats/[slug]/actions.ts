@@ -23,6 +23,7 @@ export async function signUpForWeekend(_: FormState, formData: FormData): Promis
   const fullName = String(formData.get("full_name") ?? "").trim();
   const email = viewer ? viewer.email : normEmail(String(formData.get("email") ?? ""));
   const fields = { full_name: fullName, email };
+  if (String(formData.get("company") ?? "")) return { ok: true }; // a bot filled the hidden field
 
   if (fullName.length < 2 || fullName.length > 120) return { error: "Please enter your full name.", fields };
   if (!viewer && (!EMAIL.test(email) || email.length > 200)) return { error: "Please enter a valid e-mail address.", fields };

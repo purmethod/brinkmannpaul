@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { FormMessage, SubmitButton } from "@/components/form-bits";
+import { FormMessage, Honeypot, SubmitButton } from "@/components/form-bits";
 import { submitApplication, type ApplyState } from "./actions";
 
 /**
@@ -56,6 +56,7 @@ export function ApplyForm({ account, defaultName }: { account: string | null; de
 
   return (
     <form action={action} className="flex flex-col gap-7">
+      <Honeypot />
       <label className="field">
         <span className="field-label">Name</span>
         <input className="input" name="full_name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={v("full_name", defaultName)} />

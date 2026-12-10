@@ -28,6 +28,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
     referral_code: String(formData.get("referral_code") ?? "").trim().toUpperCase(),
   };
   const fail = (error: string): ApplyState => ({ error, fields: f });
+  if (String(formData.get("company") ?? "")) return { ok: true }; // a bot filled the hidden field
 
   if (f.full_name.length < 2 || f.full_name.length > 120) return fail("Please enter your full name.");
   if (!EMAIL.test(f.email) || f.email.length > 200) return fail("Please enter a valid e-mail address.");

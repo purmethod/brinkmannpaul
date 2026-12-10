@@ -1,24 +1,12 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { FormMessage, SubmitButton, type FormState } from "@/components/form-bits";
+import { FormMessage, Honeypot, SubmitButton, type FormState } from "@/components/form-bits";
 import { INSCRIPTION_MAX, SUPPORT_AMOUNTS, SUPPORT_DEFAULT } from "@/content/build";
 import type { PlaqueSpot } from "@/lib/queries";
 import { reservePlace, sendIdea, supportBuild } from "./actions";
 
 const euro = (n: number) => `€${n.toLocaleString("en-IE")}`;
-
-/** A field bots fill and people never see. */
-function Honeypot() {
-  return (
-    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-      <label>
-        Company
-        <input name="company" tabIndex={-1} autoComplete="off" />
-      </label>
-    </div>
-  );
-}
 
 export function IdeaForm() {
   const [state, action] = useActionState<FormState, FormData>(sendIdea, null);

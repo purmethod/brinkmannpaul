@@ -34,3 +34,15 @@ export function FormMessage({ state }: { state: FormState }) {
     </p>
   );
 }
+
+/** A field bots fill and people never see. The action drops a form that has it filled. */
+export function Honeypot() {
+  return (
+    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <label>
+        Company
+        <input name="company" tabIndex={-1} autoComplete="off" />
+      </label>
+    </div>
+  );
+}
