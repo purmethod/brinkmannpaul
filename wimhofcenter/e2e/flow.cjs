@@ -547,6 +547,21 @@ async function shot(page, name) {
   await pub.getByText("Yoga", { exact: true }).first().waitFor();
   assert(true, "the dashboard asks for it; with a few lines Lio is on the instructors page, as a yoga teacher");
 
+  // ── 15a. a sign-in link from the admin, to send from the admin's own mail
+  await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_B)}`);
+  await admin.getByRole("button", { name: "Sign-in link" }).click();
+  const sendLink = admin.getByRole("link", { name: "Send the link ↗" });
+  await sendLink.waitFor();
+  const handLink = (await admin.locator("span.select-all").textContent()).trim();
+  const mailto = decodeURIComponent((await sendLink.getAttribute("href")) ?? "");
+  assert(mailto.startsWith(`mailto:${PART_B}?`) && mailto.includes(handLink), "the admin makes a sign-in link, written into a mail to the guest");
+  const linkDevice = await ctx();
+  const lp = await linkDevice.newPage();
+  await lp.goto(handLink);
+  await lp.waitForURL(/\/me$/);
+  assert(true, "the link signs the guest in on another device");
+  await linkDevice.close();
+
   // ── 15. passwords: the admin makes one for a guest, the guest changes it
   await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_B)}`);
   await admin.getByRole("button", { name: "New password" }).click();

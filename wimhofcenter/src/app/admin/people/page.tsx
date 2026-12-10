@@ -1,10 +1,11 @@
 import { getDb } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { ResetPassword } from "./reset-password";
+import { SignInLink } from "./sign-in-link";
 
 const ROLE = { admin: "Admin", instructor: "Instructor", participant: "Guest" } as const;
 
-/** Every account of the house. Forgotten passwords are reset here and passed on by the admin. */
+/** Every account of the house. Who cannot get in gets a sign-in link, or a new password, from the admin. */
 export default async function PeoplePage({ searchParams }: PageProps<"/admin/people">) {
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.trim().toLowerCase() : "";
@@ -18,7 +19,8 @@ export default async function PeoplePage({ searchParams }: PageProps<"/admin/peo
     <div>
       <h1 className="headline mb-4">Accounts</h1>
       <p className="mb-10 max-w-[56ch] text-mute">
-        Someone forgot their password? Make a new one here and pass it on. They can change it in their account.
+        Someone cannot get in? Send them a sign-in link from your own mail: it works for 7 days, and with it they set a password.
+        Or make a new password here and pass it on.
       </p>
       <form className="mb-10 max-w-xl" action="/admin/people">
         <label className="field">
@@ -38,7 +40,8 @@ export default async function PeoplePage({ searchParams }: PageProps<"/admin/peo
               </div>
               <span className="meta col-span-4 sm:col-span-2">{ROLE[p.role]}</span>
               <span className="meta col-span-8 text-mute sm:col-span-2">{formatDateTime(p.created_at).split(",")[0]}</span>
-              <div className="col-span-12 sm:col-span-3 sm:text-right">
+              <div className="col-span-12 flex flex-col gap-2 sm:col-span-3 sm:items-end sm:text-right">
+                <SignInLink id={p.id} name={p.name} email={p.email} />
                 <ResetPassword id={p.id} name={p.name ?? p.email} />
               </div>
             </div>

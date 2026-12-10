@@ -485,6 +485,25 @@ export function claimMails(db: Db, now: string, limit = 20): Mail[] {
   return due.map((m) => ({ ...m, body: freshLinks(db, m.body, m.to_email, nowMs) }));
 }
 
+/**
+ * A waiting mail, to send from the admin's own mailbox while the house has none (or after it failed):
+ * its links are signed afresh. Null for one already sent, or one that is not to go out.
+ */
+export function mailByHand(db: Db, mailId: string, now: string): Mail | null {
+  const m = db.mails.find((x) => x.id === mailId);
+  if (!m || m.sent_at || m.error === NOT_SENT) return null;
+  return { ...m, body: freshLinks(db, m.body, m.to_email, Date.parse(now)) };
+}
+
+/** The admin sent it from their own mailbox: the outbox does not send it again. */
+export function sentByHand(db: Db, mailId: string, now: string) {
+  const m = need(db.mails.find((x) => x.id === mailId), "Mail not found.");
+  if (m.sent_at || m.error === NOT_SENT) return;
+  m.sent_at = now;
+  m.next_try_at = null;
+  m.error = null;
+}
+
 const LINK_IN_MAIL = /\/in\?t=([0-9a-f-]{36})\.\d+\.[\w-]+/g;
 
 /**
@@ -811,11 +830,17 @@ export function signInLink(db: Db, userId: string, now: string, next = "/me"): s
   return `${SITE}/in?t=${linkToken(db.secret, u.id, u.password, Date.parse(now))}${query}`;
 }
 
+/** Where a sign-in link takes this account: the admin, the dashboard, or the person's weekends. */
+export function homeOf(db: Db, userId: string): string {
+  const u = userById(db, userId);
+  return u?.role === "admin" ? "/admin" : u && isApprovedInstructor(db, u.id) ? "/dashboard" : "/me";
+}
+
 /** Someone asks to sign in without a password: the link goes to the address, if it has an account. */
 export function mailSignInLink(db: Db, email: string, now: string): boolean {
   const u = userByEmail(db, email);
   if (!u) return false;
-  const home = u.role === "admin" ? "/admin" : isApprovedInstructor(db, u.id) ? "/dashboard" : "/me";
+  const home = homeOf(db, u.id);
   queueMail(
     db,
     {

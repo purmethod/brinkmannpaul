@@ -47,3 +47,8 @@ Mails, die bis dahin in der Outbox warten, gehen beim ersten Versand raus. Dazu 
 ## Bis dahin
 
 Teilnehmer und Instructors melden sich trotzdem an. Auf dem Gerät, auf dem sie sich angemeldet haben, sind sie eingeloggt. Für andere Geräte legen sie auf /me (Teilnehmer) bzw. im Profil (Instructors) ein Passwort fest, die Seite weist sie darauf hin. Neue Bewerbungen und Nachrichten siehst du im Admin, weil ohne Mail keine Benachrichtigung rausgeht.
+
+Wartende Mails verschickst du bis dahin selbst:
+- **Admin → Mail:** Mail aufklappen, dann „Send from your mail ↗“. Dein Mailprogramm öffnet sich mit Empfänger, Betreff und Text. Die Links darin sind frisch und 7 Tage gültig. Danach „Mark as sent“, sonst geht die Mail später noch einmal raus.
+- **Instructor freigeben:** Nach „Approve“ steht auf derselben Seite „Send the welcome ↗“. Die Mail enthält den Link zum Dashboard.
+- **Jemand kommt nicht rein:** Unter **Admin → People** auf „Sign-in link“ klicken, dann „Send the link ↗“. Mit dem Link setzt die Person ein Passwort.
