@@ -154,49 +154,85 @@ export function updateMyDetails(db: Db, userId: string, fullName: string, phone:
 
 // ───────────── applications and invitations
 
-export type ApplicationInput = Omit<
-  Application,
-  "id" | "user_id" | "status" | "reviewed_by" | "reviewed_at" | "instructor_id" | "created_at"
->;
+export type ApplicationInput = {
+  full_name: string;
+  email: string;
+  /** a certified Wim Hof Method instructor */
+  whm_certified: boolean;
+  yoga_teacher: boolean;
+  /** the profile in the official instructor directory, or a page that shows the teaching */
+  profile_url?: string | null;
+  /** from an instructor of the house: in at once */
+  referral_code?: string | null;
+};
 
-export type ApplyOutcome = "pending" | "declined" | "duplicate" | "member";
+export type ApplyOutcome = "pending" | "approved" | "duplicate" | "member";
+
+const URL_RE = /^https?:\/\/[^\s/$.?#][^\s]*\.[^\s]+$/i;
 
 /**
- * The rule: Level 2+, or invited by an instructor of the house. One open application per address.
- * The applicant's account is the signed-in one, or a new one with the password they chose.
+ * Apply to teach: name, e-mail, two questions, a link if there is one. A valid invitation code from
+ * an instructor of the house approves at once; every other application waits for the admin, who
+ * confirms a certified instructor by the profile link, and meets everyone else in a group video call.
+ * The account is the signed-in one, the one this address already has, or a new one without a password.
  */
 export function submitApplication(
   db: Db,
   input: ApplicationInput,
   account: { userId: string } | { passwordHash: string },
   now: string,
-): { outcome: ApplyOutcome; application?: Application; user?: User } {
+): { outcome: ApplyOutcome; application?: Application; user?: User; newUser?: boolean } {
   const email = normEmail(input.email);
+  const fullName = input.full_name.trim();
+  const profileUrl = input.profile_url?.trim() || null;
   const code = input.referral_code ? input.referral_code.trim().toUpperCase() : "";
+  if (fullName.length < 2 || fullName.length > 120) throw new RuleError("Please enter your full name.");
+  if (!input.whm_certified && !input.yoga_teacher) {
+    throw new RuleError("The house is for Wim Hof Method instructors and yoga teachers. Tick what you are.", "neither");
+  }
+  if (profileUrl && (!URL_RE.test(profileUrl) || profileUrl.length > 300)) throw new RuleError("The link starts with https://");
   const codeRow = code
     ? db.codes.find((c) => c.code === code && !c.used_by_application && isApprovedInstructor(db, c.instructor_id)) ?? null
     : null;
+  if (code && !codeRow) throw new RuleError("This invitation code is not valid, or has been used. Check it, or leave it empty.", "code");
 
-  if (input.cert_level < 2 && !codeRow) return { outcome: "declined" };
-  if (db.applications.some((a) => a.status === "pending" && a.email === email)) return { outcome: "duplicate" };
   const existing = userByEmail(db, email);
-  if (existing && instructorOf(db, existing.id)) return { outcome: "member" };
+  if (existing && instructorOf(db, existing.id)?.status === "approved") return { outcome: "member" };
+  if (db.applications.some((a) => a.status === "pending" && a.email === email)) return { outcome: "duplicate" };
 
   let user: User;
+  let newUser = false;
   if ("userId" in account) {
     user = need(userById(db, account.userId), "Account not found.");
     if (user.email !== email) throw new RuleError("Apply with the e-mail of your account.");
+  } else if (existing) {
+    user = existing;
   } else {
-    if (existing) throw new RuleError("This e-mail already has an account. Sign in first, then apply.", "exists");
-    user = createUser(db, { email, password: account.passwordHash, full_name: input.full_name, phone: input.phone }, now);
+    user = createUser(db, { email, password: account.passwordHash, full_name: fullName }, now);
+    newUser = true;
   }
 
   const application: Application = {
-    ...input,
-    email,
-    referral_code: codeRow?.code ?? null,
     id: randomUUID(),
     user_id: user.id,
+    full_name: fullName,
+    email,
+    country: "",
+    cert_level: input.whm_certified ? 1 : 0,
+    certificate_path: "",
+    years_experience: 0,
+    sessions_led: 0,
+    video_url: "",
+    motivation: "",
+    referral_code: codeRow?.code ?? null,
+    phone: null,
+    website: null,
+    instagram: null,
+    bio: null,
+    photo_path: null,
+    whm_certified: input.whm_certified,
+    yoga_teacher: input.yoga_teacher,
+    profile_url: profileUrl,
     status: "pending",
     reviewed_by: null,
     reviewed_at: null,
@@ -204,11 +240,61 @@ export function submitApplication(
     created_at: now,
   };
   db.applications.push(application);
+
+  // the admin hears of every application
+  const what = [application.whm_certified ? "Wim Hof Method instructor" : null, application.yoga_teacher ? "yoga teacher" : null]
+    .filter(Boolean)
+    .join(", ");
+  for (const admin of db.users.filter((u) => u.role === "admin")) {
+    queueMail(
+      db,
+      {
+        to: admin.email,
+        topic: `application:${application.id}`,
+        subject: codeRow ? `New instructor, invited: ${fullName}` : `Instructor application: ${fullName}`,
+        body: [
+          hello(admin.full_name),
+          `${fullName} (${email}) ${codeRow ? "has joined with an invitation" : "applies to teach"}: ${what}.`,
+          profileUrl ? `Profile: ${profileUrl}` : "No profile link.",
+          codeRow ? "Nothing to do: the invitation approved them." : "Approve or decline it here:",
+          `${SITE}/admin/applications/${application.id}`,
+        ].join("\n\n"),
+      },
+      now,
+    );
+  }
+
   if (codeRow) {
     codeRow.used_by_application = application.id;
     codeRow.used_at = now;
+    approveApplication(db, application.id, codeRow.instructor_id, now);
+    return { outcome: "approved", application, user, newUser };
   }
-  return { outcome: "pending", application, user };
+
+  queueMail(
+    db,
+    {
+      to: email,
+      topic: `applied:${application.id}`,
+      subject: "Your application to teach: Wim Hof Center",
+      body: [
+        hello(fullName),
+        "thank you for applying to teach at the Wim Hof Center.",
+        applicationNext(application),
+        "You can see where it stands here:",
+        signInLink(db, user.id, now, "/me"),
+      ].join("\n\n"),
+    },
+    now,
+  );
+  return { outcome: "pending", application, user, newUser };
+}
+
+/** What happens next with an application that waits: one sentence, for the mail and the page. */
+export function applicationNext(a: Pick<Application, "whm_certified" | "profile_url">): string {
+  return a.whm_certified && a.profile_url
+    ? "We check your profile and write to you within a few days."
+    : "We meet every new instructor in a short group video call, once a month. We write to you with the date.";
 }
 
 function newCode(db: Db): string {
@@ -223,7 +309,7 @@ function newCode(db: Db): string {
 export function approveApplication(
   db: Db,
   applicationId: string,
-  adminId: string,
+  reviewerId: string,
   now: string,
   photoPath: string | null = null,
 ): { slug: string; codes: string[]; userId: string } {
@@ -243,8 +329,9 @@ export function approveApplication(
       status: "approved",
       approved_at: now,
       cert_level: a.cert_level,
-      years_experience: a.years_experience,
-      sessions_led: a.sessions_led,
+      years_experience: a.years_experience || instructor.years_experience,
+      sessions_led: a.sessions_led || instructor.sessions_led,
+      yoga_teacher: a.yoga_teacher || instructor.yoga_teacher,
       bio: instructor.bio ?? a.bio?.slice(0, 2000) ?? null,
       instagram: instructor.instagram ?? a.instagram,
       website: instructor.website ?? a.website,
@@ -257,16 +344,17 @@ export function approveApplication(
       id: user.id,
       slug: uniqueSlug(base, (s) => db.instructors.some((i) => i.slug === s)),
       display_name: a.full_name,
-      country: a.country,
+      country: a.country || null,
       cert_level: a.cert_level,
-      years_experience: a.years_experience,
-      sessions_led: a.sessions_led,
+      years_experience: a.years_experience || null,
+      sessions_led: a.sessions_led || null,
       headline: null,
       bio: a.bio?.slice(0, 2000) ?? null,
       photo_path: photoPath,
       instagram: a.instagram,
       website: a.website,
-      video_url: a.video_url,
+      video_url: a.video_url || null,
+      yoga_teacher: a.yoga_teacher,
       status: "approved",
       approved_at: now,
       created_at: now,
@@ -283,10 +371,27 @@ export function approveApplication(
   }
 
   a.status = "approved";
-  a.reviewed_by = adminId;
+  a.reviewed_by = reviewerId;
   a.reviewed_at = now;
   a.instructor_id = user.id;
   a.user_id = user.id;
+
+  queueMail(
+    db,
+    {
+      to: user.email,
+      topic: `welcome:${a.id}`,
+      subject: "Welcome: you teach at the Wim Hof Center",
+      body: [
+        hello(a.full_name),
+        "welcome to the house. You teach at the Wim Hof Center now, at the place where the method was born.",
+        "First, add a photo and a few lines about you. That is your profile on the website:",
+        signInLink(db, user.id, now, "/dashboard/profile"),
+        "When a weekend is full, you get an e-mail. Take it on in your dashboard: the first instructor to take it on leads it. Your dashboard also has three invitations to pass on to instructors you trust.",
+      ].join("\n\n"),
+    },
+    now,
+  );
   return { slug: instructor.slug, codes, userId: user.id };
 }
 

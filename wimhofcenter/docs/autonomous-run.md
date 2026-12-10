@@ -1,0 +1,30 @@
+# Autonomous run until Friday 11 December 2026, 09:00 (Europe/Berlin)
+
+Paul's goal, in his words: instructors can sign up, participants can sign up, as simply as possible
+with name and e-mail, and the site works, at any time, for anyone interested. The Wim Hof Center
+has to run and be right.
+
+Rules for the run: build, test (unit + `e2e/flow.cjs` + `e2e/build.cjs` + crawl), commit on
+`claude/wim-hof-center-platform-06dqik`, merge to `main` (production follows main), verify live
+without screenshots. No fake scarcity. No secrets in the repo. Paul sets Stripe and SMTP keys
+himself in Vercel; until then the 24-hour clock is paused by design.
+
+## Backlog, in order
+
+1. [x] Instructor application, simple: name, e-mail, "Certified Wim Hof Method instructor" yes/no,
+       "Yoga teacher" yes/no, optional link to the official instructor profile, optional invitation
+       code. No password (sign-in links). Admin approves with one click; a valid invitation code
+       approves at once. Others hear they are invited to a monthly group video call.
+       Profile (bio, portrait, country) is filled in after approval, in the dashboard.
+2. [x] Admin applications page for the new shape: one-click approve/decline, profile link shown.
+3. [ ] Dashboard: prompt a new instructor to complete the profile; public profile only once it has a bio.
+4. [ ] Weekends released in waves (admin setting "open weekends": N; the rest "opens soon"). Default: all open.
+5. [ ] Whole-site pass: copy, empty states, mobile, focus, contrast, 404, metadata, sitemap.
+6. [ ] Mail texts: every mail has a sign-in link where an account is involved; plain, short.
+7. [ ] Reliability: errors on pages, rate limits, backups, the cron, the outbox.
+
+## Log
+
+- 2026-12-10: 24-hour hold, apply with name and e-mail, idea section, calendar, header — live.
+- 2026-12-10: hold clock paused until Stripe and SMTP are set — live.
+- 2026-12-10: simple instructor application (name, e-mail, two ticks, link, code), welcome mail, admin review — live.

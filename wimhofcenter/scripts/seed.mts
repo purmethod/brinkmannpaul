@@ -55,16 +55,16 @@ await transact((db: Db) => {
   const ids = people.map((p) => {
     const a = R.submitApplication(
       db,
-      {
-        full_name: p.name, email: p.email, country: p.country, cert_level: p.level, certificate_path: "applications/demo/certificate.pdf",
-        years_experience: p.years, sessions_led: p.sessions, video_url: "https://example.com/video", motivation: "Demo.",
-        referral_code: null, phone: p.phone, website: null, instagram: p.instagram, bio: p.bio, photo_path: null,
-      },
+      { full_name: p.name, email: p.email, whm_certified: true, yoga_teacher: false, profile_url: "https://example.com/instructor" },
       { passwordHash: password },
       now,
     );
     const { userId } = R.approveApplication(db, a.application!.id, admin.id, now);
-    R.instructorOf(db, userId)!.headline = p.headline;
+    Object.assign(R.instructorOf(db, userId)!, {
+      headline: p.headline, country: p.country, cert_level: p.level, years_experience: p.years, sessions_led: p.sessions,
+      bio: p.bio, instagram: p.instagram,
+    });
+    R.userById(db, userId)!.phone = p.phone;
     return userId;
   });
 

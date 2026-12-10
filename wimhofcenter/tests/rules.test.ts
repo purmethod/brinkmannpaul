@@ -16,19 +16,10 @@ function application(over: Partial<ApplicationInput> = {}): ApplicationInput {
   return {
     full_name: "Anna Nowak",
     email: "anna@example.com",
-    country: "Poland",
-    cert_level: 2,
-    certificate_path: "applications/x/certificate.pdf",
-    years_experience: 4,
-    sessions_led: 30,
-    video_url: "https://example.com/v",
-    motivation: "Breath.",
+    whm_certified: true,
+    yoga_teacher: false,
+    profile_url: "https://example.com/anna",
     referral_code: null,
-    phone: null,
-    website: null,
-    instagram: null,
-    bio: null,
-    photo_path: null,
     ...over,
   };
 }
@@ -70,43 +61,75 @@ test("the first admin is set up once", () => {
 
 // ───────────── applications
 
-test("Level 1 without an invitation is declined and nothing is stored", () => {
+test("applying asks two questions: Wim Hof Method instructor, yoga teacher; at least one", () => {
   const db = R.emptyDb(NOW);
-  const r = R.submitApplication(db, application({ cert_level: 1 }), { passwordHash: "h" }, NOW);
-  assert.equal(r.outcome, "declined");
+  assert.throws(() => R.submitApplication(db, application({ whm_certified: false, yoga_teacher: false }), { passwordHash: "h" }, NOW), /Tick what you are/);
+  assert.throws(() => R.submitApplication(db, application({ profile_url: "my profile" }), { passwordHash: "h" }, NOW), /https/);
+  assert.throws(() => R.submitApplication(db, application({ referral_code: "WH-0000-0000" }), { passwordHash: "h" }, NOW), /not valid/);
   assert.equal(db.applications.length, 0);
   assert.equal(db.users.length, 0);
 });
 
-test("an application makes the account; a second one is a duplicate", () => {
+test("an application makes the account (no password), tells the admin and the applicant; a second one is a duplicate", () => {
   const db = R.emptyDb(NOW);
-  const r = R.submitApplication(db, application(), { passwordHash: "h" }, NOW);
+  R.setupAdmin(db, { email: "paul@example.com", password: "h", full_name: "Paul" }, NOW);
+  const r = R.submitApplication(db, application({ yoga_teacher: true }), { passwordHash: "h" }, NOW);
   assert.equal(r.outcome, "pending");
-  assert.equal(db.users[0].email, "anna@example.com");
+  assert.equal(r.newUser, true);
+  assert.equal(r.user!.email, "anna@example.com");
+  const toAdmin = db.mails.find((m) => m.to_email === "paul@example.com")!;
+  assert.equal(toAdmin.subject, "Instructor application: Anna Nowak");
+  assert.match(toAdmin.body, /Wim Hof Method instructor, yoga teacher/);
+  assert.match(toAdmin.body, new RegExp(`/admin/applications/${r.application!.id}`));
+  const toThem = db.mails.find((m) => m.to_email === "anna@example.com")!;
+  assert.match(toThem.body, /We check your profile/);
+  assert.match(toThem.body, /\/in\?t=/);
   assert.equal(R.submitApplication(db, application(), { passwordHash: "h" }, NOW).outcome, "duplicate");
 });
 
-test("approval: instructor with a public slug and three invitations; an invitation lets Level 1 apply, once", () => {
+test("without a profile link, or as a yoga teacher only: the group video call comes first", () => {
+  const db = R.emptyDb(NOW);
+  const r = R.submitApplication(db, application({ whm_certified: false, yoga_teacher: true, profile_url: null }), { passwordHash: "h" }, NOW);
+  assert.match(db.mails.find((m) => m.topic === `applied:${r.application!.id}`)!.body, /group video call, once a month/);
+});
+
+test("a known address applies without its password: the application joins that account", () => {
+  const db = R.emptyDb(NOW);
+  const guest = R.createUser(db, { email: "anna@example.com", password: "secret" }, NOW);
+  const r = R.submitApplication(db, application(), { passwordHash: "other" }, NOW);
+  assert.equal(r.outcome, "pending");
+  assert.equal(r.newUser, false);
+  assert.equal(r.user!.id, guest.id);
+  assert.equal(guest.password, "secret");
+});
+
+test("approval: instructor with a public slug, three invitations and a welcome mail; an invitation approves at once, once", () => {
   const { db, ids } = house();
   const codes = db.codes.filter((c) => c.instructor_id === ids[0]);
   assert.equal(codes.length, 3);
   assert.match(codes[0].code, /^WH-[0-9A-F]{4}-[0-9A-F]{4}$/);
   assert.equal(R.instructorOf(db, ids[0])!.slug, "anna-nowak");
   assert.equal(R.userById(db, ids[0])!.role, "instructor");
+  assert.match(db.mails.find((m) => m.to_email === "i0@example.com" && m.topic.startsWith("welcome:"))!.body, /\/in\?t=.*next=%2Fdashboard%2Fprofile/);
 
-  const invited = R.submitApplication(db, application({ email: "new@example.com", cert_level: 1, referral_code: codes[0].code.toLowerCase() }), { passwordHash: "h" }, NOW);
-  assert.equal(invited.outcome, "pending");
+  const invited = R.submitApplication(db, application({ email: "new@example.com", whm_certified: false, yoga_teacher: true, referral_code: codes[0].code.toLowerCase() }), { passwordHash: "h" }, NOW);
+  assert.equal(invited.outcome, "approved");
   assert.equal(codes[0].used_by_application, invited.application!.id);
-  const again = R.submitApplication(db, application({ email: "other@example.com", cert_level: 1, referral_code: codes[0].code }), { passwordHash: "h" }, NOW);
-  assert.equal(again.outcome, "declined");
+  const ines = R.instructorOf(db, invited.user!.id)!;
+  assert.equal(ines.status, "approved");
+  assert.equal(ines.yoga_teacher, true);
+  assert.equal(invited.application!.reviewed_by, ids[0], "approved by the instructor who invited");
+  assert.equal(db.mails.find((m) => m.topic === `application:${invited.application!.id}`)!.subject, "New instructor, invited: Anna Nowak");
+  assert.throws(() => R.submitApplication(db, application({ email: "other@example.com", referral_code: codes[0].code }), { passwordHash: "h" }, NOW), /not valid/);
+  assert.equal(R.submitApplication(db, application({ email: "new@example.com" }), { passwordHash: "h" }, NOW).outcome, "member");
 });
 
-test("a declined application gives the invitation back", () => {
-  const { db, admin, ids } = house();
-  const code = db.codes.find((c) => c.instructor_id === ids[0])!;
-  const r = R.submitApplication(db, application({ email: "new@example.com", cert_level: 1, referral_code: code.code }), { passwordHash: "h" }, NOW);
+test("a declined application gives nothing; the address can apply again", () => {
+  const { db, admin } = house();
+  const r = R.submitApplication(db, application({ email: "new@example.com" }), { passwordHash: "h" }, NOW);
   R.rejectApplication(db, r.application!.id, admin.id, NOW);
-  assert.equal(code.used_by_application, null);
+  assert.ok(!R.instructorOf(db, r.user!.id));
+  assert.equal(R.submitApplication(db, application({ email: "new@example.com" }), { passwordHash: "h" }, NOW).outcome, "pending");
 });
 
 test("same names get their own slugs", () => {
@@ -271,7 +294,7 @@ test("before the house takes payments, the 24 hours do not run; once it does, ea
   R.pauseHolds(db);
   assert.equal(g.hold_until, null);
   assert.equal(signupMail.error, R.NOT_SENT, "the mail with a deadline does not go out");
-  assert.equal(R.claimMails(db, NOW).length, 0);
+  assert.equal(R.claimMails(db, NOW).filter((m) => m.to_email === g.email).length, 0);
   // days later, payments open: the hold starts now, with a mail that has the right time
   const open = "2027-03-05T08:00:00.000Z";
   assert.equal(R.sweepHolds(db, open), 1);
@@ -279,7 +302,7 @@ test("before the house takes payments, the 24 hours do not run; once it does, ea
   assert.equal(g.hold_until, "2027-03-06T08:00:00.000Z");
   const holdMail = db.mails.find((m) => m.topic.startsWith(`hold:${g.id}`))!;
   assert.match(holdMail.body, /Pay within 24 hours, by Saturday 6 March, 09:00 \(Polish time\)/);
-  assert.deepEqual(R.claimMails(db, open).map((m) => m.id), [holdMail.id]);
+  assert.deepEqual(R.claimMails(db, open).filter((m) => m.to_email === g.email).map((m) => m.id), [holdMail.id]);
 });
 
 test("a freed place goes to the first person waiting; a paid place is not cancelled, only moved", () => {

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { WeekendRow } from "@/components/weekends";
+import { teaches } from "@/lib/db/views";
 import { getInstructor } from "@/lib/queries";
 
 export const revalidate = 60;
@@ -20,7 +21,7 @@ export default async function InstructorPage({ params }: PageProps<"/instructors
   if (!i) notFound();
 
   const facts = [
-    { label: "Level", value: `Level ${i.cert_level}` },
+    teaches(i) ? { label: "Teaches", value: teaches(i) } : null,
     i.country ? { label: "From", value: i.country } : null,
     i.years_experience != null ? { label: "Teaching", value: `${i.years_experience} years` } : null,
     i.sessions_led != null ? { label: "Led", value: `${i.sessions_led} workshops & retreats` } : null,

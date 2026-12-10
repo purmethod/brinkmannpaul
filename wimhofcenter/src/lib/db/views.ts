@@ -154,6 +154,11 @@ export function instructorWeekends(db: Db, instructorId: string, today: string) 
   return { toLead, toJoin, mine };
 }
 
+/** What an instructor teaches, as the public reads it: "Wim Hof Method · Yoga". */
+export function teaches(i: { cert_level: number; yoga_teacher: boolean }): string {
+  return [i.cert_level > 0 ? "Wim Hof Method" : null, i.yoga_teacher ? "Yoga" : null].filter(Boolean).join(" · ");
+}
+
 export function approvedInstructors(db: Db) {
   return db.instructors
     .filter((i) => i.status === "approved")

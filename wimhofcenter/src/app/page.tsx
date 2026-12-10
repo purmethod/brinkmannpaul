@@ -143,7 +143,7 @@ export default async function Home() {
           </Reveal>
           <Reveal>
             <p className="headline max-w-[18ch]">
-              Not every instructor teaches here. <span className="italic text-glacier">Every instructor here is chosen.</span>
+              Teach where the method was born. <span className="italic text-glacier">The house fills the weekend; you lead it.</span>
             </p>
           </Reveal>
           <Reveal delay={0.15} className="mt-12">
