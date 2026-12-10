@@ -44,3 +44,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: without mail, /me and the dashboard tell an account without a password to set one (link jumps to the form) — live.
 - 2026-12-10: docs/go-live.md: German go-live checklist for Paul (mailbox, SMTP, Stripe, webhook, what happens on switch-on).
 - 2026-12-10: database: a connection lost before COMMIT is retried once on a fresh one (never after COMMIT); a failed read no longer shows an empty house — cached pages keep the last good version (checked with Postgres stopped), sign-in says "try again" instead of "password not right" — live.
+- 2026-12-10: outbox: sign-in links in a mail are signed again when it goes out (only for the account it goes to), so mails that waited for the mailbox still open the account for 7 days — live.

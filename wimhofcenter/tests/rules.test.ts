@@ -8,6 +8,7 @@ import * as R from "../src/lib/db/rules.ts";
 import * as V from "../src/lib/db/views.ts";
 import type { ApplicationInput } from "../src/lib/db/rules.ts";
 import { houseDay } from "../src/lib/day.ts";
+import { verifyLink } from "../src/lib/session.ts";
 import type { Db } from "../src/lib/db/types.ts";
 
 const TODAY = "2027-03-01";
@@ -571,4 +572,22 @@ test("files: portraits of the house's instructors are public, certificates for t
 
 test("slugs speak Polish", () => {
   assert.equal(R.slugify("Śnieżka Łódź Żółć"), "sniezka-lodz-zolc");
+});
+
+test("a mail that waited in the outbox goes out with a sign-in link that works from then", () => {
+  const db = R.emptyDb();
+  const u = R.createUser(db, { email: "late@example.com", password: "h-late-password-hash-000000" }, NOW);
+  const other = R.createUser(db, { email: "other@example.com", password: "h-other-password-hash-00000" }, NOW);
+  R.queueMail(db, { to: u.email, subject: "Yours", body: `Open: ${R.signInLink(db, u.id, NOW)}`, topic: "t1" }, NOW);
+  // a link to someone else's account is never signed again
+  R.queueMail(db, { to: u.email, subject: "Not yours", body: `Open: ${R.signInLink(db, other.id, NOW)}`, topic: "t2" }, NOW);
+  const later = "2027-03-20T10:00:00.000Z"; // 19 days on: the first links ran out after 7
+  const laterMs = Date.parse(later);
+  const token = (body: string) => /\/in\?t=([^\s&]+)/.exec(body)![1];
+  const [mine, theirs] = R.claimMails(db, later);
+  assert.equal(verifyLink(db.secret, token(mine.body), u.password, laterMs), true);
+  assert.equal(verifyLink(db.secret, token(mine.body), u.password, laterMs + 6 * 86_400_000), true);
+  assert.equal(verifyLink(db.secret, token(theirs.body), other.password, laterMs), false);
+  // the stored mail is unchanged; each try signs anew
+  assert.equal(verifyLink(db.secret, token(db.mails[0].body), u.password, laterMs), false);
 });
