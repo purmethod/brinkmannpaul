@@ -482,7 +482,22 @@ export function claimMails(db: Db, now: string, limit = 20): Mail[] {
     m.tries += 1;
     m.next_try_at = new Date(nowMs + 10 * 60_000 * m.tries).toISOString();
   }
-  return due.map((m) => ({ ...m }));
+  return due.map((m) => ({ ...m, body: freshLinks(db, m.body, m.to_email, nowMs) }));
+}
+
+const LINK_IN_MAIL = /\/in\?t=([0-9a-f-]{36})\.\d+\.[\w-]+/g;
+
+/**
+ * A mail can wait in the outbox for days (until the mailbox is set up, or while it retries). Its
+ * sign-in links are signed again when it goes out, so they work for 7 days from then: only for the
+ * account the mail goes to.
+ */
+function freshLinks(db: Db, body: string, to: string, nowMs: number): string {
+  return body.replace(LINK_IN_MAIL, (link, userId: string) => {
+    const u = userById(db, userId);
+    if (!u || normEmail(u.email) !== normEmail(to)) return link;
+    return `/in?t=${linkToken(db.secret, u.id, u.password, nowMs)}`;
+  });
 }
 
 export function mailSent(db: Db, mailId: string, now: string) {
