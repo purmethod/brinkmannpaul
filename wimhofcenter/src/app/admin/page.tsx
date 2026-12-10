@@ -5,6 +5,7 @@ import { getDb, holdsRun } from "@/lib/db";
 import { mailConfigured } from "@/lib/outbox";
 import { stripeReady } from "@/lib/stripe";
 import { siteUrl } from "@/lib/env";
+import { NOT_SENT } from "@/lib/db/rules";
 import { allWeekends } from "@/lib/db/views";
 import { mailDns } from "@/lib/mail-dns";
 import { site } from "@/content/site";
@@ -14,12 +15,17 @@ export default async function AdminPage() {
   const today = todayIso();
   const ahead = allWeekends(db).filter((w) => w.ends_on >= today && w.state !== "cancelled");
   const toLead = ahead.filter((w) => w.state === "full").length;
+  const ready = mailConfigured();
 
   const tiles = [
     { href: "/admin/weekends", label: "Full, no instructor yet", value: toLead },
     { href: "/admin/registrations", label: "Sign-ups ahead", value: ahead.reduce((n, w) => n + w.taken + w.waitlist, 0) },
     { href: "/admin/applications", label: "Applications waiting", value: db.applications.filter((a) => a.status === "pending").length },
-    { href: "/admin/mail", label: "Mails waiting", value: db.mails.filter((m) => !m.sent_at).length },
+    {
+      href: "/admin/mail",
+      label: ready ? "Mails waiting" : "Mails to send by hand",
+      value: db.mails.filter((m) => !m.sent_at && m.error !== NOT_SENT).length,
+    },
     { href: "/admin/build", label: "Plaques to review", value: db.plaques.filter((p) => p.status === "paid").length },
     { href: "/admin/build", label: "New ideas", value: db.ideas.filter((i) => i.status === "new").length },
     { href: "/admin/messages", label: "New messages", value: db.messages.filter((m) => m.status === "new").length },
@@ -31,9 +37,12 @@ export default async function AdminPage() {
     stripeReady()
       ? null
       : { what: "Payments are off.", how: "Add STRIPE_SECRET_KEY (from the Stripe dashboard, Developers → API keys)." },
-    mailConfigured()
+    ready
       ? null
-      : { what: "No e-mail goes out yet; mails wait in the outbox.", how: "Add SMTP_URL (smtps://user:password@host:465) and MAIL_FROM (Wim Hof Center <hello@wimhofcenter.com>)." },
+      : {
+          what: "No e-mail goes out yet; mails wait in the outbox. Until then, Admin → Mail sends each one from your own mail.",
+          how: "Add SMTP_URL (smtps://user:password@host:465) and MAIL_FROM (Wim Hof Center <hello@wimhofcenter.com>).",
+        },
     process.env.STRIPE_WEBHOOK_SECRET
       ? null
       : { what: "Stripe does not report payments to the site yet.", how: `Add a webhook in Stripe to ${siteUrl()}/api/stripe/webhook and STRIPE_WEBHOOK_SECRET.` },
