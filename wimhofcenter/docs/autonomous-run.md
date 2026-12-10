@@ -35,3 +35,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: accessibility pass with axe-core (already in node_modules): calendar labels name the visible day, month headings in order, logo name, admin table header — live.
 - 2026-12-10: nothing on screen waits for the scripts (reveal only below the fold); LCP on a slow phone under 1 s on every page (was 3.5 s on /retreats and /house) — live.
 - 2026-12-10: accounts made with name and e-mail set their first password on /me or the profile (no current one asked) and sign in on any device without mail — live.
+- 2026-12-10: before payments open, step 2 reads "Pay when payment opens" (home, /retreats, weekend pages) — live.
