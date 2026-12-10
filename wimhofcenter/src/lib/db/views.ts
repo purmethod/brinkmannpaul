@@ -159,9 +159,13 @@ export function teaches(i: { cert_level: number; yoga_teacher: boolean }): strin
   return [i.cert_level > 0 ? "Wim Hof Method" : null, i.yoga_teacher ? "Yoga" : null].filter(Boolean).join(" · ");
 }
 
+/** A profile is ready for the website once it says something about the teaching. */
+export const profileReady = (i: { bio: string | null }) => (i.bio ?? "").trim().length >= 20;
+
+/** The instructors page: approved, with a profile that says something. */
 export function approvedInstructors(db: Db) {
   return db.instructors
-    .filter((i) => i.status === "approved")
+    .filter((i) => i.status === "approved" && profileReady(i))
     .sort((a, b) => ((a.approved_at ?? "") < (b.approved_at ?? "") ? -1 : 1))
     .map((i) => ({ ...i, photo: fileUrl(i.photo_path) }));
 }
