@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { TextPage } from "@/components/text-page";
 import { site } from "@/content/site";
 
@@ -19,6 +20,11 @@ export default function PrivacyPage() {
         Your application (your name, your e-mail, what you teach and the link you give) is stored privately and read
         only by the house. Declined applications are deleted on request.
       </p>
+      <h2>Messages</h2>
+      <p>
+        What you write through the contact page (your name, your e-mail and your message) is read only by the house, to
+        answer you, and deleted on request.
+      </p>
       <h2>Where it lives</h2>
       <p>
         The site runs on Vercel, our host. Records such as accounts, applications and sign-ups are kept in a private
@@ -34,7 +40,8 @@ export default function PrivacyPage() {
       </p>
       <h2>Your rights</h2>
       <p>
-        Ask for a copy, a correction or deletion at any time: <a className="link" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+        Ask for a copy, a correction or deletion at any time: <a className="link" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>,
+        or through the <Link className="link" href="/contact">contact page</Link>.
       </p>
     </TextPage>
   );
