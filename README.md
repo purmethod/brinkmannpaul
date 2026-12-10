@@ -52,7 +52,7 @@ docs/04-multi-agent-workflow.md → Zusammenarbeits-Ablauf für alle Agenten
 docs/assets/                → Screenshots als Referenz (Desktop/Mobile)
 dist/vercel.json            → Vercel-Konfiguration (Rewrites für /pure und /pact auf purmethod.com)
 knowledge/                  → Pauls Wissensbasis für alle Agenten (PURE), Einstieg knowledge/README.md
-wimhofcenter/               → wimhofcenter.com: Next.js + Supabase, eigenes Vercel-Projekt (Root wimhofcenter/), siehe wimhofcenter/README.md
+wimhofcenter/               → wimhofcenter.com: Next.js + Neon Postgres, eigenes Vercel-Projekt (Root wimhofcenter/), siehe wimhofcenter/README.md
 ```
 
 ## Stand
