@@ -1,0 +1,114 @@
+import Link from "next/link";
+import type { WeekendView } from "@/lib/queries";
+import { formatWeekend } from "@/lib/format";
+
+/** What a weekend is, in a word, a tone and the button that goes with it. */
+export function weekendStatus(w: WeekendView): { label: string; tone: "live" | "wait" | "off" | "ink"; action: string | null } {
+  switch (w.state) {
+    case "open":
+      return { label: "Open", tone: "live", action: "Sign up" };
+    case "full":
+      return { label: "Full · waitlist", tone: "wait", action: "Join the waitlist" };
+    case "led":
+      return { label: "Takes place", tone: "ink", action: w.left > 0 ? "Sign up" : "Join the waitlist" };
+    case "booked":
+      return { label: "Booked", tone: "off", action: null };
+    default:
+      return { label: "Cancelled", tone: "off", action: null };
+  }
+}
+
+export function WeekendPill({ weekend }: { weekend: WeekendView }) {
+  const s = weekendStatus(weekend);
+  return (
+    <span className="pill" data-tone={s.tone}>
+      {s.label}
+    </span>
+  );
+}
+
+/** One mark per place: dark is taken, light is free. */
+export function PlacesMeter({ weekend, className = "" }: { weekend: WeekendView; className?: string }) {
+  if (weekend.state === "booked" || weekend.state === "cancelled") return null;
+  return (
+    <span className={`flex items-center gap-[3px] ${className}`} aria-hidden="true">
+      {Array.from({ length: weekend.places }, (_, i) => (
+        <span key={i} className={`h-3 w-[5px] rounded-[1px] ${i < weekend.taken ? "bg-ink" : "bg-ink/12"}`} />
+      ))}
+    </span>
+  );
+}
+
+export function placesText(w: WeekendView): string {
+  if (w.state === "booked") return "The house is booked";
+  if (w.state === "cancelled") return "Does not take place";
+  if (w.left === 0) return `All ${w.places} places taken${w.waitlist ? ` · ${w.waitlist} waiting` : ""}`;
+  if (w.taken === 0) return `${w.places} places free`;
+  return `${w.left} of ${w.places} places free`;
+}
+
+/** A weekend as one tappable row: dates, state, places, the next step. */
+export function WeekendRow({ weekend }: { weekend: WeekendView }) {
+  const s = weekendStatus(weekend);
+  const year = weekend.starts_on.slice(0, 4);
+  const body = (
+    <>
+      <div className="col-span-12 sm:col-span-4">
+        <p className="font-serif text-[1.75rem] leading-none md:text-[2rem]">{formatWeekend(weekend.starts_on)}</p>
+        <p className="meta mt-2 text-mute">Thu – Sun · {year}</p>
+      </div>
+      <div className="col-span-12 flex flex-col gap-3 sm:col-span-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <WeekendPill weekend={weekend} />
+          {weekend.lead ? <span className="text-[14px] text-mute">with {weekend.lead.display_name}</span> : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <PlacesMeter weekend={weekend} />
+          <span className="meta text-[13px] text-mute">{placesText(weekend)}</span>
+        </div>
+      </div>
+      <div className="col-span-12 sm:col-span-3 sm:text-right">
+        {s.action ? (
+          <span className="arrow-link text-[15px] group-hover:underline group-hover:underline-offset-4">
+            {s.action} <span aria-hidden="true">→</span>
+          </span>
+        ) : null}
+      </div>
+    </>
+  );
+  const row = "grid grid-cols-12 items-center gap-x-4 gap-y-4 border-b border-line py-6 md:py-7";
+  if (!s.action) return <div className={`${row} opacity-55`}>{body}</div>;
+  return (
+    <Link
+      href={`/retreats/${weekend.slug}`}
+      className={`group ${row} transition-colors hover:bg-mist/50`}
+      aria-label={`${formatWeekend(weekend.starts_on, true)}, Thursday to Sunday: ${s.label}, ${placesText(weekend)}. ${s.action}.`}
+    >
+      {body}
+    </Link>
+  );
+}
+
+/** How a weekend comes about, in three steps. */
+export function HowItWorks({ places, className = "", dark = false }: { places: number; className?: string; dark?: boolean }) {
+  const steps = [
+    { n: "01", title: "Sign up, free", text: "Choose a weekend, Thursday to Sunday. Signing up costs nothing." },
+    {
+      n: "02",
+      title: `${places} together`,
+      text: `When all ${places} places are taken, every instructor of the house hears of it. One takes the weekend on, two more join.`,
+    },
+    { n: "03", title: "Pay, then come", text: "You get the price and a link to pay. Arrive on Thursday, leave on Sunday." },
+  ];
+  return (
+    <ol className={`grid gap-px overflow-hidden rounded-[2px] ${dark ? "bg-white/15" : "bg-line"} md:grid-cols-3 ${className}`}>
+      {steps.map((s) => (
+        <li key={s.n} className={`${dark ? "bg-ink" : "bg-paper"} py-7 pr-6 md:px-7 md:first:pl-0`}>
+          <span className={`meta ${dark ? "text-paper/55" : "text-mute"}`}>{s.n}</span>
+          <h3 className="title mt-5">{s.title}</h3>
+          <p className={`mt-3 max-w-[32ch] text-[15px] ${dark ? "text-paper/70" : "text-mute"}`}>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}

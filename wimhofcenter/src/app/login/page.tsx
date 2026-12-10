@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getViewer, homeFor, safeNext } from "@/lib/auth";
+import { site } from "@/content/site";
+import { LoginForm } from "./login-form";
+
+export const metadata: Metadata = { title: "Sign in" };
+
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const params = await searchParams;
+  const next = safeNext(typeof params.next === "string" ? params.next : undefined);
+  const viewer = await getViewer();
+  if (viewer) redirect(next === "/account" ? homeFor(viewer) : next);
+
+  return (
+    <section className="wrap grid min-h-[80svh] content-center gap-14 pb-24 pt-36 md:grid-cols-12 md:pt-48">
+      <div className="md:col-span-6">
+        <p className="eyebrow rise mb-8 text-mute">Account</p>
+        <h1 className="headline rise" style={{ ["--rise-delay" as string]: "0.15s" }}>Sign in</h1>
+        <p className="rise mt-8 max-w-[36ch] text-[18px] text-mute" style={{ ["--rise-delay" as string]: "0.3s" }}>
+          Your account comes with your first booking or your application to teach.
+        </p>
+      </div>
+      <div className="rise md:col-span-5 md:col-start-8" style={{ ["--rise-delay" as string]: "0.4s" }}>
+        <LoginForm next={next} />
+        <div className="mt-10 flex flex-col gap-2 text-[15px] text-mute">
+          <p>
+            No account yet? <Link className="link" href="/retreats">Book a retreat</Link> or{" "}
+            <Link className="link" href="/apply">apply to teach</Link>.
+          </p>
+          <p>
+            Forgot your password? Write to{" "}
+            <a className="link" href={`mailto:${site.contactEmail}?subject=New%20password`}>{site.contactEmail}</a>. The house sets a new one for you.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

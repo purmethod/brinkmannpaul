@@ -1,0 +1,236 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import type { FormState } from "@/components/form-bits";
+import { requireAdmin } from "@/lib/auth";
+import { getDb, messageOf, transact } from "@/lib/db";
+import * as rules from "@/lib/db/rules";
+import type { PaidStatus, PlaqueStatus } from "@/lib/db/types";
+import { formatRange } from "@/lib/format";
+import { copyStoredFile } from "@/lib/media";
+import { hashPassword, newPassword } from "@/lib/password";
+import { mailConfigured, sendOutbox, sendOutboxSoon } from "@/lib/outbox";
+import { recordPaid } from "@/lib/payments";
+import { recentCheckouts, stripeReady } from "@/lib/stripe";
+
+function refresh() {
+  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
+}
+
+/** For actions without a form state: a rule that says no is logged, the page shows the unchanged state. */
+async function run(change: Parameters<typeof transact>[0]) {
+  try {
+    await transact(change);
+  } catch (error) {
+    messageOf(error);
+  }
+}
+
+// ── applications
+
+export async function approveApplication(formData: FormData) {
+  const viewer = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const app = (await getDb()).applications.find((a) => a.id === id);
+  if (!app || app.status !== "pending") redirect(`/admin/applications/${id}`);
+
+  // the portrait from the application becomes the profile photo
+  let photoPath: string | null = null;
+  if (app.photo_path && app.user_id) {
+    const target = `media/${app.user_id}/portrait-${Date.now()}.${app.photo_path.split(".").pop() ?? "jpg"}`;
+    if (await copyStoredFile(app.photo_path, target)) photoPath = target;
+  }
+  await run((db, now) => rules.approveApplication(db, id, viewer.id, now, photoPath));
+  refresh();
+  redirect(`/admin/applications/${id}`);
+}
+
+export async function rejectApplication(formData: FormData) {
+  const viewer = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db, now) => rules.rejectApplication(db, id, viewer.id, now));
+  refresh();
+  redirect(`/admin/applications/${id}`);
+}
+
+// ── weekends
+
+export async function cancelRetreat(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db, now) => rules.cancelRetreat(db, id, now));
+  sendOutboxSoon();
+  refresh();
+}
+
+export async function reopenRetreat(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db, now) => rules.reopenRetreat(db, id, now));
+  refresh();
+}
+
+export async function releaseLead(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db, now) => rules.releaseLead(db, id, now));
+  sendOutboxSoon();
+  refresh();
+}
+
+export async function setBeds(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const beds = Number(String(formData.get("beds") ?? "").trim());
+  try {
+    await transact((db, now) => rules.setBeds(db, beds, now));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  sendOutboxSoon();
+  refresh();
+  return { ok: true, message: `The house sleeps ${beds}: ${rules.placesFor(beds)} places for participants each weekend.` };
+}
+
+/** The house is taken on these days: a whole weekend (its Thursday), or a first and a last day. */
+export async function blockDays(_: FormState, formData: FormData): Promise<FormState> {
+  const viewer = await requireAdmin();
+  const thursday = String(formData.get("thursday") ?? "");
+  const start = thursday || String(formData.get("start") ?? "");
+  const end = thursday ? rules.weekendEnd(thursday) : String(formData.get("end") ?? "") || start;
+  const note = String(formData.get("note") ?? "");
+  try {
+    await transact((db, now) => rules.blockDays(db, start, end, note, viewer.id, now));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  refresh();
+  return { ok: true, message: `${formatRange(start, end)} is booked.` };
+}
+
+export async function releaseBlock(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db) => rules.releaseBlock(db, id));
+  refresh();
+}
+
+// ── the outbox
+
+export async function sendMailNow(): Promise<FormState> {
+  await requireAdmin();
+  if (!mailConfigured()) return { error: "No mailbox is set up yet (SMTP_URL in Vercel)." };
+  const out = await sendOutbox();
+  refresh();
+  if (out.error && !out.sent) return { error: out.error };
+  return { ok: true, message: out.sent || out.failed ? `${out.sent} sent${out.failed ? `, ${out.failed} not (${out.error})` : ""}.` : "Nothing waiting." };
+}
+
+export async function retryMail(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db) => rules.retryMail(db, id));
+  sendOutboxSoon();
+  refresh();
+}
+
+// ── registrations
+
+export async function setPaidStatus(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("paid_status") ?? "unpaid") as PaidStatus;
+  await run((db, now) => rules.setPaidStatus(db, id, status, now));
+  refresh();
+}
+
+export async function adminCancelRegistration(formData: FormData) {
+  const viewer = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db, now) => rules.cancelRegistration(db, id, { id: viewer.id, admin: true }, now));
+  sendOutboxSoon();
+  refresh();
+}
+
+// ── instructors and accounts
+
+export async function setInstructorStatus(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = formData.get("status") === "approved" ? "approved" : "rejected";
+  await run((db, now) => rules.setInstructorStatus(db, id, status, now));
+  refresh();
+}
+
+/** A new password for someone who forgot theirs. Shown once, here; the admin passes it on. */
+export async function resetPassword(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const password = newPassword();
+  const hash = await hashPassword(password);
+  try {
+    await transact((db, now) => rules.setPassword(db, id, hash, now));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  return { ok: true, message: password };
+}
+
+// ───────────── help build the center
+
+/** Review a paid place: correct the text, accept it, mark it as on the house, or cancel it. */
+export async function updatePlaque(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "") as PlaqueStatus;
+  const inscription = String(formData.get("inscription") ?? "");
+  try {
+    await transact((db, now) => rules.updatePlaque(db, id, status, inscription, now));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  refresh();
+  return { ok: true, message: status === "cancelled" ? "Cancelled. Refund the payment in Stripe." : "Saved." };
+}
+
+/** How many places a spot has, and what one costs. */
+export async function updateSpot(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const key = String(formData.get("key") ?? "");
+  const places = Number(String(formData.get("places") ?? "").trim());
+  const euros = Number(String(formData.get("price") ?? "").trim());
+  if (!Number.isInteger(euros) || euros < 1 || euros > 100000) return { error: "Price: whole euros from 1 to 100,000." };
+  try {
+    await transact((db) => rules.updateSpot(db, key, places, euros * 100));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  refresh();
+  return { ok: true, message: "Saved." };
+}
+
+export async function markIdea(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (status !== "new" && status !== "read" && status !== "archived") return;
+  await run((db) => rules.markIdea(db, id, status));
+  refresh();
+}
+
+/** Payments the house may have missed (no webhook, a closed tab): asked from Stripe, recorded once. */
+export async function checkPayments(): Promise<FormState> {
+  await requireAdmin();
+  if (!stripeReady()) return { error: "Stripe is not connected." };
+  let found = 0;
+  try {
+    for (const session of await recentCheckouts(7)) {
+      if (session.payment_status === "paid" && (await recordPaid(session))) found++;
+    }
+  } catch (error) {
+    return { error: messageOf(error, "Stripe could not be reached. Please try again.") };
+  }
+  refresh();
+  return { ok: true, message: found ? `${found} payment${found === 1 ? "" : "s"} recorded.` : "Everything is up to date." };
+}

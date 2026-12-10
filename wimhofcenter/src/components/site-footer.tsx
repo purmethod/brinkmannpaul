@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { Logo } from "@/components/logo";
+import { site } from "@/content/site";
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-auto">
+      <div className="wrap">
+        <div className="hairline grid gap-12 py-14 md:grid-cols-12 md:py-20">
+          <div className="md:col-span-6">
+            <Logo foundation />
+            <p className="mt-5 max-w-sm text-[15px] text-mute">{site.description}</p>
+            <p className="mt-3 max-w-sm text-[15px] text-mute">
+              A house of the <span className="text-ink">{site.foundation}</span>.
+            </p>
+          </div>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-3 text-[15px] md:col-span-6 md:grid-cols-3">
+            <Link href="/house" className="link">The House</Link>
+            <Link href="/retreats" className="link">Retreats</Link>
+            <Link href="/instructors" className="link">Instructors</Link>
+            <Link href="/apply" className="link">Apply to teach</Link>
+            <Link href="/build" className="link">Help build</Link>
+            <Link href="/account" className="link">Account</Link>
+            <a href={`mailto:${site.contactEmail}`} className="link">Contact</a>
+          </nav>
+        </div>
+        <div className="flex flex-col gap-3 pb-10 text-[13px] text-mute md:flex-row md:items-center md:justify-between">
+          <p className="eyebrow">© {site.foundation} · {site.place}</p>
+          <div className="flex gap-6">
+            <Link href="/privacy" className="link">Privacy</Link>
+            <Link href="/waiver" className="link">Waiver</Link>
+            <Link href="/imprint" className="link">Imprint</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

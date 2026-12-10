@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import { TextPage } from "@/components/text-page";
+import { site } from "@/content/site";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+// DRAFT · complete with the controller's legal details before launch.
+export default function PrivacyPage() {
+  return (
+    <TextPage eyebrow="Your data" title="Privacy">
+      <p>We keep only what the house needs, and nothing more.</p>
+      <h2>Participants</h2>
+      <p>
+        Name, e-mail and phone, the weekends you sign up for, your confirmations (health statement, waiver) and whether
+        you have paid. The instructors of your weekend see its list of participants. Nobody else does.
+      </p>
+      <h2>Instructors who apply</h2>
+      <p>
+        Your application and certificate are stored privately and read only by the house. Declined applications are
+        deleted on request.
+      </p>
+      <h2>Where it lives</h2>
+      <p>
+        The site runs on Vercel, our host. Records such as accounts, applications and sign-ups are kept in a private
+        database with Neon, connected through Vercel; files such as certificates and portraits are kept privately with
+        Vercel. Your password is stored only as a salted hash, never as it is. Payments go through Stripe. We set only
+        the cookie that keeps you signed in.
+      </p>
+      <h2>E-mail</h2>
+      <p>
+        The house writes to you only about your weekends: when you sign up, when a place frees up for you, when the
+        weekend takes place and you can pay, and if it is cancelled. Instructors hear when a weekend is full. The mails
+        are sent from the house&apos;s own mailbox; a copy is kept for four months.
+      </p>
+      <h2>Your rights</h2>
+      <p>
+        Ask for a copy, a correction or deletion at any time: <a className="link" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+      </p>
+    </TextPage>
+  );
+}

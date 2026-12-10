@@ -1,0 +1,36 @@
+"use client";
+
+import { useActionState } from "react";
+import { FormMessage, SubmitButton, type FormState } from "@/components/form-bits";
+import { signIn } from "./actions";
+
+export function LoginForm({ next }: { next: string }) {
+  const [state, action] = useActionState<FormState, FormData>(signIn, null);
+
+  return (
+    <form action={action} className="flex flex-col gap-6" noValidate>
+      <input type="hidden" name="next" value={next} />
+      <label className="field">
+        <span className="field-label">E-mail</span>
+        <input
+          className="input"
+          type="email"
+          name="email"
+          autoComplete="username"
+          inputMode="email"
+          required
+          defaultValue={state?.fields?.email}
+          placeholder="you@example.com"
+        />
+      </label>
+      <label className="field">
+        <span className="field-label">Password</span>
+        <input className="input" type="password" name="password" autoComplete="current-password" required />
+      </label>
+      <FormMessage state={state} />
+      <div>
+        <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
+      </div>
+    </form>
+  );
+}
