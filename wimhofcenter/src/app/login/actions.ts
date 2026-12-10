@@ -18,6 +18,7 @@ const NOBODY = `s1$AAAAAAAAAAAAAAAAAAAAAA$${"0".repeat(64)}`;
 export async function sendSignInLink(_: FormState, formData: FormData): Promise<FormState> {
   const email = normEmail(String(formData.get("email") ?? ""));
   const fields = { email };
+  if (String(formData.get("company") ?? "")) return { ok: true, message: "If this address has an account, the link is on its way. It works for 7 days." };
   if (!EMAIL.test(email) || email.length > 200) return { error: "Please enter a valid e-mail address.", fields };
   if (!hasStore()) return { error: "Sign-in opens soon.", fields };
   if (!mailConfigured()) {

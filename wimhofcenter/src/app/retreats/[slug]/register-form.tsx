@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { FormMessage, SubmitButton, type FormState } from "@/components/form-bits";
+import { FormMessage, Honeypot, SubmitButton, type FormState } from "@/components/form-bits";
 import { signUpForWeekend } from "./actions";
 
 /**
@@ -55,6 +55,7 @@ export function RegisterForm({
 
   return (
     <form action={action} className="flex flex-col gap-7">
+      <Honeypot />
       <input type="hidden" name="thursday" value={thursday} />
       <label className="field">
         <span className="field-label">Name</span>
