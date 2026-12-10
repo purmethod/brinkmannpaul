@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { WeekendView } from "@/lib/queries";
 import { look, type Look } from "@/components/weekends";
 
@@ -21,6 +21,9 @@ const TONE: Record<Look, string> = {
 
 const WORD: Record<Look, string> = { free: "free", waitlist: "waitlist", booked: "booked" };
 
+/** "Jan 27" */
+const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${String(month.y).slice(2)}`;
+
 function label(w: WeekendView) {
   const l = look(w);
   const places = l === "free" ? `, ${w.left} ${w.left === 1 ? "place" : "places"} free` : "";
@@ -29,7 +32,7 @@ function label(w: WeekendView) {
 
 /**
  * The house month by month. Thursday to Sunday is a band, free, waitlist or booked: tap it to apply.
- * Swipe or use the arrows for the next months.
+ * Swipe, or use the buttons: each names the month it brings into view ("Jan 27 →", "← Dec 26").
  */
 export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: WeekendView[]; today: string; months?: number }) {
   const strip = useRef<HTMLDivElement>(null);
@@ -58,13 +61,53 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
     });
   }, [weekends, today, months]);
 
-  const scroll = (dir: 1 | -1) => {
+  // the first month in view, how many are in view (1 on a phone, up to 3 wide), and whether the last one is
+  const [at, setAt] = useState(0);
+  const [shown, setShown] = useState(1);
+  const [end, setEnd] = useState(false);
+
+  const step = () => {
+    const s = strip.current?.querySelectorAll("section");
+    return s && s.length > 1 ? s[1].getBoundingClientRect().left - s[0].getBoundingClientRect().left : 1;
+  };
+
+  useEffect(() => {
     const el = strip.current;
     if (!el) return;
-    const month = el.querySelector("section");
-    const step = month ? month.getBoundingClientRect().width + 40 : el.clientWidth;
-    el.scrollBy({ left: dir * step, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      setAt(Math.round(el.scrollLeft / step()));
+      const box = el.getBoundingClientRect();
+      const whole = [...el.querySelectorAll("section")].filter((m) => {
+        const r = m.getBoundingClientRect();
+        return r.left >= box.left - 2 && r.right <= box.right + 2;
+      }).length;
+      setShown(Math.max(1, whole));
+      setEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 8);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    read();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const go = (i: number) => {
+    const el = strip.current;
+    if (!el) return;
+    el.scrollTo({ left: i * step(), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
+
+  const prev = at > 0 ? grid[at - 1] : null;
+  // each button names the month it brings into view
+  const next = !end && at + shown < grid.length ? grid[at + shown] : null;
 
   return (
     <div className="min-w-0">
@@ -76,13 +119,17 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
             <span className="h-3.5 w-5 rounded-[4px] bg-[repeating-linear-gradient(135deg,rgb(10_10_10/0.28)_0_2px,transparent_2px_6px)]" /> Booked
           </li>
         </ul>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => scroll(-1)} className="btn btn-line btn-sm h-11 w-11 !px-0" aria-label="Earlier months">
-            ←
-          </button>
-          <button type="button" onClick={() => scroll(1)} className="btn btn-line btn-sm h-11 w-11 !px-0" aria-label="Later months">
-            →
-          </button>
+        <div className="ml-auto flex gap-2">
+          {prev ? (
+            <button type="button" onClick={() => go(at - 1)} className="btn btn-line btn-sm" aria-label={`Show ${MONTHS[prev.m]} ${prev.y}`}>
+              ← {short(prev)}
+            </button>
+          ) : null}
+          {next ? (
+            <button type="button" onClick={() => go(at + 1)} className="btn btn-line btn-sm" aria-label={`Show ${MONTHS[next.m]} ${next.y}`}>
+              {short(next)} →
+            </button>
+          ) : null}
         </div>
       </div>
 
