@@ -42,3 +42,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: weekend page on a phone: "Apply free ↓" at the top jumps to the form (was 1.3 screens down) — live.
 - 2026-12-10: /apply: "Apply to teach ↓" in the dark top section jumps to the form (was 2 screens down on a phone) — live.
 - 2026-12-10: without mail, /me and the dashboard tell an account without a password to set one (link jumps to the form) — live.
+- 10.12. 20:45 · docs/go-live.md: deutsche Go-live-Checkliste für Paul (Postfach, SMTP, Stripe, Webhook, was beim Einschalten passiert).
