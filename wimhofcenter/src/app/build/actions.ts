@@ -66,7 +66,7 @@ export async function supportBuild(_: FormState, formData: FormData): Promise<Fo
     const session = await createCheckout({
       kind: "support",
       amountCents: euros * 100,
-      name: "Support · Help build the Wim Hof Center",
+      name: "Support · Wim Hof Center",
       description: "Support for building the house. Not a tax-deductible donation.",
       reference: crypto.randomUUID(),
     });

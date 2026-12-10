@@ -3,7 +3,7 @@ import { getViewer } from "@/lib/auth";
 import { ApplyForm } from "./apply-form";
 
 export const metadata: Metadata = {
-  title: "Apply to teach",
+  title: "Apply as an instructor",
   description: "Not every instructor teaches here. Every instructor here is chosen.",
 };
 
@@ -13,7 +13,7 @@ export default async function ApplyPage() {
     <>
       <section className="bg-ink text-paper">
         <div className="wrap pb-24 pt-36 md:pb-36 md:pt-48">
-          <p className="eyebrow rise mb-8 text-paper/55">Apply to teach</p>
+          <p className="eyebrow rise mb-8 text-paper/55">Apply as an instructor</p>
           <h1 className="headline rise max-w-[18ch]" style={{ ["--rise-delay" as string]: "0.15s" }}>
             Not every instructor teaches here. <span className="italic text-glacier">Every instructor here is chosen.</span>
           </h1>

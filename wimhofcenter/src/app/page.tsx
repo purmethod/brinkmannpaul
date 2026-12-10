@@ -4,10 +4,9 @@ import { HeroReel } from "@/components/hero-reel";
 import { HouseFacts } from "@/components/house-facts";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
-import { placesText } from "@/components/weekends";
 import { WeekendsSection } from "@/components/weekends-section";
 import { house, pillars, site } from "@/content/site";
-import { formatWeekend, todayIso } from "@/lib/format";
+import { todayIso } from "@/lib/format";
 import { getBeds, getWeekends } from "@/lib/queries";
 import { placesFor } from "@/lib/db/rules";
 
@@ -16,7 +15,6 @@ export const revalidate = 60;
 export default async function Home() {
   const today = todayIso();
   const [weekends, beds] = await Promise.all([getWeekends(56), getBeds()]);
-  const next = weekends.find((w) => w.state === "open" || (w.state === "led" && w.left > 0)) ?? null;
   const places = placesFor(beds);
   const clips = site.heroClips;
 
@@ -49,30 +47,15 @@ export default async function Home() {
           <p aria-hidden="true" className="eyebrow rise mb-5 text-paper/70" style={{ ["--rise-delay" as string]: "0.4s" }}>
             {site.place}
           </p>
-          {next ? (
-            <Link
-              href={`/retreats/${next.slug}`}
-              className="rise mb-7 inline-flex max-w-full items-center gap-3 rounded-full border border-white/25 py-2 pl-3 pr-4 text-[14px] text-paper/90 backdrop-blur-sm transition-colors hover:border-white/60"
-              style={{ ["--rise-delay" as string]: "0.5s" }}
-            >
-              <span aria-hidden="true" className="relative flex h-2.5 w-2.5 shrink-0">
-                <span className="breath absolute inset-0 rounded-full bg-glacier" />
-              </span>
-              <span className="truncate">
-                Next · {formatWeekend(next.starts_on)} · {placesText(next)}
-              </span>
-              <span aria-hidden="true">→</span>
-            </Link>
-          ) : null}
           <div className="rise flex flex-col gap-3 sm:flex-row" style={{ ["--rise-delay" as string]: "0.6s" }}>
             <Link href="#weekends" className="btn btn-light">Join a Retreat</Link>
-            <Link href="/apply" className="btn btn-light-line">Apply to Teach</Link>
-            <Link href="/build" className="btn btn-light-line">Help Build the Center</Link>
+            <Link href="/apply" className="btn btn-light-line">Apply as an Instructor</Link>
+            <Link href="/build" className="btn btn-light-line">Support the Center</Link>
           </div>
         </div>
       </section>
 
-      {/* right under the hero: the calendar and the weekends to sign up for */}
+      {/* right under the hero: the calendar, then how to get a place */}
       <WeekendsSection weekends={weekends} today={today} places={places} />
 
       {/* the house in three lines */}
@@ -142,11 +125,11 @@ export default async function Home() {
         )}
       </section>
 
-      {/* help build */}
+      {/* support the center */}
       <section className="wrap pb-28 md:pb-44">
         <div className="hairline grid gap-10 pt-10 md:grid-cols-12 md:pt-14">
           <Reveal className="md:col-span-6">
-            <p className="eyebrow mb-8 text-mute">Help build the center</p>
+            <p className="eyebrow mb-8 text-mute">Support the center</p>
             <p className="headline max-w-[12ch]">Build the house with us.</p>
           </Reveal>
           <Reveal delay={0.1} className="md:col-span-5 md:col-start-8 md:self-end">
@@ -154,7 +137,7 @@ export default async function Home() {
               Bring an idea, support the build, or leave your name on the house: a wooden plaque at the entrance, on the door or
               along the stairs.
             </p>
-            <Link href="/build" className="btn btn-ink mt-10">Help Build the Center</Link>
+            <Link href="/build" className="btn btn-ink mt-10">Support the Center</Link>
           </Reveal>
         </div>
       </section>
@@ -171,7 +154,7 @@ export default async function Home() {
             </p>
           </Reveal>
           <Reveal delay={0.15} className="mt-12">
-            <Link href="/apply" className="btn btn-light">Apply to Teach</Link>
+            <Link href="/apply" className="btn btn-light">Apply as an Instructor</Link>
           </Reveal>
         </div>
       </section>

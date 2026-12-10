@@ -34,7 +34,7 @@ export default async function AdminBuildPage() {
 
   return (
     <div className="grid gap-24">
-      <h1 className="sr-only">Help build the center</h1>
+      <h1 className="sr-only">Support the center</h1>
       <section className="grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-4">
         {tiles.map((t) => (
           <div key={t.label} className="flex min-h-40 flex-col justify-between bg-paper p-5 md:min-h-52 md:p-7">
@@ -44,7 +44,7 @@ export default async function AdminBuildPage() {
         ))}
       </section>
 
-      <section aria-labelledby="places-title">
+      <section aria-labelledby="places-title" className="min-w-0">
         <h2 id="places-title" className="title mb-2">Places on the house</h2>
         <p className="mb-8 max-w-[60ch] text-[15px] text-mute">
           Read each text before it goes into wood. Write to the buyer yourself when it is accepted or on the house.
@@ -90,7 +90,7 @@ export default async function AdminBuildPage() {
         </div>
       </section>
 
-      <section aria-labelledby="ideas-title">
+      <section aria-labelledby="ideas-title" className="min-w-0">
         <h2 id="ideas-title" className="title mb-8">Ideas</h2>
         <div className="hairline">
           {(ideas.data ?? []).length === 0 ? (
@@ -130,7 +130,7 @@ export default async function AdminBuildPage() {
         </div>
       </section>
 
-      <section aria-labelledby="support-title">
+      <section aria-labelledby="support-title" className="min-w-0">
         <div className="mb-8 flex items-baseline justify-between gap-6">
           <h2 id="support-title" className="title">Support</h2>
           <p className="meta text-mute">{formatPrice(contributions.reduce((n, c) => n + c.amount_cents, 0))}</p>

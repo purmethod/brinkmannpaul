@@ -47,7 +47,7 @@ export default async function AdminPage() {
                 className="grid grid-cols-12 items-center gap-3 border-b border-line py-5 hover:bg-ink/[0.02]"
               >
                 <span className="col-span-12 font-serif text-[1.5rem] leading-tight sm:col-span-3">{formatWeekend(w.starts_on)}</span>
-                <span className="col-span-6 sm:col-span-3"><WeekendPill weekend={w} /></span>
+                <span className="col-span-6 sm:col-span-3"><WeekendPill weekend={w} inner /></span>
                 <span className="meta col-span-6 text-[13px] text-mute sm:col-span-3">{placesText(w)}</span>
                 <span className="col-span-12 text-[15px] text-mute sm:col-span-3 sm:text-right">{w.lead ? w.lead.display_name : "No instructor yet"}</span>
               </Link>

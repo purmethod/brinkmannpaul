@@ -1,6 +1,6 @@
 import "server-only";
 import { getDb } from "@/lib/db";
-import { approvedInstructors, plaquePlaces, plaqueWall, publicInstructor, weekendBySlug, weekendNow, weekends } from "@/lib/db/views";
+import { approvedInstructors, plaquePlaces, plaqueWall, publicInstructor, weekendBySlug, weekends } from "@/lib/db/views";
 import { todayIso } from "@/lib/format";
 
 export type { PlaqueSpot, WeekendState, WeekendView } from "@/lib/db/views";
@@ -14,11 +14,6 @@ export async function getWeekends(count = 26) {
 /** One weekend by its address (weekend-YYYY-MM-DD). */
 export async function getWeekend(slug: string) {
   return weekendBySlug(await getDb(), slug);
-}
-
-/** The weekend in the house right now, if one takes place. */
-export async function getWeekendNow() {
-  return weekendNow(await getDb(), todayIso());
 }
 
 /** How many people the house sleeps (set by the admin). */

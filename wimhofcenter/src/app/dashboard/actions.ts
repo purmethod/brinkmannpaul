@@ -6,7 +6,6 @@ import type { FormState } from "@/components/form-bits";
 import { requireInstructor } from "@/lib/auth";
 import { messageOf, transact } from "@/lib/db";
 import {
-  joinWeekend as joinRule,
   leadWeekend as leadRule,
   leaveWeekend as leaveRule,
   saveProfile as saveProfileRule,
@@ -33,13 +32,6 @@ export async function leadWeekend(_: FormState, formData: FormData): Promise<For
   refresh();
   // the weekend moves to "Your weekends": go there, with a word that it worked
   redirect(`/dashboard?led=${thursday}#mine`);
-}
-
-export async function joinWeekend(formData: FormData) {
-  const viewer = await requireInstructor();
-  const id = String(formData.get("retreat_id") ?? "");
-  await transact((db, now) => joinRule(db, viewer.id, id, todayIso(), now)).catch((e) => messageOf(e));
-  refresh();
 }
 
 export async function leaveWeekend(formData: FormData) {

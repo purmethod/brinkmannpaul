@@ -40,7 +40,7 @@ export default async function AdminWeekendsPage() {
               </div>
               <div className="col-span-12 md:col-span-5">
                 <div className="flex flex-wrap items-center gap-3">
-                  <WeekendPill weekend={w} />
+                  <WeekendPill weekend={w} inner />
                   <span className="meta text-[13px] text-mute">{placesText(w)}</span>
                 </div>
                 <p className="mt-2 text-[14px] text-mute">

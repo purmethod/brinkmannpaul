@@ -7,7 +7,7 @@ import { IdeaForm, PlaceForm, SupportForm } from "./build-forms";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Help build the center",
+  title: "Support the center",
   description: "Bring an idea, support the build, or leave your name on the house: a wooden plaque at the entrance, on the door or along the stairs.",
 };
 
@@ -26,7 +26,7 @@ export default async function BuildPage() {
   return (
     <>
       <section className="wrap pt-36 md:pt-48">
-        <p className="eyebrow rise mb-8 text-mute">Help build the center</p>
+        <p className="eyebrow rise mb-8 text-mute">Support the center</p>
         <h1 className="display rise max-w-[10ch]" style={{ ["--rise-delay" as string]: "0.15s" }}>Build it with us.</h1>
         <p className="lede rise mt-10 max-w-[30ch] text-mute md:mt-14" style={{ ["--rise-delay" as string]: "0.3s" }}>
           The house grows with the people who believe in it. Bring an idea, support the build, or leave your name on the house.

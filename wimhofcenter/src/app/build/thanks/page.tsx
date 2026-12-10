@@ -32,7 +32,7 @@ export default async function ThanksPage({ searchParams }: PageProps<"/build/tha
       </p>
       <div className="rise mt-14 flex flex-wrap gap-x-10 gap-y-4" style={{ ["--rise-delay" as string]: "0.45s" }}>
         <Link href="/build" className="arrow-link text-[15px]">
-          Back to Help build <span aria-hidden="true">→</span>
+          Back to Support the center <span aria-hidden="true">→</span>
         </Link>
         <Link href="/house" className="arrow-link text-[15px]">
           See the house <span aria-hidden="true">→</span>
