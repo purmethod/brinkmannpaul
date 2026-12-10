@@ -449,6 +449,22 @@ test("the outbox: one mail per topic and address; a mail is never claimed twice;
   assert.deepEqual(db.mails.map((m) => m.topic), ["t2", "t3"]);
 });
 
+test("a message from the contact page: checked, kept for the admin, who hears of it by e-mail", () => {
+  const { db, admin } = house();
+  assert.throws(() => R.addMessage(db, { full_name: "A", email: "a@example.com", message: "Hello there" }, NOW), /your name/);
+  assert.throws(() => R.addMessage(db, { full_name: "Ann Lee", email: "not-an-address", message: "Hello there" }, NOW), /valid e-mail/);
+  assert.throws(() => R.addMessage(db, { full_name: "Ann Lee", email: "ann@example.com", message: "Hi" }, NOW), /a few words/);
+  assert.throws(() => R.addMessage(db, { full_name: "Ann Lee", email: "ann@example.com", message: "x".repeat(3001) }, NOW), /3000/);
+  const m = R.addMessage(db, { full_name: " Ann Lee ", email: " Ann@Example.com ", message: "  Is there a weekend in March?  " }, NOW);
+  assert.deepEqual([m.full_name, m.email, m.message, m.status], ["Ann Lee", "ann@example.com", "Is there a weekend in March?", "new"]);
+  const mail = db.mails.find((x) => x.topic === `message:${m.id}`)!;
+  assert.equal(mail.to_email, admin.email);
+  assert.equal(mail.subject, "Message from Ann Lee");
+  assert.ok(mail.body.includes("ann@example.com") && mail.body.includes("Is there a weekend in March?") && mail.body.includes("/in?t="));
+  R.markMessage(db, m.id, "answered");
+  assert.equal(db.messages[0].status, "answered");
+});
+
 test("the day turns at midnight in Poland: winter UTC+1, summer UTC+2", () => {
   assert.equal(houseDay("2026-12-09T22:59:00Z"), "2026-12-09");
   assert.equal(houseDay("2026-12-09T23:00:00Z"), "2026-12-10");

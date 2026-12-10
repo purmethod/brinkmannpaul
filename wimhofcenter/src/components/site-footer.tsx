@@ -21,7 +21,7 @@ export function SiteFooter() {
             <Link href="/apply" className="link">Apply as an instructor</Link>
             <Link href="/build" className="link">Support the center</Link>
             <Link href="/account" className="link">Account</Link>
-            <a href={`mailto:${site.contactEmail}`} className="link">Contact</a>
+            <Link href="/contact" className="link">Contact</Link>
           </nav>
         </div>
         <div className="flex flex-col gap-3 pb-10 text-[13px] text-mute md:flex-row md:items-center md:justify-between">

@@ -17,6 +17,7 @@ const TONES: Record<string, { label: string; tone?: string }> = {
   installed: { label: "On the house", tone: "live" },
   new: { label: "New", tone: "wait" },
   read: { label: "Read", tone: "off" },
+  answered: { label: "Answered", tone: "live" },
   archived: { label: "Archived", tone: "off" },
 };
 

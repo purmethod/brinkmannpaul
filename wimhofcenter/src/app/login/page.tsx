@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getViewer, homeFor, safeNext } from "@/lib/auth";
-import { site } from "@/content/site";
 import { mailConfigured } from "@/lib/outbox";
 import { LinkForm } from "./link-form";
 import { LoginForm } from "./login-form";
@@ -42,8 +41,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <Link className="link" href="/apply">apply as an instructor</Link>.
           </p>
           <p>
-            Forgot your password? Write to{" "}
-            <a className="link" href={`mailto:${site.contactEmail}?subject=New%20password`}>{site.contactEmail}</a>. The house sets a new one for you.
+            Forgot your password? <Link className="link" href="/contact">Write to us</Link>: the house sets a new one for you.
           </p>
         </div>
       </div>

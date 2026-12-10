@@ -22,6 +22,7 @@ export default async function AdminPage() {
     { href: "/admin/mail", label: "Mails waiting", value: db.mails.filter((m) => !m.sent_at).length },
     { href: "/admin/build", label: "Plaques to review", value: db.plaques.filter((p) => p.status === "paid").length },
     { href: "/admin/build", label: "New ideas", value: db.ideas.filter((i) => i.status === "new").length },
+    { href: "/admin/messages", label: "New messages", value: db.messages.filter((m) => m.status === "new").length },
   ];
 
   // what the house still needs before people can book: environment variables and DNS records in Vercel

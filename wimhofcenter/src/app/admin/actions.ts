@@ -243,6 +243,15 @@ export async function updateSpot(_: FormState, formData: FormData): Promise<Form
   return { ok: true, message: "Saved." };
 }
 
+export async function markMessage(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (status !== "new" && status !== "answered" && status !== "archived") return;
+  await run((db) => rules.markMessage(db, id, status));
+  refresh();
+}
+
 export async function markIdea(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");

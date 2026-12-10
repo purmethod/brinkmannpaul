@@ -192,6 +192,16 @@ const TABLES: Table[] = [
       created_at ts NOT NULL`),
   },
   {
+    key: "messages", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      full_name text NOT NULL
+      email text NOT NULL
+      message text NOT NULL
+      status text NOT NULL ${oneOf("new", "answered", "archived")}
+      created_at ts NOT NULL`),
+  },
+  {
     key: "spots", pk: "key", pkType: "text",
     cols: cols(`
       key text PRIMARY KEY
