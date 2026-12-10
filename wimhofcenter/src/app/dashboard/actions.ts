@@ -13,6 +13,7 @@ import {
 import { todayIso } from "@/lib/format";
 import { sendOutboxSoon } from "@/lib/outbox";
 import { uploadImage } from "@/lib/media";
+import { profileReady } from "@/lib/db/views";
 
 /** Take a full weekend on: lead it. */
 export async function leadWeekend(_: FormState, formData: FormData): Promise<FormState> {
@@ -82,5 +83,10 @@ export async function saveProfile(_: FormState, formData: FormData): Promise<For
   revalidatePath(`/instructors/${viewer.instructor?.slug}`);
   revalidatePath("/instructors");
   revalidatePath("/retreats", "layout");
-  return { ok: true, message: "Saved. Your profile is live." };
+  return {
+    ok: true,
+    message: profileReady({ bio: f.bio || null })
+      ? "Saved. Your profile is live."
+      : "Saved. Add a few lines about how you teach, and you are on the instructors page.",
+  };
 }

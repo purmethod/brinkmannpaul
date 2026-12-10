@@ -484,8 +484,17 @@ async function shot(page, name) {
   await ins.getByText("Used").first().waitFor();
   assert(true, "the code shows as used in Ines' dashboard");
   await pub.goto(`${BASE}/instructors`);
+  assert(!(await pub.getByText("Lio Invited").count()), "without a profile text, Lio is not on the instructors page yet");
+  await page.goto(`${BASE}/dashboard`);
+  await page.getByText("Your profile is not on the website yet.").waitFor();
+  await page.getByRole("link", { name: "Complete your profile" }).click();
+  await page.fill('textarea[name="bio"]', "Lio teaches yoga by the sea in Valencia, slow and with the breath.");
+  await page.click('button:has-text("Save profile")');
+  await page.getByText("Saved. Your profile is live.").waitFor();
+  await pub.goto(`${BASE}/instructors`);
   await pub.getByText("Lio Invited").first().waitFor();
-  assert(true, "and Lio is on the instructors page");
+  await pub.getByText("Yoga", { exact: true }).first().waitFor();
+  assert(true, "the dashboard asks for it; with a few lines Lio is on the instructors page, as a yoga teacher");
 
   // ── 15. passwords: the admin makes one for a guest, the guest changes it
   await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_B)}`);

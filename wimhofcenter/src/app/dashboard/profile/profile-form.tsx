@@ -47,6 +47,7 @@ export function ProfileForm({ initial, photo }: { initial: Profile; photo: strin
       <label className="field md:col-span-2">
         <span className="field-label">Your story</span>
         <textarea className="input !min-h-[200px]" name="bio" maxLength={2000} defaultValue={v("bio")} />
+        <span className="field-hint">How you teach, in a few lines. With it, you are on the instructors page.</span>
       </label>
       <label className="field">
         <span className="field-label">Instagram</span>

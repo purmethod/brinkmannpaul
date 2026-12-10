@@ -8,7 +8,8 @@ import { PlacesMeter, WeekendPill, placesText } from "@/components/weekends";
 import { requireInstructor } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { formatWeekend, todayIso } from "@/lib/format";
-import { instructorWeekends } from "@/lib/db/views";
+import { instructorOf } from "@/lib/db/rules";
+import { instructorWeekends, profileReady } from "@/lib/db/views";
 
 function When({ starts_on }: { starts_on: string }) {
   return (
@@ -27,10 +28,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const { toLead, mine } = instructorWeekends(db, viewer.id, today);
   const ledNow = led ? mine.find((w) => w.starts_on === led && w.role === "lead") : undefined;
   const codes = db.codes.filter((c) => c.instructor_id === viewer.id).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+  const me = instructorOf(db, viewer.id);
 
   return (
     <div className="grid gap-20 lg:grid-cols-12 lg:gap-12">
       <div className="flex flex-col gap-20 lg:col-span-8">
+        {me && !profileReady(me) ? (
+          <div className="notice flex flex-col items-start gap-5" role="status">
+            <p>
+              Your profile is not on the website yet. Add a few lines about how you teach, and a photo if you have one:
+              that is how participants meet you.
+            </p>
+            <Link href="/dashboard/profile" className="btn btn-ink btn-sm">Complete your profile</Link>
+          </div>
+        ) : null}
         <section aria-labelledby="to-lead">
           <h1 id="to-lead" className="headline">Weekends to lead</h1>
           <p className="mt-4 max-w-[52ch] text-[15px] text-mute">
