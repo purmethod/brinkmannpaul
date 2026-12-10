@@ -25,23 +25,27 @@ export const hasStore = () => hasDatabase();
 /**
  * Read now, not from this request's earlier read: after a change made while rendering. A held place
  * whose 24 hours are over goes to the next person first, so every page shows what is true now.
+ *
+ * A read that fails (after one more try on a fresh connection) throws: a cached page then keeps its
+ * last good version, and any other page shows the error page. Never an empty house, which would read
+ * as "no weekends", a 404 for a real weekend, or a signed-in person sent to the login.
  */
 export async function readDbNow(): Promise<Db> {
-  const run = holdsRun();
   if (!hasDatabase()) return emptyDb();
+  const db = await loadDb();
+  if (!holdsRun() || !holdsDue(db, new Date().toISOString())) return db;
   try {
-    const db = await loadDb();
-    if (!run || !holdsDue(db, new Date().toISOString())) return db;
     await transact(() => null);
     void import("../outbox").then((m) => m.sendOutboxSoon()).catch(() => undefined);
     return await loadDb();
   } catch (error) {
-    console.error("[db] read", error);
-    return emptyDb();
+    // the places move on with the next view
+    console.error("[db] sweep", error);
+    return db;
   }
 }
 
-/** All of the house's data, read once per request. Public pages never fail on a bad read: they show empty. */
+/** All of the house's data, read once per request. Without a database the pages show an empty house. */
 export const getDb = cache(readDbNow);
 
 /** A copy a day in the private file store, kept for 30 days, written after the response. */

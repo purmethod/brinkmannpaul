@@ -42,4 +42,5 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: weekend page on a phone: "Apply free ↓" at the top jumps to the form (was 1.3 screens down) — live.
 - 2026-12-10: /apply: "Apply to teach ↓" in the dark top section jumps to the form (was 2 screens down on a phone) — live.
 - 2026-12-10: without mail, /me and the dashboard tell an account without a password to set one (link jumps to the form) — live.
-- 10.12. 20:45 · docs/go-live.md: deutsche Go-live-Checkliste für Paul (Postfach, SMTP, Stripe, Webhook, was beim Einschalten passiert).
+- 2026-12-10: docs/go-live.md: German go-live checklist for Paul (mailbox, SMTP, Stripe, webhook, what happens on switch-on).
+- 2026-12-10: database: a connection lost before COMMIT is retried once on a fresh one (never after COMMIT); a failed read no longer shows an empty house — cached pages keep the last good version (checked with Postgres stopped), sign-in says "try again" instead of "password not right" — live.

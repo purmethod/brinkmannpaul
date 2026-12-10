@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-bits";
 import { clientIp, homeFor, safeNext, startSession } from "@/lib/auth";
-import { allowRequest, getDb, hasStore } from "@/lib/db";
+import { allowRequest, getDb, hasStore, messageOf } from "@/lib/db";
 import { instructorOf, mailSignInLink, normEmail, userByEmail } from "@/lib/db/rules";
 import { transact } from "@/lib/db";
 import { mailConfigured, sendOutboxSoon } from "@/lib/outbox";
@@ -46,7 +46,12 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
     return { error: "Too many attempts. Please wait a few minutes.", fields };
   }
 
-  const db = await getDb();
+  let db;
+  try {
+    db = await getDb();
+  } catch (error) {
+    return { error: messageOf(error), fields };
+  }
   const user = userByEmail(db, email);
   const ok = await verifyPassword(password, user?.password ?? NOBODY);
   if (!user || !ok) return { error: "E-mail or password is not right.", fields };

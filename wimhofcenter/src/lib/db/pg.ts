@@ -372,20 +372,51 @@ export async function closeDb() {
   if (p) await p.end().catch(() => undefined);
 }
 
-async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+/**
+ * A connection that dropped or was refused: Neon waking up, or one closed while the function slept.
+ * SQLSTATE class 08 (connection), 57P01–57P03 (shut down, cannot connect now), or the socket itself.
+ */
+export function lostConnection(error: unknown): boolean {
+  const e = error as { code?: unknown; message?: unknown } | null;
+  const code = typeof e?.code === "string" ? e.code : "";
+  if (/^08|^57P0[123]$/.test(code)) return true;
+  if (["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE", "ENOTFOUND", "EAI_AGAIN"].includes(code)) return true;
+  const message = typeof e?.message === "string" ? e.message : "";
+  return /connection terminated|connection timeout|connection error|connection ended/i.test(message);
+}
+
+async function transactionOnce<T>(work: (client: PoolClient) => Promise<T>, state: { committing: boolean }): Promise<T> {
   const client = await getPool().connect();
   let broken: Error | undefined;
   try {
     await client.query("BEGIN");
     const result = await work(client);
+    state.committing = true;
     await client.query("COMMIT");
     return result;
   } catch (error) {
-    await client.query("ROLLBACK").catch((e: Error) => (broken = e));
-    if ((error as { code?: string }).code === "55P03") throw new BusyError(); // waited too long for the lock
+    if (lostConnection(error)) broken = error as Error;
+    else await client.query("ROLLBACK").catch((e: Error) => (broken = e));
     throw error;
   } finally {
     client.release(broken);
+  }
+}
+
+/** One transaction. A connection lost before COMMIT changed nothing: that is tried once more, on a fresh one. */
+async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    const state = { committing: false };
+    try {
+      return await transactionOnce(work, state);
+    } catch (error) {
+      if ((error as { code?: string }).code === "55P03") throw new BusyError(); // waited too long for the lock
+      if (attempt === 1 && !state.committing && lostConnection(error)) {
+        console.warn("[db] connection lost, once more:", (error as Error).message);
+        continue;
+      }
+      throw error;
+    }
   }
 }
 
@@ -478,7 +509,13 @@ async function load(client: PoolClient | pg.Pool): Promise<{ db: Db; snap: Snaps
 /** All of the house's data, as the rules and pages read it. */
 export async function loadDb(): Promise<Db> {
   await ensureReady();
-  return (await load(getPool())).db;
+  try {
+    return (await load(getPool())).db;
+  } catch (error) {
+    if (!lostConnection(error)) throw error;
+    console.warn("[db] connection lost, once more:", (error as Error).message);
+    return (await load(getPool())).db;
+  }
 }
 
 // ───────────── writing
