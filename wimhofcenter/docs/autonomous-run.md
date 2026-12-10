@@ -52,3 +52,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: the admin warns when Stripe runs on a test key (payments look real, no money arrives) — live.
 - 2026-12-10: a waiting or failed mail goes out after the next page view (not only after the next form or the daily cron); nothing is sent while the site builds — live.
 - 2026-12-10: mails held back before payments opened cannot be resent by mistake; a sign-in link during a database hiccup says "open it again in a minute" (not a 500); an expired link without mail points to the contact page — live.
+- 2026-12-11: Paul: public weekends show the group size ("17 places"), no count of places left and no seat bars (admin and instructor dashboard keep the real numbers); every instructor applicant is met in the group video call (no approval by profile link alone); "Wim Hof Stiftung" set in Cormorant Garamond capitals above the Center — live.

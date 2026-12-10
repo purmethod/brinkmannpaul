@@ -78,7 +78,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
       {application && viewer.instructor?.status !== "approved" ? (
         <div className="notice mt-14" role="status">
           {application.status === "pending"
-            ? `Your application to teach has arrived. ${applicationNext(application)}`
+            ? `Your application to teach has arrived. ${applicationNext()}`
             : application.status === "rejected"
               ? "The house is not able to invite you to teach at this moment. Thank you for applying."
               : "You teach here now. Your dashboard is open."}
@@ -185,7 +185,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                             <option value="" disabled>Choose a weekend</option>
                             {moveTo.map((w) => (
                               <option key={w.starts_on} value={w.starts_on}>
-                                {formatWeekend(w.starts_on)} {w.ends_on.slice(0, 4)} · {w.left} {w.left === 1 ? "place" : "places"} free
+                                {formatWeekend(w.starts_on)} {w.ends_on.slice(0, 4)}
                               </option>
                             ))}
                           </select>

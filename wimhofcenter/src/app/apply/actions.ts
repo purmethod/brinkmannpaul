@@ -58,7 +58,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
       );
       return {
         outcome: r.outcome,
-        next: r.application ? applicationNext(r.application) : "",
+        next: r.application ? applicationNext() : "",
         session: !viewer && r.newUser && r.user ? { secret: db.secret, user: { id: r.user.id, password: r.user.password } } : null,
       };
     });

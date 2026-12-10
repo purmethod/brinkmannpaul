@@ -25,10 +25,10 @@ const WORD: Record<Look, string> = { free: "free", waitlist: "waitlist", booked:
 /** "Jan 27" */
 const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${String(month.y).slice(2)}`;
 
-/** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 17 places free". */
+/** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 17 places". */
 function label(w: WeekendView, day: string) {
   const l = look(w);
-  const state = l === "free" ? `${w.left} ${w.left === 1 ? "place" : "places"} free` : WORD[l];
+  const state = l === "free" ? `${w.places} places` : WORD[l];
   return `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}: weekend ${formatWeekend(w.starts_on)}, ${state}`;
 }
 
@@ -209,7 +209,7 @@ export function WeekendCalendar({
                     data-weekend={weekend.starts_on}
                     aria-hidden={first ? undefined : true}
                     tabIndex={first ? undefined : -1}
-                    title={l === "free" ? `${weekend.left} ${weekend.left === 1 ? "place" : "places"} free` : "Waitlist"}
+                    title={l === "free" ? `${weekend.places} places` : "Waitlist"}
                   >
                     {number}
                   </Link>

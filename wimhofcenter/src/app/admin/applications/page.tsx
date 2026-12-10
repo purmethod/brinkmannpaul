@@ -17,7 +17,7 @@ export default async function ApplicationsPage() {
             {[a.whm_certified ? "WHM" : null, a.yoga_teacher ? "Yoga" : null].filter(Boolean).join(" · ")}
             {a.referral_code ? " · invited" : ""}
           </span>
-          <span className="col-span-6 text-[15px] text-mute sm:col-span-2">{a.profile_url ? "Profile link" : a.country || "Video call"}</span>
+          <span className="col-span-6 text-[15px] text-mute sm:col-span-2">{a.profile_url ? "Profile link" : a.country || "No link"}</span>
           <span className="meta col-span-6 text-mute sm:col-span-2">{formatDateTime(a.created_at).split(",")[0]}</span>
           <span className="col-span-6 text-right sm:col-span-2"><StatusPill status={a.status === "approved" ? "approved" : a.status} label={a.status === "approved" ? "Approved" : undefined} /></span>
         </Link>

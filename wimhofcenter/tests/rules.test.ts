@@ -84,7 +84,7 @@ test("an application makes the account (no password), tells the admin and the ap
   assert.match(toAdmin.body, /Wim Hof Method instructor, yoga teacher/);
   assert.ok(toAdmin.body.includes(encodeURIComponent(`/admin/applications/${r.application!.id}`)));
   const toThem = db.mails.find((m) => m.to_email === "anna@example.com")!;
-  assert.match(toThem.body, /We check your profile/);
+  assert.match(toThem.body, /group video call, once a month/);
   assert.match(toThem.body, /\/in\?t=/);
   assert.equal(R.submitApplication(db, application(), { passwordHash: "h" }, NOW).outcome, "duplicate");
 });

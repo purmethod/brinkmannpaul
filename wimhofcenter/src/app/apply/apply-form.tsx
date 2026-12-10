@@ -91,7 +91,7 @@ export function ApplyForm({ account, defaultName }: { account: string | null; de
           <label className="field">
             <span className="field-label">Your profile</span>
             <input className="input" name="profile_url" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={300} placeholder="https://" defaultValue={v("profile_url")} />
-            <span className="field-hint">In the official Wim Hof Method instructor directory, or a page that shows your teaching. With it, we confirm you without a call.</span>
+            <span className="field-hint">In the official Wim Hof Method instructor directory, or a page that shows your teaching. We look at it before the call.</span>
           </label>
           <label className="field">
             <span className="field-label">Invitation code</span>

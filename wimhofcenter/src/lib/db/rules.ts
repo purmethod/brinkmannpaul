@@ -175,7 +175,7 @@ const URL_RE = /^https?:\/\/[^\s/$.?#][^\s]*\.[^\s]+$/i;
 /**
  * Apply to teach: name, e-mail, two questions, a link if there is one. A valid invitation code from
  * an instructor of the house approves at once; every other application waits for the admin, who
- * confirms a certified instructor by the profile link, and meets everyone else in a group video call.
+ * meets each applicant in a group video call first (the profile link helps to prepare it).
  * The account is the signed-in one, the one this address already has, or a new one without a password.
  */
 export function submitApplication(
@@ -282,7 +282,7 @@ export function submitApplication(
       body: [
         hello(fullName),
         "thank you for applying to teach at the Wim Hof Center.",
-        applicationNext(application),
+        applicationNext(),
         "You can see where it stands here:",
         signInLink(db, user.id, now, "/me"),
       ].join("\n\n"),
@@ -293,10 +293,8 @@ export function submitApplication(
 }
 
 /** What happens next with an application that waits: one sentence, for the mail and the page. */
-export function applicationNext(a: Pick<Application, "whm_certified" | "profile_url">): string {
-  return a.whm_certified && a.profile_url
-    ? "We check your profile and write to you within a few days."
-    : "We meet every new instructor in a short group video call, once a month. We write to you with the date.";
+export function applicationNext(): string {
+  return "We meet every new instructor in a short group video call, once a month. We write to you with the date.";
 }
 
 function newCode(db: Db): string {

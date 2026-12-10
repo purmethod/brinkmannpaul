@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
-import { PlacesMeter, WeekendPill, placeSteps, placesText } from "@/components/weekends";
+import { WeekendPill, placeSteps, placesText } from "@/components/weekends";
 import { getViewer } from "@/lib/auth";
 import { getDb, holdsRun } from "@/lib/db";
 import { canPay, daysBetween, houseTime, waitlistPosition } from "@/lib/db/rules";
@@ -59,7 +59,6 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
         </h1>
         <div className="rise mt-10 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ ["--rise-delay" as string]: "0.3s" }}>
           <WeekendPill weekend={w} />
-          <PlacesMeter weekend={w} />
           {!registration && canSignUp ? (
             // on a phone the form is below the facts: one tap takes you there
             <a href="#join" className="btn btn-ink btn-sm md:hidden">
