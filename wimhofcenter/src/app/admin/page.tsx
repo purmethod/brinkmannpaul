@@ -33,6 +33,7 @@ export default async function AdminPage() {
 
   // what the house still needs before people can book: environment variables and DNS records in Vercel
   const dns = await mailDns(site.contactEmail);
+  const failing = ready ? db.mails.filter((m) => !m.sent_at && m.error && m.error !== NOT_SENT) : [];
   const missing = [
     stripeReady()
       ? null
@@ -43,6 +44,12 @@ export default async function AdminPage() {
           what: "No e-mail goes out yet; mails wait in the outbox. Until then, Admin → Mail sends each one from your own mail.",
           how: "Add SMTP_URL (smtps://user:password@host:465) and MAIL_FROM (Wim Hof Center <hello@wimhofcenter.com>).",
         },
+    failing.length
+      ? {
+          what: `${failing.length === 1 ? "An e-mail" : `${failing.length} e-mails`} could not be sent: ${failing[0].error}`,
+          how: "Check SMTP_URL and MAIL_FROM in Vercel and redeploy, then Admin → Mail → Try again (or send it from your own mail there). A place held by e-mail keeps its 24 hours until its mail has gone out.",
+        }
+      : null,
     process.env.STRIPE_WEBHOOK_SECRET
       ? null
       : { what: "Stripe does not report payments to the site yet.", how: `Add a webhook in Stripe to ${siteUrl()}/api/stripe/webhook and STRIPE_WEBHOOK_SECRET.` },

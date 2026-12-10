@@ -499,9 +499,7 @@ export function mailByHand(db: Db, mailId: string, now: string): Mail | null {
 export function sentByHand(db: Db, mailId: string, now: string) {
   const m = need(db.mails.find((x) => x.id === mailId), "Mail not found.");
   if (m.sent_at || m.error === NOT_SENT) return;
-  m.sent_at = now;
-  m.next_try_at = null;
-  m.error = null;
+  mailSent(db, m.id, now);
 }
 
 const LINK_IN_MAIL = /\/in\?t=([0-9a-f-]{36})\.\d+\.[\w-]+/g;
@@ -525,6 +523,29 @@ export function mailSent(db: Db, mailId: string, now: string) {
   m.sent_at = now;
   m.next_try_at = null;
   m.error = null;
+  holdFromMail(db, m.topic, now);
+}
+
+/** Mails that tell someone a place is held for them who did not see it on the site: payments opened, or they moved up. */
+const TOLD_BY_MAIL = /^(hold|promoted):/;
+
+/** The 24 hours to pay count from when that mail went out, not from when it was written. */
+function holdFromMail(db: Db, topic: string, now: string) {
+  if (!TOLD_BY_MAIL.test(topic)) return;
+  const g = db.registrations.find((x) => x.id === topic.split(":")[1]);
+  if (!g || g.status !== "confirmed" || !g.hold_until || (g.paid_status !== "unpaid" && g.paid_status !== "pending")) return;
+  const end = holdEnd(now);
+  if (end > g.hold_until) {
+    g.hold_until = end;
+    g.updated_at = now;
+  }
+}
+
+/** Has the person not yet been told of their held place (the mail waits, or keeps failing)? */
+function notYetTold(db: Db, registrationId: string): boolean {
+  return db.mails.some(
+    (m) => !m.sent_at && m.error !== NOT_SENT && TOLD_BY_MAIL.test(m.topic) && m.topic.split(":")[1] === registrationId,
+  );
 }
 
 /** Tried later again, after a longer pause each time. */
@@ -1037,7 +1058,9 @@ function holdState(db: Db, g: Registration, now: string): "start" | "over" | nul
   const r = db.retreats.find((x) => x.id === g.retreat_id);
   if (!r || r.status !== "approved" || r.starts_on <= houseDay(now)) return null;
   if (!g.hold_until) return "start";
-  return g.hold_until <= now ? "over" : null;
+  if (g.hold_until > now) return null;
+  // nobody loses a place they were never told of: the 24 hours wait for the mail (see holdFromMail)
+  return notYetTold(db, g.id) ? null : "over";
 }
 
 /** Is there a held place to give on, or a hold to start? (Cheap: reads only.) */

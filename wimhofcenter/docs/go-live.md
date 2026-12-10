@@ -37,6 +37,8 @@ Danach neu deployen: **Deployments → … → Redeploy**. Zum Prüfen unter **A
 
 Sobald Stripe **und** Mail eingetragen sind, startet die 24-Stunden-Frist. Jeder, der bis dahin einen Platz hält, bekommt eine Mail mit Zahllink und hat ab dann 24 Stunden Zeit. Wer nicht zahlt, gibt den Platz an die Warteliste weiter. Vorher läuft keine Frist, und niemand verliert seinen Platz.
 
+Die 24 Stunden zählen ab dem Moment, in dem die Mail tatsächlich rausgeht. Das gilt auch, wenn du sie von Hand schickst und „Mark as sent“ klickst. Schlägt der Versand fehl, zum Beispiel wegen eines falschen SMTP-Passworts, bleibt der Platz gehalten. Der Admin zeigt den Fehler dann ganz oben an.
+
 Mails, die bis dahin in der Outbox warten, gehen beim ersten Versand raus. Dazu gehören Bewerbungsbestätigungen und Nachrichten an dich.
 
 ## Optional
