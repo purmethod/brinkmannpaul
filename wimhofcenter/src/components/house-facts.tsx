@@ -1,10 +1,13 @@
-/** The house in four facts: beds, one group at a time, booked by the day, the place. */
+import { TEAM_SIZE } from "@/lib/db/types";
+import { placesFor } from "@/lib/db/rules";
+
+/** The house in four facts: beds, participants, instructors, Thursday to Sunday. */
 export function HouseFacts({ beds, className = "" }: { beds: number; className?: string }) {
   const facts = [
     { label: "Beds", value: String(beds) },
-    { label: "Groups", value: "One at a time" },
-    { label: "Booked", value: "By the day" },
-    { label: "Where", value: "Śnieżka, Poland" },
+    { label: "Participants", value: String(placesFor(beds)) },
+    { label: "Instructors", value: String(TEAM_SIZE) },
+    { label: "Retreats", value: "Thu – Sun" },
   ];
   return (
     <dl className={`grid grid-cols-2 md:grid-cols-4 ${className}`}>

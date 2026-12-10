@@ -7,13 +7,16 @@ export const site = {
   /** The foundation the house belongs to: set above the name in the header, named in the footer and the imprint. */
   foundation: "Wim Hof Stiftung",
   place: "Śnieżka · Poland",
-  /** Fullscreen hero video (ice, breath, fog), e.g. "/media/hero.mp4" (h264, muted, ~10 s loop). */
-  heroVideo: null as string | null,
-  /** Still frame shown before the video plays, e.g. "/media/hero.jpg". */
-  heroPoster: null as string | null,
+  /**
+   * The clips of the hero, one after the other, a cut every two seconds: the climb up the mountain,
+   * the drum, the ice. Files in /public/media, h264 MP4, muted, 2–4 s each, ~1280 px wide, < 1.5 MB, e.g.
+   *   { src: "/media/climb.mp4", poster: "/media/climb.jpg" }
+   * Without clips the hero shows the breathing circle in the fog.
+   */
+  heroClips: [] as { src: string; poster?: string | null }[],
   /** A logo image for the header, e.g. "/brand/logo.svg". Empty: the name is set in type, the wordmark of the official logo (brand/wim-hof-center-logo.svg). */
   logo: null as string | null,
-  description: "One house. Hand-picked instructors. Retreats by invitation.",
+  description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, 17 participants, three instructors.",
   contactEmail: "hello@wimhofcenter.com",
 };
 

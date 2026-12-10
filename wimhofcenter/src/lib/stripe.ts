@@ -11,7 +11,7 @@ export function stripeReady(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
-export type CheckoutKind = "support" | "plaque";
+export type CheckoutKind = "support" | "plaque" | "weekend";
 
 export type CheckoutInput = {
   kind: CheckoutKind;
@@ -23,6 +23,8 @@ export type CheckoutInput = {
   metadata?: Record<string, string>;
   /** Stripe allows 30 minutes to 24 hours; the place stays held a little longer than that. */
   expiresInMinutes?: number;
+  /** the same key within 24 hours gives the same checkout back (default: kind and reference) */
+  idempotencyKey?: string;
 };
 
 function encode(params: Record<string, string | number | undefined>): string {
@@ -39,8 +41,11 @@ export async function createCheckout(input: CheckoutInput): Promise<{ id: string
 
   const params: Record<string, string | number | undefined> = {
     mode: "payment",
-    success_url: `${site}/build/thanks?for=${input.kind}&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${site}/build#${input.kind === "plaque" ? "place" : "support"}`,
+    success_url:
+      input.kind === "weekend"
+        ? `${site}/me?paid=1&session_id={CHECKOUT_SESSION_ID}`
+        : `${site}/build/thanks?for=${input.kind}&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: input.kind === "weekend" ? `${site}/me` : `${site}/build#${input.kind === "plaque" ? "place" : "support"}`,
     "line_items[0][quantity]": 1,
     "line_items[0][price_data][currency]": "eur",
     "line_items[0][price_data][unit_amount]": input.amountCents,
@@ -63,7 +68,7 @@ export async function createCheckout(input: CheckoutInput): Promise<{ id: string
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/x-www-form-urlencoded",
-      "Idempotency-Key": `${input.kind}-${input.reference}`,
+      "Idempotency-Key": input.idempotencyKey ?? `${input.kind}-${input.reference}`,
     },
     body: encode(params),
     cache: "no-store",

@@ -72,3 +72,17 @@ export function formatDateTime(ts: string): string {
   const date = new Date(ts);
   return `${date.getUTCDate()} ${SHORT[date.getUTCMonth()]} ${date.getUTCFullYear()}, ${String(date.getUTCHours()).padStart(2, "0")}:${String(date.getUTCMinutes()).padStart(2, "0")} UTC`;
 }
+
+/** "8 – 11 April" (the year only when asked) */
+export function formatWeekend(thursday: string, withYear = false): string {
+  const end = addDays(thursday, 3);
+  const a = parseDay(thursday);
+  const b = parseDay(end);
+  const year = withYear ? ` ${b.y}` : "";
+  if (a.m === b.m) return `${a.d} – ${b.d} ${MONTHS[b.m]}${year}`;
+  return `${a.d} ${SHORT[a.m]} – ${b.d} ${SHORT[b.m]}${year}`;
+}
+
+export function euros(cents: number, currency = "EUR"): string {
+  return new Intl.NumberFormat("en-IE", { style: "currency", currency, maximumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
+}

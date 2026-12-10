@@ -1,107 +1,157 @@
 /**
- * What each person may see, read from the document. The public sees approved instructors and
- * retreats; taken and closed days carry no names or reasons. Plain TypeScript, tested directly.
+ * What each person may see, read from the document. The public sees approved instructors and the
+ * weekends with their places; booked and closed days carry no names or reasons. Plain TypeScript, tested directly.
  */
-import type { Db, Instructor, Retreat } from "./types.ts";
-import { addDays, instructorOf, isApprovedInstructor, plaqueIsTaken, seatsTaken, waitlistCount } from "./rules.ts";
+import type { Db, Instructor, Registration, Retreat } from "./types.ts";
+import {
+  addDays,
+  instructorOf,
+  isApprovedInstructor,
+  nextThursday,
+  placesFor,
+  plaqueIsTaken,
+  seatsTaken,
+  thursdayOfSlug,
+  waitlistCount,
+  waitlistPosition,
+  weekendBlock,
+  weekendEnd,
+  weekendOf,
+  weekendSlug,
+} from "./rules.ts";
+import { TEAM_SIZE } from "./types.ts";
 
 /** Files are served by /files/… (access is checked there). */
 export const fileUrl = (path: string | null | undefined) => (path ? `/files/${path}` : null);
 
-export type RetreatView = Retreat & {
-  seats_taken: number;
-  waitlist_count: number;
-  instructor: Pick<Instructor, "slug" | "display_name" | "country" | "photo_path" | "cert_level"> | null;
-  cover: string | null;
-  instructorPhoto: string | null;
+// ───────────── weekends
+
+/**
+ * open: places free · full: all places taken, waitlist open, waiting for an instructor ·
+ * led: an instructor leads it, it takes place · booked: the house is taken · cancelled: does not take place
+ */
+export type WeekendState = "open" | "full" | "led" | "booked" | "cancelled";
+
+export type TeamFace = { id: string; slug: string; display_name: string; photo: string | null };
+
+export type WeekendView = {
+  starts_on: string;
+  ends_on: string;
+  slug: string;
+  retreat_id: string | null;
+  state: WeekendState;
+  places: number;
+  taken: number;
+  left: number;
+  waitlist: number;
+  /** the last place was taken at some point: instructors may take it on */
+  filled: boolean;
+  lead: TeamFace | null;
+  team: TeamFace[];
+  /** instructors still welcome in the team */
+  team_open: number;
+  price_cents: number;
+  currency: string;
 };
 
-export function retreatView(db: Db, r: Retreat): RetreatView {
-  const i = instructorOf(db, r.instructor_id);
+const face = (i: Instructor): TeamFace => ({ id: i.id, slug: i.slug, display_name: i.display_name, photo: fileUrl(i.photo_path) });
+
+export function weekendView(db: Db, thursday: string): WeekendView {
+  const r = weekendOf(db, thursday);
+  const places = r ? r.capacity : placesFor(db.settings.beds);
+  const taken = r ? seatsTaken(db, r.id) : 0;
+  const lead = r ? instructorOf(db, r.instructor_id) : null;
+  const team = r
+    ? db.team
+        .filter((t) => t.retreat_id === r.id)
+        .map((t) => instructorOf(db, t.instructor_id))
+        .filter((i): i is Instructor => Boolean(i))
+        .map(face)
+    : [];
+  const state: WeekendState =
+    r?.status === "cancelled"
+      ? "cancelled"
+      : weekendBlock(db, thursday) && taken === 0
+        ? "booked"
+        : lead
+          ? "led"
+          : taken >= places
+            ? "full"
+            : "open";
   return {
-    ...r,
-    seats_taken: seatsTaken(db, r.id),
-    waitlist_count: waitlistCount(db, r.id),
-    instructor: i ? { slug: i.slug, display_name: i.display_name, country: i.country, photo_path: i.photo_path, cert_level: i.cert_level } : null,
-    cover: fileUrl(r.cover_path),
-    instructorPhoto: fileUrl(i?.photo_path),
+    starts_on: thursday,
+    ends_on: weekendEnd(thursday),
+    slug: weekendSlug(thursday),
+    retreat_id: r?.id ?? null,
+    state,
+    places,
+    taken,
+    left: Math.max(places - taken, 0),
+    waitlist: r ? waitlistCount(db, r.id) : 0,
+    filled: Boolean(r?.full_at),
+    lead: lead ? face(lead) : null,
+    team,
+    team_open: Math.max(TEAM_SIZE - (lead ? 1 : 0) - team.length, 0),
+    price_cents: r?.price_cents ?? 0,
+    currency: r?.currency ?? "EUR",
   };
 }
 
-const byStart = (a: Retreat, b: Retreat) => (a.starts_on < b.starts_on ? -1 : a.starts_on > b.starts_on ? 1 : 0);
-
-/** Approved retreats that have not ended, soonest first. */
-export function upcomingRetreats(db: Db, today: string, limit = 50): RetreatView[] {
-  return db.retreats
-    .filter((r) => r.status === "approved" && r.ends_on >= today)
-    .sort(byStart)
-    .slice(0, limit)
-    .map((r) => retreatView(db, r));
+/** `count` weekends from the first Thursday after today (or after `from`). */
+export function weekends(db: Db, today: string, count = 26, from?: string): WeekendView[] {
+  const out: WeekendView[] = [];
+  let t = nextThursday(addDays(from && from > today ? from : today, from && from > today ? 0 : 1));
+  for (let n = 0; n < count; n++, t = addDays(t, 7)) out.push(weekendView(db, t));
+  return out;
 }
 
-/** One retreat as the viewer may see it: public if approved, otherwise only for its instructor and the admin. */
-export function retreatForViewer(db: Db, slug: string, viewer: { id: string; admin: boolean } | null): RetreatView | null {
-  const r = db.retreats.find((x) => x.slug === slug);
-  if (!r) return null;
-  if (r.status !== "approved" && !(viewer && (viewer.admin || viewer.id === r.instructor_id))) return null;
-  return retreatView(db, r);
+/** One weekend by its address, or null for an address that is no weekend. */
+export function weekendBySlug(db: Db, slug: string): WeekendView | null {
+  const thursday = thursdayOfSlug(slug);
+  return thursday ? weekendView(db, thursday) : null;
 }
 
-export type ScheduleEntry = {
-  kind: "retreat" | "reserved" | "closed";
-  starts_on: string;
-  ends_on: string;
-  retreat_slug: string | null;
-  retreat_title: string | null;
-  instructor_name: string | null;
-  places_left: number | null;
+/** The weekend that is in the house today, if any. */
+export function weekendNow(db: Db, today: string): WeekendView | null {
+  const thursday = addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 7 - 4) % 7));
+  if (today > weekendEnd(thursday)) return null;
+  const w = weekendView(db, thursday);
+  return w.state === "led" ? w : null;
+}
+
+// ───────────── instructors and their weekends
+
+export type TeamWeekend = WeekendView & {
+  role: "lead" | "team" | null;
+  participants: Pick<Registration, "id" | "full_name" | "email" | "phone" | "status" | "paid_status">[];
 };
 
-/** The public house calendar: public retreats by name, other taken or closed days without. */
-export function houseSchedule(db: Db, from: string, to: string): ScheduleEntry[] {
-  const out: ScheduleEntry[] = [];
-  for (const r of db.retreats) {
-    if (r.status !== "approved" || r.starts_on > to || r.ends_on < from) continue;
-    const i = instructorOf(db, r.instructor_id);
-    out.push({
-      kind: "retreat",
-      starts_on: r.starts_on,
-      ends_on: r.ends_on,
-      retreat_slug: r.slug,
-      retreat_title: r.title,
-      instructor_name: i?.display_name ?? null,
-      places_left: Math.max(r.capacity - seatsTaken(db, r.id), 0),
-    });
-  }
-  const none = { retreat_slug: null, retreat_title: null, instructor_name: null, places_left: null };
-  for (const b of db.bookings) {
-    if ((b.status === "requested" || b.status === "confirmed") && b.starts_on <= to && b.ends_on >= from) {
-      out.push({ kind: "reserved", starts_on: b.starts_on, ends_on: b.ends_on, ...none });
-    }
-  }
-  for (const k of db.blocks) {
-    if (k.starts_on <= to && k.ends_on >= from) out.push({ kind: "closed", starts_on: k.starts_on, ends_on: k.ends_on, ...none });
-  }
-  const rank = { retreat: 0, reserved: 1, closed: 2 };
-  return out.sort((a, b) => (a.starts_on === b.starts_on ? rank[a.kind] - rank[b.kind] : a.starts_on < b.starts_on ? -1 : 1));
+function teamWeekend(db: Db, r: Retreat, instructorId: string): TeamWeekend {
+  const w = weekendView(db, r.starts_on);
+  const role = r.instructor_id === instructorId ? "lead" : db.team.some((t) => t.retreat_id === r.id && t.instructor_id === instructorId) ? "team" : null;
+  const participants = role
+    ? db.registrations
+        .filter((g) => g.retreat_id === r.id && g.status !== "cancelled")
+        .sort((a, b) => (a.status === b.status ? 0 : a.status === "confirmed" ? -1 : 1))
+        .map(({ id, full_name, email, phone, status, paid_status }) => ({ id, full_name, email, phone, status, paid_status }))
+    : [];
+  return { ...w, role, participants };
 }
 
-export type CalendarDayState = { day: string; state: "open" | "blocked" | "held" | "booked"; mine: boolean };
-
-/** Day by day for instructors and the admin: open, closed, held, booked, and whether it is theirs. No names. */
-export function houseCalendar(db: Db, from: string, to: string, viewerId: string | null): CalendarDayState[] {
-  const days: CalendarDayState[] = [];
-  for (let d = from; d <= to; d = addDays(d, 1)) {
-    const blocked = db.blocks.some((b) => d >= b.starts_on && d <= b.ends_on);
-    const k = db.bookings.find((b) => (b.status === "requested" || b.status === "confirmed") && d >= b.starts_on && d <= b.ends_on);
-    days.push({
-      day: d,
-      state: blocked ? "blocked" : k?.status === "confirmed" ? "booked" : k ? "held" : "open",
-      mine: Boolean(k && viewerId && k.instructor_id === viewerId),
-    });
-    if (days.length > 400) break;
-  }
-  return days;
+/** For an instructor's dashboard: full weekends to take on, teams to join, and their own weekends. */
+export function instructorWeekends(db: Db, instructorId: string, today: string) {
+  const ahead = db.retreats.filter((r) => r.status === "approved" && r.starts_on > today).sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1));
+  const mine = db.retreats
+    .filter((r) => r.status === "approved" && r.ends_on >= addDays(today, -60))
+    .filter((r) => r.instructor_id === instructorId || db.team.some((t) => t.retreat_id === r.id && t.instructor_id === instructorId))
+    .sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1))
+    .map((r) => teamWeekend(db, r, instructorId));
+  const toLead = ahead.filter((r) => r.full_at && !r.instructor_id).map((r) => teamWeekend(db, r, instructorId));
+  const toJoin = ahead
+    .filter((r) => r.instructor_id && r.instructor_id !== instructorId)
+    .map((r) => teamWeekend(db, r, instructorId))
+    .filter((w) => w.role === null && w.team_open > 0);
+  return { toLead, toJoin, mine };
 }
 
 export function approvedInstructors(db: Db) {
@@ -114,11 +164,12 @@ export function approvedInstructors(db: Db) {
 export function publicInstructor(db: Db, slug: string, today: string) {
   const i = db.instructors.find((x) => x.slug === slug && x.status === "approved");
   if (!i) return null;
-  const retreats = db.retreats
-    .filter((r) => r.instructor_id === i.id && r.status === "approved" && r.ends_on >= today)
-    .sort(byStart)
-    .map((r) => ({ ...r, seats_taken: seatsTaken(db, r.id) }));
-  return { ...i, photo: fileUrl(i.photo_path), retreats };
+  const weekendsLed = db.retreats
+    .filter((r) => r.status === "approved" && r.ends_on >= today)
+    .filter((r) => r.instructor_id === i.id || db.team.some((t) => t.retreat_id === r.id && t.instructor_id === i.id))
+    .sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1))
+    .map((r) => weekendView(db, r.starts_on));
+  return { ...i, photo: fileUrl(i.photo_path), weekends: weekendsLed };
 }
 
 // ───────────── help build the center
@@ -158,12 +209,14 @@ export function fileAccess(db: Db, filePath: string, viewer: { id: string; admin
 
 // ───────────── for the admin
 
-/** Every retreat with its seats and instructor, by start date. */
-export function allRetreats(db: Db): RetreatView[] {
-  return [...db.retreats].sort(byStart).map((r) => retreatView(db, r));
+/** Every weekend with a sign-up or a lead, by date. */
+export function allWeekends(db: Db): (WeekendView & { status: Retreat["status"] })[] {
+  return [...db.retreats]
+    .sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1))
+    .map((r) => ({ ...weekendView(db, r.starts_on), status: r.status }));
 }
 
-/** Registrations with their retreat, newest first; one retreat's only when given. */
+/** Sign-ups with their weekend, newest first; one weekend's only when given. */
 export function registrationRows(db: Db, retreatId?: string | null) {
   return db.registrations
     .filter((g) => !retreatId || g.retreat_id === retreatId)
@@ -173,8 +226,9 @@ export function registrationRows(db: Db, retreatId?: string | null) {
       const i = r ? instructorOf(db, r.instructor_id) : null;
       return {
         ...g,
+        waitlist_position: waitlistPosition(db, g.id),
         retreat: r
-          ? { id: r.id, title: r.title, starts_on: r.starts_on, ends_on: r.ends_on, price_cents: r.price_cents, currency: r.currency, status: r.status, instructor: i ? { display_name: i.display_name } : null }
+          ? { id: r.id, slug: r.slug, starts_on: r.starts_on, ends_on: r.ends_on, price_cents: r.price_cents, currency: r.currency, status: r.status, instructor: i ? { display_name: i.display_name } : null }
           : null,
       };
     });

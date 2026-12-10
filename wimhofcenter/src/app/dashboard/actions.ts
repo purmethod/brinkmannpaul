@@ -6,93 +6,53 @@ import type { FormState } from "@/components/form-bits";
 import { requireInstructor } from "@/lib/auth";
 import { messageOf, transact } from "@/lib/db";
 import {
-  holdDates as holdDatesRule,
+  joinWeekend as joinRule,
+  leadWeekend as leadRule,
+  leaveWeekend as leaveRule,
   saveProfile as saveProfileRule,
-  saveRetreat as saveRetreatRule,
-  setRetreatCover,
-  withdrawBooking as withdrawBookingRule,
-  withdrawRetreat as withdrawRetreatRule,
 } from "@/lib/db/rules";
-import { formatRange, todayIso } from "@/lib/format";
+import { todayIso } from "@/lib/format";
+import { sendOutboxSoon } from "@/lib/outbox";
 import { uploadImage } from "@/lib/media";
 
-export async function saveRetreat(_: FormState, formData: FormData): Promise<FormState> {
+/** Take a full weekend on: lead it, at this price per participant. */
+export async function leadWeekend(_: FormState, formData: FormData): Promise<FormState> {
   const viewer = await requireInstructor();
-  const id = String(formData.get("id") ?? "") || null;
-  const intent = String(formData.get("intent") ?? "submit") === "draft" ? "draft" : "pending";
-  const f = {
-    title: String(formData.get("title") ?? "").trim(),
-    starts_on: String(formData.get("starts_on") ?? ""),
-    duration_days: String(formData.get("duration_days") ?? ""),
-    capacity: String(formData.get("capacity") ?? ""),
-    price: String(formData.get("price") ?? "").replace(",", "."),
-    summary: String(formData.get("summary") ?? "").trim(),
-    description: String(formData.get("description") ?? "").trim(),
-    program: String(formData.get("program") ?? "").trim(),
-  };
-  const fail = (error: string): FormState => ({ error, fields: f });
-
-  const locked = formData.get("locked") === "1";
-  const price = Math.round(Number(f.price) * 100);
-  if (!locked && (!Number.isFinite(price) || price < 0)) return fail("Please enter the price in euros.");
-
-  const text = { title: f.title, summary: f.summary || null, description: f.description, program: f.program || null };
-  const facts = locked
-    ? null
-    : { starts_on: f.starts_on, duration_days: Number(f.duration_days), capacity: Number(f.capacity), price_cents: price, currency: "EUR" };
-
-  // the cover first, so a failed upload changes nothing
-  const coverBase = `media/${viewer.id}/retreats/${id ?? "new"}`;
-  const cover = await uploadImage(formData.get("cover"), coverBase);
-  if (cover.error) return fail(cover.error);
-
-  let saved: { id: string; submitted: boolean };
+  const id = String(formData.get("retreat_id") ?? "");
+  const raw = String(formData.get("price") ?? "").trim().replace(",", ".");
+  const fields = { price: raw };
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) return { error: "Enter the price per participant in euros, for example 450.", fields };
+  const cents = Math.round(Number(raw) * 100);
+  let thursday: string;
   try {
-    saved = await transact((db, now) => {
-      const { retreat, submitted } = saveRetreatRule(db, viewer.id, id, text, facts, intent, todayIso(), now);
-      if (cover.path) setRetreatCover(db, retreat.id, viewer.id, cover.path, now);
-      return { id: retreat.id, submitted };
-    });
+    thursday = (await transact((db, now) => leadRule(db, viewer.id, id, cents, todayIso(), now))).starts_on;
   } catch (error) {
-    return fail(messageOf(error));
+    return { error: messageOf(error), fields };
   }
+  sendOutboxSoon();
+  refresh();
+  // the weekend moves to "Your weekends": go there, with a word that it worked
+  redirect(`/dashboard?led=${thursday}#mine`);
+}
 
+export async function joinWeekend(formData: FormData) {
+  const viewer = await requireInstructor();
+  const id = String(formData.get("retreat_id") ?? "");
+  await transact((db, now) => joinRule(db, viewer.id, id, todayIso(), now)).catch((e) => messageOf(e));
+  refresh();
+}
+
+export async function leaveWeekend(formData: FormData) {
+  const viewer = await requireInstructor();
+  const id = String(formData.get("retreat_id") ?? "");
+  await transact((db) => leaveRule(db, viewer.id, id, todayIso())).catch((e) => messageOf(e));
+  refresh();
+}
+
+function refresh() {
   revalidatePath("/dashboard", "layout");
-  revalidatePath("/retreats");
-  if (!id) redirect(`/dashboard/retreats/${saved.id}?saved=${intent}`);
-  return { ok: true, message: intent === "draft" ? "Saved as draft." : saved.submitted ? "Sent to the house for review." : "Saved." };
-}
-
-export async function withdrawRetreat(formData: FormData) {
-  const viewer = await requireInstructor();
-  const id = String(formData.get("id") ?? "");
-  await transact((db, now) => withdrawRetreatRule(db, viewer.id, id, now)).catch((e) => messageOf(e));
-  revalidatePath("/dashboard", "layout");
-  revalidatePath("/retreats");
-  redirect("/dashboard");
-}
-
-export async function holdDates(_: FormState, formData: FormData): Promise<FormState> {
-  const viewer = await requireInstructor();
-  const start = String(formData.get("start") ?? "");
-  const end = String(formData.get("end") ?? "");
-  const note = String(formData.get("note") ?? "");
-  try {
-    await transact((db, now) => holdDatesRule(db, viewer.id, start, end, note, todayIso(), now));
-  } catch (error) {
-    return { error: messageOf(error) };
-  }
-  revalidatePath("/dashboard/calendar");
-  revalidatePath("/retreats");
-  return { ok: true, message: `The house is booked for you, ${formatRange(start, end)}. Create the retreat for these days when you are ready.` };
-}
-
-export async function withdrawBooking(formData: FormData) {
-  const viewer = await requireInstructor();
-  const id = String(formData.get("id") ?? "");
-  await transact((db, now) => withdrawBookingRule(db, viewer.id, id, now)).catch((e) => messageOf(e));
-  revalidatePath("/dashboard/calendar");
-  revalidatePath("/retreats");
+  revalidatePath("/retreats", "layout");
+  revalidatePath("/");
 }
 
 export async function saveProfile(_: FormState, formData: FormData): Promise<FormState> {
@@ -133,6 +93,6 @@ export async function saveProfile(_: FormState, formData: FormData): Promise<For
   revalidatePath("/dashboard", "layout");
   revalidatePath(`/instructors/${viewer.instructor?.slug}`);
   revalidatePath("/instructors");
-  revalidatePath("/retreats");
+  revalidatePath("/retreats", "layout");
   return { ok: true, message: "Saved. Your profile is live." };
 }

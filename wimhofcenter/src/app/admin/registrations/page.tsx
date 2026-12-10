@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
-import { formatDateTime, formatShortRange } from "@/lib/format";
+import { formatDateTime, formatWeekend } from "@/lib/format";
 import { getDb } from "@/lib/db";
 import { registrationRows } from "@/lib/db/views";
 import { adminCancelRegistration, setPaidStatus } from "../actions";
@@ -21,17 +21,17 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
   return (
     <div>
       <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <h1 className="headline">Registrations</h1>
+        <h1 className="headline">Sign-ups</h1>
         <a href={csv} className="btn btn-ink btn-sm self-start md:self-auto" download>Export CSV</a>
       </div>
 
       <form className="mb-10 max-w-xl" action="/admin/registrations">
         <label className="field">
-          <span className="field-label">Retreat</span>
+          <span className="field-label">Weekend</span>
           <select className="input" name="retreat" defaultValue={retreatId}>
-            <option value="">All retreats</option>
+            <option value="">All weekends</option>
             {retreats.map((r) => (
-              <option key={r.id} value={r.id}>{formatShortRange(r.starts_on, r.ends_on)} {r.starts_on.slice(0, 4)} · {r.title}</option>
+              <option key={r.id} value={r.id}>{formatWeekend(r.starts_on, true)}{r.status === "cancelled" ? " · cancelled" : ""}</option>
             ))}
           </select>
         </label>
@@ -39,12 +39,12 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
       </form>
 
       {rows.length === 0 ? (
-        <p className="hairline py-8 text-mute">No registrations{retreatId ? " for this retreat" : ""} yet.</p>
+        <p className="hairline py-8 text-mute">No sign-ups{retreatId ? " for this weekend" : ""} yet.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="table min-w-[920px]">
             <thead>
-              <tr><th>Name</th><th>Contact</th><th>Retreat</th><th>Status</th><th>Payment</th><th>Joined</th><th></th></tr>
+              <tr><th>Name</th><th>Contact</th><th>Weekend</th><th>Status</th><th>Payment</th><th>Signed up</th><th></th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
@@ -57,10 +57,10 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
                   </td>
                   <td className="text-[14px]">
                     {r.retreat ? (
-                      <Link className="link" href={`/admin/registrations?retreat=${r.retreat.id}`}>{r.retreat.title}</Link>
+                      <Link className="link" href={`/admin/registrations?retreat=${r.retreat.id}`}>{formatWeekend(r.retreat.starts_on, true)}</Link>
                     ) : null}
                   </td>
-                  <td><StatusPill status={r.status} /></td>
+                  <td><StatusPill status={r.status} label={r.waitlist_position ? `Waitlist · ${r.waitlist_position}` : undefined} /></td>
                   <td>
                     <form action={setPaidStatus}>
                       <input type="hidden" name="id" value={r.id} />

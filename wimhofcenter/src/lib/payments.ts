@@ -1,6 +1,7 @@
 import "server-only";
 import { transact } from "@/lib/db";
-import { addContribution, markPlaquePaid, releasePlaque } from "@/lib/db/rules";
+import { addContribution, markPlaquePaid, markRegistrationPaid, releasePlaque } from "@/lib/db/rules";
+import { sendOutboxSoon } from "@/lib/outbox";
 import type { StripeSession } from "@/lib/stripe";
 
 /**
@@ -29,6 +30,14 @@ export async function recordPaid(session: StripeSession): Promise<boolean> {
         ),
       ),
     );
+  }
+
+  if (kind === "weekend") {
+    const registrationId = session.metadata?.registration_id ?? session.client_reference_id;
+    if (!registrationId) return false;
+    const recorded = await transact((db, now) => Boolean(markRegistrationPaid(db, registrationId, session.id, now)));
+    if (recorded) sendOutboxSoon();
+    return recorded;
   }
 
   if (kind === "plaque") {

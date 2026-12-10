@@ -17,9 +17,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       <SubNav
         label="Dashboard"
         items={[
-          { href: "/dashboard", label: "Overview", exact: true },
-          { href: "/dashboard/calendar", label: "House calendar" },
-          { href: "/dashboard/retreats/new", label: "New retreat" },
+          { href: "/dashboard", label: "Weekends", exact: true },
           { href: "/dashboard/profile", label: "Profile" },
         ]}
       />

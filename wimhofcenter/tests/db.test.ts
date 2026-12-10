@@ -34,13 +34,17 @@ const applicant = (name: string, email: string) => ({
 const guest = { full_name: "Guest Person", phone: "+48 600 000 001", health: true, waiver: true };
 const copy = (db: Db): Db => JSON.parse(JSON.stringify(db));
 
-/** A house with an admin, an instructor, an approved retreat of `capacity` places and `guests` accounts. */
+const THU = "2027-04-08";
+
+/** A house with an admin, an instructor, a weekend of `capacity` places (its first sign-up made it) and `guests` accounts. */
 function house(db: Db, capacity: number, guests: number) {
   const admin = R.setupAdmin(db, { email: "admin@example.com", password: "h", full_name: "Admin" }, NOW);
   const a = R.submitApplication(db, applicant("Anna Nowak", "anna@example.com"), { passwordHash: "h" }, NOW);
   const { userId } = R.approveApplication(db, a.application!.id, admin.id, NOW);
-  const { retreat } = R.saveRetreat(db, userId, null, { title: "Ice and Breath", summary: "s", description: "d", program: null }, { starts_on: "2027-04-01", duration_days: 3, capacity, price_cents: 50000 }, "pending", TODAY, NOW);
-  R.approveRetreat(db, retreat.id, NOW);
+  R.setBeds(db, capacity + 3, NOW);
+  const opener = R.createUser(db, { email: "first@example.com", password: "h" }, NOW).id;
+  const { retreat, registration } = R.signUp(db, opener, THU, guest, TODAY, NOW);
+  R.cancelRegistration(db, registration.id, { id: opener, admin: false }, NOW);
   const ids = Array.from({ length: guests }, (_, i) => R.createUser(db, { email: `g${i}@example.com`, password: "h" }, NOW).id);
   return { admin, instructorId: userId, retreatId: retreat.id, guests: ids };
 }
@@ -48,20 +52,25 @@ function house(db: Db, capacity: number, guests: number) {
 test("a whole house goes in and comes back the same", { skip }, async () => {
   const written = await transact((db) => {
     const h = house(db, 3, 5);
-    const regs = h.guests.map((g) => R.register(db, g, h.retreatId, guest, TODAY, NOW).registration);
+    const regs = h.guests.map((g) => R.signUp(db, g, THU, guest, TODAY, NOW).registration);
     R.cancelRegistration(db, regs[0].id, { id: h.guests[0], admin: false }, NOW); // the first waiting moves up
     R.addIdea(db, { full_name: "Ida", email: "ida@example.com", idea: "A sauna by the lake.", link: null }, NOW);
     const held = R.reservePlaque(db, { spot: "door", full_name: "Piet", email: "piet@example.com", inscription: "Breathe.", note: null }, NOW);
     R.attachPlaqueSession(db, held.plaque!.id, "cs_test_1", NOW);
     R.addContribution(db, { stripe_session_id: "cs_test_2", amount_cents: 5000, currency: "eur", email: null, full_name: null }, NOW);
     R.blockDays(db, "2027-05-01", "2027-05-03", "Repairs", h.admin.id, NOW);
-    R.holdDates(db, h.instructorId, "2027-06-01", "2027-06-04", "Summer", TODAY, NOW);
+    R.signUp(db, h.guests[4], "2027-04-15", guest, TODAY, NOW);
+    R.leadWeekend(db, h.instructorId, h.retreatId, 45000, TODAY, NOW);
+    R.markRegistrationPaid(db, regs[1].id, "cs_test_3", NOW);
     R.setBeds(db, 18, NOW);
     return copy(db);
   });
   const loaded = await loadDb();
   assert.deepEqual(loaded, written);
-  assert.equal(loaded.registrations.filter((g) => g.status === "confirmed").length, 3);
+  assert.equal(loaded.registrations.filter((g) => g.status === "confirmed" && g.retreat_id === loaded.retreats[0].id).length, 3);
+  assert.equal(loaded.retreats[0].instructor_id, loaded.instructors[0].id);
+  assert.equal(loaded.retreats[1].capacity, 15);
+  assert.ok(loaded.mails.length > 5);
   assert.equal(loaded.settings.beds, 18);
 });
 
@@ -76,7 +85,7 @@ test("twelve guests at once for three places: three seats, nine on the waitlist"
   assert.deepEqual(positions, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   const db = await loadDb();
   assert.equal(R.seatsTaken(db, setup.retreatId), 3);
-  assert.equal(db.registrations.length, 12);
+  assert.equal(db.registrations.length, 13);
 });
 
 test("who books again goes to the back of the waitlist, and stays there", { skip }, async () => {

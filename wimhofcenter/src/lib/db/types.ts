@@ -5,7 +5,6 @@
 
 export type Role = "admin" | "instructor" | "participant";
 export type InstructorStatus = "pending" | "approved" | "rejected";
-export type BookingStatus = "requested" | "confirmed" | "declined" | "cancelled";
 export type RetreatStatus = "draft" | "pending" | "approved" | "rejected" | "cancelled";
 export type RegistrationStatus = "confirmed" | "waitlisted" | "cancelled";
 export type PaidStatus = "unpaid" | "pending" | "paid" | "refunded" | "waived";
@@ -86,22 +85,14 @@ export type HouseBlock = {
   created_at: string;
 };
 
-export type HouseBooking = {
-  id: string;
-  instructor_id: string;
-  starts_on: string;
-  ends_on: string;
-  status: BookingStatus;
-  note: string | null;
-  decided_at: string | null;
-  created_at: string;
-  updated_at: string;
-};
-
+/**
+ * A retreat is one weekend in the house: Thursday arrival to Sunday departure. Monday to Wednesday
+ * the house rests. The row is made with the first sign-up; `instructor_id` is the instructor who
+ * leads it, empty until one takes it on after the weekend has filled.
+ */
 export type Retreat = {
   id: string;
-  instructor_id: string;
-  booking_id: string | null;
+  instructor_id: string | null;
   slug: string;
   title: string;
   starts_on: string;
@@ -118,8 +109,20 @@ export type Retreat = {
   review_note: string | null;
   submitted_at: string | null;
   approved_at: string | null;
+  /** when the last place was taken (and the instructors were told) */
+  full_at: string | null;
+  /** when an instructor took the weekend on */
+  led_at: string | null;
   created_at: string;
   updated_at: string;
+};
+
+/** Instructors who lead a weekend together with its lead. */
+export type TeamMember = {
+  id: string;
+  retreat_id: string;
+  instructor_id: string;
+  created_at: string;
 };
 
 export type Registration = {
@@ -133,6 +136,8 @@ export type Registration = {
   waiver_accepted: boolean;
   status: RegistrationStatus;
   paid_status: PaidStatus;
+  stripe_session_id: string | null;
+  paid_at: string | null;
   confirmed_at: string | null;
   cancelled_at: string | null;
   created_at: string;
@@ -185,6 +190,22 @@ export type Contribution = {
   created_at: string;
 };
 
+/** The outbox: every e-mail the house sends, written with the change that caused it. */
+export type Mail = {
+  id: string;
+  to_email: string;
+  subject: string;
+  body: string;
+  /** what it is about; the same topic goes to the same address once */
+  topic: string;
+  created_at: string;
+  sent_at: string | null;
+  tries: number;
+  /** while sending, and after a failure: not before this time again */
+  next_try_at: string | null;
+  error: string | null;
+};
+
 export type Db = {
   version: 1;
   /** signs the login cookies; made once, never shown */
@@ -195,16 +216,19 @@ export type Db = {
   applications: Application[];
   codes: ReferralCode[];
   blocks: HouseBlock[];
-  bookings: HouseBooking[];
   retreats: Retreat[];
+  team: TeamMember[];
   registrations: Registration[];
   ideas: Idea[];
   spots: PlaqueSpotRow[];
   plaques: Plaque[];
   contributions: Contribution[];
+  mails: Mail[];
 };
 
 export const DEFAULT_BEDS = 20;
+/** Instructors in the house each weekend: the lead and two more. Their beds are not for sign-up. */
+export const TEAM_SIZE = 3;
 
 export const DEFAULT_SPOTS: PlaqueSpotRow[] = [
   { key: "entrance", label: "The entrance", description: "Beside the way in. The first thing everyone sees.", places: 12, price_cents: 100000, sort: 1 },

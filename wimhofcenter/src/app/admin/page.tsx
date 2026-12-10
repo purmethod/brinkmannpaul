@@ -1,23 +1,22 @@
 import Link from "next/link";
-import { StatusPill } from "@/components/status-pill";
-import { formatShortRange, todayIso } from "@/lib/format";
+import { WeekendPill, placesText } from "@/components/weekends";
+import { formatWeekend, todayIso } from "@/lib/format";
 import { getDb } from "@/lib/db";
-import { upcomingRetreats } from "@/lib/db/views";
+import { allWeekends } from "@/lib/db/views";
 
 export default async function AdminPage() {
   const db = await getDb();
   const today = todayIso();
-  const upcoming = upcomingRetreats(db, today, 6);
-  const paidPlaques = db.plaques.filter((p) => p.status === "paid").length;
-  const newIdeas = db.ideas.filter((i) => i.status === "new").length;
+  const ahead = allWeekends(db).filter((w) => w.ends_on >= today && w.state !== "cancelled");
+  const toLead = ahead.filter((w) => w.state === "full").length;
 
   const tiles = [
+    { href: "/admin/weekends", label: "Full, no instructor yet", value: toLead },
+    { href: "/admin/registrations", label: "Sign-ups ahead", value: ahead.reduce((n, w) => n + w.taken + w.waitlist, 0) },
     { href: "/admin/applications", label: "Applications waiting", value: db.applications.filter((a) => a.status === "pending").length },
-    { href: "/admin/retreats", label: "Retreats in review", value: db.retreats.filter((r) => r.status === "pending").length },
-    { href: "/admin/calendar", label: "Date requests", value: db.bookings.filter((b) => b.status === "requested").length },
-    { href: "/admin/registrations", label: "Registrations", value: db.registrations.filter((g) => g.status !== "cancelled").length },
-    { href: "/admin/build", label: "Plaques to review", value: paidPlaques },
-    { href: "/admin/build", label: "New ideas", value: newIdeas },
+    { href: "/admin/mail", label: "Mails waiting", value: db.mails.filter((m) => !m.sent_at).length },
+    { href: "/admin/build", label: "Plaques to review", value: db.plaques.filter((p) => p.status === "paid").length },
+    { href: "/admin/build", label: "New ideas", value: db.ideas.filter((i) => i.status === "new").length },
   ];
 
   return (
@@ -33,18 +32,24 @@ export default async function AdminPage() {
       </section>
 
       <section>
-        <h2 className="title mb-6">Coming up</h2>
+        <div className="mb-6 flex items-end justify-between gap-6">
+          <h2 className="title">Coming up</h2>
+          <Link href="/admin/weekends" className="arrow-link text-[15px]">All weekends <span aria-hidden="true">→</span></Link>
+        </div>
         <div className="hairline">
-          {upcoming.length === 0 ? (
-            <p className="py-8 text-mute">No public retreat ahead.</p>
+          {ahead.length === 0 ? (
+            <p className="py-8 text-mute">No sign-ups ahead yet.</p>
           ) : (
-            upcoming.map((r) => (
-              <Link key={r.id} href={`/admin/registrations?retreat=${r.id}`} className="grid grid-cols-12 items-baseline gap-3 border-b border-line py-5 hover:bg-ink/[0.02]">
-                <span className="meta col-span-12 text-mute sm:col-span-2">{formatShortRange(r.starts_on, r.ends_on)}</span>
-                <span className="col-span-12 font-serif text-[1.5rem] leading-tight sm:col-span-5">{r.title}</span>
-                <span className="col-span-6 text-[15px] text-mute sm:col-span-2">{r.instructor?.display_name}</span>
-                <span className="meta col-span-3 sm:col-span-2">{r.seats_taken}/{r.capacity}{r.waitlist_count ? ` +${r.waitlist_count}` : ""}</span>
-                <span className="col-span-3 text-right sm:col-span-1"><StatusPill status={r.status} /></span>
+            ahead.slice(0, 8).map((w) => (
+              <Link
+                key={w.slug}
+                href={`/admin/registrations?retreat=${w.retreat_id}`}
+                className="grid grid-cols-12 items-center gap-3 border-b border-line py-5 hover:bg-ink/[0.02]"
+              >
+                <span className="col-span-12 font-serif text-[1.5rem] leading-tight sm:col-span-3">{formatWeekend(w.starts_on)}</span>
+                <span className="col-span-6 sm:col-span-3"><WeekendPill weekend={w} /></span>
+                <span className="meta col-span-6 text-[13px] text-mute sm:col-span-3">{placesText(w)}</span>
+                <span className="col-span-12 text-[15px] text-mute sm:col-span-3 sm:text-right">{w.lead ? w.lead.display_name : "No instructor yet"}</span>
               </Link>
             ))
           )}

@@ -21,8 +21,8 @@ setImportSource(async () => {
 /** Is the database set up? Without one the public pages still show, empty. */
 export const hasStore = () => hasDatabase();
 
-/** All of the house's data, read once per request. Public pages never fail on a bad read: they show empty. */
-export const getDb = cache(async (): Promise<Db> => {
+/** Read now, not from this request's earlier read: after a change made while rendering. */
+export async function readDbNow(): Promise<Db> {
   if (!hasDatabase()) return emptyDb();
   try {
     return await loadDb();
@@ -30,7 +30,10 @@ export const getDb = cache(async (): Promise<Db> => {
     console.error("[db] read", error);
     return emptyDb();
   }
-});
+}
+
+/** All of the house's data, read once per request. Public pages never fail on a bad read: they show empty. */
+export const getDb = cache(readDbNow);
 
 /** A copy a day in the private file store, kept for 30 days, written after the response. */
 let lastBackup = "";

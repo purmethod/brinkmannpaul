@@ -3,30 +3,32 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { FormMessage, SubmitButton, type FormState } from "@/components/form-bits";
-import { registerForRetreat } from "./actions";
+import { signUpForWeekend } from "./actions";
 
 /**
- * Book a place. Signed in, the e-mail is fixed; otherwise e-mail and a password are asked for,
- * the account is made with the booking and the place is held straight away.
+ * Sign up for a weekend, free. Signed in, the e-mail is fixed; otherwise e-mail and a password are
+ * asked for, the account is made with the sign-up and the place is saved straight away.
  */
 export function RegisterForm({
-  retreatId,
+  thursday,
   email,
   defaultName,
   defaultPhone,
   full,
+  places,
   contraindications,
   returnTo,
 }: {
   returnTo: string;
-  retreatId: string;
+  thursday: string;
   email: string | null;
   defaultName: string;
   defaultPhone: string;
   full: boolean;
+  places: number;
   contraindications: string[];
 }) {
-  const [state, action] = useActionState<FormState, FormData>(registerForRetreat, null);
+  const [state, action] = useActionState<FormState, FormData>(signUpForWeekend, null);
 
   if (state?.ok) {
     const waitlisted = state.message?.startsWith("waitlisted");
@@ -35,16 +37,14 @@ export function RegisterForm({
     return (
       <div role="status" aria-live="polite">
         <p className="title">
-          {already ? "You are already on the list." : waitlisted ? "You are on the waitlist." : "Your place is held."}
+          {already ? "You are already signed up." : waitlisted ? "You are on the waitlist." : "Your place is saved."}
         </p>
         <p className="mt-4 text-mute">
           {waitlisted
-            ? `Number ${position} on the waitlist. If a place opens, it moves to you by itself. You see it in your account.`
-            : "Your booking is in your account. We will be in touch about payment and what to bring."}
+            ? `Number ${position} on the waitlist. If a place frees up, it moves to you by itself, and we write to you.`
+            : `Nothing to pay now. When all ${places} places are taken and an instructor takes the weekend on, we write to you with the price and the link to pay.`}
         </p>
-        <Link href="/me" className="arrow-link mt-8 text-[15px]">
-          Your retreats <span aria-hidden="true">→</span>
-        </Link>
+        <Link href="/me" className="btn btn-ink btn-sm mt-8">Your weekends</Link>
       </div>
     );
   }
@@ -53,7 +53,7 @@ export function RegisterForm({
 
   return (
     <form action={action} className="flex flex-col gap-7">
-      <input type="hidden" name="retreat_id" value={retreatId} />
+      <input type="hidden" name="thursday" value={thursday} />
       <label className="field">
         <span className="field-label">Full name</span>
         <input className="input" name="full_name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={v("full_name", defaultName)} />
@@ -73,7 +73,7 @@ export function RegisterForm({
         <label className="field">
           <span className="field-label">Choose a password</span>
           <input className="input" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={200} />
-          <span className="field-hint">At least 8 characters. With it you see and manage your booking.</span>
+          <span className="field-hint">At least 8 characters. With it you see and manage your sign-up.</span>
         </label>
       )}
       <label className="field">
@@ -99,15 +99,15 @@ export function RegisterForm({
       <FormMessage state={state} />
       {state?.fields?.known ? (
         <p className="text-[15px]">
-          <Link href={`/login?next=${encodeURIComponent(returnTo)}`} className="link">Sign in</Link>, then book with one click.
+          <Link href={`/login?next=${encodeURIComponent(returnTo)}`} className="link">Sign in</Link>, then sign up with one click.
         </p>
       ) : null}
       <div>
-        <SubmitButton pendingLabel="Holding your place…">{full ? "Join the waitlist" : "Book my place"}</SubmitButton>
+        <SubmitButton pendingLabel="Saving your place…">{full ? "Join the waitlist" : "Sign up free"}</SubmitButton>
       </div>
       {!email ? (
         <p className="text-[13px] text-mute">
-          Your account is made with the booking. Been here before?{" "}
+          Your account is made with the sign-up. Been here before?{" "}
           <Link href={`/login?next=${encodeURIComponent(returnTo)}`} className="link">Sign in</Link>
         </p>
       ) : null}

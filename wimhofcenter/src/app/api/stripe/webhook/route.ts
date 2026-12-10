@@ -28,10 +28,10 @@ export async function POST(request: NextRequest) {
   try {
     switch (event.type) {
       case "checkout.session.completed":
-        if (await recordPaid(session)) revalidatePath("/build");
+        if (await recordPaid(session)) revalidatePath(session.metadata?.kind === "weekend" ? "/me" : "/build");
         break;
       case "checkout.session.async_payment_succeeded":
-        if (await recordPaid({ ...session, payment_status: "paid" })) revalidatePath("/build");
+        if (await recordPaid({ ...session, payment_status: "paid" })) revalidatePath(session.metadata?.kind === "weekend" ? "/me" : "/build");
         break;
       case "checkout.session.expired":
       case "checkout.session.async_payment_failed":

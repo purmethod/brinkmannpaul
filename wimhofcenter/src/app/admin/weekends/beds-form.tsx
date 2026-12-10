@@ -11,11 +11,11 @@ export function BedsForm({ beds }: { beds: number }) {
       <div className="flex flex-wrap items-end gap-4">
         <label className="field w-32">
           <span className="field-label">Beds</span>
-          <input className="input" type="number" inputMode="numeric" name="beds" min={1} max={200} required defaultValue={beds} />
+          <input className="input" type="number" inputMode="numeric" name="beds" min={4} max={200} required defaultValue={beds} />
         </label>
         <SubmitButton className="btn btn-line btn-sm" pendingLabel="Saving…">Save</SubmitButton>
       </div>
-      <p className="field-hint">One bed per participant. No retreat can take more participants than the house has beds.</p>
+      <p className="field-hint">Three beds go to the instructors; the rest are the places of each weekend. Weekends no instructor has taken on yet change with it.</p>
       <FormMessage state={state} />
     </form>
   );

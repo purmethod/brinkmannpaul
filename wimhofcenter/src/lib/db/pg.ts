@@ -122,24 +122,10 @@ const TABLES: Table[] = [
       created_at ts NOT NULL`),
   },
   {
-    key: "bookings", pk: "id", pkType: "uuid",
-    cols: cols(`
-      id uuid PRIMARY KEY
-      instructor_id uuid NOT NULL REFERENCES whc.instructors(id) ${LATER}
-      starts_on date NOT NULL
-      ends_on date NOT NULL
-      status text NOT NULL ${oneOf("requested", "confirmed", "declined", "cancelled")}
-      note text
-      decided_at ts
-      created_at ts NOT NULL
-      updated_at ts NOT NULL`),
-  },
-  {
     key: "retreats", pk: "id", pkType: "uuid",
     cols: cols(`
       id uuid PRIMARY KEY
-      instructor_id uuid NOT NULL REFERENCES whc.instructors(id) ${LATER}
-      booking_id uuid
+      instructor_id uuid REFERENCES whc.instructors(id) ${LATER}
       slug text NOT NULL UNIQUE ${LATER}
       title text NOT NULL
       starts_on date NOT NULL
@@ -156,8 +142,18 @@ const TABLES: Table[] = [
       review_note text
       submitted_at ts
       approved_at ts
+      full_at ts
+      led_at ts
       created_at ts NOT NULL
       updated_at ts NOT NULL`),
+  },
+  {
+    key: "team", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      retreat_id uuid NOT NULL REFERENCES whc.retreats(id) ${LATER}
+      instructor_id uuid NOT NULL REFERENCES whc.instructors(id) ${LATER}
+      created_at ts NOT NULL`),
   },
   {
     key: "registrations", pk: "id", pkType: "uuid",
@@ -172,6 +168,8 @@ const TABLES: Table[] = [
       waiver_accepted bool NOT NULL
       status text NOT NULL ${oneOf("confirmed", "waitlisted", "cancelled")}
       paid_status text NOT NULL ${oneOf("unpaid", "pending", "paid", "refunded", "waived")}
+      stripe_session_id text
+      paid_at ts
       confirmed_at ts
       cancelled_at ts
       created_at ts NOT NULL
@@ -227,6 +225,20 @@ const TABLES: Table[] = [
       full_name text
       created_at ts NOT NULL`),
   },
+  {
+    key: "mails", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      to_email text NOT NULL
+      subject text NOT NULL
+      body text NOT NULL
+      topic text NOT NULL
+      created_at ts NOT NULL
+      sent_at ts
+      tries int NOT NULL
+      next_try_at ts
+      error text`),
+  },
 ];
 
 const q = (name: string) => `"${name}"`;
@@ -246,6 +258,14 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS whc.limits (hash text NOT NULL, at timestamptz NOT NULL DEFAULT now())",
   "CREATE INDEX IF NOT EXISTS limits_hash_at ON whc.limits (hash, at)",
   "CREATE INDEX IF NOT EXISTS limits_at ON whc.limits (at)",
+  // retreats became weekends (Thursday to Sunday): the lead comes later, the house no longer takes bookings
+  "ALTER TABLE whc.retreats ALTER COLUMN instructor_id DROP NOT NULL",
+  "ALTER TABLE whc.retreats ADD COLUMN IF NOT EXISTS full_at timestamptz",
+  "ALTER TABLE whc.retreats ADD COLUMN IF NOT EXISTS led_at timestamptz",
+  "ALTER TABLE whc.retreats DROP COLUMN IF EXISTS booking_id",
+  "ALTER TABLE whc.registrations ADD COLUMN IF NOT EXISTS stripe_session_id text",
+  "ALTER TABLE whc.registrations ADD COLUMN IF NOT EXISTS paid_at timestamptz",
+  "DROP TABLE IF EXISTS whc.bookings",
 ].join(";\n");
 
 const LOAD = `SELECT json_build_object(

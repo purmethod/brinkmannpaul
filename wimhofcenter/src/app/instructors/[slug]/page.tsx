@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
-import { RetreatRow } from "@/components/retreat-row";
+import { WeekendRow } from "@/components/weekends";
 import { getInstructor } from "@/lib/queries";
 
 export const revalidate = 60;
@@ -75,13 +75,16 @@ export default async function InstructorPage({ params }: PageProps<"/instructors
 
       <section className="wrap py-24 md:py-36">
         <Reveal>
-          <h2 className="title mb-6">Retreats with {i.display_name.split(" ")[0]}</h2>
+          <h2 className="title mb-6">Weekends with {i.display_name.split(" ")[0]}</h2>
         </Reveal>
         <div className="hairline">
-          {i.retreats.length === 0 ? (
-            <p className="py-12 text-mute">No retreat announced yet.</p>
+          {i.weekends.length === 0 ? (
+            <p className="py-12 text-mute">
+              No weekend ahead yet. Every full weekend is led by an instructor of the house.{" "}
+              <Link href="/retreats" className="link">See the weekends</Link>
+            </p>
           ) : (
-            i.retreats.map((r) => <RetreatRow key={r.id} retreat={r} />)
+            i.weekends.map((w) => <WeekendRow key={w.slug} weekend={w} />)
           )}
         </div>
       </section>

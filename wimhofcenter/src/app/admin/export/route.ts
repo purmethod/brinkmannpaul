@@ -10,7 +10,7 @@ function cell(value: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-/** All registrations (or one retreat's) as CSV, for the admin only. */
+/** All sign-ups (or one weekend's) as CSV, for the admin only. */
 export async function GET(request: NextRequest) {
   const viewer = await getViewer();
   if (viewer?.role !== "admin") return new NextResponse("Not found", { status: 404 });
@@ -18,14 +18,14 @@ export async function GET(request: NextRequest) {
   const retreatId = request.nextUrl.searchParams.get("retreat");
   const data = [...registrationRows(await getDb(), retreatId)].reverse();
 
-  const header = ["Retreat", "Start", "End", "Instructor", "Name", "E-mail", "Phone", "Status", "Payment", "Price", "Currency", "Health confirmed", "Waiver accepted", "Registered", "Confirmed", "Cancelled"];
+  const header = ["Weekend", "Start", "End", "Instructor", "Name", "E-mail", "Phone", "Status", "Payment", "Price", "Currency", "Health confirmed", "Waiver accepted", "Signed up", "Confirmed", "Cancelled", "Paid"];
   const lines = data.map((r) =>
     [
-      r.retreat?.title, r.retreat?.starts_on, r.retreat?.ends_on, r.retreat?.instructor?.display_name,
+      r.retreat?.slug, r.retreat?.starts_on, r.retreat?.ends_on, r.retreat?.instructor?.display_name,
       r.full_name, r.email, r.phone, r.status, r.paid_status,
       r.retreat ? (r.retreat.price_cents / 100).toFixed(2) : "", r.retreat?.currency,
       r.health_confirmed ? "yes" : "no", r.waiver_accepted ? "yes" : "no",
-      r.created_at, r.confirmed_at, r.cancelled_at,
+      r.created_at, r.confirmed_at, r.cancelled_at, r.paid_at,
     ].map(cell).join(","),
   );
   const body = "﻿" + [header.map(cell).join(","), ...lines].join("\r\n");
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
   return new NextResponse(body, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="registrations-${stamp}.csv"`,
+      "Content-Disposition": `attachment; filename="sign-ups-${stamp}.csv"`,
       "Cache-Control": "no-store",
     },
   });

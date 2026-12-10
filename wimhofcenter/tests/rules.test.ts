@@ -1,6 +1,6 @@
 /**
  * The house rules, run directly: node --test tests/
- * Each test starts from an empty house; dates are fixed so nothing depends on today.
+ * Each test starts from an empty house; dates are fixed so nothing depends on today (a Monday).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -44,22 +44,15 @@ function house(instructors = ["Anna Nowak"]) {
   return { db, admin, ids };
 }
 
-function retreat(db: Db, instructorId: string, starts_on = "2027-04-10", over: Partial<R.RetreatFacts> = {}, intent: "draft" | "pending" = "pending") {
-  return R.saveRetreat(
-    db,
-    instructorId,
-    null,
-    { title: "Breath and Ice", summary: null, description: "Four days.", program: null },
-    { starts_on, duration_days: 4, capacity: 3, price_cents: 90000, ...over },
-    intent,
-    TODAY,
-    NOW,
-  ).retreat;
-}
-
 const guest = (db: Db, n: number) => R.createUser(db, { email: `guest${n}@example.com`, password: "h" }, NOW).id;
-const book = (db: Db, userId: string, retreatId: string) =>
-  R.register(db, userId, retreatId, { full_name: "Guest Person", phone: "+48 600 000 000", health: true, waiver: true }, TODAY, NOW);
+const guestInput = { full_name: "Guest Person", phone: "+48 600 000 000", health: true, waiver: true };
+const signUp = (db: Db, userId: string, thursday = "2027-04-08", today = TODAY, over: Partial<typeof guestInput> = {}) =>
+  R.signUp(db, userId, thursday, { ...guestInput, ...over }, today, NOW);
+/** `n` new guests signed up for one weekend. */
+const fill = (db: Db, n: number, thursday = "2027-04-08") => {
+  const start = db.users.length;
+  return Array.from({ length: n }, (_, i) => signUp(db, guest(db, start + i), thursday));
+};
 
 // ───────────── accounts
 
@@ -121,144 +114,240 @@ test("same names get their own slugs", () => {
   assert.deepEqual(ids.map((id) => R.instructorOf(db, id)!.slug), ["anna-nowak", "anna-nowak-2"]);
 });
 
-// ───────────── the house
+// ───────────── weekends
 
-test("one group at a time: overlapping days are refused, touching days too", () => {
-  const { db, ids } = house(["A One", "B Two"]);
-  R.holdDates(db, ids[0], "2027-04-10", "2027-04-13", "", TODAY, NOW);
-  assert.throws(() => R.holdDates(db, ids[1], "2027-04-13", "2027-04-15", "", TODAY, NOW), /no longer free/);
-  R.holdDates(db, ids[1], "2027-04-14", "2027-04-15", "", TODAY, NOW);
+const THU = "2027-04-08"; // a Thursday, five weeks after TODAY (a Monday)
+
+test("retreats run Thursday to Sunday; Monday to Wednesday the house rests", () => {
+  assert.equal(R.isThursday(THU), true);
+  assert.equal(R.isThursday("2027-04-09"), false);
+  assert.equal(R.weekendEnd(THU), "2027-04-11");
+  assert.equal(R.nextThursday("2027-04-05"), THU);
+  assert.equal(R.nextThursday(THU), THU);
+  assert.deepEqual(["2027-04-05", "2027-04-06", "2027-04-07", THU, "2027-04-11"].map(R.isRestDay), [true, true, true, false, false]);
+  assert.equal(R.weekendLabel(THU), "Thursday 8 to Sunday 11 April 2027");
+  assert.equal(R.weekendLabel("2027-04-29"), "Thursday 29 April to Sunday 2 May 2027");
+  assert.equal(R.thursdayOfSlug(R.weekendSlug(THU)), THU);
+  assert.equal(R.thursdayOfSlug("weekend-2027-04-09"), null);
 });
 
-test("closed days, past days and long stretches are refused", () => {
-  const { db, admin, ids } = house();
-  R.blockDays(db, "2027-05-01", "2027-05-03", "repairs", admin.id, NOW);
-  assert.throws(() => R.holdDates(db, ids[0], "2027-05-03", "2027-05-04", "", TODAY, NOW), /closed/);
-  assert.throws(() => R.holdDates(db, ids[0], TODAY, "2027-03-03", "", TODAY, NOW), /from tomorrow/);
-  assert.throws(() => R.holdDates(db, ids[0], "2027-06-01", "2027-07-02", "", TODAY, NOW), /31 days/);
+test("20 beds: 17 places for participants, 3 for the instructors", () => {
+  const { db } = house();
+  assert.equal(R.placesFor(20), 17);
+  assert.equal(V.weekendView(db, THU).places, 17);
+  const { retreat } = signUp(db, guest(db, 1));
+  assert.equal(retreat.capacity, 17);
+  assert.equal(retreat.slug, "weekend-2027-04-08");
+  assert.equal(retreat.instructor_id, null);
 });
 
-test("only approved instructors book the house", () => {
-  const db = R.emptyDb(NOW);
-  const id = guest(db, 1);
-  assert.throws(() => R.holdDates(db, id, "2027-04-10", "2027-04-11", "", TODAY, NOW), /Only instructors/);
-});
-
-test("confirmed days cannot be closed", () => {
-  const { db, admin, ids } = house();
-  const r = retreat(db, ids[0]);
-  R.approveRetreat(db, r.id, NOW);
-  assert.throws(() => R.blockDays(db, "2027-04-11", "2027-04-11", "", admin.id, NOW), /confirmed retreat/);
-});
-
-// ───────────── retreats
-
-test("a new retreat holds its days; approval confirms them; a second group is refused", () => {
-  const { db, ids } = house(["A One", "B Two"]);
-  const r = retreat(db, ids[0]);
-  assert.equal(r.ends_on, "2027-04-13");
-  assert.equal(r.slug, "breath-and-ice-apr-2027");
-  const b = db.bookings.find((x) => x.id === r.booking_id)!;
-  assert.equal(b.status, "requested");
-  assert.throws(() => retreat(db, ids[1], "2027-04-12"), /no longer free/);
-  R.approveRetreat(db, r.id, NOW);
-  assert.equal(b.status, "confirmed");
-});
-
-test("a retreat on days the instructor holds uses that booking", () => {
-  const { db, ids } = house();
-  const held = R.holdDates(db, ids[0], "2027-04-09", "2027-04-14", "", TODAY, NOW);
-  const r = retreat(db, ids[0]);
-  assert.equal(r.booking_id, held.id);
-  assert.equal(db.bookings.length, 1);
-});
-
-test("capacity never exceeds the beds", () => {
-  const { db, ids } = house();
-  R.setBeds(db, 12, NOW);
-  assert.throws(() => retreat(db, ids[0], "2027-04-10", { capacity: 13 }), /sleeps 12/);
-});
-
-test("dates, places and price of a public retreat stay with the house; text can change", () => {
-  const { db, ids } = house();
-  const r = retreat(db, ids[0]);
-  R.approveRetreat(db, r.id, NOW);
-  const text = { title: "Breath and Ice", summary: "New line", description: "Four days.", program: null };
-  assert.throws(
-    () => R.saveRetreat(db, ids[0], r.id, text, { starts_on: r.starts_on, duration_days: 4, capacity: 3, price_cents: 1 }, "pending", TODAY, NOW),
-    /changed by the house/,
-  );
-  const saved = R.saveRetreat(db, ids[0], r.id, text, null, "pending", TODAY, NOW);
-  assert.equal(saved.retreat.status, "approved");
-  assert.equal(saved.retreat.summary, "New line");
-});
-
-test("a rejected retreat frees its days; a deleted draft too", () => {
-  const { db, ids } = house(["A One", "B Two"]);
-  const r = retreat(db, ids[0]);
-  R.rejectRetreat(db, r.id, "Not yet", NOW);
-  assert.equal(db.bookings.find((b) => b.id === r.booking_id)!.status, "declined");
-  const d = retreat(db, ids[1], "2027-04-10", {}, "draft");
-  R.withdrawRetreat(db, ids[1], d.id, NOW);
-  assert.equal(db.retreats.some((x) => x.id === d.id), false);
-  assert.equal(db.bookings.find((b) => b.id === d.booking_id)!.status, "cancelled");
-  retreat(db, ids[0]); // the days are free again
-});
-
-test("an instructor cannot withdraw days under a retreat in review", () => {
-  const { db, ids } = house();
-  const r = retreat(db, ids[0]);
-  assert.throws(() => R.withdrawBooking(db, ids[0], r.booking_id!, NOW), /Withdraw the retreat/);
-});
-
-// ───────────── registrations
-
-test("seats, then the waitlist in order; a freed seat goes to the first waiting", () => {
-  const { db, admin, ids } = house();
-  const r = retreat(db, ids[0], "2027-04-10", { capacity: 2 });
-  assert.throws(() => book(db, guest(db, 0), r.id), /not open/); // not public yet
-  R.approveRetreat(db, r.id, NOW);
-  const [a, b, c, d] = [1, 2, 3, 4].map((n) => guest(db, n));
-  assert.equal(book(db, a, r.id).status, "confirmed");
-  assert.equal(book(db, b, r.id).status, "confirmed");
-  const third = book(db, c, r.id);
-  assert.equal(third.status, "waitlisted");
-  assert.equal(third.waitlist_position, 1);
-  assert.equal(book(db, d, r.id).waitlist_position, 2);
-  assert.equal(book(db, a, r.id).is_new, false);
-
-  const first = db.registrations.find((g) => g.user_id === a)!;
-  assert.throws(() => R.cancelRegistration(db, first.id, { id: b, admin: false }, NOW), /not found/);
-  const promoted = R.cancelRegistration(db, first.id, { id: a, admin: false }, NOW);
-  assert.deepEqual(promoted, [third.registration.id]);
-  assert.equal(R.seatsTaken(db, r.id), 2);
-  assert.equal(R.waitlistCount(db, r.id), 1);
-
-  // back again: to the end of the waitlist
-  const back = book(db, a, r.id);
-  assert.equal(back.status, "waitlisted");
-  assert.equal(back.waitlist_position, 2);
-  R.cancelRegistration(db, third.registration.id, { id: admin.id, admin: true }, NOW);
-  assert.equal(db.registrations.find((g) => g.user_id === d)!.status, "confirmed");
-});
-
-test("registration closes on the first day; health and waiver are required", () => {
-  const { db, ids } = house();
-  const r = retreat(db, ids[0], "2027-03-02");
-  R.approveRetreat(db, r.id, NOW);
+test("sign-up only for a Thursday ahead, never on a booked weekend", () => {
+  const { db, admin } = house();
   const g = guest(db, 1);
-  assert.throws(
-    () => R.register(db, g, r.id, { full_name: "Guest Person", phone: "+48 600", health: true, waiver: false }, TODAY, NOW),
-    /waiver/,
-  );
-  assert.throws(() => R.register(db, g, r.id, { full_name: "Guest Person", phone: "+48 600 000", health: true, waiver: true }, "2027-03-02", NOW), /closed/);
+  assert.throws(() => signUp(db, g, "2027-04-09"), /Thursday to Sunday/);
+  assert.throws(() => signUp(db, g, "2027-03-04", "2027-03-04"), /closed/);
+  R.blockDays(db, "2027-04-15", "2027-04-18", "Booked", admin.id, NOW);
+  assert.throws(() => signUp(db, g, "2027-04-15"), /booked/);
+  assert.equal(V.weekendView(db, "2027-04-15").state, "booked");
+  assert.equal(db.retreats.length, 0);
+  assert.throws(() => R.register(db, g, "nope", guestInput, TODAY, NOW), /not open/);
+  assert.throws(() => signUp(db, g, THU, TODAY, { health: false }), /health/);
 });
 
-test("a free retreat is waived, a paid one unpaid", () => {
+test("17 places, then the waitlist; the last place tells every instructor and the admin, once", () => {
+  const { db, ids } = house(["A One", "B Two"]);
+  const out = Array.from({ length: 19 }, (_, n) => signUp(db, guest(db, n)));
+  assert.equal(out.filter((o) => o.status === "confirmed").length, 17);
+  assert.deepEqual(out.slice(17).map((o) => o.waitlist_position), [1, 2]);
+  const r = out[0].retreat;
+  assert.ok(r.full_at);
+  const full = db.mails.filter((m) => m.topic === `full:${r.id}`);
+  assert.deepEqual(full.map((m) => m.to_email).sort(), ["i0@example.com", "i1@example.com", "paul@example.com"]);
+  assert.match(full[0].subject, /^17 participants for 8–11 April/);
+  assert.match(full[0].body, /\{site\}\/dashboard/);
+  assert.equal(db.mails.filter((m) => m.topic.startsWith("signup:")).length, 19);
+  assert.match(db.mails.find((m) => m.to_email === "guest18@example.com")!.body, /number 2 on the waitlist/);
+  assert.equal(V.weekendView(db, THU).state, "full");
+  assert.equal(ids.length, 2);
+  // asking again keeps the place and writes nothing
+  const mails = db.mails.length;
+  assert.equal(signUp(db, out[3].registration.user_id).is_new, false);
+  assert.equal(db.mails.length, mails);
+});
+
+test("a weekend is taken on once full; the first instructor leads, the participants are asked to pay", () => {
+  const { db, ids } = house(["A One", "B Two"]);
+  const first = signUp(db, guest(db, 0));
+  assert.throws(() => R.leadWeekend(db, ids[0], first.retreat.id, 45000, TODAY, NOW), /once all 17 places/);
+  const out = [first, ...Array.from({ length: 17 }, (_, n) => signUp(db, guest(db, n + 1)))];
+  assert.throws(() => R.leadWeekend(db, ids[0], first.retreat.id, 12.5, TODAY, NOW), /price/);
+  R.leadWeekend(db, ids[0], first.retreat.id, 45000, TODAY, NOW);
+  assert.throws(() => R.leadWeekend(db, ids[1], first.retreat.id, 1000, TODAY, NOW), /already leads/);
+  const w = V.weekendView(db, THU);
+  assert.equal(w.state, "led");
+  assert.equal(w.lead!.display_name, "A One");
+  assert.equal(w.price_cents, 45000);
+  const pay = db.mails.filter((m) => m.topic.startsWith("pay:"));
+  assert.equal(pay.length, 17);
+  assert.match(pay[0].body, /A One leads the weekend\. Your place is €450\. Pay it here:\n\{site\}\/me/);
+  assert.equal(R.canPay(db, out[0].registration, TODAY), true);
+  assert.equal(R.canPay(db, out[17].registration, TODAY), false); // waiting
+  assert.equal(R.canPay(db, out[0].registration, THU), false); // begun
+});
+
+test("a free weekend: nothing to pay", () => {
   const { db, ids } = house();
-  const r = retreat(db, ids[0], "2027-04-10", { price_cents: 0 });
-  R.approveRetreat(db, r.id, NOW);
-  assert.equal(book(db, guest(db, 1), r.id).registration.paid_status, "waived");
+  const out = fill(db, 17);
+  R.leadWeekend(db, ids[0], out[0].retreat.id, 0, TODAY, NOW);
+  assert.ok(out.every((o) => o.registration.paid_status === "waived"));
+  assert.equal(R.canPay(db, out[0].registration, TODAY), false);
+});
+
+test("the team: the lead and two more, then it is complete", () => {
+  const { db, ids } = house(["A One", "B Two", "C Three", "D Four"]);
+  const r = fill(db, 17)[0].retreat;
+  R.joinWeekend(db, ids[1], r.id, TODAY, NOW);
+  R.leadWeekend(db, ids[1], r.id, 30000, TODAY, NOW); // a team member takes the lead: no longer counted twice
+  assert.equal(db.team.length, 0);
+  R.joinWeekend(db, ids[0], r.id, TODAY, NOW);
+  R.joinWeekend(db, ids[0], r.id, TODAY, NOW);
+  R.joinWeekend(db, ids[2], r.id, TODAY, NOW);
+  assert.throws(() => R.joinWeekend(db, ids[3], r.id, TODAY, NOW), /complete: 3 instructors/);
+  const w = V.weekendView(db, THU);
+  assert.deepEqual([w.lead!.display_name, ...w.team.map((t) => t.display_name)], ["B Two", "A One", "C Three"]);
+  assert.equal(w.team_open, 0);
+  R.leaveWeekend(db, ids[2], r.id, TODAY);
+  assert.equal(V.weekendView(db, THU).team_open, 1);
+});
+
+test("a freed place goes to the first person waiting, who hears of it and pays", () => {
+  const { db, ids } = house();
+  const out = fill(db, 19);
+  R.leadWeekend(db, ids[0], out[0].retreat.id, 45000, TODAY, NOW);
+  const moved = R.cancelRegistration(db, out[4].registration.id, { id: out[4].registration.user_id, admin: false }, NOW);
+  assert.deepEqual(moved, [out[17].registration.id]);
+  assert.equal(R.waitlistPosition(db, out[18].registration.id), 1);
+  const mail = db.mails.find((m) => m.topic.startsWith(`promoted:${out[17].registration.id}`))!;
+  assert.match(mail.body, /Your place is €450/);
+  assert.equal(R.canPay(db, out[17].registration, TODAY), true);
+  assert.throws(() => R.cancelRegistration(db, out[5].registration.id, { id: out[6].registration.user_id, admin: false }, NOW), /not found/);
+});
+
+test("paid once; a lead with payments in stays", () => {
+  const { db, ids } = house();
+  const out = fill(db, 17);
+  const r = out[0].retreat;
+  R.leadWeekend(db, ids[0], r.id, 45000, TODAY, NOW);
+  R.attachRegistrationSession(db, out[0].registration.id, "cs_1", NOW);
+  assert.ok(R.markRegistrationPaid(db, out[0].registration.id, "cs_1", NOW));
+  assert.equal(R.markRegistrationPaid(db, out[0].registration.id, "cs_1", NOW), null);
+  assert.equal(db.mails.filter((m) => m.topic === `paid:${out[0].registration.id}`).length, 1);
+  assert.equal(R.canPay(db, out[0].registration, TODAY), false);
+  assert.throws(() => R.releaseLead(db, r.id, NOW), /Refund them first/);
+});
+
+test("the admin frees a lead: everyone unpaid again, the instructors hear of the weekend again", () => {
+  const { db, ids } = house();
+  const r = fill(db, 17)[0].retreat;
+  R.leadWeekend(db, ids[0], r.id, 45000, TODAY, NOW);
+  const later = "2027-03-02T10:00:00.000Z";
+  R.releaseLead(db, r.id, later);
+  assert.equal(r.instructor_id, null);
+  assert.equal(V.weekendView(db, THU).state, "full");
+  assert.equal(db.mails.filter((m) => m.topic === `full:${r.id}:${later}`).length, 2);
+  R.leadWeekend(db, ids[0], r.id, 0, TODAY, later);
+  assert.equal(V.weekendView(db, THU).state, "led");
+});
+
+test("a cancelled weekend ends every sign-up and tells everyone; it can open again", () => {
+  const { db, ids } = house(["A One", "B Two"]);
+  const out = fill(db, 18);
+  const r = out[0].retreat;
+  R.leadWeekend(db, ids[0], r.id, 45000, TODAY, NOW);
+  R.joinWeekend(db, ids[1], r.id, TODAY, NOW);
+  R.markRegistrationPaid(db, out[0].registration.id, "cs_1", NOW);
+  R.cancelRetreat(db, r.id, NOW);
+  assert.ok(out.every((o) => o.registration.status === "cancelled"));
+  const told = db.mails.filter((m) => m.topic.startsWith(`cancelled:${r.id}`));
+  assert.equal(told.length, 20);
+  assert.match(told.find((m) => m.to_email === out[0].registration.email)!.body, /refunds you in full/);
+  assert.match(told.find((m) => m.to_email === out[1].registration.email)!.body, /not paid anything/);
+  assert.equal(V.weekendView(db, THU).state, "cancelled");
+  assert.throws(() => signUp(db, guest(db, 99)), /does not take place/);
+  R.reopenRetreat(db, r.id, NOW);
+  assert.equal(signUp(db, guest(db, 100)).status, "confirmed");
+});
+
+test("fewer beds: weekends nobody leads yet get fewer places; more beds move people up", () => {
+  const { db } = house();
+  const out = fill(db, 18);
+  R.setBeds(db, 22, NOW);
+  assert.equal(out[0].retreat.capacity, 19);
+  assert.equal(out[17].registration.status, "confirmed");
+  R.setBeds(db, 15, NOW);
+  assert.equal(V.weekendView(db, THU).places, 12);
+  assert.equal(V.weekendView(db, "2027-04-15").places, 12);
+  assert.throws(() => R.setBeds(db, 3, NOW), /between 4 and 200/);
+});
+
+test("days with sign-ups cannot be blocked", () => {
+  const { db, admin } = house();
+  signUp(db, guest(db, 1));
+  assert.throws(() => R.blockDays(db, "2027-04-10", "2027-04-10", "", admin.id, NOW), /signed up/);
+  R.blockDays(db, "2027-04-12", "2027-04-14", "Repairs", admin.id, NOW);
+});
+
+test("the outbox: one mail per topic and address; a mail is never claimed twice; a failed one waits", () => {
+  const db = R.emptyDb(NOW);
+  const mail = { to: "A@Example.com", subject: "S", body: "B", topic: "t1" };
+  assert.ok(R.queueMail(db, mail, NOW));
+  assert.equal(R.queueMail(db, mail, NOW), null);
+  R.queueMail(db, { ...mail, topic: "t2" }, NOW);
+  assert.equal(db.mails[0].to_email, "a@example.com");
+  assert.match(db.mails[0].body, /^B\n\nWim Hof Center · Śnieżka, Poland\nA house of the Wim Hof Stiftung\n$/);
+  const claimed = R.claimMails(db, NOW);
+  assert.equal(claimed.length, 2);
+  assert.equal(R.claimMails(db, NOW).length, 0);
+  R.mailSent(db, claimed[0].id, NOW);
+  R.mailFailed(db, claimed[1].id, "421 busy");
+  assert.equal(R.claimMails(db, "2027-03-01T10:05:00.000Z").length, 0);
+  assert.equal(R.claimMails(db, "2027-03-01T10:11:00.000Z").length, 1);
+  // sent mails go after four months
+  R.queueMail(db, { ...mail, topic: "t3" }, "2027-08-01T10:00:00.000Z");
+  assert.deepEqual(db.mails.map((m) => m.topic), ["t2", "t3"]);
+});
+
+test("the public list of weekends: open, full, led, booked; no names of participants", () => {
+  const { db, admin, ids } = house();
+  fill(db, 17);
+  R.leadWeekend(db, ids[0], db.retreats[0].id, 45000, TODAY, NOW);
+  signUp(db, guest(db, 50), "2027-04-22");
+  R.blockDays(db, "2027-04-29", "2027-05-02", "Family", admin.id, NOW);
+  const list = V.weekends(db, TODAY, 9);
+  assert.equal(list[0].starts_on, "2027-03-04");
+  const at = (d: string) => list.find((w) => w.starts_on === d)!;
+  assert.deepEqual([at(THU).state, at("2027-04-15").state, at("2027-04-22").state, at("2027-04-29").state], ["led", "open", "open", "booked"]);
+  assert.equal(at("2027-04-22").left, 16);
+  assert.equal(JSON.stringify(list).includes("guest"), false);
+  assert.equal(JSON.stringify(list).includes("Family"), false);
+  assert.equal(V.weekends(db, THU, 1)[0].starts_on, "2027-04-15"); // on the Thursday itself, that weekend has begun
+});
+
+test("the dashboard: full weekends to take on, teams to join, own weekends with their participants", () => {
+  const { db, ids } = house(["A One", "B Two", "C Three"]);
+  const a = fill(db, 17)[0].retreat;
+  const b = fill(db, 17, "2027-04-15")[0].retreat;
+  R.leadWeekend(db, ids[0], b.id, 30000, TODAY, NOW);
+  const two = V.instructorWeekends(db, ids[1], TODAY);
+  assert.deepEqual(two.toLead.map((w) => w.starts_on), [a.starts_on]);
+  assert.deepEqual(two.toJoin.map((w) => w.starts_on), [b.starts_on]);
+  assert.equal(two.toLead[0].participants.length, 0); // names only for the weekend's team
+  R.joinWeekend(db, ids[1], b.id, TODAY, NOW);
+  const after = V.instructorWeekends(db, ids[1], TODAY);
+  assert.deepEqual(after.toJoin, []);
+  assert.equal(after.mine[0].role, "team");
+  assert.equal(after.mine[0].participants.length, 17);
+  assert.equal(V.instructorWeekends(db, ids[0], TODAY).mine[0].role, "lead");
 });
 
 // ───────────── help build the center
@@ -294,35 +383,6 @@ test("support is recorded once per checkout", () => {
 });
 
 // ───────────── what the public sees
-
-test("the public calendar names public retreats only", () => {
-  const { db, admin, ids } = house(["A One", "B Two"]);
-  const pub = retreat(db, ids[0], "2027-04-10");
-  R.approveRetreat(db, pub.id, NOW);
-  R.holdDates(db, ids[1], "2027-05-01", "2027-05-02", "secret plans", TODAY, NOW);
-  R.blockDays(db, "2027-06-01", "2027-06-01", "private", admin.id, NOW);
-  const s = V.houseSchedule(db, "2027-03-01", "2027-12-31");
-  assert.deepEqual(
-    s.map((e) => [e.kind, e.retreat_title, e.instructor_name]),
-    [
-      ["retreat", "Breath and Ice", "A One"],
-      ["reserved", null, null],
-      ["reserved", null, null],
-      ["closed", null, null],
-    ],
-  );
-  assert.equal(JSON.stringify(s).includes("secret"), false);
-  assert.equal(JSON.stringify(s).includes("private"), false);
-});
-
-test("a retreat in review is seen by its instructor and the admin only", () => {
-  const { db, admin, ids } = house(["A One", "B Two"]);
-  const r = retreat(db, ids[0]);
-  assert.equal(V.retreatForViewer(db, r.slug, null), null);
-  assert.equal(V.retreatForViewer(db, r.slug, { id: ids[1], admin: false }), null);
-  assert.ok(V.retreatForViewer(db, r.slug, { id: ids[0], admin: false }));
-  assert.ok(V.retreatForViewer(db, r.slug, { id: admin.id, admin: true }));
-});
 
 test("files: portraits of the house's instructors are public, certificates for the admin only", () => {
   const { db, admin, ids } = house();

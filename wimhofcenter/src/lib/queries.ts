@@ -1,48 +1,29 @@
 import "server-only";
-import { getViewer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import {
-  approvedInstructors,
-  houseSchedule,
-  plaquePlaces,
-  plaqueWall,
-  publicInstructor,
-  retreatForViewer,
-  upcomingRetreats,
-} from "@/lib/db/views";
+import { approvedInstructors, plaquePlaces, plaqueWall, publicInstructor, weekendBySlug, weekendNow, weekends } from "@/lib/db/views";
 import { todayIso } from "@/lib/format";
 
-export type { PlaqueSpot, ScheduleEntry } from "@/lib/db/views";
-export { DEFAULT_BEDS } from "@/lib/db/types";
+export type { PlaqueSpot, WeekendState, WeekendView } from "@/lib/db/views";
+export { DEFAULT_BEDS, TEAM_SIZE } from "@/lib/db/types";
 
-export type PublicRetreat = Awaited<ReturnType<typeof getUpcomingRetreats>>[number];
-
-/** Approved retreats that have not ended, soonest first. */
-export async function getUpcomingRetreats(limit = 50) {
-  return upcomingRetreats(await getDb(), todayIso(), limit);
+/** The next `count` weekends (Thursday to Sunday) with their places, from next Thursday on. */
+export async function getWeekends(count = 26) {
+  return weekends(await getDb(), todayIso(), count);
 }
 
-/** The retreat in the house today, else the next one to arrive. */
-export function nowAndNext<T extends { starts_on: string; ends_on: string | null }>(retreats: T[], today = todayIso()) {
-  const now = retreats.find((r) => r.starts_on <= today && (r.ends_on ?? r.starts_on) >= today) ?? null;
-  const next = retreats.find((r) => r.starts_on > today) ?? null;
-  return { now, next };
+/** One weekend by its address (weekend-YYYY-MM-DD). */
+export async function getWeekend(slug: string) {
+  return weekendBySlug(await getDb(), slug);
 }
 
-/** The public house calendar: public retreats by name, other taken or closed days without. */
-export async function getHouseSchedule(from: string, to: string) {
-  return houseSchedule(await getDb(), from, to);
+/** The weekend in the house right now, if one takes place. */
+export async function getWeekendNow() {
+  return weekendNow(await getDb(), todayIso());
 }
 
 /** How many people the house sleeps (set by the admin). */
 export async function getBeds(): Promise<number> {
   return (await getDb()).settings.beds;
-}
-
-/** One retreat as the viewer may see it: public if approved, otherwise only for its instructor and the admin. */
-export async function getRetreat(slug: string) {
-  const viewer = await getViewer();
-  return retreatForViewer(await getDb(), slug, viewer ? { id: viewer.id, admin: viewer.role === "admin" } : null);
 }
 
 export async function getInstructors() {

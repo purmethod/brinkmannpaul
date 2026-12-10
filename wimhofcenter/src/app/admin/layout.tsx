@@ -18,10 +18,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         label="Admin"
         items={[
           { href: "/admin", label: "Overview", exact: true },
+          { href: "/admin/weekends", label: "Weekends" },
+          { href: "/admin/registrations", label: "Sign-ups" },
+          { href: "/admin/mail", label: "Mail" },
           { href: "/admin/applications", label: "Applications" },
-          { href: "/admin/retreats", label: "Retreats" },
-          { href: "/admin/calendar", label: "Calendar" },
-          { href: "/admin/registrations", label: "Registrations" },
           { href: "/admin/instructors", label: "Instructors" },
           { href: "/admin/people", label: "Accounts" },
           { href: "/admin/build", label: "Build" },

@@ -10,6 +10,7 @@ import type { PaidStatus, PlaqueStatus } from "@/lib/db/types";
 import { formatRange } from "@/lib/format";
 import { copyStoredFile } from "@/lib/media";
 import { hashPassword, newPassword } from "@/lib/password";
+import { mailConfigured, sendOutbox, sendOutboxSoon } from "@/lib/outbox";
 import { recordPaid } from "@/lib/payments";
 import { recentCheckouts, stripeReady } from "@/lib/stripe";
 
@@ -54,31 +55,30 @@ export async function rejectApplication(formData: FormData) {
   redirect(`/admin/applications/${id}`);
 }
 
-// ── retreats
-
-export async function approveRetreat(formData: FormData) {
-  await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  await run((db, now) => rules.approveRetreat(db, id, now));
-  refresh();
-}
-
-export async function rejectRetreat(formData: FormData) {
-  await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  const note = String(formData.get("note") ?? "");
-  await run((db, now) => rules.rejectRetreat(db, id, note, now));
-  refresh();
-}
+// ── weekends
 
 export async function cancelRetreat(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   await run((db, now) => rules.cancelRetreat(db, id, now));
+  sendOutboxSoon();
   refresh();
 }
 
-// ── house calendar
+export async function reopenRetreat(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db, now) => rules.reopenRetreat(db, id, now));
+  refresh();
+}
+
+export async function releaseLead(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db, now) => rules.releaseLead(db, id, now));
+  sendOutboxSoon();
+  refresh();
+}
 
 export async function setBeds(_: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
@@ -88,14 +88,17 @@ export async function setBeds(_: FormState, formData: FormData): Promise<FormSta
   } catch (error) {
     return { error: messageOf(error) };
   }
+  sendOutboxSoon();
   refresh();
-  return { ok: true, message: `The house sleeps ${beds}. New retreats take at most ${beds} participants.` };
+  return { ok: true, message: `The house sleeps ${beds}: ${rules.placesFor(beds)} places for participants each weekend.` };
 }
 
+/** The house is taken on these days: a whole weekend (its Thursday), or a first and a last day. */
 export async function blockDays(_: FormState, formData: FormData): Promise<FormState> {
   const viewer = await requireAdmin();
-  const start = String(formData.get("start") ?? "");
-  const end = String(formData.get("end") ?? "");
+  const thursday = String(formData.get("thursday") ?? "");
+  const start = thursday || String(formData.get("start") ?? "");
+  const end = thursday ? rules.weekendEnd(thursday) : String(formData.get("end") ?? "") || start;
   const note = String(formData.get("note") ?? "");
   try {
     await transact((db, now) => rules.blockDays(db, start, end, note, viewer.id, now));
@@ -103,7 +106,7 @@ export async function blockDays(_: FormState, formData: FormData): Promise<FormS
     return { error: messageOf(error) };
   }
   refresh();
-  return { ok: true, message: `${formatRange(start, end)} closed.` };
+  return { ok: true, message: `${formatRange(start, end)} is booked.` };
 }
 
 export async function releaseBlock(formData: FormData) {
@@ -113,11 +116,22 @@ export async function releaseBlock(formData: FormData) {
   refresh();
 }
 
-export async function decideBooking(formData: FormData) {
+// ── the outbox
+
+export async function sendMailNow(): Promise<FormState> {
+  await requireAdmin();
+  if (!mailConfigured()) return { error: "No mailbox is set up yet (SMTP_URL in Vercel)." };
+  const out = await sendOutbox();
+  refresh();
+  if (out.error && !out.sent) return { error: out.error };
+  return { ok: true, message: out.sent || out.failed ? `${out.sent} sent${out.failed ? `, ${out.failed} not (${out.error})` : ""}.` : "Nothing waiting." };
+}
+
+export async function retryMail(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const decision = formData.get("decision") === "confirm" ? "confirmed" : "declined";
-  await run((db, now) => rules.decideBooking(db, id, decision, now));
+  await run((db) => rules.retryMail(db, id));
+  sendOutboxSoon();
   refresh();
 }
 
@@ -135,6 +149,7 @@ export async function adminCancelRegistration(formData: FormData) {
   const viewer = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   await run((db, now) => rules.cancelRegistration(db, id, { id: viewer.id, admin: true }, now));
+  sendOutboxSoon();
   refresh();
 }
 

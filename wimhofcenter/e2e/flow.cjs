@@ -1,8 +1,9 @@
 /**
- * End-to-end: application → approval → retreat → approval → registration → waitlist → promotion,
- * with the house's own accounts (e-mail and password) and no e-mail at all.
- * Needs: a seeded local database (DATABASE_URL=postgres://… npm run seed; files in STORE_DIR=.data-e2e), the app on :3000 with
- * the settings in .env.local (README, Tests), Playwright.
+ * End-to-end: application → approval → weekend calendar → free sign-up → the weekend fills →
+ * every instructor gets an e-mail → one leads it, one joins → participants pay → waitlist → admin.
+ * Needs: a seeded local database (DATABASE_URL=postgres://… npm run seed; files in STORE_DIR=.data-e2e),
+ * node e2e/stripe-mock.cjs, node e2e/smtp-sink.cjs, the app on :3000 with the settings in .env.local
+ * (README, Tests), Playwright.
  *   node e2e/flow.cjs
  */
 const { chromium, devices } = require("playwright");
@@ -26,10 +27,50 @@ function assert(cond, label) {
   ok(label);
 }
 
+const MOCK = process.env.STRIPE_MOCK_URL ?? "http://127.0.0.1:12111";
+const SINK = process.env.SMTP_SINK_URL ?? "http://127.0.0.1:2526";
+
 function day(offset) {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() + offset);
   return d.toISOString().slice(0, 10);
+}
+const plus = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+/** the Thursdays the seed uses: weeks after the first Thursday from tomorrow */
+const firstThursday = (() => {
+  const t = day(1);
+  return plus(t, (4 - new Date(`${t}T00:00:00Z`).getUTCDay() + 7) % 7);
+})();
+const thursday = (weeks) => plus(firstThursday, weeks * 7);
+const sunday = (t) => plus(t, 3);
+const [T1, T3, T5, T7, T9, T11] = [1, 3, 5, 7, 9, 11].map(thursday);
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const SHORTM = MONTHS.map((m) => m.slice(0, 3));
+const dm = (iso) => [Number(iso.slice(8)), Number(iso.slice(5, 7)) - 1];
+/** as the pages write it: "8 – 11 April" or "29 Apr – 2 May" */
+function formatWeekend(t) {
+  const [a, am] = dm(t);
+  const [b, bm] = dm(sunday(t));
+  return am === bm ? `${a} – ${b} ${MONTHS[bm]}` : `${a} ${SHORTM[am]} – ${b} ${SHORTM[bm]}`;
+}
+/** as the mails write it: "8–11 April" or "29 April – 2 May" */
+function short(t) {
+  const [a, am] = dm(t);
+  const [b, bm] = dm(sunday(t));
+  return am === bm ? `${a}–${b} ${MONTHS[bm]}` : `${a} ${MONTHS[am]} – ${b} ${MONTHS[bm]}`;
+}
+
+/** Waits until the mail sink holds at least `count` mails that match; returns them. */
+async function waitMail(match, label, count = 1) {
+  for (let i = 0; i < 80; i++) {
+    const found = (await (await fetch(`${SINK}/messages`)).json()).filter(match);
+    if (found.length >= count) {
+      ok(label);
+      return found;
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`FAIL: ${label} (no such mail)`);
 }
 
 async function signIn(context, email, password, next = "/account") {
@@ -148,91 +189,74 @@ async function shot(page, name) {
   assert(codes.length === 3, "approved instructor lands in the dashboard and sees the 3 codes");
   await shot(ins, "04-dashboard");
 
-  // ── 5. house calendar → choose 3 days → create retreat (1 place, to test the waitlist)
-  await ins.goto(`${BASE}/dashboard/calendar`);
-  await ins.click(`button[aria-label^="${day(60)},"]`);
-  await ins.click(`button[aria-label^="${day(62)},"]`);
-  await ins.getByText("3 days").waitFor();
-  await shot(ins, "05-calendar-selection");
-  await ins.click('a:has-text("Create retreat")');
-  await ins.waitForURL(/retreats\/new/);
-  assert((await ins.inputValue('input[name="starts_on"]')) === day(60), "calendar selection carries over into the new retreat");
-  const title = `Atlantic Breath ${stamp}`;
-  await ins.fill('input[name="title"]', title);
-  await ins.getByText("The house sleeps 20.").waitFor();
-  await ins.fill('input[name="capacity"]', "21");
-  assert(await ins.locator('input[name="capacity"]:invalid').count(), "a retreat cannot take more participants than the 20 beds");
-  await ins.fill('input[name="capacity"]', "1");
-  await ins.fill('input[name="price"]', "490");
-  await ins.fill('input[name="summary"]', "Three days of breath and cold in the house.");
-  await ins.fill('textarea[name="description"]', "A small group, three days, one rhythm.");
-  await ins.fill('textarea[name="program"]', "Day 1: Arrival\nDay 2: Ice\nDay 3: Closing");
-  await ins.click('button:has-text("Submit for review")');
-  await ins.waitForURL(/\/dashboard\/retreats\/[0-9a-f-]+\?saved=pending/);
-  await ins.getByText("In review").first().waitFor();
-  await admin.goto(`${BASE}/admin`);
-  assert(Number(await admin.locator("a", { hasText: "Retreats in review" }).locator(".font-serif").textContent()) >= 1, "retreat submitted: in review, days held, counted on the admin overview");
-
-  // not public yet
+  // ── 5. the weekends, right on the home page: calendar, states, the menu on the phone
   const anon = await ctx();
   const pub = await anon.newPage();
-  await pub.goto(`${BASE}/retreats`);
-  assert(!(await pub.getByText(title).count()), "retreat is not public before approval");
+  watch(pub);
+  await pub.goto(`${BASE}/`);
+  await pub.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
+  await pub.locator('main a[href="#weekends"]', { hasText: "Join a Retreat" }).click();
+  await pub.waitForFunction(() => location.hash === "#weekends");
+  assert(true, "Join a Retreat leads straight to the weekend calendar on the home page");
+  await pub.locator(`a[aria-label^="Weekend ${T5} to ${sunday(T5)}: open, 10 of 17 places free"]`).first().waitFor();
+  await pub.locator(`[aria-label^="Weekend ${T7} to ${sunday(T7)}: booked"]`).first().waitFor();
+  await pub.locator(`a[aria-label^="Weekend ${T3} to ${sunday(T3)}: full, waitlist open"]`).first().waitFor();
+  await pub.locator(`a[aria-label^="Weekend ${T1} to ${sunday(T1)}: takes place"]`).first().waitFor();
+  assert(true, "the calendar shows open, full, taking place and booked weekends, Thursday to Sunday");
+  await shot(pub, "05-home-weekends");
 
-  // ── 6. admin approves the retreat → public
-  await admin.goto(`${BASE}/admin/retreats`);
-  await shot(admin, "06-admin-review");
-  await admin.locator("article", { hasText: title }).locator('button:has-text("Approve")').click();
-  await admin.getByText("Nothing waits for your approval.").waitFor();
-  await pub.goto(`${BASE}/retreats`);
-  await pub.reload();
-  await pub.getByText(title).waitFor();
-  assert(true, "approved retreat appears publicly");
-  assert((await (await ctx()).request.get(`${BASE}/files/data/db.json`)).status() === 404, "the house's data is never served as a file");
-  // the public house calendar links the retreat's days
-  await pub.getByRole("button", { name: "Show the whole year" }).click();
-  await pub.locator(`a[aria-label^="${day(60)}: ${title} with Ines Example"]`).waitFor();
-  assert(true, "public house calendar shows the retreat with its instructor on its days");
-  await pub.getByRole("link", { name: `Book ${title}` }).click();
-  await pub.waitForURL(/\/retreats\/atlantic-breath.*#join/);
-  const retreatUrl = pub.url().replace(/#join$/, "");
-  await shot(pub, "07-retreat-public");
+  const phone = await ctx(devices["iPhone 15 Pro"]);
+  const ph = await phone.newPage();
+  watch(ph);
+  await ph.goto(`${BASE}/`);
+  const burger = ph.getByRole("button", { name: "Open menu" });
+  await burger.click();
+  await ph.getByRole("button", { name: "Close menu" }).waitFor();
+  assert((await ph.locator("#menu").isVisible()) && (await ph.getByRole("button", { name: "Close menu" }).getAttribute("aria-expanded")) === "true",
+    "phone: the three lines open the menu and become an X");
+  await shot(ph, "06-menu-phone");
+  await ph.getByRole("button", { name: "Close menu" }).click();
+  assert(!(await ph.locator("#menu").isVisible()), "the X closes the menu again");
 
-  // ── 7. participant A books directly: the account is made with the booking
-  async function book(email, name, phone) {
-    const c = await ctx(devices["iPhone 15 Pro"]);
+  // ── 6. participant A signs up from the calendar: free, the account is made with it
+  const weekendUrl = `${BASE}/retreats/weekend-${T5}`;
+  async function signUp(email, name, phoneNo, { from = weekendUrl, device = devices["iPhone 15 Pro"], check = false } = {}) {
+    const c = await ctx(device);
     const p = await c.newPage();
     watch(p);
-    await p.goto(retreatUrl);
+    await p.goto(from);
     await p.fill('input[name="full_name"]', name);
     await p.fill('input[name="email"]', email);
     await p.fill('input[name="password"]', PW);
-    await p.fill('input[name="phone"]', phone);
+    await p.fill('input[name="phone"]', phoneNo);
     const submit = p.locator('#join button[type="submit"]');
-    // the form refuses without the two confirmations
-    await submit.click();
-    assert(await p.locator('input[name="health"]:invalid').count(), "booking needs the health confirmation");
+    if (check) {
+      await submit.click();
+      assert(await p.locator('input[name="health"]:invalid').count(), "signing up needs the health confirmation");
+    }
     await p.check('input[name="health"]');
     await p.check('input[name="waiver"]');
-    await shot(p, `08-book-${name.split(" ")[0].toLowerCase()}`);
     await submit.click();
     return { c, p };
   }
 
-  const a = await book(PART_A, "Anna Example", "+31 6 1234 5678");
-  await a.p.getByText("Your place is held.").waitFor();
-  assert(true, "participant A books without signing in first → place held, account made");
-  await a.p.getByRole("link", { name: /Your retreats/ }).click();
+  await pub.locator(`a[aria-label^="Weekend ${T5} to"]`).first().click();
+  await pub.waitForURL(new RegExp(`/retreats/weekend-${T5}$`));
+  await pub.getByText("10 places free.").first().waitFor();
+  assert(true, "a tap on the weekend's band opens the weekend with its places");
+  const a = await signUp(PART_A, "Anna Example", "+31 6 1234 5678", { check: true });
+  await a.p.getByText("Your place is saved.").first().waitFor();
+  await shot(a.p, "07-signed-up-phone");
+  await a.p.getByRole("link", { name: "Your weekends" }).first().click();
   await a.p.waitForURL(/\/me$/);
-  await a.p.getByText(title).first().waitFor();
-  assert(true, "A is signed in and sees the booking");
-  await ins.goto(`${BASE}/dashboard`);
-  assert((await ins.locator("a", { hasText: title }).textContent()).includes("1/1"), "the instructor sees the place taken");
+  await a.p.locator(".pill", { hasText: "Place saved" }).first().waitFor();
+  assert(true, "A signs up without an account first → place saved, signed in, sees it in Your weekends");
+  await waitMail((m) => m.rcpt.includes(PART_A) && /^Your place: /.test(m.subject), "A gets a confirmation mail");
 
-  // the same address again, not signed in: sign in first, then it is the same place
+  // the same address again: sign in first, then it is the same place
   const again = await ctx();
   const ap = await again.newPage();
-  await ap.goto(retreatUrl);
+  await ap.goto(weekendUrl);
   await ap.fill('input[name="full_name"]', "Anna Example");
   await ap.fill('input[name="email"]', PART_A);
   await ap.fill('input[name="password"]', "someone-else-1");
@@ -240,42 +264,130 @@ async function shot(page, name) {
   await ap.check('input[name="health"]');
   await ap.check('input[name="waiver"]');
   await ap.click('#join button[type="submit"]');
-  await ap.getByText("This e-mail already has an account. Please sign in to book.").waitFor();
-  assert(true, "a known e-mail cannot book without its password");
-  const ap2 = await signIn(again, PART_A, PW, new URL(retreatUrl).pathname);
-  await ap2.getByText("Your place is held.").waitFor();
-  assert(true, "signed in, A sees the place is already held: no double booking");
+  await ap.getByText("This e-mail already has an account. Please sign in to sign up.").waitFor();
+  assert(true, "a known e-mail cannot sign up without its password");
+  const ap2 = await signIn(again, PART_A, PW, new URL(weekendUrl).pathname);
+  await ap2.getByText("Your place is saved.").first().waitFor();
+  assert(true, "signed in, A sees the place is already saved: no double sign-up");
 
-  // ── 8. participant B: the only place is taken → waitlist
-  const b = await book(PART_B, "Bram Example", "+31 6 8765 4321");
-  await b.p.getByText("You are on the waitlist.").waitFor();
-  await b.p.getByText("Number 1 on the waitlist.").waitFor();
+  // ── 7. the weekend fills: 17 → every instructor gets an e-mail; the 18th waits
+  const others = [];
+  for (let i = 0; i < 9; i++) {
+    const o = await signUp(`p${i}.${stamp}@example.com`, `Person ${i} Example`, `+48 600 200 ${String(i).padStart(3, "0")}`, { device: {} });
+    await o.p.getByText("Your place is saved.").first().waitFor();
+    others.push(o);
+  }
+  assert(true, "nine more sign up: the weekend has its 17 participants");
+  const leadMails = await waitMail(
+    (m) => m.subject.startsWith(`17 participants for ${short(T5)}`),
+    "the full weekend is mailed to every instructor of the house and the admin",
+    5,
+  );
+  const told = new Set(leadMails.flatMap((m) => m.rcpt));
+  assert(["lena@example.com", "tomasz@example.com", "maya@example.com", NEW_INSTRUCTOR, "admin@example.com"].every((e) => told.has(e)),
+    "Lena, Tomasz, Maya, Ines and the admin each got it");
+  assert(leadMails[0].body.includes(`${BASE}/dashboard`) && leadMails[0].body.includes("17 participants have signed up"), "the mail says 17 participants and links the dashboard");
+  const b = await signUp(PART_B, "Bram Example", "+31 6 8765 4321");
+  await b.p.getByText("You are on the waitlist.").first().waitFor();
+  await b.p.getByText("Number 1 on the waitlist.").first().waitFor();
   assert(true, "participant B → waitlist (number 1)");
-  await shot(b.p, "09-waitlist-mobile");
 
-  // ── 9. the instructor sees exactly these participants
+  // ── 8. Ines takes the weekend on and sets the price; Tomasz joins the team
   await ins.goto(`${BASE}/dashboard`);
-  await ins.click(`text=${title}`);
-  await ins.getByText("Anna Example").waitFor();
-  await ins.getByText("Bram Example").waitFor();
-  assert(true, "instructor sees the participant list of the own retreat");
-  await shot(ins, "10-instructor-participants");
+  const toLead = ins.locator("article", { hasText: formatWeekend(T5) });
+  await toLead.waitFor();
+  await shot(ins, "08-dashboard-to-lead");
+  await toLead.locator('input[name="price"]').fill("450");
+  await toLead.getByRole("button", { name: "Lead this weekend" }).click();
+  await ins.waitForURL(new RegExp(`/dashboard\\?led=${T5}#mine$`));
+  await ins.getByText(`You lead ${formatWeekend(T5)}.`).waitFor();
+  await ins.locator("section", { hasText: "Your weekends" }).locator(".pill", { hasText: "You lead" }).first().waitFor();
+  assert(true, "Ines leads the full weekend at €450 and sees it in Your weekends");
 
-  // ── 10. A cancels → B moves up automatically
+  const tomCtx = await ctx();
+  const tom = await signIn(tomCtx, "tomasz@example.com", "demo-password");
+  watch(tom);
+  await tom.goto(`${BASE}/dashboard`);
+  assert(!(await tom.locator("section", { hasText: "Weekends to lead" }).locator("article", { hasText: formatWeekend(T5) }).count()),
+    "taken on: the weekend is no longer offered to the others");
+  const join = tom.locator("article", { hasText: formatWeekend(T5) }).filter({ hasText: "Led by Ines Example" });
+  await join.getByRole("button", { name: "Join the team" }).click();
+  const tomMine = tom.locator("section", { hasText: "Your weekends" }).locator("article", { hasText: formatWeekend(T5) });
+  await tomMine.locator(".pill", { hasText: "In the team" }).waitFor();
+  assert(true, "Tomasz joins the team (three instructors: the lead and two more)");
+  await tomMine.locator("summary").click();
+  await tomMine.getByText("Bram Example").waitFor();
+  assert(true, "the team sees the participants, the waiting one included");
+
+  await pub.goto(weekendUrl);
+  await pub.getByText("Ines Example").first().waitFor();
+  await pub.getByText("Takes place").first().waitFor();
+  assert(true, "the public weekend page: takes place, with its instructors");
+
+  // ── 9. A pays through Stripe
+  await waitMail((m) => m.rcpt.includes(PART_A) && /Please pay your place/.test(m.subject), "A is asked to pay, by e-mail");
   await a.p.goto(`${BASE}/me`);
-  await a.p.click('button:has-text("Cancel")');
-  await a.p.getByText("Cancelled").first().waitFor();
-  await b.p.goto(`${BASE}/me`);
-  await b.p.getByText("Confirmed").first().waitFor();
-  assert(true, "A cancels → B promoted from the waitlist, sees it in the account");
-  await shot(b.p, "11-me-mobile");
+  await a.p.locator(".pill", { hasText: "To pay" }).first().waitFor();
+  await shot(a.p, "09-me-to-pay");
+  await a.p.getByRole("button", { name: "Pay €450" }).click();
+  await a.p.waitForURL(/\/me\?paid=1&session_id=cs_test_/);
+  await a.p.getByText("The payment is not through yet.").waitFor();
+  const sessionId = new URL(a.p.url()).searchParams.get("session_id");
+  const session = (await (await fetch(`${MOCK}/sessions`)).json()).find((s) => s.id === sessionId);
+  assert(session.params["line_items[0][price_data][unit_amount]"] === "45000" && session.params["metadata[kind]"] === "weekend",
+    "the checkout asks Stripe for €450, for this weekend place");
+  await fetch(`${MOCK}/pay/${sessionId}`, { method: "POST" });
+  await a.p.goto(`${BASE}/me?paid=1&session_id=${sessionId}`);
+  await a.p.getByText("Thank you. Your place is paid").waitFor();
+  await a.p.locator(".pill", { hasText: /^Paid$/ }).waitFor();
+  assert(true, "paid: A sees it, recorded once");
+  await waitMail((m) => m.rcpt.includes(PART_A) && /^Paid: /.test(m.subject), "and gets a receipt mail from the house");
 
-  // ── 11. admin: all registrations + CSV export
+  // ── 10. someone cancels → B moves up, hears of it, can pay
+  await others[0].p.goto(`${BASE}/me`);
+  await others[0].p.click('button:has-text("Cancel")');
+  await others[0].p.locator(".pill", { hasText: /^Cancelled$/ }).first().waitFor();
+  await waitMail((m) => m.rcpt.includes(PART_B) && /^A place is free for you/.test(m.subject), "one cancels → B moves up and gets an e-mail");
+  await b.p.goto(`${BASE}/me`);
+  await b.p.getByRole("button", { name: "Pay €450" }).waitFor();
+  assert(true, "B can pay the place now");
+
+  // ── 11. admin: weekends, sign-ups, CSV, mail
   await admin.goto(`${BASE}/admin/registrations`);
   await admin.getByText("Bram Example").first().waitFor();
-  await shot(admin, "12-admin-registrations");
   const csv = await admin.evaluate(async () => (await fetch("/admin/export")).text());
-  assert(csv.includes("Bram Example") && csv.includes(title) && csv.split("\n")[0].includes("Payment"), "CSV export contains registrations with payment status");
+  assert(csv.includes("Bram Example") && csv.includes(`weekend-${T5}`) && csv.split("\n")[0].includes("Payment"), "CSV export has the sign-ups with weekend and payment");
+  await admin.goto(`${BASE}/admin/mail`);
+  await admin.getByText(`17 participants for ${short(T5)}`).first().waitFor();
+  assert((await admin.locator(".pill", { hasText: "Waiting" }).count()) === 0, "the outbox: every mail sent");
+  await shot(admin, "10-admin-mail");
+
+  await admin.goto(`${BASE}/admin/weekends`);
+  await admin.locator('select[name="thursday"]').selectOption(T9);
+  await admin.fill('input[name="note"]', "Private group");
+  await admin.getByRole("button", { name: "Mark as booked" }).click();
+  await admin.getByText(/is booked\.$/).first().waitFor();
+  await pub.goto(`${BASE}/retreats/weekend-${T9}`);
+  await pub.getByText("This weekend is booked.").first().waitFor();
+  assert(!(await pub.getByText("Private group").count()), "the admin marks a weekend as booked; the public sees only Booked");
+
+  await admin.goto(`${BASE}/admin/weekends`);
+  await admin.locator("article", { hasText: formatWeekend(T3) }).getByRole("button", { name: "Cancel" }).click();
+  await waitMail((m) => m.subject === `The weekend ${short(T3)} does not take place`, "a cancelled weekend: its participants hear of it", 19);
+  await pub.goto(`${BASE}/retreats/weekend-${T3}`);
+  await pub.getByText("This weekend does not take place.").first().waitFor();
+  assert(true, "and it shows as not taking place");
+  await shot(admin, "11-admin-weekends");
+
+  await admin.fill('input[name="beds"]', "18");
+  await admin.click('button:has-text("Save")');
+  await admin.getByText("15 places for participants").first().waitFor();
+  await pub.goto(`${BASE}/retreats/weekend-${T11}`);
+  await pub.getByText("15 places free.").first().waitFor();
+  await admin.fill('input[name="beds"]', "20");
+  await admin.click('button:has-text("Save")');
+  await admin.getByText("17 places for participants").first().waitFor();
+  assert(true, "beds: 18 beds give 15 places, 20 give 17 (three for the instructors)");
 
   // ── 12. access rules in the app
   await b.p.goto(`${BASE}/admin`);
@@ -288,38 +400,10 @@ async function shot(page, name) {
   assert(csvAsParticipant === 404, "CSV export refused for participants");
   await pub.goto(`${BASE}/dashboard`);
   assert(/\/login\?next=%2Fdashboard/.test(pub.url()), "signed-out visitor is sent to /login");
-
-  // ── 13. now in the house, the house calendar, the beds
-  await pub.goto(`${BASE}/retreats`);
-  await pub.getByText("Now in the house").first().waitFor();
-  await pub.getByRole("heading", { name: "Maya Lindqvist" }).waitFor();
-  assert(true, "retreats page shows who is in the house now");
-  await shot(pub, "13-retreats-now-calendar");
+  assert((await (await ctx()).request.get(`${BASE}/files/data/db.json`)).status() === 404, "the house's data is never served as a file");
   await pub.goto(`${BASE}/house`);
-  await pub.getByText("Beds").waitFor();
-  assert((await pub.locator("dd", { hasText: /^20$/ }).count()) === 1, "the house page says 20 beds");
-
-  await ins.goto(`${BASE}/dashboard/calendar`);
-  await ins.click(`button[aria-label^="${day(80)},"]`);
-  await ins.click(`button[aria-label^="${day(81)},"]`);
-  await ins.click('button:has-text("Book the house")');
-  await ins.getByText("The house is booked for you").waitFor();
-  await pub.goto(`${BASE}/retreats`);
-  await pub.reload();
-  await pub.getByRole("button", { name: "Show the whole year" }).click();
-  await pub.locator(`[aria-label="${day(80)}: taken"]`).waitFor();
-  assert(true, "an instructor books the house by the day; the public calendar shows the days as taken, without a name");
-
-  await admin.goto(`${BASE}/admin/calendar`);
-  await admin.fill('input[name="beds"]', "18");
-  await admin.click('button:has-text("Save")');
-  await admin.getByText("The house sleeps 18.").waitFor();
-  await ins.goto(`${BASE}/dashboard/retreats/new`);
-  await ins.getByText("The house sleeps 18.").waitFor();
-  await admin.fill('input[name="beds"]', "20");
-  await admin.click('button:has-text("Save")');
-  await admin.getByText("The house sleeps 20.").waitFor();
-  assert(true, "the admin sets the number of beds; the retreat form follows");
+  assert((await pub.locator("dd", { hasText: /^20$/ }).count()) === 1 && (await pub.locator("dd", { hasText: /^17$/ }).count()) === 1,
+    "the house page says 20 beds, 17 participants");
 
   // ── 14. invitation: a Level 1 instructor with a code from the new instructor gets through
   const invited = await ctx();

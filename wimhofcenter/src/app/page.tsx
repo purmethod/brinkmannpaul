@@ -1,72 +1,88 @@
 import Link from "next/link";
 import { Breath } from "@/components/breath";
+import { HeroReel } from "@/components/hero-reel";
 import { HouseFacts } from "@/components/house-facts";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
-import { RetreatRow } from "@/components/retreat-row";
+import { placesText } from "@/components/weekends";
+import { WeekendsSection } from "@/components/weekends-section";
 import { house, pillars, site } from "@/content/site";
-import { formatDay, todayIso } from "@/lib/format";
-import { getBeds, getUpcomingRetreats, nowAndNext } from "@/lib/queries";
+import { formatWeekend, todayIso } from "@/lib/format";
+import { getBeds, getWeekends } from "@/lib/queries";
+import { placesFor } from "@/lib/db/rules";
 
 export const revalidate = 60;
 
 export default async function Home() {
   const today = todayIso();
-  const [retreats, beds] = await Promise.all([getUpcomingRetreats(4), getBeds()]);
-  const { now } = nowAndNext(retreats, today);
-  const shown = retreats.slice(0, 3);
+  const [weekends, beds] = await Promise.all([getWeekends(56), getBeds()]);
+  const next = weekends.find((w) => w.state === "open" || (w.state === "led" && w.left > 0)) ?? null;
+  const places = placesFor(beds);
+  const clips = site.heroClips;
 
   return (
     <>
-      {/* hero: video (ice, breath, fog), the breathing circle with room around it, the place, three doors */}
+      {/* hero: short clips (the climb, the drum, the ice); without them the breathing circle in the fog */}
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-ink text-paper">
-        {site.heroVideo ? (
-          <video
-            className="absolute inset-0 -z-10 h-full w-full object-cover opacity-70"
-            src={site.heroVideo}
-            poster={site.heroPoster ?? undefined}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-hidden="true"
-          />
+        {clips.length ? (
+          <HeroReel clips={clips} />
         ) : (
           <div aria-hidden="true" className="absolute inset-[-20%] -z-10">
             <div className="fog h-full w-full" />
           </div>
         )}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/40 via-transparent to-ink/70" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/45 via-transparent to-ink/80" />
 
-        {/* the circle takes the free space above the place and the buttons, and never runs into them */}
-        <div className="flex flex-1 items-center justify-center pb-6 pt-24 md:pt-28">
-          <div className="w-[max(160px,min(78vw,560px,calc(100svh_-_400px)))] sm:w-[max(200px,min(70vw,560px,calc(100svh_-_300px)))]">
-            <Breath />
+        {clips.length ? (
+          <div className="flex-1" />
+        ) : (
+          /* the circle takes the free space above the place and the buttons, and never runs into them */
+          <div className="flex flex-1 items-center justify-center pb-6 pt-28 md:pt-32">
+            <div className="w-[max(150px,min(72vw,520px,calc(100svh_-_460px)))] sm:w-[max(200px,min(64vw,520px,calc(100svh_-_360px)))]">
+              <Breath />
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="wrap relative pb-[max(40px,env(safe-area-inset-bottom))] md:pb-16">
           <h1 className="sr-only">{site.name} · {site.place} · {site.foundation}</h1>
           <p aria-hidden="true" className="eyebrow rise mb-5 text-paper/70" style={{ ["--rise-delay" as string]: "0.4s" }}>
             {site.place}
           </p>
+          {next ? (
+            <Link
+              href={`/retreats/${next.slug}`}
+              className="rise mb-7 inline-flex max-w-full items-center gap-3 rounded-full border border-white/25 py-2 pl-3 pr-4 text-[14px] text-paper/90 backdrop-blur-sm transition-colors hover:border-white/60"
+              style={{ ["--rise-delay" as string]: "0.5s" }}
+            >
+              <span aria-hidden="true" className="relative flex h-2.5 w-2.5 shrink-0">
+                <span className="breath absolute inset-0 rounded-full bg-glacier" />
+              </span>
+              <span className="truncate">
+                Next · {formatWeekend(next.starts_on)} · {placesText(next)}
+              </span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ) : null}
           <div className="rise flex flex-col gap-3 sm:flex-row" style={{ ["--rise-delay" as string]: "0.6s" }}>
-            <Link href="/retreats" className="btn btn-light">Join a Retreat</Link>
+            <Link href="#weekends" className="btn btn-light">Join a Retreat</Link>
             <Link href="/apply" className="btn btn-light-line">Apply to Teach</Link>
             <Link href="/build" className="btn btn-light-line">Help Build the Center</Link>
           </div>
         </div>
       </section>
 
+      {/* right under the hero: the calendar and the weekends to sign up for */}
+      <WeekendsSection weekends={weekends} today={today} places={places} />
+
       {/* the house in three lines */}
-      <section className="wrap py-28 md:py-44">
+      <section className="wrap pb-28 pt-12 md:pb-44 md:pt-20">
         <Reveal>
           <p className="eyebrow mb-10 text-mute">The house</p>
         </Reveal>
         <Reveal>
           <p className="headline max-w-[16ch]">
-            One house. Hand‑picked instructors. Retreats by invitation.
+            One house. Hand‑picked instructors. Thursday to Sunday.
           </p>
         </Reveal>
       </section>
@@ -85,40 +101,6 @@ export default async function Home() {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* next retreats */}
-      <section className="wrap pb-28 md:pb-44">
-        <div className="mb-8 flex items-end justify-between gap-6">
-          <Reveal>
-            <h2 className="headline">Retreats</h2>
-          </Reveal>
-          <Link href="/retreats" className="arrow-link mb-2 text-[15px]">
-            All retreats <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        {now?.instructor ? (
-          <Link
-            href={`/instructors/${now.instructor.slug}`}
-            className="mb-6 flex items-center gap-3 text-[15px] text-mute transition-colors hover:text-ink"
-          >
-            <span aria-hidden="true" className="relative flex h-3 w-3 items-center justify-center">
-              <span className="breath absolute inset-0 rounded-full bg-glacier" />
-              <span className="relative h-1.5 w-1.5 rounded-full bg-ink" />
-            </span>
-            <span>
-              Now in the house: <span className="text-ink">{now.instructor.display_name}</span>, until{" "}
-              {formatDay(now.ends_on ?? now.starts_on)}
-            </span>
-          </Link>
-        ) : null}
-        <div className="hairline">
-          {shown.length === 0 ? (
-            <p className="py-12 text-mute">New retreats are announced here. Few, and by invitation.</p>
-          ) : (
-            shown.map((r) => <RetreatRow key={r.id} retreat={r} today={today} />)
-          )}
-        </div>
       </section>
 
       {/* the house: its picture once there is one, until then its facts */}

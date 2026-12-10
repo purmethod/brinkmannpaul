@@ -321,6 +321,10 @@ body {
     background: #c9a227;
     opacity: 1;
   }
+  .pill[data-tone="ink"]::before {
+    background: var(--color-ink);
+    opacity: 1;
+  }
   .pill[data-tone="off"] {
     color: var(--color-mute);
   }

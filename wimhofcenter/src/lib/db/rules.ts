@@ -6,22 +6,8 @@
  * Plain TypeScript (no Next.js), so the tests run them directly: node --test tests/
  */
 import { randomBytes, randomUUID } from "node:crypto";
-import type {
-  Application,
-  BookingStatus,
-  Db,
-  HouseBooking,
-  Instructor,
-  PaidStatus,
-  Plaque,
-  PlaqueStatus,
-  Registration,
-  Retreat,
-  RetreatStatus,
-  Role,
-  User,
-} from "./types.ts";
-import { DEFAULT_BEDS, DEFAULT_SPOTS } from "./types.ts";
+import type { Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, User } from "./types.ts";
+import { DEFAULT_BEDS, DEFAULT_SPOTS, TEAM_SIZE } from "./types.ts";
 
 export class RuleError extends Error {
   code: string;
@@ -41,13 +27,14 @@ export function emptyDb(now = new Date().toISOString()): Db {
     applications: [],
     codes: [],
     blocks: [],
-    bookings: [],
     retreats: [],
+    team: [],
     registrations: [],
     ideas: [],
     spots: DEFAULT_SPOTS.map((s) => ({ ...s })),
     plaques: [],
     contributions: [],
+    mails: [],
   };
 }
 
@@ -71,8 +58,6 @@ export const overlaps = (a1: string, a2: string, b1: string, b2: string) => a1 <
 
 export const normEmail = (email: string) => email.trim().toLowerCase();
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 export function slugify(value: string): string {
   return value
     .toLowerCase()
@@ -93,9 +78,6 @@ function uniqueSlug(base: string, taken: (s: string) => boolean): string {
   for (let n = 2; taken(candidate); n++) candidate = `${base}-${n}`;
   return candidate;
 }
-
-const ACTIVE_BOOKING: BookingStatus[] = ["requested", "confirmed"];
-const ACTIVE_RETREAT: RetreatStatus[] = ["draft", "pending", "approved"];
 
 function need<T>(value: T | undefined | null, message: string): T {
   if (value === undefined || value === null) throw new RuleError(message, "not_found");
@@ -322,86 +304,174 @@ export function rejectApplication(db: Db, applicationId: string, adminId: string
   }
 }
 
-// ───────────── the house: bookings and closed days
+// ───────────── the outbox
 
-const CLOSED = "The house is closed on some of these days.";
-const TAKEN = "These dates are no longer free in the house. Choose other days in the calendar.";
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/** One group in the house at a time, never on closed days. */
-function assertBookable(db: Db, start: string, end: string, exceptBookingId?: string) {
-  if (db.blocks.some((b) => overlaps(b.starts_on, b.ends_on, start, end))) throw new RuleError(CLOSED, "closed");
-  if (
-    db.bookings.some(
-      (b) => b.id !== exceptBookingId && ACTIVE_BOOKING.includes(b.status) && overlaps(b.starts_on, b.ends_on, start, end),
-    )
-  ) {
-    throw new RuleError(TAKEN, "taken");
-  }
+/** Links in mails start with this; the sender puts in the site's address. */
+export const SITE = "{site}";
+
+/** "Thursday 10 to Sunday 13 June 2027" */
+export function weekendLabel(thursday: string): string {
+  const a = new Date(`${thursday}T00:00:00Z`);
+  const b = new Date(`${weekendEnd(thursday)}T00:00:00Z`);
+  const month = (d: Date) => MONTH_NAMES[d.getUTCMonth()];
+  const head = `${DAY_NAMES[a.getUTCDay()]} ${a.getUTCDate()}`;
+  const tail = `${DAY_NAMES[b.getUTCDay()]} ${b.getUTCDate()} ${month(b)} ${b.getUTCFullYear()}`;
+  if (a.getUTCMonth() === b.getUTCMonth()) return `${head} to ${tail}`;
+  if (a.getUTCFullYear() === b.getUTCFullYear()) return `${head} ${month(a)} to ${tail}`;
+  return `${head} ${month(a)} ${a.getUTCFullYear()} to ${tail}`;
 }
 
-export function holdDates(
-  db: Db,
-  instructorId: string,
-  start: string,
-  end: string,
-  note: string,
-  today: string,
-  now: string,
-): HouseBooking {
-  if (!isApprovedInstructor(db, instructorId)) throw new RuleError("Only instructors of the house book the house.", "forbidden");
-  if (!isDay(start) || !isDay(end) || end < start) throw new RuleError("Select the days in the calendar.");
-  if (start <= today) throw new RuleError("Choose dates from tomorrow on.");
-  if (daysBetween(start, end) > 30) throw new RuleError("A booking can be 31 days at most.");
-  assertBookable(db, start, end);
-  const booking: HouseBooking = {
+/** "10–13 June" */
+function shortWeekend(thursday: string): string {
+  const a = new Date(`${thursday}T00:00:00Z`);
+  const b = new Date(`${weekendEnd(thursday)}T00:00:00Z`);
+  if (a.getUTCMonth() === b.getUTCMonth()) return `${a.getUTCDate()}–${b.getUTCDate()} ${MONTH_NAMES[b.getUTCMonth()]}`;
+  return `${a.getUTCDate()} ${MONTH_NAMES[a.getUTCMonth()]} – ${b.getUTCDate()} ${MONTH_NAMES[b.getUTCMonth()]}`;
+}
+
+export function euros(cents: number, currency = "EUR"): string {
+  return new Intl.NumberFormat("en-IE", { style: "currency", currency, maximumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
+}
+
+const SIGNATURE = "Wim Hof Center · Śnieżka, Poland\nA house of the Wim Hof Stiftung";
+const hello = (name: string | null | undefined) => `Hello ${(name ?? "").trim().split(/\s+/)[0] || "there"},`;
+
+/** Writes an e-mail to the outbox. The same topic goes to the same address once. */
+export function queueMail(db: Db, input: { to: string; subject: string; body: string; topic: string }, now: string): Mail | null {
+  const to = normEmail(input.to);
+  if (!to || db.mails.some((m) => m.topic === input.topic && m.to_email === to)) return null;
+  const nowMs = Date.parse(now);
+  // sent mails are kept for four months
+  db.mails = db.mails.filter((m) => !m.sent_at || nowMs - Date.parse(m.sent_at) < 120 * 86_400_000);
+  const mail: Mail = {
     id: randomUUID(),
-    instructor_id: instructorId,
-    starts_on: start,
-    ends_on: end,
-    status: "requested",
-    note: note.trim().slice(0, 500) || null,
-    decided_at: null,
+    to_email: to,
+    subject: input.subject,
+    body: `${input.body.trim()}\n\n${SIGNATURE}\n`,
+    topic: input.topic,
+    created_at: now,
+    sent_at: null,
+    tries: 0,
+    next_try_at: null,
+    error: null,
+  };
+  db.mails.push(mail);
+  return mail;
+}
+
+export const MAX_TRIES = 6;
+
+/** The sender takes the mails that are due and holds them for a while, so two senders never send one twice. */
+export function claimMails(db: Db, now: string, limit = 20): Mail[] {
+  const nowMs = Date.parse(now);
+  const due = db.mails
+    .filter((m) => !m.sent_at && m.tries < MAX_TRIES && (!m.next_try_at || Date.parse(m.next_try_at) <= nowMs))
+    .slice(0, limit);
+  for (const m of due) {
+    m.tries += 1;
+    m.next_try_at = new Date(nowMs + 10 * 60_000 * m.tries).toISOString();
+  }
+  return due.map((m) => ({ ...m }));
+}
+
+export function mailSent(db: Db, mailId: string, now: string) {
+  const m = db.mails.find((x) => x.id === mailId);
+  if (!m) return;
+  m.sent_at = now;
+  m.next_try_at = null;
+  m.error = null;
+}
+
+/** Tried later again, after a longer pause each time. */
+export function mailFailed(db: Db, mailId: string, error: string) {
+  const m = db.mails.find((x) => x.id === mailId);
+  if (m) m.error = error.slice(0, 300);
+}
+
+/** The admin sends a mail again from the start. */
+export function retryMail(db: Db, mailId: string) {
+  const m = need(db.mails.find((x) => x.id === mailId), "Mail not found.");
+  if (m.sent_at) return;
+  m.tries = 0;
+  m.next_try_at = null;
+  m.error = null;
+}
+
+// ───────────── the house: weekends and closed days
+
+/** Places for participants: the house's beds less the instructors' three. */
+export const placesFor = (beds: number) => Math.max(beds - TEAM_SIZE, 1);
+/** 0 Sunday, 1 Monday … 4 Thursday … 6 Saturday */
+export const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
+export const isThursday = (day: string) => isDay(day) && weekday(day) === 4;
+/** The first Thursday on or after this day. */
+export const nextThursday = (day: string) => addDays(day, (4 - weekday(day) + 7) % 7);
+export const weekendEnd = (thursday: string) => addDays(thursday, 3);
+export const weekendSlug = (thursday: string) => `weekend-${thursday}`;
+export function thursdayOfSlug(slug: string): string | null {
+  const m = /^weekend-(\d{4}-\d{2}-\d{2})$/.exec(slug);
+  return m && isThursday(m[1]) ? m[1] : null;
+}
+/** Thursday to Sunday is a retreat; Monday to Wednesday the house rests and is looked after. */
+export const isRestDay = (day: string) => [1, 2, 3].includes(weekday(day));
+
+export const weekendOf = (db: Db, thursday: string) => db.retreats.find((r) => r.starts_on === thursday) ?? null;
+export const weekendBlock = (db: Db, thursday: string) =>
+  db.blocks.find((b) => overlaps(b.starts_on, b.ends_on, thursday, weekendEnd(thursday))) ?? null;
+
+const SIGN_UP_AHEAD = 400;
+
+/** The weekend's row, made with its first sign-up. */
+export function openWeekend(db: Db, thursday: string, today: string, now: string): Retreat {
+  if (!isThursday(thursday)) throw new RuleError("Retreats run Thursday to Sunday. Choose a weekend in the calendar.");
+  if (thursday <= today) throw new RuleError("Sign-up for this weekend has closed.", "closed");
+  if (daysBetween(today, thursday) > SIGN_UP_AHEAD) throw new RuleError("Sign-up opens a year ahead. Choose an earlier weekend.");
+  if (weekendBlock(db, thursday)) throw new RuleError("This weekend is booked. Choose another one.", "closed");
+  const found = weekendOf(db, thursday);
+  if (found) {
+    if (found.status !== "approved") throw new RuleError("This weekend does not take place. Choose another one.", "closed");
+    return found;
+  }
+  const r: Retreat = {
+    id: randomUUID(),
+    instructor_id: null,
+    slug: weekendSlug(thursday),
+    title: "Weekend retreat",
+    starts_on: thursday,
+    duration_days: 4,
+    ends_on: weekendEnd(thursday),
+    capacity: placesFor(db.settings.beds),
+    price_cents: 0,
+    currency: "EUR",
+    summary: null,
+    description: "",
+    program: null,
+    cover_path: null,
+    status: "approved",
+    review_note: null,
+    submitted_at: null,
+    approved_at: now,
+    full_at: null,
+    led_at: null,
     created_at: now,
     updated_at: now,
   };
-  db.bookings.push(booking);
-  return booking;
-}
-
-const activeRetreatsOn = (db: Db, bookingId: string, exceptRetreatId?: string) =>
-  db.retreats.filter((r) => r.booking_id === bookingId && r.id !== exceptRetreatId && ACTIVE_RETREAT.includes(r.status));
-
-/** An instructor releases their days; a retreat in review or public on them goes first. */
-export function withdrawBooking(db: Db, instructorId: string, bookingId: string, now: string) {
-  const b = db.bookings.find((x) => x.id === bookingId && x.instructor_id === instructorId);
-  if (!b || !ACTIVE_BOOKING.includes(b.status)) throw new RuleError("You can only withdraw a booking.", "forbidden");
-  if (activeRetreatsOn(db, b.id).some((r) => r.status === "pending" || r.status === "approved")) {
-    throw new RuleError("Withdraw the retreat on these dates first.");
-  }
-  b.status = "cancelled";
-  b.decided_at = now;
-  b.updated_at = now;
-}
-
-/** The house confirms a booking or releases the days. */
-export function decideBooking(db: Db, bookingId: string, decision: "confirmed" | "declined", now: string) {
-  const b = need(db.bookings.find((x) => x.id === bookingId), "Booking not found.");
-  if (!ACTIVE_BOOKING.includes(b.status)) throw new RuleError("This booking is already decided.");
-  if (decision === "confirmed" && db.blocks.some((k) => overlaps(k.starts_on, k.ends_on, b.starts_on, b.ends_on))) {
-    throw new RuleError(CLOSED, "closed");
-  }
-  if (b.status !== decision) {
-    b.status = decision;
-    b.decided_at = now;
-    b.updated_at = now;
-  }
+  db.retreats.push(r);
+  return r;
 }
 
 export function blockDays(db: Db, start: string, end: string, note: string, adminId: string, now: string) {
   if (!isDay(start) || !isDay(end) || end < start) throw new RuleError("Select the days in the calendar.");
-  if (db.bookings.some((b) => b.status === "confirmed" && overlaps(b.starts_on, b.ends_on, start, end))) {
-    throw new RuleError("A confirmed retreat is in the house on these days.", "taken");
-  }
+  const signedUp = db.retreats.some(
+    (r) =>
+      r.status === "approved" &&
+      overlaps(r.starts_on, r.ends_on, start, end) &&
+      db.registrations.some((g) => g.retreat_id === r.id && g.status !== "cancelled"),
+  );
+  if (signedUp) throw new RuleError("People have signed up for a weekend on these days. Cancel that weekend first.", "taken");
   db.blocks.push({
     id: randomUUID(),
     starts_on: start,
@@ -416,236 +486,24 @@ export function releaseBlock(db: Db, blockId: string) {
   db.blocks = db.blocks.filter((b) => b.id !== blockId);
 }
 
+/** More or fewer beds: weekends no instructor has taken on yet get the new number of places. */
 export function setBeds(db: Db, beds: number, now: string) {
-  if (!Number.isInteger(beds) || beds < 1 || beds > 200) throw new RuleError("Enter a number of beds between 1 and 200.");
+  if (!Number.isInteger(beds) || beds < TEAM_SIZE + 1 || beds > 200) {
+    throw new RuleError(`Enter a number of beds between ${TEAM_SIZE + 1} and 200.`);
+  }
   db.settings.beds = beds;
   db.settings.updated_at = now;
-}
-
-// ───────────── retreats
-
-export type RetreatText = { title: string; summary: string | null; description: string; program: string | null };
-export type RetreatFacts = { starts_on: string; duration_days: number; capacity: number; price_cents: number; currency?: string };
-
-function checkText(t: RetreatText) {
-  if (t.title.trim().length < 3 || t.title.length > 120) throw new RuleError("Please give the retreat a title.");
-  if (t.description.trim().length < 1 || t.description.length > 5000) throw new RuleError("Please describe the retreat.");
-  if ((t.summary ?? "").length > 280) throw new RuleError("The short line can be 280 characters at most.");
-  if ((t.program ?? "").length > 5000) throw new RuleError("The programme can be 5000 characters at most.");
-}
-
-function checkFacts(db: Db, f: RetreatFacts, today: string) {
-  if (!isDay(f.starts_on) || f.starts_on <= today) throw new RuleError("Choose a start date from tomorrow on.");
-  if (!Number.isInteger(f.duration_days) || f.duration_days < 1 || f.duration_days > 14) throw new RuleError("A retreat lasts 1 to 14 days.");
-  if (!Number.isInteger(f.capacity) || f.capacity < 1 || f.capacity > 60) throw new RuleError("Places: between 1 and 60.");
-  const beds = db.settings.beds;
-  if (f.capacity > beds) throw new RuleError(`The house sleeps ${beds}. A retreat takes at most ${beds} participants.`);
-  if (!Number.isInteger(f.price_cents) || f.price_cents < 0 || f.price_cents > 10_000_000) throw new RuleError("Please enter the price in euros.");
-}
-
-/** A retreat in draft, review or public holds its days in the house. */
-function prepareBooking(db: Db, r: Retreat, now: string) {
-  if (!ACTIVE_RETREAT.includes(r.status)) return;
-  const own = r.booking_id ? db.bookings.find((b) => b.id === r.booking_id && b.instructor_id === r.instructor_id) : undefined;
-  if (own && ACTIVE_BOOKING.includes(own.status) && own.starts_on <= r.starts_on && own.ends_on >= r.ends_on) return;
-  if (own && own.status === "requested" && activeRetreatsOn(db, own.id, r.id).length === 0) {
-    assertBookable(db, r.starts_on, r.ends_on, own.id);
-    own.starts_on = r.starts_on;
-    own.ends_on = r.ends_on;
-    own.updated_at = now;
-    return;
-  }
-  const covering = db.bookings
-    .filter((b) => b.instructor_id === r.instructor_id && ACTIVE_BOOKING.includes(b.status) && b.starts_on <= r.starts_on && b.ends_on >= r.ends_on)
-    .sort((a, b) => (a.status === b.status ? 0 : a.status === "confirmed" ? -1 : 1))[0];
-  if (covering) {
-    r.booking_id = covering.id;
-    return;
-  }
-  assertBookable(db, r.starts_on, r.ends_on);
-  const booking: HouseBooking = {
-    id: randomUUID(),
-    instructor_id: r.instructor_id,
-    starts_on: r.starts_on,
-    ends_on: r.ends_on,
-    status: "requested",
-    note: null,
-    decided_at: null,
-    created_at: now,
-    updated_at: now,
-  };
-  db.bookings.push(booking);
-  r.booking_id = booking.id;
-}
-
-/** After review: confirm the days, or give them back. */
-function syncBooking(db: Db, r: Retreat, before: RetreatStatus | null, now: string) {
-  const b = r.booking_id ? db.bookings.find((x) => x.id === r.booking_id) : undefined;
-  if (!b) return;
-  if (r.status === "approved") {
-    if (b.status === "requested") decideBooking(db, b.id, "confirmed", now);
-  } else if ((r.status === "rejected" || r.status === "cancelled") && before !== r.status) {
-    if (ACTIVE_BOOKING.includes(b.status) && activeRetreatsOn(db, b.id, r.id).length === 0) {
-      b.status = r.status === "rejected" ? "declined" : "cancelled";
-      b.decided_at = now;
-      b.updated_at = now;
-    }
+  const today = now.slice(0, 10);
+  for (const r of db.retreats) {
+    if (r.status !== "approved" || r.instructor_id || r.starts_on <= today) continue;
+    r.capacity = placesFor(beds);
+    r.updated_at = now;
+    promoteWaitlist(db, r.id, now);
+    noteFull(db, r, now);
   }
 }
 
-/** New or changed retreat, by its instructor. A public retreat keeps its dates, places and price. */
-export function saveRetreat(
-  db: Db,
-  instructorId: string,
-  retreatId: string | null,
-  text: RetreatText,
-  facts: RetreatFacts | null,
-  intent: "draft" | "pending",
-  today: string,
-  now: string,
-): { retreat: Retreat; submitted: boolean } {
-  if (!isApprovedInstructor(db, instructorId)) throw new RuleError("Only instructors of the house create retreats.", "forbidden");
-  checkText(text);
-  const clean = {
-    title: text.title.trim(),
-    summary: text.summary?.trim() || null,
-    description: text.description.trim(),
-    program: text.program?.trim() || null,
-  };
-
-  if (!retreatId) {
-    if (!facts) throw new RuleError("Choose a start date from tomorrow on.");
-    checkFacts(db, facts, today);
-    const base = slugify(`${clean.title} ${MONTHS[Number(facts.starts_on.slice(5, 7)) - 1]} ${facts.starts_on.slice(0, 4)}`) || "retreat";
-    const retreat: Retreat = {
-      id: randomUUID(),
-      instructor_id: instructorId,
-      booking_id: null,
-      slug: uniqueSlug(base, (s) => db.retreats.some((r) => r.slug === s)),
-      ...clean,
-      starts_on: facts.starts_on,
-      duration_days: facts.duration_days,
-      ends_on: addDays(facts.starts_on, facts.duration_days - 1),
-      capacity: facts.capacity,
-      price_cents: facts.price_cents,
-      currency: facts.currency ?? "EUR",
-      cover_path: null,
-      status: intent,
-      review_note: null,
-      submitted_at: intent === "pending" ? now : null,
-      approved_at: null,
-      created_at: now,
-      updated_at: now,
-    };
-    prepareBooking(db, retreat, now);
-    db.retreats.push(retreat);
-    return { retreat, submitted: intent === "pending" };
-  }
-
-  const r = db.retreats.find((x) => x.id === retreatId && x.instructor_id === instructorId);
-  if (!r) throw new RuleError("Retreat not found.", "not_found");
-  const before = r.status;
-  const next: RetreatStatus = before === "approved" ? "approved" : intent;
-
-  if (facts) {
-    const changed =
-      facts.starts_on !== r.starts_on ||
-      facts.duration_days !== r.duration_days ||
-      facts.capacity !== r.capacity ||
-      facts.price_cents !== r.price_cents ||
-      (facts.currency ?? r.currency) !== r.currency;
-    if (before === "approved" && changed) {
-      throw new RuleError("Dates, seats and price of a public retreat are changed by the house.", "forbidden");
-    }
-    if (changed) {
-      if (facts.starts_on !== r.starts_on && (!isDay(facts.starts_on) || facts.starts_on <= today)) {
-        throw new RuleError("Choose a start date from tomorrow on.");
-      }
-      if (!Number.isInteger(facts.duration_days) || facts.duration_days < 1 || facts.duration_days > 14) throw new RuleError("A retreat lasts 1 to 14 days.");
-      if (!Number.isInteger(facts.capacity) || facts.capacity < 1 || facts.capacity > 60) throw new RuleError("Places: between 1 and 60.");
-      if (facts.capacity !== r.capacity && facts.capacity > db.settings.beds) {
-        throw new RuleError(`The house sleeps ${db.settings.beds}. A retreat takes at most ${db.settings.beds} participants.`);
-      }
-      if (!Number.isInteger(facts.price_cents) || facts.price_cents < 0 || facts.price_cents > 10_000_000) throw new RuleError("Please enter the price in euros.");
-      r.starts_on = facts.starts_on;
-      r.duration_days = facts.duration_days;
-      r.ends_on = addDays(facts.starts_on, facts.duration_days - 1);
-      r.capacity = facts.capacity;
-      r.price_cents = facts.price_cents;
-      r.currency = facts.currency ?? r.currency;
-    }
-  }
-
-  Object.assign(r, clean);
-  r.status = next;
-  if (next === "pending" && before !== "pending") r.submitted_at = now;
-  r.updated_at = now;
-  prepareBooking(db, r, now);
-  syncBooking(db, r, before, now);
-  return { retreat: r, submitted: next === "pending" && before !== "pending" };
-}
-
-export function setRetreatCover(db: Db, retreatId: string, instructorId: string | null, coverPath: string, now: string) {
-  const r = db.retreats.find((x) => x.id === retreatId && (instructorId === null || x.instructor_id === instructorId));
-  if (!r) throw new RuleError("Retreat not found.", "not_found");
-  r.cover_path = coverPath;
-  r.updated_at = now;
-}
-
-/** A draft is deleted and frees its days; anything else not yet public is withdrawn. */
-export function withdrawRetreat(db: Db, instructorId: string, retreatId: string, now: string) {
-  const r = db.retreats.find((x) => x.id === retreatId && x.instructor_id === instructorId);
-  if (!r) throw new RuleError("Retreat not found.", "not_found");
-  if (r.status === "approved") throw new RuleError("Only the house can change the status of this retreat.", "forbidden");
-  if (r.status === "cancelled") return;
-  if (r.status === "draft") {
-    db.retreats = db.retreats.filter((x) => x.id !== r.id);
-    const b = r.booking_id ? db.bookings.find((x) => x.id === r.booking_id) : undefined;
-    if (b && b.status === "requested" && activeRetreatsOn(db, b.id).length === 0) {
-      b.status = "cancelled";
-      b.decided_at = now;
-      b.updated_at = now;
-    }
-    return;
-  }
-  const before = r.status;
-  r.status = "cancelled";
-  r.updated_at = now;
-  syncBooking(db, r, before, now);
-}
-
-export function approveRetreat(db: Db, retreatId: string, now: string): Retreat {
-  const r = need(db.retreats.find((x) => x.id === retreatId), "Retreat not found.");
-  const before = r.status;
-  r.status = "approved";
-  r.review_note = null;
-  if (before !== "approved") r.approved_at = now;
-  r.updated_at = now;
-  prepareBooking(db, r, now);
-  syncBooking(db, r, before, now);
-  return r;
-}
-
-export function rejectRetreat(db: Db, retreatId: string, note: string, now: string): Retreat {
-  const r = need(db.retreats.find((x) => x.id === retreatId), "Retreat not found.");
-  const before = r.status;
-  r.status = "rejected";
-  r.review_note = note.trim().slice(0, 500) || null;
-  r.updated_at = now;
-  syncBooking(db, r, before, now);
-  return r;
-}
-
-export function cancelRetreat(db: Db, retreatId: string, now: string): Retreat {
-  const r = need(db.retreats.find((x) => x.id === retreatId), "Retreat not found.");
-  const before = r.status;
-  r.status = "cancelled";
-  r.updated_at = now;
-  syncBooking(db, r, before, now);
-  return r;
-}
-
-// ───────────── registrations: seats and waitlist
+// ───────────── signing up: places and waitlist
 
 export const seatsTaken = (db: Db, retreatId: string) =>
   db.registrations.filter((g) => g.retreat_id === retreatId && g.status === "confirmed").length;
@@ -667,7 +525,10 @@ export function waitlistPosition(db: Db, registrationId: string): number | null 
   return waitlistOrder(db, g.retreat_id).indexOf(g) + 1;
 }
 
-/** A seat if one is free, else the waitlist. Asking twice keeps the first place. */
+/** What a participant pays: nothing until an instructor has taken the weekend on and set the price. */
+const startingPaidStatus = (r: Retreat): PaidStatus => (r.instructor_id && r.price_cents === 0 ? "waived" : "unpaid");
+
+/** A place if one is free, else the waitlist. Asking twice keeps the first place. */
 export function register(
   db: Db,
   userId: string,
@@ -684,8 +545,8 @@ export function register(
   if (!/^[+0-9 ()./-]{5,40}$/.test(phone)) throw new RuleError("Please enter a phone number we can reach you on.");
 
   const r = db.retreats.find((x) => x.id === retreatId && x.status === "approved");
-  if (!r) throw new RuleError("This retreat is not open for registration.", "not_found");
-  if (r.starts_on <= today) throw new RuleError("Registration for this retreat has closed.");
+  if (!r) throw new RuleError("This weekend is not open for sign-up.", "not_found");
+  if (r.starts_on <= today) throw new RuleError("Sign-up for this weekend has closed.", "closed");
 
   const existing = db.registrations.find((g) => g.retreat_id === r.id && g.user_id === user.id);
   const position = (g: Registration) => (g.status === "waitlisted" ? waitlistOrder(db, r.id).indexOf(g) + 1 : null);
@@ -695,7 +556,7 @@ export function register(
   }
 
   const next = seatsTaken(db, r.id) < r.capacity ? "confirmed" : "waitlisted";
-  const paid: PaidStatus = r.price_cents === 0 ? "waived" : "unpaid";
+  const paid = startingPaidStatus(r);
   let registration: Registration;
   if (existing) {
     Object.assign(existing, {
@@ -705,7 +566,7 @@ export function register(
       health_confirmed: true,
       waiver_accepted: true,
       status: next,
-      paid_status: paid,
+      paid_status: existing.paid_status === "paid" ? "paid" : paid,
       confirmed_at: next === "confirmed" ? now : null,
       cancelled_at: null,
       created_at: now,
@@ -726,6 +587,8 @@ export function register(
       waiver_accepted: true,
       status: next,
       paid_status: paid,
+      stripe_session_id: null,
+      paid_at: null,
       confirmed_at: next === "confirmed" ? now : null,
       cancelled_at: null,
       created_at: now,
@@ -738,7 +601,104 @@ export function register(
   return { registration, status: next, waitlist_position: position(registration), is_new: true };
 }
 
-/** Moves people up from the waitlist while seats are free; returns who moved up. */
+/** What the participant reads about paying, once an instructor leads the weekend. */
+function payLines(db: Db, r: Retreat): string {
+  const lead = instructorOf(db, r.instructor_id);
+  if (!lead) {
+    return [
+      `Signing up is free. When all ${r.capacity} places are taken, an instructor of the house takes the weekend on.`,
+      "Then we write to you with the price and the link to pay. Your place is held until then.",
+    ].join("\n");
+  }
+  if (r.price_cents === 0) return `${lead.display_name} leads the weekend. There is nothing to pay.`;
+  return `${lead.display_name} leads the weekend. Your place is ${euros(r.price_cents, r.currency)}. Pay it here:\n${SITE}/me`;
+}
+
+/** Signs a participant up for a weekend; the row is made with the first one. */
+export function signUp(
+  db: Db,
+  userId: string,
+  thursday: string,
+  input: { full_name: string; phone: string; health: boolean; waiver: boolean },
+  today: string,
+  now: string,
+) {
+  const r = openWeekend(db, thursday, today, now);
+  const out = register(db, userId, r.id, input, today, now);
+  if (out.is_new) {
+    const g = out.registration;
+    const when = weekendLabel(r.starts_on);
+    if (out.status === "confirmed") {
+      queueMail(
+        db,
+        {
+          to: g.email,
+          topic: `signup:${g.id}:${g.created_at}`,
+          subject: `Your place: ${shortWeekend(r.starts_on)} at the Wim Hof Center`,
+          body: [
+            hello(g.full_name),
+            `your place for the weekend of ${when} is saved. Arrival is on Thursday, departure on Sunday.`,
+            payLines(db, r),
+            `Your weekend, and how to cancel: ${SITE}/me`,
+          ].join("\n\n"),
+        },
+        now,
+      );
+    } else {
+      queueMail(
+        db,
+        {
+          to: g.email,
+          topic: `signup:${g.id}:${g.created_at}`,
+          subject: `Waitlist: ${shortWeekend(r.starts_on)} at the Wim Hof Center`,
+          body: [
+            hello(g.full_name),
+            `all places for the weekend of ${when} are taken. You are number ${out.waitlist_position} on the waitlist.`,
+            "If a place frees up, the first person waiting moves up, and we write to you.",
+            `Your sign-ups: ${SITE}/me`,
+          ].join("\n\n"),
+        },
+        now,
+      );
+    }
+    noteFull(db, r, now);
+  }
+  return { ...out, retreat: r };
+}
+
+/** The last place is taken: every instructor of the house (and the admin) hears of it, once. */
+export function noteFull(db: Db, r: Retreat, now: string, round = "") {
+  if (r.full_at || r.status !== "approved" || seatsTaken(db, r.id) < r.capacity) return;
+  r.full_at = now;
+  r.updated_at = now;
+  if (r.instructor_id) return;
+  const when = weekendLabel(r.starts_on);
+  const people = [
+    ...db.instructors.filter((i) => i.status === "approved").map((i) => ({ email: userById(db, i.id)?.email, name: i.display_name })),
+    ...db.users.filter((u) => u.role === "admin").map((u) => ({ email: u.email, name: u.full_name })),
+  ];
+  for (const p of people) {
+    if (!p.email) continue;
+    queueMail(
+      db,
+      {
+        to: p.email,
+        topic: `full:${r.id}${round}`,
+        subject: `${r.capacity} participants for ${shortWeekend(r.starts_on)}. Who leads?`,
+        body: [
+          hello(p.name),
+          `the weekend of ${when} at the Wim Hof Center is full: ${r.capacity} participants have signed up and are available.`,
+          "It needs an instructor. If you want to lead it, take it on in your dashboard and set the price:",
+          `${SITE}/dashboard`,
+          `The first instructor to take it on leads it; two more can join the team. Then the participants are asked to pay.`,
+        ].join("\n\n"),
+      },
+      now,
+    );
+  }
+}
+
+/** Moves people up from the waitlist while places are free, and tells them. Returns who moved up. */
 export function promoteWaitlist(db: Db, retreatId: string, now: string): string[] {
   const r = db.retreats.find((x) => x.id === retreatId);
   if (!r || r.status !== "approved") return [];
@@ -750,14 +710,29 @@ export function promoteWaitlist(db: Db, retreatId: string, now: string): string[
       g.status = "confirmed";
       g.confirmed_at = now;
       g.updated_at = now;
+      queueMail(
+        db,
+        {
+          to: g.email,
+          topic: `promoted:${g.id}:${g.created_at}`,
+          subject: `A place is free for you: ${shortWeekend(r.starts_on)}`,
+          body: [
+            hello(g.full_name),
+            `a place has freed up for the weekend of ${weekendLabel(r.starts_on)}. It is yours now.`,
+            payLines(db, r),
+            `Your weekend, and how to cancel: ${SITE}/me`,
+          ].join("\n\n"),
+        },
+        now,
+      );
       return g.id;
     });
 }
 
-/** Own registration, or any for the admin. A freed seat goes to the first person waiting. */
+/** Own sign-up, or any for the admin. A freed place goes to the first person waiting. */
 export function cancelRegistration(db: Db, registrationId: string, actor: { id: string; admin: boolean }, now: string): string[] {
   const g = db.registrations.find((x) => x.id === registrationId);
-  if (!g || (g.user_id !== actor.id && !actor.admin)) throw new RuleError("Registration not found.", "not_found");
+  if (!g || (g.user_id !== actor.id && !actor.admin)) throw new RuleError("Sign-up not found.", "not_found");
   if (g.status === "cancelled") return [];
   const wasConfirmed = g.status === "confirmed";
   g.status = "cancelled";
@@ -768,9 +743,201 @@ export function cancelRegistration(db: Db, registrationId: string, actor: { id: 
 
 export function setPaidStatus(db: Db, registrationId: string, status: PaidStatus, now: string) {
   if (!["unpaid", "pending", "paid", "refunded", "waived"].includes(status)) throw new RuleError("Choose a payment status.");
-  const g = need(db.registrations.find((x) => x.id === registrationId), "Registration not found.");
+  const g = need(db.registrations.find((x) => x.id === registrationId), "Sign-up not found.");
   g.paid_status = status;
+  if (status === "paid" && !g.paid_at) g.paid_at = now;
   g.updated_at = now;
+}
+
+// ───────────── instructors take weekends on
+
+const MAX_PRICE_CENTS = 1_000_000;
+const teamOf = (db: Db, retreatId: string) => db.team.filter((t) => t.retreat_id === retreatId);
+
+function weekendForTeam(db: Db, instructorId: string, retreatId: string, today: string): Retreat {
+  if (!isApprovedInstructor(db, instructorId)) throw new RuleError("Only instructors of the house lead weekends.", "forbidden");
+  const r = db.retreats.find((x) => x.id === retreatId && x.status === "approved");
+  if (!r) throw new RuleError("This weekend does not take place.", "not_found");
+  if (r.starts_on <= today) throw new RuleError("This weekend has begun.", "closed");
+  return r;
+}
+
+/**
+ * An instructor takes a full weekend on and sets the price. The first one leads it; the
+ * participants with a place are then asked to pay.
+ */
+export function leadWeekend(db: Db, instructorId: string, retreatId: string, priceCents: number, today: string, now: string): Retreat {
+  const r = weekendForTeam(db, instructorId, retreatId, today);
+  if (r.instructor_id === instructorId) return r;
+  if (r.instructor_id) throw new RuleError("Another instructor already leads this weekend. You can still join the team.", "taken");
+  if (!r.full_at) throw new RuleError(`A weekend can be taken on once all ${r.capacity} places are taken.`);
+  if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > MAX_PRICE_CENTS) {
+    throw new RuleError("Enter the price per participant in euros, up to 10,000.");
+  }
+  r.instructor_id = instructorId;
+  r.price_cents = priceCents;
+  r.led_at = now;
+  r.updated_at = now;
+  db.team = db.team.filter((t) => !(t.retreat_id === r.id && t.instructor_id === instructorId));
+  for (const g of db.registrations) {
+    if (g.retreat_id !== r.id || g.status === "cancelled") continue;
+    if (g.paid_status !== "paid") g.paid_status = startingPaidStatus(r);
+    g.updated_at = now;
+    if (g.status !== "confirmed") continue;
+    queueMail(
+      db,
+      {
+        to: g.email,
+        topic: `pay:${g.id}:${now}`,
+        subject:
+          priceCents === 0
+            ? `Your weekend ${shortWeekend(r.starts_on)} takes place`
+            : `Your weekend ${shortWeekend(r.starts_on)} takes place. Please pay your place`,
+        body: [hello(g.full_name), `your weekend of ${weekendLabel(r.starts_on)} takes place.`, payLines(db, r)].join("\n\n"),
+      },
+      now,
+    );
+  }
+  return r;
+}
+
+/** One of the two other instructors of the weekend. */
+export function joinWeekend(db: Db, instructorId: string, retreatId: string, today: string, now: string) {
+  const r = weekendForTeam(db, instructorId, retreatId, today);
+  if (!r.full_at && !r.instructor_id) throw new RuleError(`The team forms once all ${r.capacity} places are taken.`);
+  if (r.instructor_id === instructorId) return;
+  const team = teamOf(db, r.id);
+  if (team.some((t) => t.instructor_id === instructorId)) return;
+  if (team.length >= TEAM_SIZE - 1) throw new RuleError(`The team of this weekend is complete: ${TEAM_SIZE} instructors.`, "taken");
+  db.team.push({ id: randomUUID(), retreat_id: r.id, instructor_id: instructorId, created_at: now });
+}
+
+export function leaveWeekend(db: Db, instructorId: string, retreatId: string, today: string) {
+  const r = need(db.retreats.find((x) => x.id === retreatId), "Weekend not found.");
+  if (r.starts_on <= today) throw new RuleError("This weekend has begun.", "closed");
+  db.team = db.team.filter((t) => !(t.retreat_id === retreatId && t.instructor_id === instructorId));
+}
+
+/** The admin frees a weekend's lead again, as long as nobody has paid yet. */
+export function releaseLead(db: Db, retreatId: string, now: string) {
+  const r = need(db.retreats.find((x) => x.id === retreatId), "Weekend not found.");
+  if (!r.instructor_id) return;
+  if (db.registrations.some((g) => g.retreat_id === r.id && g.paid_status === "paid")) {
+    throw new RuleError("Participants have paid for this weekend. Refund them first.");
+  }
+  r.instructor_id = null;
+  r.price_cents = 0;
+  r.led_at = null;
+  r.updated_at = now;
+  for (const g of db.registrations) {
+    if (g.retreat_id === r.id && g.status !== "cancelled") {
+      g.paid_status = "unpaid";
+      g.updated_at = now;
+    }
+  }
+  // the instructors hear of it again
+  r.full_at = null;
+  noteFull(db, r, now, `:${now}`);
+}
+
+/** The weekend does not take place: every sign-up ends, and everyone hears of it. */
+export function cancelRetreat(db: Db, retreatId: string, now: string): Retreat {
+  const r = need(db.retreats.find((x) => x.id === retreatId), "Weekend not found.");
+  if (r.status === "cancelled") return r;
+  r.status = "cancelled";
+  r.updated_at = now;
+  const when = weekendLabel(r.starts_on);
+  for (const g of db.registrations) {
+    if (g.retreat_id !== r.id || g.status === "cancelled") continue;
+    g.status = "cancelled";
+    g.cancelled_at = now;
+    g.updated_at = now;
+    queueMail(
+      db,
+      {
+        to: g.email,
+        topic: `cancelled:${r.id}:${now}`,
+        subject: `The weekend ${shortWeekend(r.starts_on)} does not take place`,
+        body: [
+          hello(g.full_name),
+          `we are sorry: the weekend of ${when} at the Wim Hof Center does not take place.`,
+          g.paid_status === "paid" ? "You have paid for it. The house refunds you in full." : "You have not paid anything for it.",
+          `Other weekends: ${SITE}/retreats`,
+        ].join("\n\n"),
+      },
+      now,
+    );
+  }
+  for (const id of [r.instructor_id, ...teamOf(db, r.id).map((t) => t.instructor_id)]) {
+    const u = userById(db, id);
+    if (!u) continue;
+    queueMail(
+      db,
+      {
+        to: u.email,
+        topic: `cancelled:${r.id}:${now}`,
+        subject: `The weekend ${shortWeekend(r.starts_on)} does not take place`,
+        body: [hello(instructorOf(db, id)?.display_name ?? u.full_name), `the house has cancelled the weekend of ${when}.`].join("\n\n"),
+      },
+      now,
+    );
+  }
+  return r;
+}
+
+/** A cancelled weekend opens for sign-up again (earlier sign-ups stay cancelled). */
+export function reopenRetreat(db: Db, retreatId: string, now: string) {
+  const r = need(db.retreats.find((x) => x.id === retreatId), "Weekend not found.");
+  if (r.status === "approved") return;
+  r.status = "approved";
+  r.full_at = null;
+  r.updated_at = now;
+}
+
+// ───────────── paying for a place
+
+/** May this sign-up be paid now? A place, a lead, a price, not yet paid, not yet begun. */
+export function canPay(db: Db, g: Registration, today: string): boolean {
+  const r = db.retreats.find((x) => x.id === g.retreat_id);
+  return Boolean(
+    r && r.status === "approved" && r.instructor_id && r.price_cents > 0 && r.starts_on > today &&
+      g.status === "confirmed" && (g.paid_status === "unpaid" || g.paid_status === "pending"),
+  );
+}
+
+export function attachRegistrationSession(db: Db, registrationId: string, sessionId: string, now: string) {
+  const g = db.registrations.find((x) => x.id === registrationId);
+  if (!g) return;
+  g.stripe_session_id = sessionId;
+  g.updated_at = now;
+}
+
+/** Stripe says paid. Recorded once; returns null when it already was. */
+export function markRegistrationPaid(db: Db, registrationId: string, sessionId: string, now: string): Registration | null {
+  const g = db.registrations.find((x) => x.id === registrationId);
+  if (!g || g.paid_status === "paid") return null;
+  g.paid_status = "paid";
+  g.paid_at = now;
+  g.stripe_session_id = sessionId;
+  g.updated_at = now;
+  const r = db.retreats.find((x) => x.id === g.retreat_id);
+  if (r) {
+    queueMail(
+      db,
+      {
+        to: g.email,
+        topic: `paid:${g.id}`,
+        subject: `Paid: your weekend ${shortWeekend(r.starts_on)}`,
+        body: [
+          hello(g.full_name),
+          `thank you. Your place for the weekend of ${weekendLabel(r.starts_on)} is paid.`,
+          `See you on Thursday at the foot of Śnieżka. Your weekend: ${SITE}/me`,
+        ].join("\n\n"),
+      },
+      now,
+    );
+  }
+  return g;
 }
 
 // ───────────── instructors

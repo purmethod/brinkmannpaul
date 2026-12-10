@@ -1,5 +1,5 @@
 /**
- * Demo data for a local database (never production): an admin, three instructors, three retreats, closed days.
+ * Demo data for a local database (never production): an admin, three instructors, four weekends, guests.
  *   DATABASE_URL=postgres://localhost/whc node scripts/seed.mts
  * Every demo account signs in with the password "demo-password".
  */
@@ -48,27 +48,6 @@ const people = [
   },
 ];
 
-const retreats = [
-  {
-    who: 0, slug: "three-days-of-cold-and-breath", title: "Three Days of Cold and Breath", start: 21, days: 3, capacity: 12, price: 129000,
-    summary: "Three days in the house: breath at dawn, the ice bath at noon, the heath at dusk.",
-    description: "A small group, three days, one rhythm. We breathe before sunrise, walk the heath barefoot, and meet the cold every day, a little longer each time. Meals are simple and shared. Evenings are quiet.\n\nNo experience needed. Curiosity is.",
-    program: "Day 1: Arrival, first breath session, introduction to the cold\nDay 2: Dawn breathing, ice bath, heath walk, mindset\nDay 3: Long breath session, final immersion, closing circle",
-  },
-  {
-    who: 1, slug: "winter-immersion", title: "Winter Immersion", start: 49, days: 4, capacity: 10, price: 159000,
-    summary: "Four days to go deeper: longer sessions, longer cold, longer silence.",
-    description: "For those who know the basics and want more. Four days of breath work, daily cold exposure and long walks in the forest around the house.",
-    program: "Day 1: Arrival and breath\nDay 2: Cold, breath, forest\nDay 3: The long session\nDay 4: Integration and departure",
-  },
-  {
-    who: 2, slug: "breath-at-first-light", title: "Breath at First Light", start: -1, days: 3, capacity: 14, price: 98000,
-    summary: "Three slow days: breath before sunrise, the cold at noon, rest in the afternoon.",
-    description: "A gentle start for those new to the method. Maya keeps the group small and the days unhurried.",
-    program: "Day 1: Arrival, first breath\nDay 2: Dawn breath, ice bath, forest walk\nDay 3: Closing session and departure",
-  },
-];
-
 await transact((db: Db) => {
   if (db.users.length) throw new Error("The database already has data. Seed an empty one.");
   const admin = R.setupAdmin(db, { email: "admin@example.com", password, full_name: "House Admin" }, now);
@@ -89,23 +68,39 @@ await transact((db: Db) => {
     return userId;
   });
 
-  for (const r of retreats) {
-    // created a little in the future, then moved to its days: the one in the house now started yesterday
-    const { retreat } = R.saveRetreat(
-      db, ids[r.who], null,
-      { title: r.title, summary: r.summary, description: r.description, program: r.program },
-      { starts_on: day(Math.max(r.start, 300 + r.who * 10)), duration_days: r.days, capacity: r.capacity, price_cents: r.price },
-      "pending", day(0), now,
-    );
-    R.approveRetreat(db, retreat.id, now);
-    const booking = db.bookings.find((b) => b.id === retreat.booking_id)!;
-    retreat.slug = r.slug;
-    retreat.starts_on = booking.starts_on = day(r.start);
-    retreat.ends_on = booking.ends_on = R.addDays(retreat.starts_on, r.days - 1);
-  }
+  // weekends: one that takes place (led, partly paid), one full and waiting for an instructor, one filling, one booked
+  const thursday = (weeks: number) => R.addDays(R.nextThursday(day(1)), weeks * 7);
+  const names = ["Anna", "Piet", "Sofia", "Jonas", "Mila", "Lukas", "Emma", "Noah", "Zofia", "Jan", "Ida", "Oskar", "Lea", "Max", "Ola", "Tim", "Eva", "Ben", "Kai", "Nora"];
+  let n = 0;
+  const guest = () => {
+    const name = `${names[n % names.length]} ${["Berg", "Kowalska", "de Vries", "Lind"][n % 4]}`;
+    const u = R.createUser(db, { email: `guest${++n}@example.com`, password, full_name: name, phone: `+48 600 100 ${String(n).padStart(3, "0")}` }, now);
+    return u;
+  };
+  const fill = (thu: string, count: number) => {
+    for (let i = 0; i < count; i++) {
+      const u = guest();
+      R.signUp(db, u.id, thu, { full_name: u.full_name!, phone: u.phone!, health: true, waiver: true }, day(0), now);
+    }
+  };
 
-  R.blockDays(db, day(35), day(38), "Maintenance", admin.id, now);
+  fill(thursday(1), 17);
+  const led = R.weekendOf(db, thursday(1))!;
+  R.leadWeekend(db, ids[0], led.id, 45000, day(0), now);
+  R.joinWeekend(db, ids[1], led.id, day(0), now);
+  for (const g of db.registrations.filter((x) => x.retreat_id === led.id).slice(0, 5)) R.markRegistrationPaid(db, g.id, `cs_demo_${g.id.slice(0, 8)}`, now);
+
+  fill(thursday(3), 19);
+  fill(thursday(5), 6);
+  R.blockDays(db, thursday(7), R.weekendEnd(thursday(7)), "Booked", admin.id, now);
+
+  // a participant of a weekend that is still filling
+  const me = R.createUser(db, { email: "guest@example.com", password, full_name: "Gesa Guest", phone: "+49 170 0000000" }, now);
+  R.signUp(db, me.id, thursday(5), { full_name: "Gesa Guest", phone: "+49 170 0000000", health: true, waiver: true }, day(0), now);
+
+  // demo addresses: what the seed wrote to the outbox counts as sent
+  for (const m of db.mails) R.mailSent(db, m.id, now);
 });
 
 await closeDb();
-console.log('Seeded: admin@example.com and three instructors, password "demo-password".');
+console.log('Seeded: admin@example.com, three instructors, guest@example.com and 42 guests; password "demo-password".');
