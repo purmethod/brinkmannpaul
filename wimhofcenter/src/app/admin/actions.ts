@@ -12,6 +12,7 @@ import { siteUrl } from "@/lib/env";
 import { copyStoredFile } from "@/lib/media";
 import { hashPassword, newPassword } from "@/lib/password";
 import { mailConfigured, sendOutbox, sendOutboxSoon } from "@/lib/outbox";
+import { deliver, smtpConfig } from "@/lib/smtp";
 import { recordPaid } from "@/lib/payments";
 import { recentCheckouts, stripeReady } from "@/lib/stripe";
 
@@ -159,6 +160,29 @@ export async function sendMailNow(): Promise<FormState> {
   refresh();
   if (out.error && !out.sent) return { error: out.error };
   return { ok: true, message: out.sent || out.failed ? `${out.sent} sent${out.failed ? `, ${out.failed} not (${out.error})` : ""}.` : "Nothing waiting." };
+}
+
+/** A test mail to the admin, sent at once and not kept: shows whether the mailbox settings work. */
+export async function sendTestMail(): Promise<FormState> {
+  const viewer = await requireAdmin();
+  let config;
+  try {
+    config = smtpConfig();
+  } catch (error) {
+    return { error: `SMTP_URL is not right: ${(error as Error).message}` };
+  }
+  if (!config) return { error: "No mailbox is set up yet (SMTP_URL in Vercel)." };
+  const [r] = await deliver(config, [
+    {
+      id: "test",
+      to: viewer.email,
+      subject: "Test: the Wim Hof Center sends mail",
+      body: `This test went out from ${config.from} through ${config.host}. The house's mails reach people.\n\nWim Hof Center\n`,
+    },
+  ]);
+  return r?.ok
+    ? { ok: true, message: `Sent to ${viewer.email}. If it is not in the inbox in a minute, look in spam: then add SPF and DKIM.` }
+    : { error: `Not sent: ${r?.error ?? "no answer"}. Check SMTP_URL (user, password, host, port) and MAIL_FROM.` };
 }
 
 export async function retryMail(formData: FormData) {
