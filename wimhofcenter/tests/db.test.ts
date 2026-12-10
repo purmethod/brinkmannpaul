@@ -27,9 +27,7 @@ beforeEach(async () => {
 after(() => closeDb());
 
 const applicant = (name: string, email: string) => ({
-  full_name: name, email, country: "PL", cert_level: 2, certificate_path: "applications/x/c.pdf", years_experience: 3, sessions_led: 40,
-  video_url: "https://example.com/v", motivation: "Breath.", referral_code: null, phone: "+48 600 000 000", website: null,
-  instagram: "breath", bio: "Cold and calm.", photo_path: null,
+  full_name: name, email, whm_certified: true, yoga_teacher: true, profile_url: "https://example.com/anna",
 });
 const guest = { full_name: "Guest Person", phone: "+48 600 000 001", health: true, waiver: true };
 const copy = (db: Db): Db => JSON.parse(JSON.stringify(db));

@@ -16,8 +16,8 @@ export default function PrivacyPage() {
       </p>
       <h2>Instructors who apply</h2>
       <p>
-        Your application and certificate are stored privately and read only by the house. Declined applications are
-        deleted on request.
+        Your application (your name, your e-mail, what you teach and the link you give) is stored privately and read
+        only by the house. Declined applications are deleted on request.
       </p>
       <h2>Where it lives</h2>
       <p>

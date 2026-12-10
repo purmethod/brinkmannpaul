@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
 import { getDb } from "@/lib/db";
+import { teaches } from "@/lib/db/views";
 import { setInstructorStatus } from "../actions";
 
 export default async function AdminInstructorsPage() {
@@ -16,7 +17,7 @@ export default async function AdminInstructorsPage() {
         {data.map((i) => (
           <div key={i.id} className="grid grid-cols-12 items-center gap-3 border-b border-line py-5">
             <Link href={`/instructors/${i.slug}`} className="col-span-12 font-serif text-[1.5rem] leading-tight hover:underline sm:col-span-4">{i.display_name}</Link>
-            <span className="meta col-span-4 sm:col-span-2">Level {i.cert_level}</span>
+            <span className="meta col-span-4 sm:col-span-2">{teaches(i) || "—"}</span>
             <span className="col-span-4 text-[15px] text-mute sm:col-span-2">{i.country}</span>
             <span className="meta col-span-4 text-mute sm:col-span-2">{i.referral_codes.filter((c) => c.used_at).length}/{i.referral_codes.length} invited</span>
             <span className="col-span-12 flex items-center justify-end gap-3 sm:col-span-2">

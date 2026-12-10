@@ -11,7 +11,9 @@ export default async function ProfilePage() {
   return (
     <div className="max-w-4xl">
       <h1 className="headline mb-4">Profile</h1>
-      <p className="mb-14 max-w-[52ch] text-mute">This is how the public meets you. Level {me?.cert_level} is set by the house.</p>
+      <p className="mb-14 max-w-[52ch] text-mute">
+        This is how participants meet you on the website: a photo, a line, a few words about how you teach.
+      </p>
       {me ? <ProfileForm initial={me} photo={fileUrl(me.photo_path)} /> : null}
       <div className="hairline mt-20 pt-14">
         <PasswordForm />

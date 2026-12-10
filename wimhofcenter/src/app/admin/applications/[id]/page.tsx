@@ -21,27 +21,33 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
   const first = a.full_name.split(" ")[0];
   const mail = (subject: string, body: string) =>
     `mailto:${a.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const welcome = mail(
-    "Welcome to the house · Wim Hof Center",
-    `${first},\n\nthe house would like you to teach at the Wim Hof Center.\n\nSign in at https://wimhofcenter.com/login with this e-mail and the password you chose when you applied. Your dashboard is open: the house calendar, your retreats, your profile, and three invitations to pass on.\n\nWim Hof Center`,
-  );
   const decline = mail(
     "Your application · Wim Hof Center",
-    `${first},\n\nthank you for the time you gave your application, and for your video.\n\nThe house teaches with a very small circle of instructors, and we are not able to invite you at this moment. This is not a judgement on your teaching. We wish you strength and joy in your practice.\n\nWim Hof Center`,
+    `${first},\n\nthank you for applying to teach at the Wim Hof Center.\n\nThe house teaches with a small circle of instructors, and we are not able to invite you at this moment. This is not a judgement on your teaching. We wish you strength and joy in your practice.\n\nWim Hof Center`,
   );
+  const call = mail(
+    "Our video call · Wim Hof Center",
+    `${first},\n\nthank you for applying to teach at the Wim Hof Center. We would like to meet you in our group video call with the new instructors:\n\n[date, time (Polish time), link]\n\nIt takes about 45 minutes. Please reply to this e-mail to say you come.\n\nWim Hof Center`,
+  );
+  const note = mail("Welcome · Wim Hof Center", `${first},\n\n`);
+  const confirmedByLink = a.whm_certified && Boolean(a.profile_url);
+  const what = [a.whm_certified ? "Certified Wim Hof Method instructor" : null, a.yoga_teacher ? "Yoga teacher" : null].filter(Boolean).join(" · ");
 
-  const facts = [
+  const facts: (readonly [string, React.ReactNode])[] = [
     ["E-mail", <a key="e" className="link" href={`mailto:${a.email}`}>{a.email}</a>],
-    ["Phone", a.phone ? <a key="p" className="link" href={`tel:${a.phone.replace(/[^+0-9]/g, "")}`}>{a.phone}</a> : "—"],
-    ["Country", a.country],
-    ["Level", `Level ${a.cert_level}`],
-    ["Experience", `${a.years_experience} years`],
-    ["Led", `${a.sessions_led} workshops & retreats`],
+    ["Is", what || "—"],
+    ["Profile", a.profile_url ? <a key="u" className="link break-all" href={a.profile_url} target="_blank" rel="noreferrer">{a.profile_url.replace(/^https?:\/\//, "")}</a> : "—"],
     ["Invited by", inviter ? `${inviter.display_name} (${a.referral_code})` : "—"],
-    ["Instagram", a.instagram ? <a key="i" className="link" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer">@{a.instagram}</a> : "—"],
-    ["Website", a.website ? <a key="w" className="link break-all" href={a.website} target="_blank" rel="noreferrer">{a.website.replace(/^https?:\/\//, "")}</a> : "—"],
     ["Applied", formatDateTime(a.created_at)],
-  ] as const;
+    // from the earlier, longer application
+    ...(a.phone ? [["Phone", <a key="p" className="link" href={`tel:${a.phone.replace(/[^+0-9]/g, "")}`}>{a.phone}</a>] as const] : []),
+    ...(a.country ? [["Country", a.country] as const] : []),
+    ...(a.certificate_path ? [["Level", `Level ${a.cert_level}`] as const] : []),
+    ...(a.years_experience ? [["Experience", `${a.years_experience} years`] as const] : []),
+    ...(a.sessions_led ? [["Led", `${a.sessions_led} workshops & retreats`] as const] : []),
+    ...(a.instagram ? [["Instagram", <a key="i" className="link" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer">@{a.instagram}</a>] as const] : []),
+    ...(a.website ? [["Website", <a key="w" className="link break-all" href={a.website} target="_blank" rel="noreferrer">{a.website.replace(/^https?:\/\//, "")}</a>] as const] : []),
+  ];
 
   return (
     <div className="grid gap-16 lg:grid-cols-12">
@@ -55,7 +61,7 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
           ) : null}
           <h1 className="headline">{a.full_name}</h1>
         </div>
-        <blockquote className="lede mt-10 border-l border-line pl-6 text-mute">“{a.motivation}”</blockquote>
+        {a.motivation ? <blockquote className="lede mt-10 border-l border-line pl-6 text-mute">“{a.motivation}”</blockquote> : null}
         {a.bio ? (
           <div className="mt-10">
             <p className="eyebrow mb-3 text-mute">About · for the public profile</p>
@@ -72,17 +78,26 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
         </dl>
       </div>
       <aside className="flex flex-col gap-6 lg:col-span-4 lg:col-start-9">
-        <a className="btn btn-line" href={a.video_url} target="_blank" rel="noreferrer">Watch the video ↗</a>
-        {cert ? (
-          <a className="btn btn-line" href={cert} target="_blank" rel="noreferrer">Open the certificate ↗</a>
-        ) : (
-          <p className="notice">Certificate not found.</p>
-        )}
+        {a.profile_url ? (
+          <a className="btn btn-line" href={a.profile_url} target="_blank" rel="noreferrer">Open the profile ↗</a>
+        ) : null}
+        {a.video_url ? <a className="btn btn-line" href={a.video_url} target="_blank" rel="noreferrer">Watch the video ↗</a> : null}
+        {cert ? <a className="btn btn-line" href={cert} target="_blank" rel="noreferrer">Open the certificate ↗</a> : null}
+        {a.status === "pending" ? (
+          <p className="text-[14px] leading-[1.6] text-mute">
+            {confirmedByLink
+              ? "A certified instructor with a profile link: check the profile, then approve."
+              : "No profile link, or not a certified Wim Hof Method instructor: invite them to the group video call first."}
+          </p>
+        ) : null}
+        {a.status === "pending" && !confirmedByLink ? (
+          <a className="btn btn-line" href={call}>Invite to the video call ↗</a>
+        ) : null}
         {a.status === "pending" ? (
           <div className="hairline mt-6 flex flex-col gap-3 pt-8">
             <form action={approveApplication}>
               <input type="hidden" name="id" value={a.id} />
-              <ConfirmButton className="btn btn-ink w-full" question={`Approve ${a.full_name}? Their dashboard opens with three invitations.`}>
+              <ConfirmButton className="btn btn-ink w-full" question={`Approve ${a.full_name}? They get a welcome e-mail with the link to their dashboard.`}>
                 Approve
               </ConfirmButton>
             </form>
@@ -92,15 +107,18 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
                 Decline
               </ConfirmButton>
             </form>
-            <p className="text-[13px] text-mute">They see the decision when they sign in. Write to them yourself afterwards.</p>
+            <p className="text-[13px] text-mute">Approved: a welcome e-mail goes out at once. Declined: no e-mail; write to them yourself.</p>
           </div>
         ) : (
           <div className="hairline mt-6 flex flex-col gap-4 pt-8">
             <p className="text-[14px] text-mute">Decided {a.reviewed_at ? formatDateTime(a.reviewed_at) : ""}.</p>
-            <a className="btn btn-ink" href={a.status === "approved" ? welcome : decline}>
+            {a.status === "approved" ? (
+              <p className="text-[14px] text-mute">The welcome e-mail with the link to the dashboard has gone out.</p>
+            ) : null}
+            <a className="btn btn-ink" href={a.status === "approved" ? note : decline}>
               Write to {first} ↗
             </a>
-            <p className="text-[13px] text-mute">Opens your own mail with a prepared letter.</p>
+            <p className="text-[13px] text-mute">Opens your own mail{a.status === "approved" ? "" : " with a prepared letter"}.</p>
           </div>
         )}
       </aside>

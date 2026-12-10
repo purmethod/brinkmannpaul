@@ -37,6 +37,8 @@ export type Instructor = {
   instagram: string | null;
   website: string | null;
   video_url: string | null;
+  /** also teaches yoga (shown on the profile) */
+  yoga_teacher: boolean;
   status: InstructorStatus;
   approved_at: string | null;
   created_at: string;
@@ -61,6 +63,11 @@ export type Application = {
   instagram: string | null;
   bio: string | null;
   photo_path: string | null;
+  /** the two questions of the application */
+  whm_certified: boolean;
+  yoga_teacher: boolean;
+  /** the profile in the official Wim Hof Method instructor directory, or another page that shows the teaching */
+  profile_url: string | null;
   status: InstructorStatus;
   reviewed_by: string | null;
   reviewed_at: string | null;

@@ -6,7 +6,7 @@ import { PayForm } from "@/components/pay-form";
 import { requireViewer } from "@/lib/auth";
 import { euros, formatWeekend, todayIso } from "@/lib/format";
 import { getDb, readDbNow } from "@/lib/db";
-import { canPay, houseTime, waitlistPosition } from "@/lib/db/rules";
+import { applicationNext, canPay, houseTime, waitlistPosition } from "@/lib/db/rules";
 import { weekends } from "@/lib/db/views";
 import { recordPaid } from "@/lib/payments";
 import { getCheckout, stripeReady } from "@/lib/stripe";
@@ -76,7 +76,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
       {application && viewer.instructor?.status !== "approved" ? (
         <div className="notice mt-14" role="status">
           {application.status === "pending"
-            ? "Your application to teach has arrived. The house reads every one itself; you see the answer here."
+            ? `Your application to teach has arrived. ${applicationNext(application)}`
             : application.status === "rejected"
               ? "The house is not able to invite you to teach at this moment. Thank you for applying."
               : "You teach here now. Your dashboard is open."}

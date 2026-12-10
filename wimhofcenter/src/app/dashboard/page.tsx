@@ -117,7 +117,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <aside className="lg:col-span-4">
         <h2 className="title mb-3">Your invitations</h2>
         <p className="mb-8 text-[15px] text-mute">
-          Three codes to pass on. Each lets one instructor apply, even before Level 2. Choose well.
+          Three codes to pass on to instructors you trust. With one, they are in at once, without waiting for the house.
         </p>
         <ul className="hairline">
           {codes.map((c) => (

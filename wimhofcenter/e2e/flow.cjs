@@ -1,5 +1,5 @@
 /**
- * End-to-end: application → approval → weekend calendar → apply with name and e-mail → the weekend
+ * End-to-end: apply to teach → approval → weekend calendar → apply with name and e-mail → the weekend
  * fills → every instructor gets an e-mail → one leads it → pay within 24 hours → waitlist → move → admin.
  * Needs: a seeded local database (DATABASE_URL=postgres://… npm run seed; files in STORE_DIR=.data-e2e),
  * node e2e/stripe-mock.cjs, node e2e/smtp-sink.cjs, the app on :3000 with the settings in .env.local
@@ -16,7 +16,6 @@ const stamp = Date.now().toString(36);
 const NEW_INSTRUCTOR = `ines.${stamp}@example.com`;
 const PART_A = `anna.${stamp}@example.com`;
 const PART_B = `bram.${stamp}@example.com`;
-const PW = "breath-and-ice-1";
 
 let step = 0;
 function ok(label) {
@@ -123,54 +122,36 @@ async function shot(page, name) {
     page.on("dialog", (d) => d.accept());
   };
 
-  // ── 1. application: Level 1 without invitation is declined, nothing stored
-  const applicant = await ctx();
+  // ── 1. apply to teach: name, e-mail, two questions; at least one must be ticked
+  const applicant = await ctx({ ...devices["iPhone 15 Pro"] });
   let page = await applicant.newPage();
   watch(page);
-  const cert = path.join(require("node:os").tmpdir(), `cert-${stamp}.pdf`);
-  fs.writeFileSync(cert, "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
+  await page.goto(`${BASE}/apply`);
+  assert((await page.locator("#apply form input:visible").count()) === 4, "the form shows four things: name, e-mail, two ticks");
+  await page.fill('input[name="full_name"]', "Ines Example");
+  await page.fill('input[name="email"]', NEW_INSTRUCTOR);
+  await page.click('button:has-text("Apply to teach")');
+  await page.getByText("Tick at least one").first().waitFor();
+  assert(true, "neither ticked: it asks what you are");
 
-  // a tiny portrait (1×1 PNG)
-  const portrait = {
-    name: "ines.png",
-    mimeType: "image/png",
-    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAEBgIApD5fRAAAAABJRU5ErkJggg==", "base64"),
-  };
-
-  async function fillApplication(level, code = "") {
-    await page.goto(`${BASE}/apply`);
-    await page.fill('input[name="full_name"]', "Ines Example");
-    await page.fill('input[name="email"]', NEW_INSTRUCTOR);
-    await page.fill('input[name="password"]', PW);
-    await page.fill('input[name="phone"]', "+351 912 345 678");
-    await page.fill('input[name="country"]', "Portugal");
-    await page.setInputFiles('input[name="photo"]', portrait);
-    await page.fill('textarea[name="bio"]', "Ines teaches on the Atlantic coast: breath at dawn, cold water at noon.");
-    await page.fill('input[name="instagram"]', "@ines.breath");
-    await page.selectOption('select[name="cert_level"]', String(level));
-    await page.fill('input[name="years"]', "5");
-    await page.fill('input[name="sessions"]', "48");
-    await page.setInputFiles('input[name="certificate"]', cert);
-    await page.fill('input[name="video_url"]', "https://youtu.be/example");
-    await page.fill('textarea[name="motivation"]', "I teach breath and cold on the Atlantic coast and would love to bring my groups to the house.");
-    if (code) await page.fill('input[name="referral_code"]', code);
-    await page.click('button:has-text("Send application")');
-  }
-
-  await fillApplication(1);
-  await page.getByText("By invitation or Level 2+.").first().waitFor();
-  assert(true, "Level 1 without invitation: friendly decline “By invitation or Level 2+.”");
-
-  // ── 2. Level 2 application is accepted; the applicant's account is made with it
-  await fillApplication(2);
-  await page.getByText("Thank you.").waitFor();
-  await page.getByRole("link", { name: /Your account/ }).click();
+  // ── 2. a certified instructor with a profile link: received, the house checks the profile
+  await page.check('input[name="whm_certified"]');
+  await page.getByText("Add your profile link or an invitation code").click();
+  await page.fill('input[name="profile_url"]', "instructors.example.com/ines");
+  await page.click('button:has-text("Apply to teach")');
+  await page.getByText("Application received.").waitFor();
+  await page.getByText("We check your profile").first().waitFor();
+  await shot(page, "01-apply-thanks");
+  const applied = (await waitMail((m) => m.rcpt.includes(NEW_INSTRUCTOR) && m.subject === "Your application to teach: Wim Hof Center", "the applicant gets an e-mail"))[0];
+  assert(linkIn(applied.body), "with a link that signs in");
+  const toAdmin = (await waitMail((m) => m.rcpt.includes("admin@example.com") && m.subject === "Instructor application: Ines Example", "the admin gets an e-mail about it"))[0];
+  assert(toAdmin.body.includes("https://instructors.example.com/ines") && toAdmin.body.includes("/admin/applications/"), "with the profile link and the link to decide");
+  await page.getByRole("link", { name: "Your account" }).click();
   await page.waitForURL(/\/me$/);
   await page.getByText("Your application to teach has arrived.").waitFor();
-  assert(true, "Level 2 application stored; the applicant is signed in and sees it waiting");
-  await shot(page, "01-apply-thanks");
+  assert(true, "the applicant is signed in on this device and sees it waiting");
 
-  // ── 3. admin signs in with a password, approves → instructor + 3 codes
+  // ── 3. admin signs in with a password, opens the profile, approves with one click
   const adminCtx = await ctx();
   const wrong = await adminCtx.newPage();
   await wrong.goto(`${BASE}/login`);
@@ -188,31 +169,32 @@ async function shot(page, name) {
   await admin.goto(`${BASE}/admin/applications`);
   await admin.getByText("Ines Example").first().click();
   await admin.waitForURL(/\/admin\/applications\/[0-9a-f-]+$/);
-  const certHref = await admin.getByRole("link", { name: /Open the certificate/ }).getAttribute("href");
-  const portraitSrc = await admin.locator('img[alt^="Portrait of"]').getAttribute("src");
-  assert((await admin.request.get(`${BASE}${certHref}`)).status() === 200, "the admin opens the certificate");
-  assert((await (await ctx()).request.get(`${BASE}${certHref}`)).status() === 404, "the certificate is not public");
-  assert((await (await ctx()).request.get(`${BASE}${portraitSrc}`)).status() === 404, "the portrait of an applicant is not public");
+  assert((await admin.getByRole("link", { name: "Open the profile ↗" }).getAttribute("href")) === "https://instructors.example.com/ines",
+    "the admin opens the profile link to check it");
   await shot(admin, "03-admin-application");
   await admin.click('button:has-text("Approve")');
-  await admin.getByText("Approved").first().waitFor();
-  assert((await admin.getByRole("link", { name: "Write to Ines ↗" }).getAttribute("href")).startsWith(`mailto:${NEW_INSTRUCTOR}?subject=Welcome`),
-    "after approval the admin has a prepared letter to the new instructor");
+  await admin.getByText("The welcome e-mail with the link to the dashboard has gone out.").waitFor();
+  const welcome = (await waitMail((m) => m.rcpt.includes(NEW_INSTRUCTOR) && m.subject === "Welcome: you teach at the Wim Hof Center", "approved: Ines gets a welcome e-mail"))[0];
 
-  // what the applicant wrote is now the public profile, portrait included
-  const profileCtx = await ctx();
-  const profile = await profileCtx.newPage();
+  // ── 4. the link in the welcome mail opens the profile; she fills it in, and it is public
+  const insCtx = await ctx();
+  const ins = await insCtx.newPage();
+  watch(ins);
+  await ins.goto(linkIn(welcome.body));
+  await ins.waitForURL(/\/dashboard\/profile$/);
+  assert(true, "the welcome link signs her in, straight to her profile, no password");
+  await ins.fill('input[name="country"]', "Portugal");
+  await ins.fill('textarea[name="bio"]', "Ines teaches on the Atlantic coast: breath at dawn, cold water at noon.");
+  await ins.click('button:has-text("Save profile")');
+  await ins.getByText("Saved. Your profile is live.").waitFor();
+  const profile = await (await ctx()).newPage();
   await profile.goto(`${BASE}/instructors/ines-example`);
   await profile.getByText("Ines teaches on the Atlantic coast").waitFor();
-  assert((await profile.locator('img[src*="portrait"]').count()) > 0, "application data becomes the public profile (bio + portrait)");
-
-  // ── 4. the new instructor signs in with the password chosen when applying
-  const insCtx = await ctx();
-  const ins = await signIn(insCtx, NEW_INSTRUCTOR, PW);
-  watch(ins);
-  await ins.waitForURL(/\/dashboard$/);
+  await profile.getByText("Wim Hof Method", { exact: true }).first().waitFor();
+  assert(true, "her profile is public, with what she teaches");
+  await ins.goto(`${BASE}/dashboard`);
   const codes = (await ins.locator("li .meta").allTextContents()).filter((t) => /^WH-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(t));
-  assert(codes.length === 3, "approved instructor lands in the dashboard and sees the 3 codes");
+  assert(codes.length === 3, "her dashboard has 3 invitations to pass on");
   await shot(ins, "04-dashboard");
 
   // ── 5. the weekends, right on the home page: calendar, states, the menu on the phone
@@ -482,28 +464,28 @@ async function shot(page, name) {
   assert((await pub.locator("dd", { hasText: /^20$/ }).count()) === 1 && (await pub.locator("dd", { hasText: /^17$/ }).count()) === 1,
     "the house page says 20 beds, 17 participants");
 
-  // ── 14. invitation: a Level 1 instructor with a code from the new instructor gets through
+  // ── 14. invitation: a yoga teacher with a code from Ines is in at once
   const invited = await ctx();
   page = await invited.newPage();
   watch(page);
   await page.goto(`${BASE}/apply`);
   await page.fill('input[name="full_name"]', "Lio Invited");
   await page.fill('input[name="email"]', `lio.${stamp}@example.com`);
-  await page.fill('input[name="password"]', PW);
-  await page.fill('input[name="country"]', "Spain");
-  await page.selectOption('select[name="cert_level"]', "1");
-  await page.getByText("Level 1 instructors join by invitation").waitFor();
-  await page.fill('input[name="years"]', "1");
-  await page.fill('input[name="sessions"]', "6");
-  await page.setInputFiles('input[name="certificate"]', cert);
-  await page.fill('input[name="video_url"]', "https://vimeo.com/example");
-  await page.fill('textarea[name="motivation"]', "Invited by Ines.");
+  await page.check('input[name="yoga_teacher"]');
+  await page.getByText("Add your profile link or an invitation code").click();
   await page.fill('input[name="referral_code"]', codes[0].toLowerCase());
-  await page.click('button:has-text("Send application")');
-  await page.getByText("Thank you.").waitFor();
+  await page.click('button:has-text("Apply to teach")');
+  await page.getByText("Welcome to the house.").waitFor();
+  await page.getByRole("link", { name: "Your profile" }).click();
+  await page.waitForURL(/\/dashboard\/profile$/);
+  assert(true, "a yoga teacher with an invitation is in at once, straight to the profile");
+  await waitMail((m) => m.rcpt.includes("admin@example.com") && m.subject === "New instructor, invited: Lio Invited", "the admin hears of it");
   await ins.goto(`${BASE}/dashboard`);
   await ins.getByText("Used").first().waitFor();
-  assert(true, "Level 1 with a valid invitation is accepted; the code shows as used");
+  assert(true, "the code shows as used in Ines' dashboard");
+  await pub.goto(`${BASE}/instructors`);
+  await pub.getByText("Lio Invited").first().waitFor();
+  assert(true, "and Lio is on the instructors page");
 
   // ── 15. passwords: the admin makes one for a guest, the guest changes it
   await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_B)}`);

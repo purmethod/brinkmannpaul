@@ -71,6 +71,7 @@ const TABLES: Table[] = [
       instagram text
       website text
       video_url text
+      yoga_teacher bool NOT NULL
       status text NOT NULL ${INSTRUCTOR_STATUS}
       approved_at ts
       created_at ts NOT NULL
@@ -96,6 +97,9 @@ const TABLES: Table[] = [
       instagram text
       bio text
       photo_path text
+      whm_certified bool NOT NULL
+      yoga_teacher bool NOT NULL
+      profile_url text
       status text NOT NULL ${INSTRUCTOR_STATUS}
       reviewed_by uuid
       reviewed_at ts
@@ -269,6 +273,11 @@ const SCHEMA = [
   "DROP TABLE IF EXISTS whc.bookings",
   // a place is held 24 hours for payment; the house has one price per place
   "ALTER TABLE whc.registrations ADD COLUMN IF NOT EXISTS hold_until timestamptz",
+  // the simple application: two questions and a link (every earlier applicant was a certified instructor)
+  "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS whm_certified boolean NOT NULL DEFAULT true",
+  "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS yoga_teacher boolean NOT NULL DEFAULT false",
+  "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS profile_url text",
+  "ALTER TABLE whc.instructors ADD COLUMN IF NOT EXISTS yoga_teacher boolean NOT NULL DEFAULT false",
   // once, when the house gets its price: weekends opened before had none (the instructor set it)
   `DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'whc' AND table_name = 'house' AND column_name = 'price_cents') THEN
@@ -381,6 +390,12 @@ function ensureReady(): Promise<void> {
       // older documents knew no price and no holds
       imported.settings = { ...emptyDb().settings, ...imported.settings };
       for (const g of imported.registrations) g.hold_until ??= null;
+      for (const a of imported.applications) {
+        a.whm_certified ??= true;
+        a.yoga_teacher ??= false;
+        a.profile_url ??= null;
+      }
+      for (const i of imported.instructors) i.yoga_teacher ??= false;
     }
     await writeChanges(client, emptySnapshot(), imported ?? emptyDb());
   }).catch((error) => {

@@ -43,6 +43,7 @@ export async function approveApplication(formData: FormData) {
     if (await copyStoredFile(app.photo_path, target)) photoPath = target;
   }
   await run((db, now) => rules.approveApplication(db, id, viewer.id, now, photoPath));
+  sendOutboxSoon();
   refresh();
   redirect(`/admin/applications/${id}`);
 }
