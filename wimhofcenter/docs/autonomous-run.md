@@ -37,3 +37,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: accounts made with name and e-mail set their first password on /me or the profile (no current one asked) and sign in on any device without mail — live.
 - 2026-12-10: before payments open, step 2 reads "Pay when payment opens" (home, /retreats, weekend pages) — live.
 - 2026-12-10: hidden honeypot field on every public form (weekend, instructor, sign-in link, ideas): bots get no account, no place, no mail — live.
+- 2026-12-10: admin checklist looks up the mail DNS of hello@wimhofcenter.com (MX, SPF, DMARC); today none exist, so mail to that address bounces — Paul must set up a mailbox — live.

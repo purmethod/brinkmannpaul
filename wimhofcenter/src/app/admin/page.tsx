@@ -6,6 +6,8 @@ import { mailConfigured } from "@/lib/outbox";
 import { stripeReady } from "@/lib/stripe";
 import { siteUrl } from "@/lib/env";
 import { allWeekends } from "@/lib/db/views";
+import { mailDns } from "@/lib/mail-dns";
+import { site } from "@/content/site";
 
 export default async function AdminPage() {
   const db = await getDb();
@@ -22,7 +24,8 @@ export default async function AdminPage() {
     { href: "/admin/build", label: "New ideas", value: db.ideas.filter((i) => i.status === "new").length },
   ];
 
-  // what the house still needs before people can book: set in Vercel, Settings → Environment Variables
+  // what the house still needs before people can book: environment variables and DNS records in Vercel
+  const dns = await mailDns(site.contactEmail);
   const missing = [
     stripeReady()
       ? null
@@ -33,6 +36,18 @@ export default async function AdminPage() {
     process.env.STRIPE_WEBHOOK_SECRET
       ? null
       : { what: "Stripe does not report payments to the site yet.", how: `Add a webhook in Stripe to ${siteUrl()}/api/stripe/webhook and STRIPE_WEBHOOK_SECRET.` },
+    dns.inbox
+      ? null
+      : {
+          what: `Mail to ${site.contactEmail} does not arrive: ${dns.domain} has no mailbox (no MX record). The site gives this address for questions.`,
+          how: `Set up a mailbox or forwarding for ${dns.domain} with a mail provider, and add its MX records in Vercel → Domains → ${dns.domain}.`,
+        },
+    dns.spf && dns.dmarc
+      ? null
+      : {
+          what: `Mail the house sends from ${dns.domain} may land in spam: ${dns.spf ? "DMARC is" : dns.dmarc ? "SPF is" : "SPF and DMARC are"} missing.`,
+          how: `In Vercel → Domains → ${dns.domain}: the SPF TXT record your mail provider gives you, and a TXT record _dmarc with v=DMARC1; p=none.`,
+        },
   ].filter((x): x is { what: string; how: string } => Boolean(x));
 
   return (
@@ -43,8 +58,8 @@ export default async function AdminPage() {
           <h2 id="setup-title" className="title">Before people can book</h2>
           <p className="mt-3 max-w-[60ch] text-[15px] text-mute">
             {holdsRun()
-              ? "Set in Vercel: Settings → Environment Variables, then redeploy."
-              : "People can apply now; their places are held without a deadline. The 24 hours to pay start once payments and e-mail are set up, with an e-mail to each of them. Set in Vercel: Settings → Environment Variables, then redeploy."}
+              ? "Each line says where it is set. After a new environment variable, redeploy."
+              : "People can apply now; their places are held without a deadline. The 24 hours to pay start once payments and e-mail are set up, with an e-mail to each of them. Environment variables are set in Vercel → Settings → Environment Variables, then redeploy."}
           </p>
           <ul className="mt-6 flex flex-col gap-4">
             {missing.map((m) => (
