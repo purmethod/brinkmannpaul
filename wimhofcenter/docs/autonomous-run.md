@@ -41,3 +41,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: contact page /contact (name, e-mail, message): messages go to Admin → Messages with a prepared reply, and by e-mail once mail runs; footer, error page, login and /me point there instead of the address that bounces — live.
 - 2026-12-10: weekend page on a phone: "Apply free ↓" at the top jumps to the form (was 1.3 screens down) — live.
 - 2026-12-10: /apply: "Apply to teach ↓" in the dark top section jumps to the form (was 2 screens down on a phone) — live.
+- 2026-12-10: without mail, /me and the dashboard tell an account without a password to set one (link jumps to the form) — live.
