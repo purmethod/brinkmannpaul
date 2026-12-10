@@ -206,10 +206,10 @@ async function shot(page, name) {
   await pub.locator('main a[href="#weekends"]', { hasText: "Apply for a Retreat" }).click();
   await pub.waitForFunction(() => location.hash === "#weekends");
   assert(true, "Apply for a Retreat leads straight to the weekend calendar on the home page");
-  await pub.locator(`a[aria-label="Weekend ${T5} to ${sunday(T5)}: free, 10 places free"]`).first().waitFor();
-  await pub.locator(`[aria-label="Weekend ${T7} to ${sunday(T7)}: booked"]`).first().waitFor();
-  await pub.locator(`a[aria-label="Weekend ${T3} to ${sunday(T3)}: waitlist"]`).first().waitFor();
-  await pub.locator(`a[aria-label="Weekend ${T1} to ${sunday(T1)}: waitlist"]`).first().waitFor();
+  await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 10 places free"]`).first().waitFor();
+  await pub.locator(`[data-weekend="${T7}"][aria-label$=", booked"]`).first().waitFor();
+  await pub.locator(`a[data-weekend="${T3}"][aria-label$=", waitlist"]`).first().waitFor();
+  await pub.locator(`a[data-weekend="${T1}"][aria-label$=", waitlist"]`).first().waitFor();
   const legend = (await pub.locator('#weekends [aria-label="Legend"] li').allTextContents()).map((t) => t.trim()).join("|");
   assert(legend === "Free|Waitlist|Booked", "the calendar knows three words only: free, waitlist, booked");
   assert(!(await pub.getByText("Next weekends").count()) && !(await pub.getByText(/^Next ·/).count()), "no extra lists, no 'Next' line");
@@ -258,7 +258,7 @@ async function shot(page, name) {
     return { c, p };
   }
 
-  await pub.locator(`a[aria-label^="Weekend ${T5} to"]`).first().click();
+  await pub.locator(`a[data-weekend="${T5}"][aria-label]`).first().click();
   await pub.waitForURL(new RegExp(`/retreats/weekend-${T5}$`));
   await pub.getByText("10 places free").first().waitFor();
   assert(true, "a tap on the weekend's band opens the weekend with its places");

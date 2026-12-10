@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WeekendView } from "@/lib/queries";
 import { look, type Look } from "@/components/weekends";
+import { formatWeekend } from "@/lib/format";
 
 const WEEK = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -24,17 +25,30 @@ const WORD: Record<Look, string> = { free: "free", waitlist: "waitlist", booked:
 /** "Jan 27" */
 const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${String(month.y).slice(2)}`;
 
-function label(w: WeekendView) {
+/** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 17 places free". */
+function label(w: WeekendView, day: string) {
   const l = look(w);
-  const places = l === "free" ? `, ${w.left} ${w.left === 1 ? "place" : "places"} free` : "";
-  return `Weekend ${w.starts_on} to ${w.ends_on}: ${WORD[l]}${places}`;
+  const state = l === "free" ? `${w.left} ${w.left === 1 ? "place" : "places"} free` : WORD[l];
+  return `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}: weekend ${formatWeekend(w.starts_on)}, ${state}`;
 }
 
 /**
  * The house month by month. Thursday to Sunday is a band, free, waitlist or booked: tap it to apply.
  * Swipe, or use the buttons: each names the month it brings into view ("Jan 27 →", "← Dec 26").
  */
-export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: WeekendView[]; today: string; months?: number }) {
+export function WeekendCalendar({
+  weekends,
+  today,
+  months = 12,
+  level = 3,
+}: {
+  weekends: WeekendView[];
+  today: string;
+  months?: number;
+  /** heading level of the month names: 2 right under the page's h1 */
+  level?: 2 | 3;
+}) {
+  const MonthTitle = level === 2 ? "h2" : "h3";
   const strip = useRef<HTMLDivElement>(null);
 
   const grid = useMemo(() => {
@@ -122,13 +136,13 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
         </ul>
         <div className="ml-auto flex gap-2">
           {prev ? (
-            <button type="button" onClick={() => go(at - 1)} className="btn btn-line btn-sm" aria-label={`Show ${MONTHS[prev.m]} ${prev.y}`}>
-              ← {short(prev)}
+            <button type="button" onClick={() => go(at - 1)} className="btn btn-line btn-sm" aria-label={`${short(prev)}: show ${MONTHS[prev.m]} ${prev.y}`}>
+              <span aria-hidden="true">←</span> {short(prev)}
             </button>
           ) : null}
           {next ? (
-            <button type="button" onClick={() => go(at + 1)} className="btn btn-line btn-sm" aria-label={`Show ${MONTHS[next.m]} ${next.y}`}>
-              {short(next)} →
+            <button type="button" onClick={() => go(at + 1)} className="btn btn-line btn-sm" aria-label={`${short(next)}: show ${MONTHS[next.m]} ${next.y}`}>
+              {short(next)} <span aria-hidden="true">→</span>
             </button>
           ) : null}
         </div>
@@ -144,12 +158,12 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
             aria-label={`${MONTHS[month.m]} ${month.y}`}
             className="w-[min(100%,420px)] shrink-0 snap-start md:w-[calc((100%-40px)/2)] xl:w-[calc((100%-80px)/3)]"
           >
-            <h3 className="mb-5 font-serif text-[1.6rem] leading-none">
+            <MonthTitle className="mb-5 font-serif text-[1.6rem] leading-none">
               {MONTHS[month.m]} <span className="text-mute">{month.y}</span>
-            </h3>
+            </MonthTitle>
             <div className="grid grid-cols-7 gap-y-1.5">
-              {WEEK.map((w, i) => (
-                <span key={w} aria-hidden="true" className={`eyebrow pb-2 text-center ${i < 3 ? "text-mute/60" : "text-mute"}`}>
+              {WEEK.map((w) => (
+                <span key={w} aria-hidden="true" className="eyebrow pb-2 text-center text-mute">
                   {w}
                 </span>
               ))}
@@ -181,7 +195,7 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
                 const first = inMonth && (band === "start" || day.endsWith("-01"));
                 if (l === "booked" || l === "soon") {
                   return (
-                    <span key={day} className={cls} aria-label={first ? label(weekend) : undefined} title={l === "soon" ? "Opens soon" : "Booked"}>
+                    <span key={day} className={cls} data-weekend={weekend.starts_on} role={first ? "img" : undefined} aria-label={first ? label(weekend, day) : undefined} aria-hidden={first ? undefined : true} title={l === "soon" ? "Opens soon" : "Booked"}>
                       {number}
                     </span>
                   );
@@ -191,7 +205,8 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
                     key={day}
                     href={`/retreats/${weekend.slug}`}
                     className={cls}
-                    aria-label={first ? label(weekend) : undefined}
+                    aria-label={first ? label(weekend, day) : undefined}
+                    data-weekend={weekend.starts_on}
                     aria-hidden={first ? undefined : true}
                     tabIndex={first ? undefined : -1}
                     title={l === "free" ? `${weekend.left} ${weekend.left === 1 ? "place" : "places"} free` : "Waitlist"}

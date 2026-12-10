@@ -29,7 +29,7 @@ export function WeekendsSection({
       </Reveal>
 
       <div className="mt-10 md:mt-14">
-        <WeekendCalendar weekends={weekends} today={today} />
+        <WeekendCalendar weekends={weekends} today={today} level={heading === "h1" ? 2 : 3} />
       </div>
 
       <div className="mt-14 md:mt-20">

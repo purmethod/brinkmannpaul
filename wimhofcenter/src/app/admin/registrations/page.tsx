@@ -44,7 +44,7 @@ export default async function RegistrationsPage({ searchParams }: PageProps<"/ad
         <div className="overflow-x-auto">
           <table className="table min-w-[920px]">
             <thead>
-              <tr><th>Name</th><th>Contact</th><th>Weekend</th><th>Status</th><th>Payment</th><th>Signed up</th><th></th></tr>
+              <tr><th>Name</th><th>Contact</th><th>Weekend</th><th>Status</th><th>Payment</th><th>Signed up</th><th><span className="sr-only">Actions</span></th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (

@@ -28,7 +28,7 @@ export default async function AdminWeekendsPage() {
           held 24 hours for payment, then goes to the next person waiting. When a weekend is full, every instructor gets an
           e-mail, and the first to take it on leads it.
         </p>
-        <WeekendCalendar weekends={year} today={today} />
+        <WeekendCalendar weekends={year} today={today} level={2} />
       </section>
 
       <section>
