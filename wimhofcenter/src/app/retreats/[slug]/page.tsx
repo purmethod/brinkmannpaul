@@ -60,6 +60,12 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
         <div className="rise mt-10 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ ["--rise-delay" as string]: "0.3s" }}>
           <WeekendPill weekend={w} />
           <PlacesMeter weekend={w} />
+          {!registration && canSignUp ? (
+            // on a phone the form is below the facts: one tap takes you there
+            <a href="#join" className="btn btn-ink btn-sm md:hidden">
+              {full ? "Join the waitlist" : "Apply free"} <span aria-hidden="true">↓</span>
+            </a>
+          ) : null}
         </div>
       </section>
 
