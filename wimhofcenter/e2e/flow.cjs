@@ -548,6 +548,21 @@ async function shot(page, name) {
   await lm.waitForURL(/\/me$/);
   assert(true, "and signs the guest in, no password");
 
+  // a participant without a password sets one on the device she applied on, then signs in anywhere
+  const carla = `carla.${stamp}@example.com`;
+  const c1 = await signUp(carla, "Carla Example", { from: `${BASE}/retreats/weekend-${T11}` });
+  await c1.p.getByText(/Your place is held|Payment opens soon|on the waitlist/i).first().waitFor();
+  await c1.p.goto(`${BASE}/me`);
+  await c1.p.getByRole("heading", { name: "A password, for any device" }).waitFor();
+  assert(!(await c1.p.locator('input[name="current"]').count()), "no current password asked of an account made with name and e-mail");
+  await c1.p.fill('input[name="next"]', "carla-own-password");
+  await c1.p.getByRole("button", { name: "Set password" }).click();
+  await c1.p.getByText("Your password is set").first().waitFor();
+  await c1.p.reload();
+  await c1.p.locator('input[name="current"]').waitFor();
+  const c2 = await signIn(await ctx(), carla, "carla-own-password", "/me");
+  assert(/\/me$/.test(c2.url()), "with it she signs in on another device; the next change asks for it");
+
   // ── 16. the first-admin setup is closed once there is an admin
   assert((await (await ctx()).request.get(`${BASE}/setup`)).status() === 404, "/setup is gone once the house has its admin");
 

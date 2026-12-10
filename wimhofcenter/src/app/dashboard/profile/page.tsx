@@ -1,13 +1,15 @@
 import { requireInstructor } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { instructorOf } from "@/lib/db/rules";
+import { instructorOf, userById } from "@/lib/db/rules";
+import { hasPassword } from "@/lib/password";
 import { fileUrl } from "@/lib/db/views";
 import { PasswordForm } from "@/app/account/password-form";
 import { ProfileForm } from "./profile-form";
 
 export default async function ProfilePage() {
   const viewer = await requireInstructor();
-  const me = instructorOf(await getDb(), viewer.id);
+  const db = await getDb();
+  const me = instructorOf(db, viewer.id);
   return (
     <div className="max-w-4xl">
       <h1 className="headline mb-4">Profile</h1>
@@ -16,7 +18,7 @@ export default async function ProfilePage() {
       </p>
       {me ? <ProfileForm initial={me} photo={fileUrl(me.photo_path)} /> : null}
       <div className="hairline mt-20 pt-14">
-        <PasswordForm />
+        <PasswordForm hasPassword={hasPassword(userById(db, viewer.id)?.password)} />
       </div>
     </div>
   );

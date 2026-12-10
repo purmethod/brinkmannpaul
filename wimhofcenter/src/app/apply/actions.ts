@@ -1,13 +1,12 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/form-bits";
 import { clientIp, getViewer, startSession } from "@/lib/auth";
 import { allowRequest, hasStore, messageOf, transact } from "@/lib/db";
 import { applicationNext, normEmail, submitApplication as submitRule, type ApplyOutcome } from "@/lib/db/rules";
 import { mailConfigured, sendOutboxSoon } from "@/lib/outbox";
-import { hashPassword } from "@/lib/password";
+import { noPassword } from "@/lib/password";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -39,7 +38,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
     return fail("Too many attempts. Please try again in an hour.");
   }
 
-  const hash = viewer ? null : await hashPassword(randomBytes(24).toString("base64url"));
+  const hash = viewer ? null : noPassword();
   let result;
   try {
     result = await transact((db, now) => {
