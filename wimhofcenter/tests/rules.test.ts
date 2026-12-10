@@ -591,3 +591,42 @@ test("a mail that waited in the outbox goes out with a sign-in link that works f
   // the stored mail is unchanged; each try signs anew
   assert.equal(verifyLink(db.secret, token(db.mails[0].body), u.password, laterMs), false);
 });
+
+test("a place held by mail keeps its 24 hours until the mail has gone out", () => {
+  const { db } = house();
+  const [a] = fill(db, 1);
+  const g = a.registration;
+  R.pauseHolds(db);
+  const open = "2027-03-05T08:00:00.000Z";
+  R.sweepHolds(db, open);
+  const holdMail = db.mails.find((m) => m.topic.startsWith(`hold:${g.id}`))!;
+  // the mailbox fails for two days: the place stays held
+  holdMail.tries = R.MAX_TRIES;
+  R.mailFailed(db, holdMail.id, "535 bad login");
+  const twoDays = "2027-03-07T08:00:00.000Z";
+  assert.equal(R.holdsDue(db, twoDays), false);
+  assert.equal(R.sweepHolds(db, twoDays), 0);
+  assert.equal(g.status, "confirmed");
+  // the admin sends it by hand: from then, 24 hours
+  R.sentByHand(db, holdMail.id, twoDays);
+  assert.equal(g.hold_until, "2027-03-08T08:00:00.000Z");
+  assert.equal(R.sweepHolds(db, "2027-03-08T07:59:00.000Z"), 0);
+  assert.equal(R.sweepHolds(db, "2027-03-08T08:00:01.000Z"), 1);
+  assert.equal(g.status, "cancelled");
+});
+
+test("who moved up has 24 hours from the mail that says so; who signed up on the site sees the time there", () => {
+  const { db } = house();
+  const out = fill(db, 18);
+  for (const o of out.slice(1, 17)) R.markRegistrationPaid(db, o.registration.id, `cs_${o.registration.id}`, NOW);
+  // the first did not pay: the place goes on (the sign-up deadline needs no mail)
+  assert.equal(R.sweepHolds(db, "2027-03-02T10:00:01.000Z"), 1);
+  const up = out[17].registration;
+  assert.equal(up.status, "confirmed");
+  // the mail goes out an hour later: the 24 hours start then
+  const promoted = db.mails.find((m) => m.topic.startsWith(`promoted:${up.id}`))!;
+  R.mailSent(db, promoted.id, "2027-03-02T11:00:00.000Z");
+  assert.equal(up.hold_until, "2027-03-03T11:00:00.000Z");
+  assert.equal(R.sweepHolds(db, "2027-03-03T10:30:00.000Z"), 0);
+  assert.equal(up.status, "confirmed");
+});
