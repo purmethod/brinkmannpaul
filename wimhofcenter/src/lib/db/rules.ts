@@ -427,8 +427,8 @@ const SIGN_UP_AHEAD = 400;
 /** The weekend's row, made with its first sign-up. */
 export function openWeekend(db: Db, thursday: string, today: string, now: string): Retreat {
   if (!isThursday(thursday)) throw new RuleError("Retreats run Thursday to Sunday. Choose a weekend in the calendar.");
-  if (thursday <= today) throw new RuleError("Sign-up for this weekend has closed.", "closed");
-  if (daysBetween(today, thursday) > SIGN_UP_AHEAD) throw new RuleError("Sign-up opens a year ahead. Choose an earlier weekend.");
+  if (thursday <= today) throw new RuleError("Applications for this weekend have closed.", "closed");
+  if (daysBetween(today, thursday) > SIGN_UP_AHEAD) throw new RuleError("Applications open a year ahead. Choose an earlier weekend.");
   if (weekendBlock(db, thursday)) throw new RuleError("This weekend is booked. Choose another one.", "closed");
   const found = weekendOf(db, thursday);
   if (found) {
@@ -545,8 +545,8 @@ export function register(
   if (!/^[+0-9 ()./-]{5,40}$/.test(phone)) throw new RuleError("Please enter a phone number we can reach you on.");
 
   const r = db.retreats.find((x) => x.id === retreatId && x.status === "approved");
-  if (!r) throw new RuleError("This weekend is not open for sign-up.", "not_found");
-  if (r.starts_on <= today) throw new RuleError("Sign-up for this weekend has closed.", "closed");
+  if (!r) throw new RuleError("This weekend is not open for applications.", "not_found");
+  if (r.starts_on <= today) throw new RuleError("Applications for this weekend have closed.", "closed");
 
   const existing = db.registrations.find((g) => g.retreat_id === r.id && g.user_id === user.id);
   const position = (g: Registration) => (g.status === "waitlisted" ? waitlistOrder(db, r.id).indexOf(g) + 1 : null);
@@ -606,8 +606,8 @@ function payLines(db: Db, r: Retreat): string {
   const lead = instructorOf(db, r.instructor_id);
   if (!lead) {
     return [
-      `Signing up is free. When all ${r.capacity} places are taken, an instructor of the house takes the weekend on.`,
-      "Then we write to you with the price and the link to pay. Your place is held until then.",
+      `Only ${r.capacity} places. When all are taken, an instructor of the house takes the weekend on.`,
+      "Then we write to you with the price and the link to pay. Pay, and your place is safe.",
     ].join("\n");
   }
   if (r.price_cents === 0) return `${lead.display_name} leads the weekend. There is nothing to pay.`;
@@ -634,10 +634,10 @@ export function signUp(
         {
           to: g.email,
           topic: `signup:${g.id}:${g.created_at}`,
-          subject: `Your place: ${shortWeekend(r.starts_on)} at the Wim Hof Center`,
+          subject: `Your application: ${shortWeekend(r.starts_on)} at the Wim Hof Center`,
           body: [
             hello(g.full_name),
-            `your place for the weekend of ${when} is saved. Arrival is on Thursday, departure on Sunday.`,
+            `we have your application for the weekend of ${when}. Arrival is on Thursday, departure on Sunday.`,
             payLines(db, r),
             `Your weekend, and how to cancel: ${SITE}/me`,
           ].join("\n\n"),
@@ -655,7 +655,7 @@ export function signUp(
             hello(g.full_name),
             `all places for the weekend of ${when} are taken. You are number ${out.waitlist_position} on the waitlist.`,
             "If a place frees up, the first person waiting moves up, and we write to you.",
-            `Your sign-ups: ${SITE}/me`,
+            `Your weekends: ${SITE}/me`,
           ].join("\n\n"),
         },
         now,

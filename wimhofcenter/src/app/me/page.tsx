@@ -93,8 +93,8 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
       <div className="hairline mt-14">
         {rows.length === 0 ? (
           <div className="py-14">
-            <p className="text-mute">You have not signed up for a weekend yet.</p>
-            <Link href="/retreats" className="btn btn-ink mt-8">Join a Retreat</Link>
+            <p className="text-mute">You have not applied for a weekend yet.</p>
+            <Link href="/retreats" className="btn btn-ink mt-8">Apply for a Retreat</Link>
           </div>
         ) : (
           rows.map(({ g, r, lead }) => {
@@ -111,13 +111,13 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                     ? { label: "Confirmed", tone: "live" }
                     : lead
                       ? { label: "To pay", tone: "wait" }
-                      : { label: "Place saved", tone: "live" };
+                      : { label: "Applied", tone: "live" };
             const next = off
               ? null
               : g.status === "waitlisted"
                 ? "If a place frees up, it moves to you by itself, and we write to you."
                 : !lead
-                  ? `Signing up is free. When all ${r.capacity} places are taken and an instructor takes the weekend on, you pay here.`
+                  ? "When the weekend is full, you get an e-mail with the price. Pay here, and your place is safe."
                   : g.paid_status === "paid"
                     ? `Led by ${lead.display_name}. All set: arrive on Thursday, leave on Sunday.`
                     : r.price_cents === 0

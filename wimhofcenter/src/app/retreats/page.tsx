@@ -9,7 +9,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Retreats",
   description:
-    "Weekend retreats in the Wim Hof house at the foot of Śnieżka, Poland: Thursday to Sunday, 17 places. See which weekends are free and sign up for free.",
+    "Weekend retreats in the Wim Hof house at the foot of Śnieżka, Poland: Thursday to Sunday, 17 places. Only 17 places a weekend: see which weekends are free and apply.",
 };
 
 export default async function RetreatsPage() {

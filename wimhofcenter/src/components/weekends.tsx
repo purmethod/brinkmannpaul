@@ -13,7 +13,7 @@ export function look(w: WeekendView): Look {
 export function weekendStatus(w: WeekendView): { label: string; tone: "live" | "wait" | "off" | "ink"; action: string | null } {
   switch (look(w)) {
     case "free":
-      return { label: "Free", tone: "live", action: "Sign up" };
+      return { label: "Free", tone: "live", action: "Apply" };
     case "waitlist":
       return { label: "Waitlist", tone: "wait", action: "Join the waitlist" };
     default:
@@ -110,8 +110,8 @@ export function WeekendRow({ weekend }: { weekend: WeekendView }) {
 /** How to get a place, in three steps a child can follow. */
 export function placeSteps(places: number) {
   return [
-    { n: "1", title: "Sign up free", text: "Pick a weekend, Thursday to Sunday. It costs nothing." },
-    { n: "2", title: `${places} people`, text: `When ${places} people have signed up, an instructor takes the weekend.` },
+    { n: "1", title: "Apply", text: `Pick a weekend, Thursday to Sunday. Only ${places} places. Applying costs nothing.` },
+    { n: "2", title: `${places} people`, text: `When ${places} people have applied, an instructor takes the weekend.` },
     { n: "3", title: "Pay, and you are in", text: "You get an e-mail with the price. Pay, and your place is safe." },
   ];
 }

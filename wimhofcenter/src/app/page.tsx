@@ -48,7 +48,7 @@ export default async function Home() {
             {site.place}
           </p>
           <div className="rise flex flex-col gap-3 sm:flex-row" style={{ ["--rise-delay" as string]: "0.6s" }}>
-            <Link href="#weekends" className="btn btn-light">Join a Retreat</Link>
+            <Link href="#weekends" className="btn btn-light">Apply for a Retreat</Link>
             <Link href="/apply" className="btn btn-light-line">Apply as an Instructor</Link>
             <Link href="/build" className="btn btn-light-line">Support the Center</Link>
           </div>

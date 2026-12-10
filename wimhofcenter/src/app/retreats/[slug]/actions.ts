@@ -36,11 +36,11 @@ export async function signUpForWeekend(_: FormState, formData: FormData): Promis
   }
   if (!health) return { error: "Please confirm the health statement.", fields };
   if (!waiver) return { error: "Please accept the liability waiver.", fields };
-  if (!hasStore()) return { error: "Sign-up opens soon.", fields };
+  if (!hasStore()) return { error: "Applications open soon.", fields };
 
   if (!viewer) {
     const [byMail, byIp] = [await allowRequest(`book:${email}`, 5, 15), await allowRequest(`book-ip:${await clientIp()}`, 20, 60)];
-    if (!byMail || !byIp) return { error: "Too many sign-ups at once. Please wait a few minutes.", fields };
+    if (!byMail || !byIp) return { error: "Too many applications at once. Please wait a few minutes.", fields };
   }
 
   const hash = viewer ? null : await hashPassword(password);
@@ -71,7 +71,7 @@ export async function signUpForWeekend(_: FormState, formData: FormData): Promis
   }
 
   if (result.known) {
-    return { error: "This e-mail already has an account. Please sign in to sign up.", fields: { ...fields, known: "1" } };
+    return { error: "This e-mail already has an account. Please sign in to apply.", fields: { ...fields, known: "1" } };
   }
   if (result.session) await startSession(result.session.secret, result.session.user);
   sendOutboxSoon();
