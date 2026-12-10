@@ -316,7 +316,7 @@ ${alternates()}
 <meta property="og:description" content="${esc(L.desc)}">
 <meta property="og:image" content="https://brinkmannpaul.com/assets/og-image.jpg">
 <link rel="icon" type="image/svg+xml" href="${FAVICON}">
-<link rel="stylesheet" href="../book.css?v=5">
+<link rel="stylesheet" href="../book.css?v=6">
 <style>${pageCss}</style>
 </head>
 <body>
@@ -347,7 +347,7 @@ ${renderPages(pages, L, '../', true).replace(/<section class="page"/g, `<section
 function chooserHtml() {
   const items = available.map(l => {
     const L = LANGS[l];
-    return `<li lang="${l}" dir="${L.dir}" data-lang="${l}"><a class="pick" href="${l}/"><span class="name">${esc(L.name)}</span><span class="what">${esc(L.read)}</span></a><a class="pdf" href="${pdfUrl(l)}" target="_blank" rel="noopener">${esc(L.pdf)}</a></li>`;
+    return `<li lang="${l}" dir="ltr" data-lang="${l}"><a class="pick" href="${l}/"><span class="name" dir="${L.dir}">${esc(L.name)}</span><span class="what" dir="${L.dir}">${esc(L.read)}</span></a><a class="pdf" href="${pdfUrl(l)}" target="_blank" rel="noopener">${esc(L.pdf)}</a></li>`;
   }).join('\n    ');
   return `<!doctype html>
 <html lang="en">
@@ -359,7 +359,7 @@ function chooserHtml() {
 <link rel="canonical" href="https://brinkmannpaul.com/master-thesis/">
 ${alternates()}
 <link rel="icon" type="image/svg+xml" href="${FAVICON}">
-<link rel="stylesheet" href="book.css?v=5">
+<link rel="stylesheet" href="book.css?v=6">
 </head>
 <body class="chooser">
 <header class="book-head">

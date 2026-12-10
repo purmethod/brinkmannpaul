@@ -96,7 +96,7 @@ a:focus-visible, button:focus-visible, .book:focus-visible { outline: 2px solid 
 .choose-list .pick { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 0 12px; text-decoration: none; }
 .choose-list .name { font-size: 24px; letter-spacing: .02em; }
 .choose-list .what {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; width: 168px; padding: 0 12px; box-sizing: border-box; flex: none;
   background: var(--ink); color: var(--paper); font-size: 13px; letter-spacing: .06em; white-space: nowrap;
 }
 .choose-list .pdf { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 12px; color: var(--muted); text-decoration: none; }
@@ -107,6 +107,10 @@ a:focus-visible, button:focus-visible, .book:focus-visible { outline: 2px solid 
   .choose-cover { width: 30%; margin: 0 auto; }
   .choose-list .name { font-size: 20px; }
   .choose-list .pick { min-height: 56px; padding: 6px 8px; gap: 10px; }
-  .choose-list .what { padding: 0 12px; font-size: 12px; }
+  .choose-list .what { width: 136px; padding: 0 8px; font-size: 12px; }
   .choose-list .pdf { padding: 0 8px; }
 }
+
+/* every row the same: name on the left, the button at the same place and size, pdf on the right */
+.choose-list .name { flex: 1; text-align: left; }
+.choose-list .pdf { width: 36px; justify-content: flex-end; flex: none; }
