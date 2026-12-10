@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { CopyCode } from "./copy-code";
 import { LeadForm } from "./lead-form";
-import { joinWeekend, leaveWeekend } from "./actions";
+import { leaveWeekend } from "./actions";
 import { ConfirmButton } from "@/components/confirm-button";
-import { SubmitButton } from "@/components/form-bits";
 import { StatusPill } from "@/components/status-pill";
 import { PlacesMeter, WeekendPill, placesText } from "@/components/weekends";
 import { requireInstructor } from "@/lib/auth";
@@ -25,7 +24,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const { led } = await searchParams;
   const db = await getDb();
   const today = todayIso();
-  const { toLead, toJoin, mine } = instructorWeekends(db, viewer.id, today);
+  const { toLead, mine } = instructorWeekends(db, viewer.id, today);
   const ledNow = led ? mine.find((w) => w.starts_on === led && w.role === "lead") : undefined;
   const codes = db.codes.filter((c) => c.instructor_id === viewer.id).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
 
@@ -35,8 +34,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <section aria-labelledby="to-lead">
           <h1 id="to-lead" className="headline">Weekends to lead</h1>
           <p className="mt-4 max-w-[52ch] text-[15px] text-mute">
-            These weekends are full and need an instructor. The first to take one on leads it and sets the price; the
-            participants are then asked to pay. You also get an e-mail when a weekend fills.
+            These weekends are full and need an instructor. Take one on and set the price: the participants then get an
+            e-mail to pay. You also get an e-mail when a weekend fills.
           </p>
           <div className="hairline mt-8">
             {toLead.length === 0 ? (
@@ -60,32 +59,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
         </section>
 
-        {toJoin.length ? (
-          <section aria-labelledby="to-join">
-            <h2 id="to-join" className="title">Join a team</h2>
-            <p className="mt-3 max-w-[52ch] text-[15px] text-mute">Three instructors a weekend: the lead and two more.</p>
-            <div className="hairline mt-6">
-              {toJoin.map((w) => (
-                <article key={w.slug} className="flex flex-wrap items-center justify-between gap-6 border-b border-line py-6">
-                  <When starts_on={w.starts_on} />
-                  <p className="text-[15px] text-mute">
-                    Led by <span className="text-ink">{w.lead?.display_name}</span> · {w.team_open} {w.team_open === 1 ? "place" : "places"} in the team
-                  </p>
-                  <form action={joinWeekend}>
-                    <input type="hidden" name="retreat_id" value={w.retreat_id!} />
-                    <SubmitButton className="btn btn-line btn-sm" pendingLabel="Joining…">Join the team</SubmitButton>
-                  </form>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
         <section aria-labelledby="mine">
           <h2 id="mine" className="title scroll-mt-28">Your weekends</h2>
           {ledNow ? (
             <div className="notice mt-6" role="status">
-              You lead {formatWeekend(ledNow.starts_on)}. The participants are asked to pay; add your team below or let instructors join.
+              You lead {formatWeekend(ledNow.starts_on)}. The participants now get an e-mail to pay.
             </div>
           ) : null}
           <div className="hairline mt-6">
@@ -98,7 +76,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     <When starts_on={w.starts_on} />
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="pill" data-tone="ink">{w.role === "lead" ? "You lead" : "In the team"}</span>
-                      <WeekendPill weekend={w} />
+                      <WeekendPill weekend={w} inner />
                     </div>
                   </div>
                   <p className="mt-4 text-[15px] text-mute">

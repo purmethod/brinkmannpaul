@@ -198,11 +198,15 @@ async function shot(page, name) {
   await pub.locator('main a[href="#weekends"]', { hasText: "Join a Retreat" }).click();
   await pub.waitForFunction(() => location.hash === "#weekends");
   assert(true, "Join a Retreat leads straight to the weekend calendar on the home page");
-  await pub.locator(`a[aria-label^="Weekend ${T5} to ${sunday(T5)}: open, 10 of 17 places free"]`).first().waitFor();
-  await pub.locator(`[aria-label^="Weekend ${T7} to ${sunday(T7)}: booked"]`).first().waitFor();
-  await pub.locator(`a[aria-label^="Weekend ${T3} to ${sunday(T3)}: full, waitlist open"]`).first().waitFor();
-  await pub.locator(`a[aria-label^="Weekend ${T1} to ${sunday(T1)}: takes place"]`).first().waitFor();
-  assert(true, "the calendar shows open, full, taking place and booked weekends, Thursday to Sunday");
+  await pub.locator(`a[aria-label="Weekend ${T5} to ${sunday(T5)}: free, 10 places free"]`).first().waitFor();
+  await pub.locator(`[aria-label="Weekend ${T7} to ${sunday(T7)}: booked"]`).first().waitFor();
+  await pub.locator(`a[aria-label="Weekend ${T3} to ${sunday(T3)}: waitlist"]`).first().waitFor();
+  await pub.locator(`a[aria-label="Weekend ${T1} to ${sunday(T1)}: waitlist"]`).first().waitFor();
+  const legend = (await pub.locator('#weekends [aria-label="Legend"] li').allTextContents()).map((t) => t.trim()).join("|");
+  assert(legend === "Free|Waitlist|Booked", "the calendar knows three words only: free, waitlist, booked");
+  assert(!(await pub.getByText("Next weekends").count()) && !(await pub.getByText(/^Next ·/).count()), "no extra lists, no 'Next' line");
+  await pub.getByRole("heading", { name: "How to get a place" }).waitFor();
+  assert(true, "under the calendar: how to get a place, in three steps");
   await shot(pub, "05-home-weekends");
 
   const phone = await ctx(devices["iPhone 15 Pro"]);
@@ -310,19 +314,16 @@ async function shot(page, name) {
   await tom.goto(`${BASE}/dashboard`);
   assert(!(await tom.locator("section", { hasText: "Weekends to lead" }).locator("article", { hasText: formatWeekend(T5) }).count()),
     "taken on: the weekend is no longer offered to the others");
-  const join = tom.locator("article", { hasText: formatWeekend(T5) }).filter({ hasText: "Led by Ines Example" });
-  await join.getByRole("button", { name: "Join the team" }).click();
-  const tomMine = tom.locator("section", { hasText: "Your weekends" }).locator("article", { hasText: formatWeekend(T5) });
-  await tomMine.locator(".pill", { hasText: "In the team" }).waitFor();
-  assert(true, "Tomasz joins the team (three instructors: the lead and two more)");
-  await tomMine.locator("summary").click();
-  await tomMine.getByText("Bram Example").waitFor();
-  assert(true, "the team sees the participants, the waiting one included");
+  assert(!(await tom.getByText("Join a team").count()), "no team to join: one instructor takes the weekend");
+  const insMine = ins.locator("section", { hasText: "Your weekends" }).locator("article", { hasText: formatWeekend(T5) });
+  await insMine.locator("summary").click();
+  await insMine.getByText("Bram Example").waitFor();
+  assert(true, "the lead sees the participants, the waiting one included");
 
   await pub.goto(weekendUrl);
+  await pub.getByText("Your instructor").waitFor();
   await pub.getByText("Ines Example").first().waitFor();
-  await pub.getByText("Takes place").first().waitFor();
-  assert(true, "the public weekend page: takes place, with its instructors");
+  assert(true, "the public weekend page shows its instructor");
 
   // ── 9. A pays through Stripe
   await waitMail((m) => m.rcpt.includes(PART_A) && /Please pay your place/.test(m.subject), "A is asked to pay, by e-mail");

@@ -10,8 +10,8 @@ const NAV = [
   { href: "/house", label: "The House" },
   { href: "/retreats", label: "Retreats" },
   { href: "/instructors", label: "Instructors" },
-  { href: "/apply", label: "Apply" },
-  { href: "/build", label: "Help build" },
+  { href: "/apply", label: "Apply as instructor" },
+  { href: "/build", label: "Support" },
 ];
 
 export function SiteHeader() {
@@ -53,7 +53,7 @@ export function SiteHeader() {
           <Link href="/" className="pointer-events-auto" aria-label={`${site.foundation} · ${site.name}, home`}>
             <Logo foundation />
           </Link>
-          <nav aria-label="Main" className="pointer-events-auto hidden items-center gap-9 text-[14px] md:flex">
+          <nav aria-label="Main" className="pointer-events-auto hidden items-center gap-9 text-[14px] lg:flex">
             {NAV.map((item) => (
               <Link
                 key={item.href}
@@ -71,7 +71,7 @@ export function SiteHeader() {
           {/* three lines; open, they turn into an X */}
           <button
             type="button"
-            className="pointer-events-auto -mr-3 flex h-12 w-12 items-center justify-center md:hidden"
+            className="pointer-events-auto -mr-3 flex h-12 w-12 items-center justify-center lg:hidden"
             aria-expanded={open}
             aria-controls="menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -106,7 +106,7 @@ export function SiteHeader() {
         aria-modal="true"
         aria-label="Menu"
         hidden={!open}
-        className="fixed inset-0 z-30 overflow-y-auto bg-ink text-paper md:hidden"
+        className="fixed inset-0 z-30 overflow-y-auto bg-ink text-paper lg:hidden"
       >
         <nav aria-label="Menu" className="wrap flex flex-col pb-12 pt-[104px]">
           {menu.map((item, i) => (

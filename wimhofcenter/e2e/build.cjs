@@ -76,9 +76,9 @@ const placesLeft = async (page, label) =>
   watch(page);
   await page.goto(BASE);
   const hero = page.locator("section").first();
-  assert((await hero.locator("a.btn").allTextContents()).join("|") === "Join a Retreat|Apply to Teach|Help Build the Center",
-    "the home page offers Join a Retreat, Apply to Teach and Help Build the Center");
-  await hero.getByRole("link", { name: "Help Build the Center" }).click();
+  assert((await hero.locator("a.btn").allTextContents()).join("|") === "Join a Retreat|Apply as an Instructor|Support the Center",
+    "the home page offers Join a Retreat, Apply as an Instructor and Support the Center");
+  await hero.getByRole("link", { name: "Support the Center" }).click();
   await page.waitForURL(`${BASE}/build`);
   assert(await page.getByRole("heading", { level: 1, name: "Build it with us." }).isVisible(), "Help build the center opens");
 

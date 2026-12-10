@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
-import { PlacesMeter, WeekendPill, placesText } from "@/components/weekends";
+import { PlacesMeter, WeekendPill, placeSteps, placesText } from "@/components/weekends";
 import { contraindications } from "@/content/site";
 import { getViewer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
@@ -42,8 +42,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
     { label: "Arrival", value: `Thursday ${formatDay(w.starts_on).replace(/ \d{4}$/, "")}` },
     { label: "Departure", value: `Sunday ${formatDay(w.ends_on).replace(/ \d{4}$/, "")}` },
     { label: "Places", value: placesText(w) },
-    { label: "Instructor", value: w.lead ? w.lead.display_name : "Chosen when full" },
-    { label: "Price", value: w.lead ? (w.price_cents ? euros(w.price_cents, w.currency) : "Free") : "Set by the instructor" },
+    { label: "Price", value: w.lead ? (w.price_cents ? euros(w.price_cents, w.currency) : "Free") : "By e-mail, when the weekend is full" },
   ];
 
   return (
@@ -59,12 +58,11 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
         <div className="rise mt-10 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ ["--rise-delay" as string]: "0.3s" }}>
           <WeekendPill weekend={w} />
           <PlacesMeter weekend={w} />
-          <span className="meta text-[13px] text-mute">{placesText(w)}</span>
         </div>
       </section>
 
       <section className="wrap mt-14 md:mt-20">
-        <dl className="hairline grid grid-cols-2 md:grid-cols-5">
+        <dl className="hairline grid grid-cols-2 md:grid-cols-4">
           {facts.map((f) => (
             <div key={f.label} className="border-b border-line py-6 pr-4 md:border-b-0">
               <dt className="eyebrow mb-3 text-mute">{f.label}</dt>
@@ -77,27 +75,15 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
       <section className="wrap grid gap-20 pb-20 pt-14 md:grid-cols-12 md:gap-12 md:py-28">
         <div className="md:col-span-7">
           <Reveal>
-            <h2 className="title mb-8">How this weekend comes about</h2>
+            <h2 className="title mb-8">How to get a place</h2>
             <ol className="hairline">
-              {[
-                { done: w.taken > 0 || w.filled, text: `Sign up for free. ${w.places} places; after that the waitlist opens.` },
-                {
-                  done: w.filled || Boolean(w.lead),
-                  text: `When all ${w.places} places are taken, every instructor of the house hears of it by e-mail.`,
-                },
-                {
-                  done: Boolean(w.lead),
-                  text: w.lead
-                    ? `${w.lead.display_name} leads the weekend${w.team.length ? `, with ${w.team.map((t) => t.display_name).join(" and ")}` : ""}.`
-                    : "One instructor takes the weekend on and sets the price; two more can join the team.",
-                },
-                { done: false, text: "You get the price and a link to pay. Then the weekend is yours: arrive on Thursday, leave on Sunday." },
-              ].map((step, i) => (
-                <li key={i} className="grid grid-cols-12 gap-4 border-b border-line py-5">
-                  <span className={`meta col-span-2 ${step.done ? "text-ink" : "text-mute"}`}>
-                    {step.done ? "✓" : String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className={`col-span-10 ${step.done ? "" : "text-mute"}`}>{step.text}</span>
+              {placeSteps(w.places).map((step) => (
+                <li key={step.n} className="grid grid-cols-12 gap-4 border-b border-line py-6">
+                  <span className="col-span-2 font-serif text-[2rem] leading-none text-mute">{step.n}</span>
+                  <div className="col-span-10">
+                    <p className="text-[17px]">{step.title}</p>
+                    <p className="mt-1 text-mute">{step.text}</p>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -105,24 +91,15 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
 
           {w.lead ? (
             <Reveal className="mt-20">
-              <p className="eyebrow mb-6 text-mute">Your instructors</p>
-              <ul className="flex flex-col gap-6">
-                {[w.lead, ...w.team].map((t, i) => (
-                  <li key={t.id}>
-                    <Link href={`/instructors/${t.slug}`} className="group flex items-center gap-5">
-                      {t.photo ? (
-                        <div className="h-20 w-16 shrink-0 overflow-hidden">
-                          <Picture src={t.photo} alt={t.display_name} />
-                        </div>
-                      ) : null}
-                      <div>
-                        <p className="title group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{t.display_name}</p>
-                        <p className="meta mt-1 text-mute">{i === 0 ? "Leads the weekend" : "In the team"}</p>
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <p className="eyebrow mb-6 text-mute">Your instructor</p>
+              <Link href={`/instructors/${w.lead.slug}`} className="group flex items-center gap-5">
+                {w.lead.photo ? (
+                  <div className="h-20 w-16 shrink-0 overflow-hidden">
+                    <Picture src={w.lead.photo} alt={w.lead.display_name} />
+                  </div>
+                ) : null}
+                <p className="title group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{w.lead.display_name}</p>
+              </Link>
             </Reveal>
           ) : null}
         </div>
@@ -140,7 +117,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                       ? registration.paid_status === "paid" || registration.paid_status === "waived"
                         ? "All set. See you on Thursday."
                         : "The weekend takes place. Pay your place in your account."
-                      : `When all ${w.places} places are taken and an instructor takes the weekend on, we write to you to pay.`
+                      : "When the weekend is full, you get an e-mail to pay."
                     : `Number ${position} on the waitlist. If a place frees up, it moves to you by itself.`}
                 </p>
                 <Link href="/me" className="btn btn-ink btn-sm mt-6">Your weekends</Link>
@@ -150,7 +127,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                 <p className="eyebrow mb-3 text-mute">{full ? "Waitlist" : "Sign up · free"}</p>
                 <p className="title mb-2">{full ? "All places are taken." : `${w.left} ${w.left === 1 ? "place" : "places"} free.`}</p>
                 <p className="meta mb-10 text-mute">
-                  {full ? "Join the waitlist: a freed place moves to the first person waiting." : "Nothing to pay now."}
+                  {full ? "Join the waitlist. If a place frees up, you get it." : "Nothing to pay now."}
                 </p>
                 <RegisterForm
                   thursday={w.starts_on}

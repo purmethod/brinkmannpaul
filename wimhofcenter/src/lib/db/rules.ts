@@ -690,7 +690,7 @@ export function noteFull(db: Db, r: Retreat, now: string, round = "") {
           `the weekend of ${when} at the Wim Hof Center is full: ${r.capacity} participants have signed up and are available.`,
           "It needs an instructor. If you want to lead it, take it on in your dashboard and set the price:",
           `${SITE}/dashboard`,
-          `The first instructor to take it on leads it; two more can join the team. Then the participants are asked to pay.`,
+          "The first instructor to take it on leads it. Then the participants get an e-mail to pay.",
         ].join("\n\n"),
       },
       now,
@@ -769,7 +769,7 @@ function weekendForTeam(db: Db, instructorId: string, retreatId: string, today: 
 export function leadWeekend(db: Db, instructorId: string, retreatId: string, priceCents: number, today: string, now: string): Retreat {
   const r = weekendForTeam(db, instructorId, retreatId, today);
   if (r.instructor_id === instructorId) return r;
-  if (r.instructor_id) throw new RuleError("Another instructor already leads this weekend. You can still join the team.", "taken");
+  if (r.instructor_id) throw new RuleError("Another instructor already leads this weekend.", "taken");
   if (!r.full_at) throw new RuleError(`A weekend can be taken on once all ${r.capacity} places are taken.`);
   if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > MAX_PRICE_CENTS) {
     throw new RuleError("Enter the price per participant in euros, up to 10,000.");

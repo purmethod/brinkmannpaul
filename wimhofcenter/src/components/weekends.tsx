@@ -2,24 +2,43 @@ import Link from "next/link";
 import type { WeekendView } from "@/lib/queries";
 import { formatWeekend } from "@/lib/format";
 
-/** What a weekend is, in a word, a tone and the button that goes with it. */
+/** What a visitor needs to know, nothing more: free, waitlist or booked. */
+export type Look = "free" | "waitlist" | "booked";
+export function look(w: WeekendView): Look {
+  if (w.state === "booked" || w.state === "cancelled") return "booked";
+  return w.left > 0 ? "free" : "waitlist";
+}
+
+/** The word, the tone and the next step for a visitor. */
 export function weekendStatus(w: WeekendView): { label: string; tone: "live" | "wait" | "off" | "ink"; action: string | null } {
-  switch (w.state) {
-    case "open":
-      return { label: "Open", tone: "live", action: "Sign up" };
-    case "full":
-      return { label: "Full · waitlist", tone: "wait", action: "Join the waitlist" };
-    case "led":
-      return { label: "Takes place", tone: "ink", action: w.left > 0 ? "Sign up" : "Join the waitlist" };
-    case "booked":
-      return { label: "Booked", tone: "off", action: null };
+  switch (look(w)) {
+    case "free":
+      return { label: "Free", tone: "live", action: "Sign up" };
+    case "waitlist":
+      return { label: "Waitlist", tone: "wait", action: "Join the waitlist" };
     default:
-      return { label: "Cancelled", tone: "off", action: null };
+      return { label: "Booked", tone: "off", action: null };
   }
 }
 
-export function WeekendPill({ weekend }: { weekend: WeekendView }) {
-  const s = weekendStatus(weekend);
+/** For the house and its instructors: where a weekend stands inside. */
+function innerStatus(w: WeekendView): { label: string; tone: "live" | "wait" | "off" | "ink" } {
+  switch (w.state) {
+    case "open":
+      return { label: "Filling", tone: "live" };
+    case "full":
+      return { label: "Full · no instructor yet", tone: "wait" };
+    case "led":
+      return { label: "Takes place", tone: "ink" };
+    case "booked":
+      return { label: "Booked", tone: "off" };
+    default:
+      return { label: "Cancelled", tone: "off" };
+  }
+}
+
+export function WeekendPill({ weekend, inner = false }: { weekend: WeekendView; inner?: boolean }) {
+  const s = inner ? innerStatus(weekend) : weekendStatus(weekend);
   return (
     <span className="pill" data-tone={s.tone}>
       {s.label}
@@ -40,11 +59,10 @@ export function PlacesMeter({ weekend, className = "" }: { weekend: WeekendView;
 }
 
 export function placesText(w: WeekendView): string {
-  if (w.state === "booked") return "The house is booked";
-  if (w.state === "cancelled") return "Does not take place";
-  if (w.left === 0) return `All ${w.places} places taken${w.waitlist ? ` · ${w.waitlist} waiting` : ""}`;
-  if (w.taken === 0) return `${w.places} places free`;
-  return `${w.left} of ${w.places} places free`;
+  const l = look(w);
+  if (l === "booked") return "Booked";
+  if (l === "waitlist") return "Full · waitlist open";
+  return `${w.left} ${w.left === 1 ? "place" : "places"} free`;
 }
 
 /** A weekend as one tappable row: dates, state, places, the next step. */
@@ -89,23 +107,23 @@ export function WeekendRow({ weekend }: { weekend: WeekendView }) {
   );
 }
 
-/** How a weekend comes about, in three steps. */
-export function HowItWorks({ places, className = "", dark = false }: { places: number; className?: string; dark?: boolean }) {
-  const steps = [
-    { n: "01", title: "Sign up, free", text: "Choose a weekend, Thursday to Sunday. Signing up costs nothing." },
-    {
-      n: "02",
-      title: `${places} together`,
-      text: `When all ${places} places are taken, every instructor of the house hears of it. One takes the weekend on, two more join.`,
-    },
-    { n: "03", title: "Pay, then come", text: "You get the price and a link to pay. Arrive on Thursday, leave on Sunday." },
+/** How to get a place, in three steps a child can follow. */
+export function placeSteps(places: number) {
+  return [
+    { n: "1", title: "Sign up free", text: "Pick a weekend, Thursday to Sunday. It costs nothing." },
+    { n: "2", title: `${places} people`, text: `When ${places} people have signed up, an instructor takes the weekend.` },
+    { n: "3", title: "Pay, and you are in", text: "You get an e-mail with the price. Pay, and your place is safe." },
   ];
+}
+
+export function HowItWorks({ places, className = "", dark = false }: { places: number; className?: string; dark?: boolean }) {
+  const steps = placeSteps(places);
   return (
     <ol className={`grid gap-px overflow-hidden rounded-[2px] ${dark ? "bg-white/15" : "bg-line"} md:grid-cols-3 ${className}`}>
       {steps.map((s) => (
         <li key={s.n} className={`${dark ? "bg-ink" : "bg-paper"} py-7 pr-6 md:px-7 md:first:pl-0`}>
-          <span className={`meta ${dark ? "text-paper/55" : "text-mute"}`}>{s.n}</span>
-          <h3 className="title mt-5">{s.title}</h3>
+          <span className={`font-serif text-[2.4rem] leading-none ${dark ? "text-paper/55" : "text-mute"}`}>{s.n}</span>
+          <h3 className="title mt-4">{s.title}</h3>
           <p className={`mt-3 max-w-[32ch] text-[15px] ${dark ? "text-paper/70" : "text-mute"}`}>{s.text}</p>
         </li>
       ))}
