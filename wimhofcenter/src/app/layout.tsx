@@ -20,6 +20,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: `${site.name} · Śnieżka, Poland`, template: `%s · ${site.name}` },
   description: site.description,
+  // each page names its own address on wimhofcenter.com as the one to index (not a vercel.app copy)
+  alternates: { canonical: "./" },
   openGraph: { siteName: `${site.name} · ${site.foundation}`, type: "website", description: site.description },
   publisher: site.foundation,
   formatDetection: { telephone: false },
