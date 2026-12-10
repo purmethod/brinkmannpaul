@@ -3,7 +3,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hashPassword, newPassword, passwordProblem, verifyPassword } from "../src/lib/password.ts";
+import { hasPassword, hashPassword, newPassword, noPassword, passwordProblem, verifyPassword } from "../src/lib/password.ts";
 import { sessionToken, tokenUser, verifySession } from "../src/lib/session.ts";
 
 test("a password is kept as a salted hash and checked against it", async () => {
@@ -35,4 +35,13 @@ test("a login holds for its account and password, until it ends", async () => {
   assert.equal(verifySession(secret, token, await hashPassword("new password"), now), false); // new password ends it
   assert.equal(verifySession(secret, token.replace("user-1", "user-2"), hash, now), false); // someone else
   assert.equal(verifySession(secret, "", hash, now), false);
+});
+
+test("an account made with name and e-mail has no password anyone can type, until its owner sets one", async () => {
+  const none = noPassword();
+  assert.equal(hasPassword(none), false);
+  assert.notEqual(none, noPassword());
+  for (const guess of ["", "none", none, none.slice(5)]) assert.equal(await verifyPassword(guess, none), false);
+  assert.equal(hasPassword(await hashPassword("a real one")), true);
+  assert.equal(hasPassword(null), false);
 });

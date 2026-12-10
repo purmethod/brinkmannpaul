@@ -11,6 +11,7 @@ import { weekends } from "@/lib/db/views";
 import { recordPaid } from "@/lib/payments";
 import { getCheckout, stripeReady } from "@/lib/stripe";
 import { PasswordForm } from "@/app/account/password-form";
+import { hasPassword } from "@/lib/password";
 import { site } from "@/content/site";
 import { cancelRegistration, moveWeekend, updateMyDetails } from "./actions";
 
@@ -212,7 +213,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
       </form>
 
       <div className="mt-20 max-w-3xl">
-        <PasswordForm />
+        <PasswordForm hasPassword={hasPassword(db.users.find((u) => u.id === viewer.id)?.password)} />
       </div>
     </section>
   );

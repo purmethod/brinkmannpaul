@@ -1,6 +1,5 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/form-bits";
 import { clientIp, getViewer, startSession } from "@/lib/auth";
@@ -8,7 +7,7 @@ import { allowRequest, hasStore, messageOf, transact } from "@/lib/db";
 import { createUser, normEmail, signUp, userByEmail } from "@/lib/db/rules";
 import { todayIso } from "@/lib/format";
 import { sendOutboxSoon } from "@/lib/outbox";
-import { hashPassword } from "@/lib/password";
+import { noPassword } from "@/lib/password";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -35,7 +34,7 @@ export async function signUpForWeekend(_: FormState, formData: FormData): Promis
   }
 
   // an account without a password: nobody knows this one, the e-mail links sign in
-  const hash = viewer ? null : await hashPassword(randomBytes(24).toString("base64url"));
+  const hash = viewer ? null : noPassword();
 
   let result;
   try {

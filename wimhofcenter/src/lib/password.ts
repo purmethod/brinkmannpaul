@@ -28,6 +28,17 @@ export async function verifyPassword(password: string, stored: string | null | u
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
+/**
+ * An account made with a name and an e-mail alone: no password anyone could type, it signs in by
+ * links (and on the device it was made on) until its owner sets one.
+ */
+export function noPassword(): string {
+  return `none$${randomBytes(24).toString("base64url")}`;
+}
+
+/** Has the account a password of its own? */
+export const hasPassword = (stored: string | null | undefined) => (stored ?? "").startsWith("s1$");
+
 /** The rule for a new password: 8 to 200 characters. */
 export function passwordProblem(password: string): string | null {
   if (password.length < 8) return "Choose a password of at least 8 characters.";

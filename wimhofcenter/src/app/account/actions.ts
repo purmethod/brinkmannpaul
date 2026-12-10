@@ -6,9 +6,12 @@ import type { FormState } from "@/components/form-bits";
 import { clientIp, getViewer, startSession } from "@/lib/auth";
 import { allowRequest, getDb, hasStore, messageOf, transact } from "@/lib/db";
 import { normEmail, setPassword, setupAdmin, userById } from "@/lib/db/rules";
-import { hashPassword, passwordProblem, verifyPassword } from "@/lib/password";
+import { hasPassword, hashPassword, passwordProblem, verifyPassword } from "@/lib/password";
 
-/** Your own password: the current one, then the new one. Other devices are signed out. */
+/**
+ * Your own password: the current one, then the new one; an account made with name and e-mail alone
+ * sets its first one without. Other devices are signed out.
+ */
 export async function changePassword(_: FormState, formData: FormData): Promise<FormState> {
   const viewer = await getViewer();
   if (!viewer) return { error: "Please sign in again." };
@@ -19,7 +22,9 @@ export async function changePassword(_: FormState, formData: FormData): Promise<
   if (!(await allowRequest(`password:${viewer.id}`, 8, 15))) return { error: "Too many attempts. Please wait a few minutes." };
 
   const user = userById(await getDb(), viewer.id);
-  if (!user || !(await verifyPassword(current, user.password))) return { error: "Your current password is not right." };
+  if (!user) return { error: "Please sign in again." };
+  const first = !hasPassword(user.password);
+  if (!first && !(await verifyPassword(current, user.password))) return { error: "Your current password is not right." };
 
   const hash = await hashPassword(next);
   try {
@@ -31,7 +36,10 @@ export async function changePassword(_: FormState, formData: FormData): Promise<
   } catch (error) {
     return { error: messageOf(error) };
   }
-  return { ok: true, message: "Your new password is set. Other devices are signed out." };
+  return {
+    ok: true,
+    message: first ? "Your password is set: sign in with it on any device." : "Your new password is set. Other devices are signed out.",
+  };
 }
 
 function sameCode(a: string, b: string) {
