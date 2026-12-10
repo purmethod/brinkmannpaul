@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reads the layout of the original master thesis (InDesign PDF) for scripts/build_thesis.mjs.
 
-  python3 scripts/thesis_extract.py <original.pdf>
+  python3 scripts/thesis_extract.py <original.pdf> [--layout-only]
 
 Writes
   thesis/layout.json                one entry per original page: text columns, spaced
@@ -87,7 +87,9 @@ def headings(chars):
         for a, b in zip(cs, cs[1:]):
             text += (' ' if b['x0'] - a['x0'] > pitch * 1.45 else '') + b['text']
         out.append({'dir': 'h', 'text': text, 'cx': round((cs[0]['x0'] + cs[-1]['x1']) / 2, 1),
-                    'top': round(top, 1), 'pitch': round(pitch, 2)})
+                    'top': round(top, 1), 'pitch': round(pitch, 2),
+                    'x0': round(cs[0]['x0'], 1), 'x1': round(cs[-1]['x1'], 1),
+                    'chars': [[c['text'], round(c['x0'], 2), round(c['x1'], 2)] for c in cs]})
     cols = {}
     for c in turned:
         cols.setdefault(round(c['x0']), []).append(c)
@@ -140,6 +142,9 @@ def main():
                               'bottom': round(max(c['bottom'] for c in caps), 1)}] if caps else [],
             })
     (ROOT / 'thesis' / 'layout.json').write_text(json.dumps(pages, ensure_ascii=False, indent=1))
+    if '--layout-only' in sys.argv:
+        print(f'{len(pages)} pages · thesis/layout.json')
+        return
     doc = pdfium.PdfDocument(strip_text(SRC))
     for i in range(len(doc)):
         img = doc[i].render(scale=150 / 72).to_pil().convert('RGB')

@@ -107,6 +107,8 @@ const pageCss = `
 .page .ref{display:grid;grid-template-columns:24pt 1fr;text-align:start;margin:0 0 7pt}
 .page .hd{position:absolute;display:flex;font-size:14pt;line-height:14pt;color:#101010;white-space:nowrap;direction:ltr}
 .page .hd span{display:block;text-align:center}
+.page .hd.ex{width:100%;height:14pt}
+.page .hd.ex span{position:absolute;top:0}
 .page .hd.v{transform:translate(-50%,-50%) rotate(-90deg)}
 .page .hd.word{display:block;transform:translateX(-50%);word-spacing:.6em;direction:rtl}
 .page .hd.word.v{transform:translate(-50%,-50%) rotate(-90deg)}
@@ -145,8 +147,22 @@ function headingGeometry(L, lang, h, n) {
     const width = txt.length * 9;
     return { txt, word, left: h.cx - width / 2, width, top: h.top - 1.2, cx: h.cx };
   }
+  const chars = (h.chars || []).filter(c => c[0] !== ' ');
+  const onThisPage = chars.length && chars.every(c => c[1] >= 0 && c[2] <= W);
+  // The same letters as the original (german, names): every letter exactly where Paul set it.
+  if (onThisPage && txt.replace(/ /g, '') === chars.map(c => c[0]).join('')) {
+    const left = chars[0][1], right = chars[chars.length - 1][2];
+    return { txt, exact: chars.map(c => [c[0], c[1], c[2]]), left, width: right - left, top: h.top - 1.2 };
+  }
+  // The justified block on the cover (ZUKUNFT, BAUEN): the first and last letter stand
+  // where the original ones stood, the others evenly between, so the lines form one block.
+  if (n === 1 && COVER_JUSTIFY[h.text.trim()] && chars.length > 1) {
+    const a = (chars[0][1] + chars[0][2]) / 2, b = (chars[chars.length - 1][1] + chars[chars.length - 1][2]) / 2;
+    const step = cells.length > 1 ? (b - a) / (cells.length - 1) : 0;
+    const centres = cells.map((c, k) => a + k * step);
+    return { txt, cells, centres, left: chars[0][1], width: chars[chars.length - 1][2] - chars[0][1], top: h.top - 1.2 };
+  }
   let pitch = h.pitch;
-  if (n === 1 && COVER_JUSTIFY[h.text.trim()]) pitch = Math.min(h.pitch * 1.4, (380.9 - 214.4 + 12) / cells.length);
   let width = pitch * cells.length;
   let left = h.cx - width / 2;
   // never wider than the original letter spacing, and always whole on one page
@@ -160,6 +176,8 @@ function heading(L, lang, h, n) {
   const g = headingGeometry(L, lang, h, n);
   if (g.word && g.v) return `<div class="hd word v" style="left:${pt((h.x0 + h.x1) / 2)};top:${pt(h.cy)}" aria-hidden="true">${esc(g.txt)}</div>`;
   if (g.word) return `<div class="hd word" style="left:${pt(g.cx)};top:${pt(g.top)}" aria-hidden="true">${esc(g.txt)}</div>`;
+  if (g.exact) return `<div class="hd ex" style="left:0;top:${pt(g.top)}" aria-hidden="true">${g.exact.map(([c, a, b]) => `<span style="left:${pt(a - 3)};width:${pt(b - a + 6)}">${esc(c)}</span>`).join('')}</div>`;
+  if (g.centres) return `<div class="hd ex" style="left:0;top:${pt(g.top)}" aria-hidden="true">${g.cells.map((c, k) => `<span style="left:${pt(g.centres[k] - 10)};width:20pt">${c}</span>`).join('')}</div>`;
   if (g.v) return `<div class="hd v" style="left:${pt((h.x0 + h.x1) / 2)};top:${pt(h.cy)};width:${pt(g.pitch * g.cells.length)}" aria-hidden="true">${row(g.cells, g.pitch)}</div>`;
   return `<div class="hd" style="left:${pt(g.left)};top:${pt(g.top)}" aria-hidden="true">${row(g.cells, g.pitch)}</div>`;
 }
