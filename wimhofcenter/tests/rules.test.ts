@@ -448,6 +448,25 @@ test("the outbox: one mail per topic and address; a mail is never claimed twice;
   assert.deepEqual(db.mails.map((m) => m.topic), ["t2", "t3"]);
 });
 
+test("waves: only the next weekends take applications; booked ones do not count; a weekend with people stays open", () => {
+  const { db, admin } = house();
+  signUp(db, guest(db, 1), "2027-04-08"); // before any limit
+  assert.throws(() => R.setOpenWeekends(db, 0, NOW), /between 1 and 52/);
+  assert.throws(() => R.setOpenWeekends(db, 1.5, NOW), /between 1 and 52/);
+  R.setOpenWeekends(db, 2, NOW);
+  const soon = (d: string, today = TODAY) => V.weekendView(db, d, today).soon;
+  assert.deepEqual(["2027-03-04", "2027-03-11", "2027-03-18", "2027-04-08"].map((d) => soon(d)), [false, false, true, false]);
+  assert.throws(() => signUp(db, guest(db, 2), "2027-03-18"), /opens for applications soon/);
+  R.blockDays(db, "2027-03-11", "2027-03-14", "Family", admin.id, NOW);
+  assert.deepEqual([soon("2027-03-18"), soon("2027-03-25")], [false, true]);
+  assert.equal(signUp(db, guest(db, 3), "2027-03-18").status, "confirmed");
+  // a week later the next one opens by itself
+  assert.equal(soon("2027-03-25", "2027-03-05"), false);
+  assert.equal(V.weekends(db, TODAY, 6).filter((w) => w.soon).length, 2);
+  R.setOpenWeekends(db, null, NOW);
+  assert.equal(V.weekends(db, TODAY, 6).some((w) => w.soon), false);
+});
+
 test("the public list of weekends: open, full, led, booked; no names of participants", () => {
   const { db, admin, ids } = house();
   fill(db, 17);

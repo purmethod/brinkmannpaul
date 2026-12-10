@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
-import { hasStore, transact } from "@/lib/db";
+import { clientIp } from "@/lib/auth";
+import { allowRequest, hasStore, transact } from "@/lib/db";
 import { sendOutbox } from "@/lib/outbox";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   if (!hasStore()) return NextResponse.json({ ok: true, store: false });
+  // without a secret anyone may call it, but not often
+  if (!secret && !(await allowRequest(`cron:${await clientIp()}`, 12, 60))) {
+    return NextResponse.json({ error: "too many" }, { status: 429 });
+  }
   await transact(() => null);
   // the public pages are cached for a minute: show the freed places right away
   revalidatePath("/", "layout");

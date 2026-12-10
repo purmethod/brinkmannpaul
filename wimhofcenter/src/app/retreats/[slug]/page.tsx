@@ -36,7 +36,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
     viewer && w.retreat_id ? db.registrations.find((g) => g.retreat_id === w.retreat_id && g.user_id === viewer.id && g.status !== "cancelled") ?? null : null;
   const position = registration ? waitlistPosition(db, registration.id) : null;
   const begun = w.starts_on <= today;
-  const canSignUp = !begun && (w.state === "open" || w.state === "full" || w.state === "led");
+  const canSignUp = !begun && !w.soon && (w.state === "open" || w.state === "full" || w.state === "led");
   const full = w.left === 0;
   const settled = registration?.paid_status === "paid" || registration?.paid_status === "waived";
 
@@ -144,8 +144,17 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
             ) : (
               <div className="notice">
                 <p className="font-serif text-[1.6rem] leading-tight">
-                  {begun ? "This weekend has begun." : w.state === "booked" ? "This weekend is booked." : "This weekend does not take place."}
+                  {begun
+                    ? "This weekend has begun."
+                    : w.state === "booked"
+                      ? "This weekend is booked."
+                      : w.soon
+                        ? "This weekend opens soon."
+                        : "This weekend does not take place."}
                 </p>
+                {w.soon && !begun && w.state !== "booked" ? (
+                  <p className="mt-3 text-mute">The house opens its weekends a few at a time. The earlier ones are open now.</p>
+                ) : null}
                 <Link href="/retreats" className="arrow-link mt-4 text-[15px]">
                   Choose another weekend <span aria-hidden="true">→</span>
                 </Link>

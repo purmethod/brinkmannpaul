@@ -16,9 +16,10 @@ const TONE: Record<Look, string> = {
   free: "bg-glacier/55 text-ink hover:bg-glacier",
   waitlist: "bg-[#e6d38f] text-ink hover:bg-[#dcc66f]",
   booked: "bg-[repeating-linear-gradient(135deg,rgb(10_10_10/0.2)_0_2px,transparent_2px_7px)] text-mute",
+  soon: "bg-ink/[0.06] text-mute",
 };
 
-const WORD: Record<Look, string> = { free: "free", waitlist: "waitlist", booked: "booked" };
+const WORD: Record<Look, string> = { free: "free", waitlist: "waitlist", booked: "booked", soon: "opens soon" };
 
 /** "Jan 27" */
 const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${String(month.y).slice(2)}`;
@@ -115,6 +116,9 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
           <li className="flex items-center gap-2">
             <span className="h-3.5 w-5 rounded-[4px] bg-[repeating-linear-gradient(135deg,rgb(10_10_10/0.28)_0_2px,transparent_2px_6px)]" /> Booked
           </li>
+          {weekends.some((w) => w.soon) ? (
+            <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-ink/[0.06]" /> Opens soon</li>
+          ) : null}
         </ul>
         <div className="ml-auto flex gap-2">
           {prev ? (
@@ -175,9 +179,9 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
                 const cls = `meta flex h-11 items-center justify-center text-[13px] transition-colors ${shape} ${TONE[l]} ${other}`;
                 // the weekend is named once a month: on its first day in this month
                 const first = inMonth && (band === "start" || day.endsWith("-01"));
-                if (l === "booked") {
+                if (l === "booked" || l === "soon") {
                   return (
-                    <span key={day} className={cls} aria-label={first ? label(weekend) : undefined} title="Booked">
+                    <span key={day} className={cls} aria-label={first ? label(weekend) : undefined} title={l === "soon" ? "Opens soon" : "Booked"}>
                       {number}
                     </span>
                   );

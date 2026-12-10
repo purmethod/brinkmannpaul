@@ -13,7 +13,7 @@ export async function getWeekends(count = 26) {
 
 /** One weekend by its address (weekend-YYYY-MM-DD). */
 export async function getWeekend(slug: string) {
-  return weekendBySlug(await getDb(), slug);
+  return weekendBySlug(await getDb(), slug, todayIso());
 }
 
 /** The price of a place, in cents (set by the admin). */

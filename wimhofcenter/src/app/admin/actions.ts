@@ -108,6 +108,24 @@ export async function setBeds(_: FormState, formData: FormData): Promise<FormSta
   return { ok: true, message: `The house sleeps ${beds}: ${rules.placesFor(beds)} places for participants each weekend.` };
 }
 
+/** How many weekends ahead take applications: a number, or every weekend ("all"). */
+export async function setOpenWeekends(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const raw = String(formData.get("open") ?? "").trim().toLowerCase();
+  const count = raw === "" || raw === "all" ? null : Number(raw);
+  if (count !== null && !Number.isInteger(count)) return { error: "Enter a number of weekends, or leave it empty for all." };
+  try {
+    await transact((db, now) => rules.setOpenWeekends(db, count, now));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  refresh();
+  return {
+    ok: true,
+    message: count === null ? "Every weekend ahead takes applications." : `The next ${count === 1 ? "weekend takes" : `${count} weekends take`} applications. The ones after show “Opens soon”.`,
+  };
+}
+
 /** The house is taken on these days: a whole weekend (its Thursday), or a first and a last day. */
 export async function blockDays(_: FormState, formData: FormData): Promise<FormState> {
   const viewer = await requireAdmin();

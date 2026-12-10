@@ -61,6 +61,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     R.leadWeekend(db, h.instructorId, h.retreatId, TODAY, NOW);
     R.markRegistrationPaid(db, regs[1].id, "cs_test_3", NOW);
     R.setBeds(db, 18, NOW);
+    R.setOpenWeekends(db, 6, NOW);
     return copy(db);
   });
   const loaded = await loadDb();
@@ -70,6 +71,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
   assert.equal(loaded.retreats[1].capacity, 15);
   assert.ok(loaded.mails.length > 5);
   assert.equal(loaded.settings.beds, 18);
+  assert.equal(loaded.settings.open_weekends, 6);
 });
 
 test("twelve guests at once for three places: three seats, nine on the waitlist", { skip }, async () => {
