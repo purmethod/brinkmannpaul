@@ -220,7 +220,8 @@ export type Db = {
   /** signs the login cookies; made once, never shown */
   secret: string;
   /** beds in the house; price of a place in cents (euros) */
-  settings: { beds: number; price_cents: number; updated_at: string };
+  /** open_weekends: only the next N weekends take applications (null: all of them) */
+  settings: { beds: number; price_cents: number; open_weekends: number | null; updated_at: string };
   users: User[];
   instructors: Instructor[];
   applications: Application[];

@@ -22,7 +22,7 @@ export function emptyDb(now = new Date().toISOString()): Db {
   return {
     version: 1,
     secret: randomBytes(32).toString("hex"),
-    settings: { beds: DEFAULT_BEDS, price_cents: DEFAULT_PRICE_CENTS, updated_at: now },
+    settings: { beds: DEFAULT_BEDS, price_cents: DEFAULT_PRICE_CENTS, open_weekends: null, updated_at: now },
     users: [],
     instructors: [],
     applications: [],
@@ -626,6 +626,37 @@ export function setPrice(db: Db, priceCents: number, now: string) {
   }
 }
 
+/**
+ * Weekends open in waves: with a number set, only that many weekends ahead take applications; the
+ * next one opens as the first one passes. Null opens every weekend of the year ahead.
+ */
+export function setOpenWeekends(db: Db, count: number | null, now: string) {
+  if (count !== null && (!Number.isInteger(count) || count < 1 || count > 52)) {
+    throw new RuleError("Open between 1 and 52 weekends, or all of them.");
+  }
+  db.settings.open_weekends = count;
+  db.settings.updated_at = now;
+}
+
+/** A weekend that can take people at all: not booked, not called off. */
+const takesPeople = (db: Db, thursday: string) => !weekendBlock(db, thursday) && weekendOf(db, thursday)?.status !== "cancelled";
+
+/**
+ * Not open yet: later than the weekends the house has opened. A weekend that already has people
+ * in it stays open.
+ */
+export function opensLater(db: Db, thursday: string, today: string): boolean {
+  const open = db.settings.open_weekends;
+  if (!open || thursday <= today) return false;
+  const r = weekendOf(db, thursday);
+  if (r && db.registrations.some((g) => g.retreat_id === r.id && g.status !== "cancelled")) return false;
+  let before = 0;
+  for (let t = nextThursday(addDays(today, 1)); t < thursday; t = addDays(t, 7)) {
+    if (takesPeople(db, t) && ++before >= open) return true;
+  }
+  return false;
+}
+
 // ───────────── applying: places, 24 hours to pay, waitlist
 
 export const seatsTaken = (db: Db, retreatId: string) =>
@@ -802,6 +833,7 @@ export function signUp(
   today: string,
   now: string,
 ) {
+  if (opensLater(db, thursday, today)) throw new RuleError("This weekend opens for applications soon. Choose an earlier one.", "closed");
   const r = openWeekend(db, thursday, today, now);
   const out = register(db, userId, r.id, input, today, now);
   if (out.is_new) {

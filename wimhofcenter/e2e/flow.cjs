@@ -448,6 +448,23 @@ async function shot(page, name) {
   await admin.getByText("17 places for participants").first().waitFor();
   assert(true, "beds: 18 beds give 15 places, 20 give 17 (three for the instructors)");
 
+  // waves: only the next two weekends take applications; the later ones say so; then all again
+  await admin.fill('input[name="open"]', "2");
+  await admin.locator("form", { has: admin.locator('input[name="open"]') }).getByRole("button", { name: "Save" }).click();
+  await admin.getByText("The next 2 weekends take applications.").first().waitFor();
+  await pub.goto(`${BASE}/retreats/weekend-${T11}`);
+  await pub.getByText("This weekend opens soon.").first().waitFor();
+  assert(!(await pub.getByRole("button", { name: "Apply free" }).count()), "waves: a later weekend opens soon, no form to apply");
+  await pub.goto(`${BASE}/retreats/weekend-${T5}`);
+  await pub.getByRole("button", { name: /^(Apply free|Join the waitlist)$/ }).first().waitFor();
+  assert(true, "a weekend with people in it stays open");
+  await admin.fill('input[name="open"]', "");
+  await admin.locator("form", { has: admin.locator('input[name="open"]') }).getByRole("button", { name: "Save" }).click();
+  await admin.getByText("Every weekend ahead takes applications.").first().waitFor();
+  await pub.goto(`${BASE}/retreats/weekend-${T11}`);
+  await pub.getByRole("button", { name: "Apply free" }).first().waitFor();
+  assert(true, "all weekends open again");
+
   // ── 12. access rules in the app
   await b.p.goto(`${BASE}/admin`);
   assert(/\/me$/.test(b.p.url()), "participant opening /admin ends up in /me");

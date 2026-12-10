@@ -285,6 +285,8 @@ const SCHEMA = [
       UPDATE whc.retreats SET price_cents = 149000 WHERE price_cents = 0 AND starts_on > current_date;
     END IF;
   END $$`,
+  // weekends open in waves: only the next N (empty: all)
+  "ALTER TABLE whc.house ADD COLUMN IF NOT EXISTS open_weekends integer",
 ].join(";\n");
 
 const LOAD = `SELECT json_build_object(
@@ -419,9 +421,12 @@ function emptySnapshot(): Snapshot {
   return { house: null, rows, maxSeq };
 }
 
-const houseJson = (db: Db) => JSON.stringify([db.secret, db.settings.beds, db.settings.price_cents, db.settings.updated_at]);
+const houseJson = (db: Db) =>
+  JSON.stringify([db.secret, db.settings.beds, db.settings.price_cents, db.settings.open_weekends, db.settings.updated_at]);
 
-type Raw = { house: { secret: string; beds: number; price_cents?: number; updated_at: string } | null } & Record<TableKey, Record<string, unknown>[]>;
+type Raw = {
+  house: { secret: string; beds: number; price_cents?: number; open_weekends?: number | null; updated_at: string } | null;
+} & Record<TableKey, Record<string, unknown>[]>;
 
 /** Timestamps come back as the rules wrote them: ISO with milliseconds, in UTC. */
 function fromRaw(raw: Raw): { db: Db; snap: Snapshot } {
@@ -431,7 +436,12 @@ function fromRaw(raw: Raw): { db: Db; snap: Snapshot } {
     ...base,
     secret: raw.house?.secret ?? base.secret,
     settings: raw.house
-      ? { beds: raw.house.beds, price_cents: raw.house.price_cents ?? base.settings.price_cents, updated_at: new Date(raw.house.updated_at).toISOString() }
+      ? {
+          beds: raw.house.beds,
+          price_cents: raw.house.price_cents ?? base.settings.price_cents,
+          open_weekends: raw.house.open_weekends ?? null,
+          updated_at: new Date(raw.house.updated_at).toISOString(),
+        }
       : base.settings,
   };
   for (const t of TABLES) {
@@ -468,9 +478,10 @@ async function writeChanges(client: PoolClient, snap: Snapshot, db: Db): Promise
   let wrote = false;
   if (snap.house !== houseJson(db)) {
     await client.query(
-      `INSERT INTO whc.house (id, secret, beds, price_cents, updated_at) VALUES (1, $1, $2, $3, $4)
-       ON CONFLICT (id) DO UPDATE SET secret = EXCLUDED.secret, beds = EXCLUDED.beds, price_cents = EXCLUDED.price_cents, updated_at = EXCLUDED.updated_at`,
-      [db.secret, db.settings.beds, db.settings.price_cents, db.settings.updated_at],
+      `INSERT INTO whc.house (id, secret, beds, price_cents, open_weekends, updated_at) VALUES (1, $1, $2, $3, $4, $5)
+       ON CONFLICT (id) DO UPDATE SET secret = EXCLUDED.secret, beds = EXCLUDED.beds, price_cents = EXCLUDED.price_cents,
+         open_weekends = EXCLUDED.open_weekends, updated_at = EXCLUDED.updated_at`,
+      [db.secret, db.settings.beds, db.settings.price_cents, db.settings.open_weekends, db.settings.updated_at],
     );
     wrote = true;
   }

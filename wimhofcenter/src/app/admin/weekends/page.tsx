@@ -8,6 +8,7 @@ import { allWeekends, weekends as weekendList } from "@/lib/db/views";
 import { cancelRetreat, releaseBlock, releaseLead, reopenRetreat } from "../actions";
 import { BedsForm } from "./beds-form";
 import { PriceForm } from "./price-form";
+import { OpenForm } from "./open-form";
 import { BlockForm } from "./block-form";
 
 export default async function AdminWeekendsPage() {
@@ -102,6 +103,8 @@ export default async function AdminWeekendsPage() {
           <BedsForm beds={db.settings.beds} />
           <h2 className="title mb-6 mt-14">A place costs</h2>
           <PriceForm cents={db.settings.price_cents} />
+          <h2 className="title mb-6 mt-14">Open for applications</h2>
+          <OpenForm open={db.settings.open_weekends} />
         </div>
       </section>
     </div>

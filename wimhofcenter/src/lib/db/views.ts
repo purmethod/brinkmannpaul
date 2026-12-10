@@ -18,6 +18,7 @@ import {
   weekendEnd,
   weekendOf,
   weekendSlug,
+  opensLater,
 } from "./rules.ts";
 import { TEAM_SIZE } from "./types.ts";
 
@@ -46,6 +47,8 @@ export type WeekendView = {
   waitlist: number;
   /** the last place was taken at some point: instructors may take it on */
   filled: boolean;
+  /** the house has not opened it for applications yet (weekends open in waves) */
+  soon: boolean;
   lead: TeamFace | null;
   team: TeamFace[];
   /** instructors still welcome in the team */
@@ -56,7 +59,7 @@ export type WeekendView = {
 
 const face = (i: Instructor): TeamFace => ({ id: i.id, slug: i.slug, display_name: i.display_name, photo: fileUrl(i.photo_path) });
 
-export function weekendView(db: Db, thursday: string): WeekendView {
+export function weekendView(db: Db, thursday: string, today?: string): WeekendView {
   const r = weekendOf(db, thursday);
   const places = r ? r.capacity : placesFor(db.settings.beds);
   const taken = r ? seatsTaken(db, r.id) : 0;
@@ -89,6 +92,7 @@ export function weekendView(db: Db, thursday: string): WeekendView {
     left: Math.max(places - taken, 0),
     waitlist: r ? waitlistCount(db, r.id) : 0,
     filled: Boolean(r?.full_at),
+    soon: today ? opensLater(db, thursday, today) : false,
     lead: lead ? face(lead) : null,
     team,
     team_open: Math.max(TEAM_SIZE - (lead ? 1 : 0) - team.length, 0),
@@ -101,14 +105,14 @@ export function weekendView(db: Db, thursday: string): WeekendView {
 export function weekends(db: Db, today: string, count = 26, from?: string): WeekendView[] {
   const out: WeekendView[] = [];
   let t = nextThursday(addDays(from && from > today ? from : today, from && from > today ? 0 : 1));
-  for (let n = 0; n < count; n++, t = addDays(t, 7)) out.push(weekendView(db, t));
+  for (let n = 0; n < count; n++, t = addDays(t, 7)) out.push(weekendView(db, t, today));
   return out;
 }
 
 /** One weekend by its address, or null for an address that is no weekend. */
-export function weekendBySlug(db: Db, slug: string): WeekendView | null {
+export function weekendBySlug(db: Db, slug: string, today?: string): WeekendView | null {
   const thursday = thursdayOfSlug(slug);
-  return thursday ? weekendView(db, thursday) : null;
+  return thursday ? weekendView(db, thursday, today) : null;
 }
 
 /** The weekend that is in the house today, if any. */

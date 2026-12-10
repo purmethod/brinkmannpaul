@@ -2,10 +2,11 @@ import Link from "next/link";
 import type { WeekendView } from "@/lib/queries";
 import { euros, formatWeekend } from "@/lib/format";
 
-/** What a visitor needs to know, nothing more: free, waitlist or booked. */
-export type Look = "free" | "waitlist" | "booked";
+/** What a visitor needs to know, nothing more: free, waitlist or booked (and, in waves, opens soon). */
+export type Look = "free" | "waitlist" | "booked" | "soon";
 export function look(w: WeekendView): Look {
   if (w.state === "booked" || w.state === "cancelled") return "booked";
+  if (w.soon) return "soon";
   return w.left > 0 ? "free" : "waitlist";
 }
 
@@ -16,6 +17,8 @@ export function weekendStatus(w: WeekendView): { label: string; tone: "live" | "
       return { label: "Free", tone: "live", action: "Apply" };
     case "waitlist":
       return { label: "Waitlist", tone: "wait", action: "Join the waitlist" };
+    case "soon":
+      return { label: "Opens soon", tone: "off", action: null };
     default:
       return { label: "Booked", tone: "off", action: null };
   }
@@ -61,6 +64,7 @@ export function PlacesMeter({ weekend, className = "" }: { weekend: WeekendView;
 export function placesText(w: WeekendView): string {
   const l = look(w);
   if (l === "booked") return "Booked";
+  if (l === "soon") return "Opens soon";
   if (l === "waitlist") return "Full · waitlist open";
   return `${w.left} ${w.left === 1 ? "place" : "places"} free`;
 }
