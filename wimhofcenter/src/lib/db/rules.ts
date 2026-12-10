@@ -9,6 +9,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import type { Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, User } from "./types.ts";
 import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, TEAM_SIZE } from "./types.ts";
 import { linkToken } from "../session.ts";
+import { houseDay } from "../day.ts";
 
 export class RuleError extends Error {
   code: string;
@@ -599,7 +600,7 @@ export function setBeds(db: Db, beds: number, now: string) {
   }
   db.settings.beds = beds;
   db.settings.updated_at = now;
-  const today = now.slice(0, 10);
+  const today = houseDay(now);
   for (const r of db.retreats) {
     if (r.status !== "approved" || r.instructor_id || r.starts_on <= today) continue;
     r.capacity = placesFor(beds);
@@ -618,7 +619,7 @@ export function setPrice(db: Db, priceCents: number, now: string) {
   }
   db.settings.price_cents = priceCents;
   db.settings.updated_at = now;
-  const today = now.slice(0, 10);
+  const today = houseDay(now);
   for (const r of db.retreats) {
     if (r.status !== "approved" || r.starts_on <= today) continue;
     r.price_cents = priceCents;
@@ -993,7 +994,7 @@ export function pauseHolds(db: Db): void {
 function holdState(db: Db, g: Registration, now: string): "start" | "over" | null {
   if (g.status !== "confirmed" || (g.paid_status !== "unpaid" && g.paid_status !== "pending")) return null;
   const r = db.retreats.find((x) => x.id === g.retreat_id);
-  if (!r || r.status !== "approved" || r.starts_on <= now.slice(0, 10)) return null;
+  if (!r || r.status !== "approved" || r.starts_on <= houseDay(now)) return null;
   if (!g.hold_until) return "start";
   return g.hold_until <= now ? "over" : null;
 }

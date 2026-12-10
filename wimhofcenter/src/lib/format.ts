@@ -1,3 +1,5 @@
+import { houseDay } from "./day";
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -50,8 +52,9 @@ export function seatsLabel(capacity: number, taken: number): string {
   return `${plural(free, "place")} left`;
 }
 
+/** Today at the house, in Polish time. */
 export function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return houseDay();
 }
 
 export function addDays(day: string, n: number): string {

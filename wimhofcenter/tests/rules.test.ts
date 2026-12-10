@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import * as R from "../src/lib/db/rules.ts";
 import * as V from "../src/lib/db/views.ts";
 import type { ApplicationInput } from "../src/lib/db/rules.ts";
+import { houseDay } from "../src/lib/day.ts";
 import type { Db } from "../src/lib/db/types.ts";
 
 const TODAY = "2027-03-01";
@@ -446,6 +447,13 @@ test("the outbox: one mail per topic and address; a mail is never claimed twice;
   // sent mails go after four months
   R.queueMail(db, { ...mail, topic: "t3" }, "2027-08-01T10:00:00.000Z");
   assert.deepEqual(db.mails.map((m) => m.topic), ["t2", "t3"]);
+});
+
+test("the day turns at midnight in Poland: winter UTC+1, summer UTC+2", () => {
+  assert.equal(houseDay("2026-12-09T22:59:00Z"), "2026-12-09");
+  assert.equal(houseDay("2026-12-09T23:00:00Z"), "2026-12-10");
+  assert.equal(houseDay("2027-07-14T21:59:00Z"), "2027-07-14");
+  assert.equal(houseDay("2027-07-14T22:00:00Z"), "2027-07-15");
 });
 
 test("waves: only the next weekends take applications; booked ones do not count; a weekend with people stays open", () => {
