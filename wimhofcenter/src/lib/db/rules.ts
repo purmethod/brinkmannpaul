@@ -473,6 +473,12 @@ export function queueMail(db: Db, input: { to: string; subject: string; body: st
 export const MAX_TRIES = 6;
 
 /** The sender takes the mails that are due and holds them for a while, so two senders never send one twice. */
+/** Is a mail due to go out (new, or its pause after a failed try is over)? */
+export function mailsDue(db: Db, now: string): boolean {
+  const nowMs = Date.parse(now);
+  return db.mails.some((m) => !m.sent_at && m.tries < MAX_TRIES && (!m.next_try_at || Date.parse(m.next_try_at) <= nowMs));
+}
+
 export function claimMails(db: Db, now: string, limit = 20): Mail[] {
   const nowMs = Date.parse(now);
   const due = db.mails

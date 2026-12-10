@@ -54,7 +54,8 @@ export async function sendOutbox(): Promise<{ sent: number; failed: number; erro
 
 /** After the response: whatever a change wrote to the outbox goes out. */
 export function sendOutboxSoon() {
-  if (!mailConfigured()) return;
+  // not while the site is built: only a running site sends
+  if (!mailConfigured() || process.env.NEXT_PHASE === "phase-production-build") return;
   const run = () => sendOutbox().then(() => undefined, (e) => console.error("[mail]", e));
   try {
     after(run);

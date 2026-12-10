@@ -6,7 +6,7 @@ import { getDriver } from "./store";
 import { allow, BusyError, hasDatabase, loadDb, setImportSource, transact as transactPg } from "./pg";
 import { RuleError } from "./rules";
 import { smtpConfig } from "../smtp";
-import { emptyDb, holdsDue, pauseHolds, sweepHolds } from "./rules";
+import { emptyDb, holdsDue, mailsDue, pauseHolds, sweepHolds } from "./rules";
 import type { Db } from "./types";
 
 export { RuleError };
@@ -33,16 +33,23 @@ export const hasStore = () => hasDatabase();
 export async function readDbNow(): Promise<Db> {
   if (!hasDatabase()) return emptyDb();
   const db = await loadDb();
-  if (!holdsRun() || !holdsDue(db, new Date().toISOString())) return db;
+  const now = new Date().toISOString();
+  // a mail that waits (or failed and may try again) goes out after this response, not only after the next form
+  if (mailsDue(db, now)) sendSoon();
+  if (!holdsRun() || !holdsDue(db, now)) return db;
   try {
     await transact(() => null);
-    void import("../outbox").then((m) => m.sendOutboxSoon()).catch(() => undefined);
+    sendSoon();
     return await loadDb();
   } catch (error) {
     // the places move on with the next view
     console.error("[db] sweep", error);
     return db;
   }
+}
+
+function sendSoon() {
+  void import("../outbox").then((m) => m.sendOutboxSoon()).catch(() => undefined);
 }
 
 /** All of the house's data, read once per request. Without a database the pages show an empty house. */
