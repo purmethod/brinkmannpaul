@@ -7,7 +7,7 @@ import { allow, BusyError, hasDatabase, loadDb, setImportSource, transact as tra
 import { RuleError } from "./rules";
 import { smtpConfig } from "../smtp";
 import { emptyDb, holdsDue, mailsDue, pauseHolds, sweepHolds } from "./rules";
-import type { Db } from "./types";
+import type { Db, PayMode } from "./types";
 
 export { RuleError };
 
@@ -96,6 +96,12 @@ export function holdsRun(): boolean {
   } catch {
     return false;
   }
+}
+
+/** How a held place is paid right now (see PayMode). */
+export function payMode(): PayMode {
+  if (!process.env.STRIPE_SECRET_KEY) return "soon";
+  return holdsRun() ? "timed" : "open";
 }
 
 /** The sentence for the person, or a plain one when something else went wrong. */

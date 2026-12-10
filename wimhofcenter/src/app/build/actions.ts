@@ -31,7 +31,7 @@ export async function sendIdea(_: FormState, formData: FormData): Promise<FormSt
   if (f.idea.length > 2000) return fail("Your idea can be 2000 characters at most.");
   if (f.link && !/^https?:\/\/\S+\.\S+/.test(f.link)) return fail("A link starts with https://");
   if (f.link.length > 500) return fail("Please shorten the link.");
-  if (!hasStore()) return fail("Ideas open soon. Until then, write to hello@wimhofcenter.com.");
+  if (!hasStore()) return fail("Ideas open soon. Until then, write to us on the contact page.");
 
   const ip = await clientIp();
   if (!(await allowRequest(`idea:${f.email}`, 3, 60)) || !(await allowRequest(`idea-ip:${ip}`, 10, 60))) {
@@ -55,8 +55,8 @@ export async function supportBuild(_: FormState, formData: FormData): Promise<Fo
 
   if (!Number.isFinite(euros) || !Number.isInteger(euros)) return { error: "Please choose an amount in whole euros.", fields };
   if (euros < 5) return { error: "Support starts at €5.", fields };
-  if (euros > 10000) return { error: "For more than €10,000, please write to hello@wimhofcenter.com.", fields };
-  if (!stripeReady()) return { error: "Online support opens soon. Until then, write to hello@wimhofcenter.com.", fields };
+  if (euros > 10000) return { error: "For more than €10,000, please write to us on the contact page.", fields };
+  if (!stripeReady()) return { error: "Online support opens soon. Until then, write to us on the contact page.", fields };
   if (!(await allowRequest(`support-ip:${await clientIp()}`, 20, 60))) {
     return { error: "Too many attempts. Please try again in an hour.", fields };
   }
@@ -97,7 +97,7 @@ export async function reservePlace(_: FormState, formData: FormData): Promise<Fo
   if (!EMAIL.test(f.email) || f.email.length > 200) return fail("Please enter a valid e-mail address.");
   if (f.note.length > 1000) return fail("Your note can be 1000 characters at most.");
   if (formData.get("review") !== "on") return fail("Please confirm that we read the text before it is made.");
-  if (!hasStore() || !stripeReady()) return fail("Places on the house open soon. Until then, write to hello@wimhofcenter.com.");
+  if (!hasStore() || !stripeReady()) return fail("Places on the house open soon. Until then, write to us on the contact page.");
 
   const ip = await clientIp();
   if (!(await allowRequest(`place:${f.email}`, 5, 60)) || !(await allowRequest(`place-ip:${ip}`, 15, 60))) {

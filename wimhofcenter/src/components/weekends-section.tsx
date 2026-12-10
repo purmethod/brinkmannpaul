@@ -1,7 +1,7 @@
 import { Reveal } from "@/components/reveal";
 import { WeekendCalendar } from "@/components/weekend-calendar";
 import { HowItWorks } from "@/components/weekends";
-import { holdsRun } from "@/lib/db";
+import { payMode } from "@/lib/db";
 import type { WeekendView } from "@/lib/queries";
 
 /** Where "Apply for a Retreat" leads: the calendar to pick a weekend, then how to get a place. Nothing else. */
@@ -46,7 +46,7 @@ export function WeekendsSection({
       <div className="mt-14 md:mt-20">
         <h3 className="title mb-2">How to get a place</h3>
         <Reveal delay={0.05}>
-          <HowItWorks price={price} paying={holdsRun()} className="mt-6" />
+          <HowItWorks price={price} mode={payMode()} className="mt-6" />
         </Reveal>
       </div>
     </section>

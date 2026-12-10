@@ -9,6 +9,7 @@
  *
  * DATABASE_URL (set by the Neon integration) or POSTGRES_URL. The tables are made on first use.
  */
+import { createHash } from "node:crypto";
 import pg from "pg";
 import type { PoolClient } from "pg";
 import { emptyDb } from "./rules.ts";
@@ -297,7 +298,12 @@ const SCHEMA = [
   END $$`,
   // weekends open in waves: only the next N (empty: all)
   "ALTER TABLE whc.house ADD COLUMN IF NOT EXISTS open_weekends integer",
+  // which version of these tables the database has: a start with the same one changes nothing
+  "CREATE TABLE IF NOT EXISTS whc.meta (key text PRIMARY KEY, value text NOT NULL)",
 ].join(";\n");
+
+/** The fingerprint of SCHEMA, kept in whc.meta once it has run. */
+const SCHEMA_VERSION = createHash("sha256").update(SCHEMA).digest("hex").slice(0, 16);
 
 const LOAD = `SELECT json_build_object(
   'house', (SELECT row_to_json(h) FROM whc.house h WHERE id = 1),
@@ -410,7 +416,14 @@ async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promi
     try {
       return await transactionOnce(work, state);
     } catch (error) {
-      if ((error as { code?: string }).code === "55P03") throw new BusyError(); // waited too long for the lock
+      const code = (error as { code?: string }).code;
+      if (code === "55P03") throw new BusyError(); // waited too long for the lock
+      // nothing was committed: a deadlock (the server chose this one to give way) is tried twice more
+      if (!state.committing && code === "40P01" && attempt < 3) {
+        console.warn("[db] deadlock, once more");
+        await new Promise((resolve) => setTimeout(resolve, 40 * attempt + Math.random() * 60));
+        continue;
+      }
       if (attempt === 1 && !state.committing && lostConnection(error)) {
         console.warn("[db] connection lost, once more:", (error as Error).message);
         continue;
@@ -420,32 +433,57 @@ async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promi
   }
 }
 
-/** The tables, once per instance. An empty database gets the old store's data, or a fresh house. */
+/** The version of the tables the database has, or null before the first start. */
+async function schemaVersion(db: Pick<PoolClient, "query">): Promise<string | null> {
+  // asked so that a missing table is no error (an error would end the transaction it runs in)
+  const { rows: exists } = await db.query("SELECT to_regclass('whc.meta') IS NOT NULL AS ok");
+  if (!exists[0]?.ok) return null;
+  const { rows } = await db.query("SELECT value FROM whc.meta WHERE key = 'schema'");
+  return (rows[0]?.value as string | undefined) ?? null;
+}
+
+/**
+ * The tables, once per instance. Most starts find them as this version wants them and change nothing:
+ * no lock is taken, so many instances starting at once never wait on each other or on a reader. Only
+ * a new version runs SCHEMA, under a lock. An empty database gets the old store's data, or a fresh house.
+ */
 function ensureReady(): Promise<void> {
-  ready ??= inTransaction(async (client) => {
-    await client.query("SELECT pg_advisory_xact_lock($1)", [SCHEMA_LOCK]);
-    await client.query(SCHEMA);
-    const { rowCount } = await client.query("SELECT 1 FROM whc.house WHERE id = 1");
-    if (rowCount) return;
-    const imported = (await currentConfig()?.importFrom?.()) ?? null;
-    if (imported) console.info("[db] took over the data of the old store");
-    if (imported) {
-      // older documents knew no price and no holds
-      imported.settings = { ...emptyDb().settings, ...imported.settings };
-      for (const g of imported.registrations) g.hold_until ??= null;
-      for (const a of imported.applications) {
-        a.whm_certified ??= true;
-        a.yoga_teacher ??= false;
-        a.profile_url ??= null;
-      }
-      for (const i of imported.instructors) i.yoga_teacher ??= false;
-    }
-    await writeChanges(client, emptySnapshot(), imported ?? emptyDb());
-  }).catch((error) => {
+  ready ??= (async () => {
+    if ((await schemaVersion(getPool())) === SCHEMA_VERSION) return;
+    await inTransaction(async (client) => {
+      await client.query("SELECT pg_advisory_xact_lock($1)", [SCHEMA_LOCK]);
+      if ((await schemaVersion(client)) === SCHEMA_VERSION) return; // another instance was first
+      await client.query(SCHEMA);
+      await fillEmptyHouse(client);
+      await client.query(
+        "INSERT INTO whc.meta (key, value) VALUES ('schema', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+        [SCHEMA_VERSION],
+      );
+    });
+  })().catch((error) => {
     ready = null;
     throw error;
   });
   return ready;
+}
+
+async function fillEmptyHouse(client: PoolClient) {
+  const { rowCount } = await client.query("SELECT 1 FROM whc.house WHERE id = 1");
+  if (rowCount) return;
+  const imported = (await currentConfig()?.importFrom?.()) ?? null;
+  if (imported) console.info("[db] took over the data of the old store");
+  if (imported) {
+    // older documents knew no price and no holds
+    imported.settings = { ...emptyDb().settings, ...imported.settings };
+    for (const g of imported.registrations) g.hold_until ??= null;
+    for (const a of imported.applications) {
+      a.whm_certified ??= true;
+      a.yoga_teacher ??= false;
+      a.profile_url ??= null;
+    }
+    for (const i of imported.instructors) i.yoga_teacher ??= false;
+  }
+  await writeChanges(client, emptySnapshot(), imported ?? emptyDb());
 }
 
 // ───────────── reading
@@ -512,8 +550,8 @@ export async function loadDb(): Promise<Db> {
   try {
     return (await load(getPool())).db;
   } catch (error) {
-    if (!lostConnection(error)) throw error;
-    console.warn("[db] connection lost, once more:", (error as Error).message);
+    if (!lostConnection(error) && (error as { code?: string }).code !== "40P01") throw error;
+    console.warn("[db] read failed, once more:", (error as Error).message);
     return (await load(getPool())).db;
   }
 }

@@ -26,7 +26,7 @@ Danach neu deployen: **Deployments → … → Redeploy**. Dann unter **Admin �
 
 ## 3. Zahlung über Stripe
 
-1. **Stripe → Developers → API keys**: den Live-Secret-Key (`sk_live_…`) als `STRIPE_SECRET_KEY` in Vercel eintragen.
+1. **Stripe → Developers → API keys**: den Live-Secret-Key (`sk_live_…`) als `STRIPE_SECRET_KEY` in Vercel eintragen. Aus einem anderen Vercel-Projekt (z. B. souralf) lässt er sich nicht kopieren: Dort ist er als „Sensitive“ gespeichert, und Vercel gibt den Wert nicht mehr heraus, auch nicht über die API. Also direkt aus Stripe holen („Reveal live key“).
 2. **Stripe → Developers → Webhooks → Add endpoint**:
    - URL: `https://wimhofcenter.com/api/stripe/webhook`
    - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `checkout.session.async_payment_failed`
@@ -34,6 +34,8 @@ Danach neu deployen: **Deployments → … → Redeploy**. Dann unter **Admin �
 3. Neu deployen.
 
 ## Was beim Einschalten passiert
+
+Nur Stripe, noch keine Mail: Wer einen Platz hält, zahlt direkt in seinem Konto (/me), ohne Frist. Die Seite sagt das so („Pay in your account“). Niemand verliert seinen Platz, weil ihn keine Mail an die Frist erinnern könnte.
 
 Sobald Stripe **und** Mail eingetragen sind, startet die 24-Stunden-Frist. Jeder, der bis dahin einen Platz hält, bekommt eine Mail mit Zahllink und hat ab dann 24 Stunden Zeit. Wer nicht zahlt, gibt den Platz an die Warteliste weiter. Vorher läuft keine Frist, und niemand verliert seinen Platz.
 
