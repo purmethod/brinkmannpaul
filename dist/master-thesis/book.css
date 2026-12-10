@@ -114,3 +114,4 @@ a:focus-visible, button:focus-visible, .book:focus-visible { outline: 2px solid 
 /* every row the same: name on the left, the button at the same place and size, pdf on the right */
 .choose-list .name { flex: 1; text-align: left; }
 .choose-list .pdf { width: 36px; justify-content: flex-end; flex: none; }
+.choose-list .name small { display: block; margin-top: 2px; font-size: 11px; letter-spacing: .08em; color: var(--muted); }

@@ -1,8 +1,8 @@
 {
   "_": "One entry per book language, in the order of the site. headings: the spaced headings of the original (german key) in this language; the Beuys line stays in german in every language.",
   "order": [
-    "en",
     "de",
+    "en",
     "fr",
     "es",
     "ar",
@@ -140,7 +140,8 @@
       "SZENARIO IV": "SZENARIO IV",
       "LITERATUR": "LITERATUR",
       "SCHLUSSWORT": "SCHLUSSWORT"
-    }
+    },
+    "note": "original"
   },
   "fr": {
     "name": "français",
