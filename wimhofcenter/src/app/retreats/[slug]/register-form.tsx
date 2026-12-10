@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import type { PayMode } from "@/lib/db/types";
 import { useActionState } from "react";
 import { FormMessage, Honeypot, SubmitButton, type FormState } from "@/components/form-bits";
+import { heldText, waitText } from "@/lib/pay-text";
 import { signUpForWeekend } from "./actions";
 
 /**
@@ -14,14 +16,14 @@ export function RegisterForm({
   email,
   defaultName,
   full,
-  paying,
+  mode,
 }: {
   thursday: string;
   email: string | null;
   defaultName: string;
   full: boolean;
-  /** can the house take payments yet? until then, the 24 hours do not run */
-  paying: boolean;
+  /** how a held place is paid today: not yet, in the account, or within 24 hours */
+  mode: PayMode;
 }) {
   const [state, action] = useActionState<FormState, FormData>(signUpForWeekend, null);
 
@@ -39,13 +41,13 @@ export function RegisterForm({
           {already
             ? "Your weekends are in your account."
             : waitlisted
-              ? `Number ${position} on the waitlist. If a place frees up, you get an e-mail and 24 hours to pay.`
-              : paying
+              ? `Number ${position} on the waitlist. ${waitText(mode)}`
+              : mode === "timed"
                 ? "We have sent you an e-mail with the link to pay. Pay within 24 hours, and the place is yours. If not, it goes to the next person."
-                : "Payment opens soon: you get an e-mail with the link, then 24 hours to pay. Until then the place is yours."}
+                : heldText(mode)}
         </p>
         {signedIn ? (
-          <Link href="/me" className="btn btn-ink btn-sm mt-8">{waitlisted || already ? "Your weekends" : "Pay now"}</Link>
+          <Link href="/me" className="btn btn-ink btn-sm mt-8">{waitlisted || already || mode === "soon" ? "Your weekends" : "Pay now"}</Link>
         ) : null}
       </div>
     );

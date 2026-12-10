@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { WeekendPill, placeSteps, placesText } from "@/components/weekends";
+import { heldText, waitText } from "@/lib/pay-text";
 import { getViewer } from "@/lib/auth";
-import { getDb, holdsRun } from "@/lib/db";
+import { getDb, payMode } from "@/lib/db";
 import { canPay, daysBetween, houseTime, waitlistPosition } from "@/lib/db/rules";
 import { stripeReady } from "@/lib/stripe";
 import { PayForm } from "@/components/pay-form";
@@ -84,7 +85,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
           <Reveal>
             <h2 className="title mb-8">How to get a place</h2>
             <ol className="hairline">
-              {placeSteps(w.price_cents, holdsRun()).map((step) => (
+              {placeSteps(w.price_cents, payMode()).map((step) => (
                 <li key={step.n} className="grid grid-cols-12 gap-4 border-b border-line py-6">
                   <span className="col-span-2 font-serif text-[2rem] leading-none text-mute">{step.n}</span>
                   <div className="col-span-10">
@@ -120,12 +121,12 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                 </p>
                 <p className="mt-3 text-mute">
                   {registration.status !== "confirmed"
-                    ? `Number ${position}. If a place frees up, you get an e-mail and 24 hours to pay.`
+                    ? `Number ${position}. ${waitText(payMode())}`
                     : settled
                       ? "See you on Thursday."
                       : registration.hold_until
                         ? `Pay by ${houseTime(registration.hold_until)} (Polish time), or it goes to the next person.`
-                        : "Payment opens soon: you get an e-mail with the link, then 24 hours to pay. Until then the place is yours."}
+                        : heldText(payMode())}
                 </p>
                 <div className="mt-6 flex flex-col items-start gap-5">
                   {canPay(db, registration, today) && stripeReady() ? (
@@ -144,7 +145,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                 <p className="meta mb-10 mt-4 text-mute">
                   {full ? "All places are taken. If one frees up, you get an e-mail and 24 hours to pay." : "Nothing to pay now."}
                 </p>
-                <RegisterForm thursday={w.starts_on} email={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} full={full} paying={holdsRun()} />
+                <RegisterForm thursday={w.starts_on} email={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} full={full} mode={payMode()} />
               </>
             ) : (
               <div className="notice">

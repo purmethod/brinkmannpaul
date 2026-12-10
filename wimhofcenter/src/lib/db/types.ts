@@ -263,3 +263,9 @@ export const DEFAULT_SPOTS: PlaqueSpotRow[] = [
   { key: "door", label: "The door", description: "On the door itself. Touched by every hand that enters.", places: 8, price_cents: 100000, sort: 2 },
   { key: "stairs", label: "The stairs", description: "Along the stairs, one step at a time.", places: 24, price_cents: 100000, sort: 3 },
 ];
+
+/**
+ * How a held place is paid right now: "soon" (no payments yet), "open" (pay in the account, no
+ * deadline while the house sends no mail) or "timed" (pay within 24 hours of the e-mail).
+ */
+export type PayMode = "soon" | "open" | "timed";

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { PayMode } from "@/lib/db/types";
 import type { WeekendView } from "@/lib/queries";
 import { euros, formatWeekend } from "@/lib/format";
 
@@ -116,37 +117,41 @@ export function WeekendRow({ weekend }: { weekend: WeekendView }) {
   );
 }
 
-/** How to get a place, in three steps a child can follow. Before payments open, step 2 says so. */
-export function placeSteps(priceCents: number, paying = true) {
+/** How to get a place, in three steps a child can follow. Step 2 says how paying works today. */
+export function placeSteps(priceCents: number, mode: PayMode = "timed") {
+  const pay = {
+    timed: {
+      title: "Pay within 24 hours",
+      text: `You get an e-mail with the link to pay ${euros(priceCents)}. Pay within 24 hours, and the place is yours. If not, it goes to the next person.`,
+    },
+    open: {
+      title: "Pay in your account",
+      text: `Right after applying, you pay ${euros(priceCents)} in your account, by card. Until you pay, the place is held for you.`,
+    },
+    soon: {
+      title: "Pay when payment opens",
+      text: `Payment opens soon. Then you get an e-mail with the link to pay ${euros(priceCents)}, and 24 hours to pay. Until then the place is yours.`,
+    },
+  }[mode];
   return [
     { n: "1", title: "Apply free", text: "Pick a weekend, Thursday to Sunday. Applying costs nothing." },
-    paying
-      ? {
-          n: "2",
-          title: "Pay within 24 hours",
-          text: `You get an e-mail with the link to pay ${euros(priceCents)}. Pay within 24 hours, and the place is yours. If not, it goes to the next person.`,
-        }
-      : {
-          n: "2",
-          title: "Pay when payment opens",
-          text: `Payment opens soon. Then you get an e-mail with the link to pay ${euros(priceCents)}, and 24 hours to pay. Until then the place is yours.`,
-        },
+    { n: "2", ...pay },
     { n: "3", title: "Cannot come?", text: "There are no refunds. You move your place to another weekend." },
   ];
 }
 
 export function HowItWorks({
   price,
-  paying = true,
+  mode = "timed",
   className = "",
   dark = false,
 }: {
   price: number;
-  paying?: boolean;
+  mode?: PayMode;
   className?: string;
   dark?: boolean;
 }) {
-  const steps = placeSteps(price, paying);
+  const steps = placeSteps(price, mode);
   return (
     <ol className={`grid gap-px overflow-hidden rounded-[2px] ${dark ? "bg-white/15" : "bg-line"} md:grid-cols-3 ${className}`}>
       {steps.map((s) => (

@@ -5,7 +5,8 @@ import { SubmitButton } from "@/components/form-bits";
 import { PayForm } from "@/components/pay-form";
 import { requireViewer } from "@/lib/auth";
 import { euros, formatWeekend, todayIso } from "@/lib/format";
-import { getDb, readDbNow } from "@/lib/db";
+import { getDb, payMode, readDbNow } from "@/lib/db";
+import { heldText, waitText } from "@/lib/pay-text";
 import { applicationNext, canPay, houseTime, waitlistPosition } from "@/lib/db/rules";
 import { weekends } from "@/lib/db/views";
 import { recordPaid } from "@/lib/payments";
@@ -55,6 +56,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
     .filter((a) => a.user_id === viewer.id)
     .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];
   const payable = stripeReady();
+  const mode = payMode();
   // where a paid place can move: weekends ahead with a free place, where this person is not already
   const mine = new Set(rows.filter((x) => x.g.status !== "cancelled").map((x) => x.r.starts_on));
   const moveTo = weekends(db, today, 52).filter((w) => w.left > 0 && w.state !== "booked" && w.state !== "cancelled" && !mine.has(w.starts_on));
@@ -134,11 +136,11 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
             const next = off
               ? null
               : g.status === "waitlisted"
-                ? "If a place frees up, you get an e-mail and 24 hours to pay for it."
+                ? waitText(mode)
                 : !settled
                   ? g.hold_until
                     ? `Held for you until ${houseTime(g.hold_until)} (Polish time). Pay by then, or it goes to the next person.`
-                    : "Payment opens soon: you get an e-mail with the link, then 24 hours to pay. Until then the place is yours."
+                    : heldText(mode)
                   : `${lead ? `Led by ${lead.display_name}. ` : ""}Your place is safe: arrive on Thursday, leave on Sunday.`;
             const canMove = upcoming && !off && g.status === "confirmed" && settled;
             return (

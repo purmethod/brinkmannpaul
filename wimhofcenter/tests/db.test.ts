@@ -227,3 +227,26 @@ test("a connection lost before COMMIT is tried once more; one lost at COMMIT is 
   }), /administrator command/);
   assert.equal((await loadDb()).settings.beds, 12);
 });
+
+test("a new instance starting while others read takes no table lock and waits for no one", { skip }, async () => {
+  await transact((db, now) => {
+    R.setBeds(db, 9, now);
+  });
+  // another instance is in the middle of a read
+  const reader = new pg.Client({ connectionString: URL });
+  await reader.connect();
+  await reader.query("BEGIN");
+  await reader.query("SELECT count(*) FROM whc.registrations");
+  try {
+    // this instance starts fresh, as after a deploy
+    await configure({ url: URL! });
+    const started = Date.now();
+    const db = await Promise.race([loadDb(), new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000))]);
+    assert.ok(db, "the start did not wait for the reader");
+    assert.equal(db.settings.beds, 9);
+    assert.ok(Date.now() - started < 3000);
+  } finally {
+    await reader.query("COMMIT");
+    await reader.end();
+  }
+});
