@@ -12,6 +12,7 @@ import { recordPaid } from "@/lib/payments";
 import { getCheckout, stripeReady } from "@/lib/stripe";
 import { PasswordForm } from "@/app/account/password-form";
 import { hasPassword } from "@/lib/password";
+import { mailConfigured } from "@/lib/outbox";
 import { cancelRegistration, moveWeekend, updateMyDetails } from "./actions";
 
 export const metadata: Metadata = { title: "Your weekends", robots: { index: false } };
@@ -37,6 +38,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
   // a payment recorded just now is not in this request's earlier read
   const db = returned ? await readDbNow() : await getDb();
   const today = todayIso();
+  const ownPassword = hasPassword(db.users.find((u) => u.id === viewer.id)?.password);
   const rows = db.registrations
     .filter((g) => g.user_id === viewer.id)
     .map((g) => {
@@ -80,6 +82,13 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
             : application.status === "rejected"
               ? "The house is not able to invite you to teach at this moment. Thank you for applying."
               : "You teach here now. Your dashboard is open."}
+        </div>
+      ) : null}
+
+      {!ownPassword && !mailConfigured() ? (
+        <div className="notice mt-6" role="status">
+          This device knows you. To come back from another phone or computer,{" "}
+          <a href="#password" className="link">set a password</a>.
         </div>
       ) : null}
 
@@ -211,8 +220,8 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
         </div>
       </form>
 
-      <div className="mt-20 max-w-3xl">
-        <PasswordForm hasPassword={hasPassword(db.users.find((u) => u.id === viewer.id)?.password)} />
+      <div id="password" className="mt-20 max-w-3xl scroll-mt-28">
+        <PasswordForm hasPassword={ownPassword} />
       </div>
     </section>
   );

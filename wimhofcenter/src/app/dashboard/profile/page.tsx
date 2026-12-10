@@ -17,7 +17,7 @@ export default async function ProfilePage() {
         This is how participants meet you on the website: a photo, a line, a few words about how you teach.
       </p>
       {me ? <ProfileForm initial={me} photo={fileUrl(me.photo_path)} /> : null}
-      <div className="hairline mt-20 pt-14">
+      <div id="password" className="hairline mt-20 scroll-mt-28 pt-14">
         <PasswordForm hasPassword={hasPassword(userById(db, viewer.id)?.password)} />
       </div>
     </div>

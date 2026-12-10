@@ -8,7 +8,9 @@ import { PlacesMeter, WeekendPill, placesText } from "@/components/weekends";
 import { requireInstructor } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { formatWeekend, todayIso } from "@/lib/format";
-import { instructorOf } from "@/lib/db/rules";
+import { instructorOf, userById } from "@/lib/db/rules";
+import { mailConfigured } from "@/lib/outbox";
+import { hasPassword } from "@/lib/password";
 import { instructorWeekends, profileReady } from "@/lib/db/views";
 
 function When({ starts_on }: { starts_on: string }) {
@@ -29,6 +31,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const ledNow = led ? mine.find((w) => w.starts_on === led && w.role === "lead") : undefined;
   const codes = db.codes.filter((c) => c.instructor_id === viewer.id).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
   const me = instructorOf(db, viewer.id);
+  const needsPassword = !hasPassword(userById(db, viewer.id)?.password) && !mailConfigured();
 
   return (
     <div className="grid gap-20 lg:grid-cols-12 lg:gap-12">
@@ -40,6 +43,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               that is how participants meet you.
             </p>
             <Link href="/dashboard/profile" className="btn btn-ink btn-sm">Complete your profile</Link>
+          </div>
+        ) : null}
+        {needsPassword ? (
+          <div className="notice" role="status">
+            This device knows you. To come back from another phone or computer,{" "}
+            <Link href="/dashboard/profile#password" className="link">set a password</Link>.
           </div>
         ) : null}
         <section aria-labelledby="to-lead">
