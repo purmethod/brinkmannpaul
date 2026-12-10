@@ -51,3 +51,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: Admin → Mail → "Send me a test mail": checks the mailbox settings at once and says what is wrong — live.
 - 2026-12-10: the admin warns when Stripe runs on a test key (payments look real, no money arrives) — live.
 - 2026-12-10: a waiting or failed mail goes out after the next page view (not only after the next form or the daily cron); nothing is sent while the site builds — live.
+- 2026-12-10: mails held back before payments opened cannot be resent by mistake; a sign-in link during a database hiccup says "open it again in a minute" (not a 500); an expired link without mail points to the contact page — live.

@@ -78,7 +78,7 @@ export default async function AdminMailPage() {
                   </form>
                 </div>
               ) : null}
-              {!m.sent_at && m.error ? (
+              {!m.sent_at && m.error && m.error !== NOT_SENT ? (
                 <form action={retryMail} className="mt-3">
                   <input type="hidden" name="id" value={m.id} />
                   <SubmitButton className="btn btn-line btn-sm" pendingLabel="…">Try again now</SubmitButton>

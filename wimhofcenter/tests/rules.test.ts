@@ -643,3 +643,14 @@ test("a mail is due when new, or once its pause after a failed try is over", () 
   R.mailSent(db, m.id, "2027-03-01T10:10:00.000Z");
   assert.equal(R.mailsDue(db, "2027-03-02T10:00:00.000Z"), false);
 });
+
+test("a mail held back before payments opened is not sent again by a retry", () => {
+  const { db } = house();
+  const [a] = fill(db, 1);
+  R.pauseHolds(db);
+  const held = db.mails.find((m) => m.topic.startsWith(`signup:${a.registration.id}`))!;
+  assert.equal(held.error, R.NOT_SENT);
+  R.retryMail(db, held.id);
+  assert.equal(held.error, R.NOT_SENT);
+  assert.equal(R.claimMails(db, NOW).some((m) => m.id === held.id), false);
+});
