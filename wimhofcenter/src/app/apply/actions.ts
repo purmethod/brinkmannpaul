@@ -6,12 +6,12 @@ import type { FormState } from "@/components/form-bits";
 import { clientIp, getViewer, startSession } from "@/lib/auth";
 import { allowRequest, hasStore, messageOf, transact } from "@/lib/db";
 import { applicationNext, normEmail, submitApplication as submitRule, type ApplyOutcome } from "@/lib/db/rules";
-import { sendOutboxSoon } from "@/lib/outbox";
+import { mailConfigured, sendOutboxSoon } from "@/lib/outbox";
 import { hashPassword } from "@/lib/password";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-export type ApplyState = (NonNullable<FormState> & { outcome?: ApplyOutcome; next?: string; signed?: boolean }) | null;
+export type ApplyState = (NonNullable<FormState> & { outcome?: ApplyOutcome; next?: string; signed?: boolean; mailed?: boolean }) | null;
 
 /**
  * Apply to teach: name, e-mail, two questions, a link and a code if there are any. A new address
@@ -72,5 +72,5 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
     revalidatePath("/instructors");
     revalidatePath("/dashboard");
   }
-  return { ok: true, outcome: result.outcome, next: result.next, signed: Boolean(viewer || result.session) };
+  return { ok: true, outcome: result.outcome, next: result.next, signed: Boolean(viewer || result.session), mailed: mailConfigured() };
 }

@@ -6,7 +6,8 @@ import { clientIp, homeFor, safeNext, startSession } from "@/lib/auth";
 import { allowRequest, getDb, hasStore } from "@/lib/db";
 import { instructorOf, mailSignInLink, normEmail, userByEmail } from "@/lib/db/rules";
 import { transact } from "@/lib/db";
-import { sendOutboxSoon } from "@/lib/outbox";
+import { mailConfigured, sendOutboxSoon } from "@/lib/outbox";
+import { site } from "@/content/site";
 import { verifyPassword } from "@/lib/password";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -19,6 +20,9 @@ export async function sendSignInLink(_: FormState, formData: FormData): Promise<
   const fields = { email };
   if (!EMAIL.test(email) || email.length > 200) return { error: "Please enter a valid e-mail address.", fields };
   if (!hasStore()) return { error: "Sign-in opens soon.", fields };
+  if (!mailConfigured()) {
+    return { error: `Links by e-mail start soon. Until then, write to ${site.contactEmail}: the house sets a password for you.`, fields };
+  }
   const ip = await clientIp();
   if (!(await allowRequest(`link:${email}`, 3, 15)) || !(await allowRequest(`link-ip:${ip}`, 20, 15))) {
     return { error: "Too many links asked for. Please wait a few minutes.", fields };

@@ -13,7 +13,7 @@ export function ApplyForm({ account, defaultName }: { account: string | null; de
   const [state, action] = useActionState<ApplyState, FormData>(submitApplication, null);
 
   if (state?.ok) {
-    const { outcome, next, signed } = state;
+    const { outcome, next, signed, mailed } = state;
     return (
       <div role="status" aria-live="polite" className="notice">
         <p className="font-serif text-[1.6rem] leading-tight">
@@ -32,14 +32,16 @@ export function ApplyForm({ account, defaultName }: { account: string | null; de
               ? "Sign in to your dashboard."
               : outcome === "duplicate"
                 ? "We answer it soon, by e-mail."
-                : `${next} We have sent you an e-mail.`}
+                : mailed
+                  ? `${next} We have sent you an e-mail.`
+                  : next}
         </p>
         <div className="mt-6">
           {outcome === "approved" && signed ? (
             <Link href="/dashboard/profile" className="btn btn-ink btn-sm">Your profile</Link>
-          ) : outcome === "approved" ? (
+          ) : outcome === "approved" && mailed ? (
             <p className="text-[15px]">The link to your dashboard is in your e-mail.</p>
-          ) : outcome === "member" ? (
+          ) : outcome === "approved" || outcome === "member" ? (
             <Link href="/login?next=%2Fdashboard" className="btn btn-ink btn-sm">Sign in</Link>
           ) : signed ? (
             <Link href="/me" className="btn btn-line btn-sm">Your account</Link>
