@@ -21,12 +21,22 @@ export function WeekendsSection({
   const H = heading;
   return (
     <section id="weekends" className="wrap scroll-mt-20 pb-16 pt-16 md:pb-24 md:pt-24" aria-labelledby="weekends-title">
-      <Reveal>
-        <p className="eyebrow mb-6 text-mute">Only {places} places a weekend</p>
-        <H id="weekends-title" className={heading === "h1" ? "display" : "headline"}>
-          Choose your weekend.
-        </H>
-      </Reveal>
+      {heading === "h1" ? (
+        // the top of the page: shown at once (CSS only), not after the scripts have loaded
+        <div>
+          <p className="eyebrow rise mb-6 text-mute">Only {places} places a weekend</p>
+          <H id="weekends-title" className="display rise" style={{ ["--rise-delay" as string]: "0.1s" }}>
+            Choose your weekend.
+          </H>
+        </div>
+      ) : (
+        <Reveal>
+          <p className="eyebrow mb-6 text-mute">Only {places} places a weekend</p>
+          <H id="weekends-title" className="headline">
+            Choose your weekend.
+          </H>
+        </Reveal>
+      )}
 
       <div className="mt-10 md:mt-14">
         <WeekendCalendar weekends={weekends} today={today} level={heading === "h1" ? 2 : 3} />

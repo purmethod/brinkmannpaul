@@ -463,16 +463,15 @@ body {
   animation: drift 40s ease-in-out infinite;
 }
 
-/* scroll reveal, only when JavaScript runs */
-.js [data-reveal] {
+/* scroll reveal: what is on screen when the page loads is simply there; what lies further down
+   is hidden once the scripts run and fades in when it scrolls into view */
+[data-reveal="wait"] {
   opacity: 0;
   transform: translate3d(0, 18px, 0);
+}
+[data-reveal="shown"] {
   transition: opacity 1.2s var(--ease-calm), transform 1.2s var(--ease-calm);
   transition-delay: var(--reveal-delay, 0s);
-}
-.js [data-reveal][data-shown] {
-  opacity: 1;
-  transform: none;
 }
 
 @keyframes rise {
@@ -499,9 +498,9 @@ body {
   .breath {
     transform: scale(0.8);
   }
-  .js [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
