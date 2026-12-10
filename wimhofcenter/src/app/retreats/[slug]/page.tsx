@@ -79,7 +79,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
           <Reveal>
             <h2 className="title mb-8">How to get a place</h2>
             <ol className="hairline">
-              {placeSteps(w.price_cents).map((step) => (
+              {placeSteps(w.price_cents, holdsRun()).map((step) => (
                 <li key={step.n} className="grid grid-cols-12 gap-4 border-b border-line py-6">
                   <span className="col-span-2 font-serif text-[2rem] leading-none text-mute">{step.n}</span>
                   <div className="col-span-10">

@@ -111,21 +111,37 @@ export function WeekendRow({ weekend }: { weekend: WeekendView }) {
   );
 }
 
-/** How to get a place, in three steps a child can follow. */
-export function placeSteps(priceCents: number) {
+/** How to get a place, in three steps a child can follow. Before payments open, step 2 says so. */
+export function placeSteps(priceCents: number, paying = true) {
   return [
     { n: "1", title: "Apply free", text: "Pick a weekend, Thursday to Sunday. Applying costs nothing." },
-    {
-      n: "2",
-      title: "Pay within 24 hours",
-      text: `You get an e-mail with the link to pay ${euros(priceCents)}. Pay within 24 hours, and the place is yours. If not, it goes to the next person.`,
-    },
+    paying
+      ? {
+          n: "2",
+          title: "Pay within 24 hours",
+          text: `You get an e-mail with the link to pay ${euros(priceCents)}. Pay within 24 hours, and the place is yours. If not, it goes to the next person.`,
+        }
+      : {
+          n: "2",
+          title: "Pay when payment opens",
+          text: `Payment opens soon. Then you get an e-mail with the link to pay ${euros(priceCents)}, and 24 hours to pay. Until then the place is yours.`,
+        },
     { n: "3", title: "Cannot come?", text: "There are no refunds. You move your place to another weekend." },
   ];
 }
 
-export function HowItWorks({ price, className = "", dark = false }: { price: number; className?: string; dark?: boolean }) {
-  const steps = placeSteps(price);
+export function HowItWorks({
+  price,
+  paying = true,
+  className = "",
+  dark = false,
+}: {
+  price: number;
+  paying?: boolean;
+  className?: string;
+  dark?: boolean;
+}) {
+  const steps = placeSteps(price, paying);
   return (
     <ol className={`grid gap-px overflow-hidden rounded-[2px] ${dark ? "bg-white/15" : "bg-line"} md:grid-cols-3 ${className}`}>
       {steps.map((s) => (
