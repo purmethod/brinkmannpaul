@@ -21,7 +21,7 @@ export async function sendSignInLink(_: FormState, formData: FormData): Promise<
   if (!EMAIL.test(email) || email.length > 200) return { error: "Please enter a valid e-mail address.", fields };
   if (!hasStore()) return { error: "Sign-in opens soon.", fields };
   if (!mailConfigured()) {
-    return { error: `Links by e-mail start soon. Until then, write to ${site.contactEmail}: the house sets a password for you.`, fields };
+    return { error: `Links by e-mail start soon. On the device you applied on, set a password; or write to ${site.contactEmail} and the house sets one for you.`, fields };
   }
   const ip = await clientIp();
   if (!(await allowRequest(`link:${email}`, 3, 15)) || !(await allowRequest(`link-ip:${ip}`, 20, 15))) {

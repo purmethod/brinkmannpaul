@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <h1 className="headline rise" style={{ ["--rise-delay" as string]: "0.15s" }}>Sign in</h1>
         <p className="rise mt-8 max-w-[36ch] text-[18px] text-mute" style={{ ["--rise-delay" as string]: "0.3s" }}>
           Your account comes with your first application.{" "}
-          {mailConfigured() ? "No password? We e-mail you a link." : "On the device you applied on, you are signed in already."}
+          {mailConfigured() ? "No password? We e-mail you a link." : "On the device you applied on you are signed in already: set a password there, and you sign in here too."}
         </p>
         {params.link === "old" ? (
           <p className="notice mt-8 max-w-[40ch]" role="alert">That link has run out. Ask for a new one here.</p>
