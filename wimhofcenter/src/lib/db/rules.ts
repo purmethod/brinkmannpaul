@@ -257,7 +257,7 @@ export function submitApplication(
           `${fullName} (${email}) ${codeRow ? "has joined with an invitation" : "applies to teach"}: ${what}.`,
           profileUrl ? `Profile: ${profileUrl}` : "No profile link.",
           codeRow ? "Nothing to do: the invitation approved them." : "Approve or decline it here:",
-          `${SITE}/admin/applications/${application.id}`,
+          signInLink(db, admin.id, now, `/admin/applications/${application.id}`),
         ].join("\n\n"),
       },
       now,
@@ -856,8 +856,10 @@ export function noteFull(db: Db, r: Retreat, now: string, round = "") {
   if (r.instructor_id) return;
   const when = weekendLabel(r.starts_on);
   const people = [
-    ...db.instructors.filter((i) => i.status === "approved").map((i) => ({ email: userById(db, i.id)?.email, name: i.display_name })),
-    ...db.users.filter((u) => u.role === "admin").map((u) => ({ email: u.email, name: u.full_name })),
+    ...db.instructors.filter((i) => i.status === "approved").map((i) => ({ id: i.id, email: userById(db, i.id)?.email, name: i.display_name })),
+    ...db.users
+      .filter((u) => u.role === "admin" && !db.instructors.some((i) => i.id === u.id && i.status === "approved"))
+      .map((u) => ({ id: u.id, email: u.email, name: u.full_name })),
   ];
   for (const p of people) {
     if (!p.email) continue;
@@ -869,9 +871,9 @@ export function noteFull(db: Db, r: Retreat, now: string, round = "") {
         subject: `${r.capacity} participants for ${shortWeekend(r.starts_on)}. Who leads?`,
         body: [
           hello(p.name),
-          `the weekend of ${when} at the Wim Hof Center is full: ${r.capacity} participants have signed up and are available.`,
+          `the weekend of ${when} at the Wim Hof Center is full: ${r.capacity} participants have their place.`,
           "It needs an instructor. If you want to lead it, take it on in your dashboard:",
-          `${SITE}/dashboard`,
+          signInLink(db, p.id, now, "/dashboard"),
           "The first instructor to take it on leads it.",
         ].join("\n\n"),
       },
@@ -1010,7 +1012,7 @@ export function sweepHolds(db: Db, now: string): number {
       {
         to: g.email,
         topic: `expired:${g.id}:${g.confirmed_at ?? g.created_at}`,
-        subject: `Your held place has gone on: ${shortWeekend(r.starts_on)}`,
+        subject: `Not paid in time: your place ${shortWeekend(r.starts_on)}`,
         body: [
           hello(g.full_name),
           `your place for the weekend of ${weekendLabel(r.starts_on)} was not paid within ${HOLD_HOURS} hours, so it has gone to the next person.`,

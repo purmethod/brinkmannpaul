@@ -80,7 +80,7 @@ test("an application makes the account (no password), tells the admin and the ap
   const toAdmin = db.mails.find((m) => m.to_email === "paul@example.com")!;
   assert.equal(toAdmin.subject, "Instructor application: Anna Nowak");
   assert.match(toAdmin.body, /Wim Hof Method instructor, yoga teacher/);
-  assert.match(toAdmin.body, new RegExp(`/admin/applications/${r.application!.id}`));
+  assert.ok(toAdmin.body.includes(encodeURIComponent(`/admin/applications/${r.application!.id}`)));
   const toThem = db.mails.find((m) => m.to_email === "anna@example.com")!;
   assert.match(toThem.body, /We check your profile/);
   assert.match(toThem.body, /\/in\?t=/);
@@ -198,7 +198,7 @@ test("17 places, each held 24 hours to pay; then the waitlist; the last place te
   const full = db.mails.filter((m) => m.topic === `full:${r.id}`);
   assert.deepEqual(full.map((m) => m.to_email).sort(), ["i0@example.com", "i1@example.com", "paul@example.com"]);
   assert.match(full[0].subject, /^17 participants for 8–11 April/);
-  assert.match(full[0].body, /\{site\}\/dashboard/);
+  assert.match(full[0].body, /\{site\}\/in\?t=.*next=%2Fdashboard/);
   assert.doesNotMatch(full[0].body, /price/);
   const held = db.mails.find((m) => m.to_email === "guest0@example.com")!;
   assert.match(held.subject, /^Pay within 24 hours: your place 8–11 April/);

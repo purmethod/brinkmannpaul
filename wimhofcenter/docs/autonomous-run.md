@@ -20,7 +20,7 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 3. [x] Dashboard: prompt a new instructor to complete the profile; public profile only once it has a bio.
 4. [ ] Weekends released in waves (admin setting "open weekends": N; the rest "opens soon"). Default: all open.
 5. [ ] Whole-site pass: copy, empty states, mobile, focus, contrast, 404, metadata, sitemap.
-6. [ ] Mail texts: every mail has a sign-in link where an account is involved; plain, short.
+6. [x] Mail texts: every mail has a sign-in link where an account is involved; plain, short.
 7. [ ] Reliability: errors on pages, rate limits, backups, the cron, the outbox.
 
 ## Log
@@ -29,3 +29,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: hold clock paused until Stripe and SMTP are set — live.
 - 2026-12-10: simple instructor application (name, e-mail, two ticks, link, code), welcome mail, admin review — live.
 - 2026-12-10: profile prompt in the dashboard; instructors page lists only profiles with a text — live.
+- 2026-12-10: error pages, page audit clean (titles, h1, labels, links, phone overflow), mail texts with sign-in links, admin shows missing setup — live.

@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { WeekendPill, placesText } from "@/components/weekends";
 import { formatWeekend, todayIso } from "@/lib/format";
-import { getDb } from "@/lib/db";
+import { getDb, holdsRun } from "@/lib/db";
+import { mailConfigured } from "@/lib/outbox";
+import { stripeReady } from "@/lib/stripe";
+import { siteUrl } from "@/lib/env";
 import { allWeekends } from "@/lib/db/views";
 
 export default async function AdminPage() {
@@ -19,9 +22,40 @@ export default async function AdminPage() {
     { href: "/admin/build", label: "New ideas", value: db.ideas.filter((i) => i.status === "new").length },
   ];
 
+  // what the house still needs before people can book: set in Vercel, Settings → Environment Variables
+  const missing = [
+    stripeReady()
+      ? null
+      : { what: "Payments are off.", how: "Add STRIPE_SECRET_KEY (from the Stripe dashboard, Developers → API keys)." },
+    mailConfigured()
+      ? null
+      : { what: "No e-mail goes out yet; mails wait in the outbox.", how: "Add SMTP_URL (smtps://user:password@host:465) and MAIL_FROM (Wim Hof Center <hello@wimhofcenter.com>)." },
+    process.env.STRIPE_WEBHOOK_SECRET
+      ? null
+      : { what: "Stripe does not report payments to the site yet.", how: `Add a webhook in Stripe to ${siteUrl()}/api/stripe/webhook and STRIPE_WEBHOOK_SECRET.` },
+  ].filter((x): x is { what: string; how: string } => Boolean(x));
+
   return (
     <div className="grid gap-20">
       <h1 className="sr-only">The house today</h1>
+      {missing.length ? (
+        <section className="notice" aria-labelledby="setup-title">
+          <h2 id="setup-title" className="title">Before people can book</h2>
+          <p className="mt-3 max-w-[60ch] text-[15px] text-mute">
+            {holdsRun()
+              ? "Set in Vercel: Settings → Environment Variables, then redeploy."
+              : "People can apply now; their places are held without a deadline. The 24 hours to pay start once payments and e-mail are set up, with an e-mail to each of them. Set in Vercel: Settings → Environment Variables, then redeploy."}
+          </p>
+          <ul className="mt-6 flex flex-col gap-4">
+            {missing.map((m) => (
+              <li key={m.what} className="text-[15px]">
+                <span className="block">{m.what}</span>
+                <span className="block text-mute">{m.how}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className="grid grid-cols-2 gap-px overflow-hidden bg-line md:grid-cols-3">
         {tiles.map((t) => (
           <Link key={t.label} href={t.href} className="flex min-h-40 flex-col justify-between bg-paper p-5 transition-colors hover:bg-mist md:min-h-52 md:p-7">
