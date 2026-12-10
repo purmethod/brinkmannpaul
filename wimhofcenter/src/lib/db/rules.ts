@@ -563,7 +563,8 @@ export function mailFailed(db: Db, mailId: string, error: string) {
 /** The admin sends a mail again from the start. */
 export function retryMail(db: Db, mailId: string) {
   const m = need(db.mails.find((x) => x.id === mailId), "Mail not found.");
-  if (m.sent_at) return;
+  // one held back on purpose (a deadline from before payments opened) stays back: its place has a fresh mail
+  if (m.sent_at || m.error === NOT_SENT) return;
   m.tries = 0;
   m.next_try_at = null;
   m.error = null;

@@ -24,7 +24,18 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           {mailConfigured() ? "No password? We e-mail you a link." : "On the device you applied on you are signed in already: set a password there, and you sign in here too."}
         </p>
         {params.link === "old" ? (
-          <p className="notice mt-8 max-w-[40ch]" role="alert">That link has run out. Ask for a new one here.</p>
+          <p className="notice mt-8 max-w-[40ch]" role="alert">
+            That link has run out.{" "}
+            {mailConfigured() ? (
+              "Ask for a new one here."
+            ) : (
+              <>
+                <Link className="link" href="/contact">Write to us</Link>: the house sends you a new one.
+              </>
+            )}
+          </p>
+        ) : params.link === "busy" ? (
+          <p className="notice mt-8 max-w-[40ch]" role="alert">The house did not answer just now. Your link is still good: open it again in a minute.</p>
         ) : null}
       </div>
       <div className="rise md:col-span-5 md:col-start-8" style={{ ["--rise-delay" as string]: "0.4s" }}>

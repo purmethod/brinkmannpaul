@@ -10,7 +10,13 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("t");
   const next = safeNext(request.nextUrl.searchParams.get("next") ?? "/me");
-  const db = await readDbNow();
+  let db;
+  try {
+    db = await readDbNow();
+  } catch {
+    // the database did not answer: the link is still good, a moment later
+    return NextResponse.redirect(new URL("/login?link=busy", request.url));
+  }
   const user = userById(db, tokenUser(token));
   if (!user || !verifyLink(db.secret, token, user.password)) {
     return NextResponse.redirect(new URL("/login?link=old", request.url));
