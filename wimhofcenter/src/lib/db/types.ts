@@ -136,6 +136,8 @@ export type Registration = {
   waiver_accepted: boolean;
   status: RegistrationStatus;
   paid_status: PaidStatus;
+  /** a place not yet paid is held until then; after it, the next person waiting gets it */
+  hold_until: string | null;
   stripe_session_id: string | null;
   paid_at: string | null;
   confirmed_at: string | null;
@@ -210,7 +212,8 @@ export type Db = {
   version: 1;
   /** signs the login cookies; made once, never shown */
   secret: string;
-  settings: { beds: number; updated_at: string };
+  /** beds in the house; price of a place in cents (euros) */
+  settings: { beds: number; price_cents: number; updated_at: string };
   users: User[];
   instructors: Instructor[];
   applications: Application[];
@@ -227,6 +230,10 @@ export type Db = {
 };
 
 export const DEFAULT_BEDS = 20;
+/** A place for one weekend, in cents. */
+export const DEFAULT_PRICE_CENTS = 149_000;
+/** How long an unpaid place is held for its person. */
+export const HOLD_HOURS = 24;
 /** Instructors in the house each weekend: the lead and two more. Their beds are not for sign-up. */
 export const TEAM_SIZE = 3;
 

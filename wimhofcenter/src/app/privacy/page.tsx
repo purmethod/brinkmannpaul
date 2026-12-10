@@ -28,8 +28,8 @@ export default function PrivacyPage() {
       </p>
       <h2>E-mail</h2>
       <p>
-        The house writes to you only about your weekends: when you sign up, when a place frees up for you, when the
-        weekend takes place and you can pay, and if it is cancelled. Instructors hear when a weekend is full. The mails
+        The house writes to you only about your weekends: when you apply and can pay, when a place frees up for you,
+        when a held place goes on, when you move or pay, and if a weekend is cancelled. Instructors hear when a weekend is full. The mails
         are sent from the house&apos;s own mailbox; a copy is kept for four months.
       </p>
       <h2>Your rights</h2>

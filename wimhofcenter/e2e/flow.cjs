@@ -1,6 +1,6 @@
 /**
- * End-to-end: application → approval → weekend calendar → free sign-up → the weekend fills →
- * every instructor gets an e-mail → one leads it, one joins → participants pay → waitlist → admin.
+ * End-to-end: application → approval → weekend calendar → apply with name and e-mail → the weekend
+ * fills → every instructor gets an e-mail → one leads it → pay within 24 hours → waitlist → move → admin.
  * Needs: a seeded local database (DATABASE_URL=postgres://… npm run seed; files in STORE_DIR=.data-e2e),
  * node e2e/stripe-mock.cjs, node e2e/smtp-sink.cjs, the app on :3000 with the settings in .env.local
  * (README, Tests), Playwright.
@@ -43,7 +43,7 @@ const firstThursday = (() => {
 })();
 const thursday = (weeks) => plus(firstThursday, weeks * 7);
 const sunday = (t) => plus(t, 3);
-const [T1, T3, T5, T7, T9, T11] = [1, 3, 5, 7, 9, 11].map(thursday);
+const [T1, T3, T5, T7, T9, T11, T13] = [1, 3, 5, 7, 9, 11, 13].map(thursday);
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const SHORTM = MONTHS.map((m) => m.slice(0, 3));
 const dm = (iso) => [Number(iso.slice(8)), Number(iso.slice(5, 7)) - 1];
@@ -76,11 +76,36 @@ async function waitMail(match, label, count = 1) {
 async function signIn(context, email, password, next = "/account") {
   const page = await context.newPage();
   await page.goto(`${BASE}/login?next=${encodeURIComponent(next)}`);
-  await page.fill('input[name="email"]', email);
-  await page.fill('input[name="password"]', password);
-  await page.click('button[type="submit"]');
+  const form = await passwordForm(page);
+  await form.locator('input[name="email"]').fill(email);
+  await form.locator('input[name="password"]').fill(password);
+  await form.locator('button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
   return page;
+}
+
+/** the login page leads with "E-mail me a link"; the password form is folded under it */
+async function passwordForm(page) {
+  await page.getByText("Sign in with a password").click();
+  return page.locator("details form");
+}
+
+/** a sign-in link from a mail body */
+const linkIn = (body) => (body.match(/https?:\/\/\S+\/in\?t=\S+/) ?? [])[0];
+
+/** straight into the local test database (expire a hold without waiting 24 hours) */
+async function sql(text, values = []) {
+  const { Client } = require("pg");
+  const url =
+    process.env.DATABASE_URL ??
+    (fs.readFileSync(path.resolve(__dirname, "../.env.local"), "utf8").match(/^DATABASE_URL=(.+)$/m) ?? [])[1];
+  const c = new Client({ connectionString: url });
+  await c.connect();
+  try {
+    return (await c.query(text, values)).rows;
+  } finally {
+    await c.end();
+  }
 }
 
 async function shot(page, name) {
@@ -149,9 +174,10 @@ async function shot(page, name) {
   const adminCtx = await ctx();
   const wrong = await adminCtx.newPage();
   await wrong.goto(`${BASE}/login`);
-  await wrong.fill('input[name="email"]', "admin@example.com");
-  await wrong.fill('input[name="password"]', "not-the-password");
-  await wrong.click('button[type="submit"]');
+  const wf = await passwordForm(wrong);
+  await wf.locator('input[name="email"]').fill("admin@example.com");
+  await wf.locator('input[name="password"]').fill("not-the-password");
+  await wf.locator('button[type="submit"]').click();
   await wrong.getByText("E-mail or password is not right.").waitFor();
   assert(true, "a wrong password is refused");
   const admin = await signIn(adminCtx, "admin@example.com", "demo-password");
@@ -237,66 +263,71 @@ async function shot(page, name) {
   await ph.getByRole("button", { name: "Close menu" }).click();
   assert(!(await ph.locator("#menu").isVisible()), "the X closes the menu again");
 
-  // ── 6. participant A signs up from the calendar: free, the account is made with it
+  // ── 6. participant A applies from the calendar: name and e-mail, nothing else
   const weekendUrl = `${BASE}/retreats/weekend-${T5}`;
-  async function signUp(email, name, phoneNo, { from = weekendUrl, device = devices["iPhone 15 Pro"], check = false } = {}) {
+  async function signUp(email, name, { from = weekendUrl, device = devices["iPhone 15 Pro"] } = {}) {
     const c = await ctx(device);
     const p = await c.newPage();
     watch(p);
     await p.goto(from);
-    await p.fill('input[name="full_name"]', name);
-    await p.fill('input[name="email"]', email);
-    await p.fill('input[name="password"]', PW);
-    await p.fill('input[name="phone"]', phoneNo);
-    const submit = p.locator('#join button[type="submit"]');
-    if (check) {
-      await submit.click();
-      assert(await p.locator('input[name="health"]:invalid').count(), "signing up needs the health confirmation");
-    }
-    await p.check('input[name="health"]');
-    await p.check('input[name="waiver"]');
-    await submit.click();
+    await p.fill('#join input[name="full_name"]', name);
+    await p.fill('#join input[name="email"]', email);
+    await p.locator('#join button[type="submit"]').click();
     return { c, p };
   }
 
   await pub.locator(`a[aria-label^="Weekend ${T5} to"]`).first().click();
   await pub.waitForURL(new RegExp(`/retreats/weekend-${T5}$`));
-  await pub.getByText("Only 10 places left.").first().waitFor();
+  await pub.getByText("10 places free").first().waitFor();
   assert(true, "a tap on the weekend's band opens the weekend with its places");
-  const a = await signUp(PART_A, "Anna Example", "+31 6 1234 5678", { check: true });
-  await a.p.getByText("Application received.").first().waitFor();
-  await shot(a.p, "07-signed-up-phone");
+  await pub.getByRole("heading", { name: "Apply free" }).waitFor();
+  await pub.getByText("Nothing to pay now.").first().waitFor();
+  assert((await pub.locator("#join form input:not([type=hidden])").count()) === 2, "applying asks for two things: name and e-mail");
+  assert((await pub.locator("dd", { hasText: "€1,490" }).count()) === 1, "the weekend says what a place costs: €1,490");
+
+  const a = await signUp(PART_A, "Anna Example");
+  await a.p.getByText("Your place is held.").first().waitFor();
+  await shot(a.p, "07-applied-phone");
+  const holdMail = (
+    await waitMail((m) => m.rcpt.includes(PART_A) && m.subject === `Pay within 24 hours: your place ${short(T5)}`, "A gets the e-mail: pay within 24 hours")
+  )[0];
+  assert(holdMail.body.includes("Pay within 24 hours, by ") && holdMail.body.includes("(Polish time)") && linkIn(holdMail.body),
+    "the mail says until when, in Polish time, with a link that signs in");
+  await a.p.getByRole("button", { name: "Pay €1,490" }).first().waitFor();
+  assert(true, "signed in right away: the weekend page offers to pay at once");
   await a.p.getByRole("link", { name: "Your weekends" }).first().click();
   await a.p.waitForURL(/\/me$/);
-  await a.p.locator(".pill", { hasText: "Applied" }).first().waitFor();
-  assert(true, "A signs up without an account first → place saved, signed in, sees it in Your weekends");
-  await waitMail((m) => m.rcpt.includes(PART_A) && /^Your application: /.test(m.subject), "A gets a confirmation mail");
+  await a.p.locator(".pill", { hasText: "To pay" }).first().waitFor();
+  await a.p.getByText("Held for you until").first().waitFor();
+  assert(true, "a new address is signed in on this device and sees the held place in Your weekends");
 
-  // the same address again: sign in first, then it is the same place
-  const again = await ctx();
-  const ap = await again.newPage();
-  await ap.goto(weekendUrl);
-  await ap.fill('input[name="full_name"]', "Anna Example");
-  await ap.fill('input[name="email"]', PART_A);
-  await ap.fill('input[name="password"]', "someone-else-1");
-  await ap.fill('input[name="phone"]', "+31 6 1234 5678");
-  await ap.check('input[name="health"]');
-  await ap.check('input[name="waiver"]');
-  await ap.click('#join button[type="submit"]');
-  await ap.getByText("This e-mail already has an account. Please sign in to apply.").waitFor();
-  assert(true, "a known e-mail cannot sign up without its password");
-  const ap2 = await signIn(again, PART_A, PW, new URL(weekendUrl).pathname);
-  await ap2.getByText("Application received.").first().waitFor();
-  assert(true, "signed in, A sees the place is already saved: no double sign-up");
+  // the link in the mail opens Your weekends on any device, no password
+  const mailDevice = await ctx();
+  const md = await mailDevice.newPage();
+  await md.goto(linkIn(holdMail.body));
+  await md.waitForURL(/\/me$/);
+  await md.locator(".pill", { hasText: "To pay" }).first().waitFor();
+  assert(true, "the link in the mail signs A in on another device");
+  const forged = await (await ctx()).newPage();
+  await forged.goto(`${BASE}/in?t=${encodeURIComponent(new URL(linkIn(holdMail.body)).searchParams.get("t").slice(0, -4) + "AAAA")}`);
+  await forged.waitForURL(/\/login\?link=old$/);
+  await forged.getByText(/link is no longer valid|link has run out|link is old/i).first().waitFor();
+  assert(true, "a forged link signs nobody in");
+
+  // the same address again, on someone else's device: no second place, no sign-in there
+  const again = await signUp(PART_A, "Anna Example", { device: {} });
+  await again.p.getByText("You have already applied.").first().waitFor();
+  await again.p.goto(`${BASE}/me`);
+  assert(/\/login/.test(again.p.url()), "a known e-mail applies again: no double place, and that device is not signed in");
 
   // ── 7. the weekend fills: 17 → every instructor gets an e-mail; the 18th waits
   const others = [];
   for (let i = 0; i < 9; i++) {
-    const o = await signUp(`p${i}.${stamp}@example.com`, `Person ${i} Example`, `+48 600 200 ${String(i).padStart(3, "0")}`, { device: {} });
-    await o.p.getByText("Application received.").first().waitFor();
+    const o = await signUp(`p${i}.${stamp}@example.com`, `Person ${i} Example`, { device: {} });
+    await o.p.getByText("Your place is held.").first().waitFor();
     others.push(o);
   }
-  assert(true, "nine more sign up: the weekend has its 17 participants");
+  assert(true, "nine more apply: the weekend has its 17 participants");
   const leadMails = await waitMail(
     (m) => m.subject.startsWith(`17 participants for ${short(T5)}`),
     "the full weekend is mailed to every instructor of the house and the admin",
@@ -306,22 +337,22 @@ async function shot(page, name) {
   assert(["lena@example.com", "tomasz@example.com", "maya@example.com", NEW_INSTRUCTOR, "admin@example.com"].every((e) => told.has(e)),
     "Lena, Tomasz, Maya, Ines and the admin each got it");
   assert(leadMails[0].body.includes(`${BASE}/dashboard`) && leadMails[0].body.includes("17 participants have signed up"), "the mail says 17 participants and links the dashboard");
-  const b = await signUp(PART_B, "Bram Example", "+31 6 8765 4321");
+  const b = await signUp(PART_B, "Bram Example");
   await b.p.getByText("You are on the waitlist.").first().waitFor();
-  await b.p.getByText("Number 1 on the waitlist.").first().waitFor();
+  await b.p.getByText(/^Number 1[. ]/).first().waitFor();
   assert(true, "participant B → waitlist (number 1)");
 
-  // ── 8. Ines takes the weekend on and sets the price; Tomasz joins the team
+  // ── 8. Ines takes the weekend on: no price to set, the house has one
   await ins.goto(`${BASE}/dashboard`);
   const toLead = ins.locator("article", { hasText: formatWeekend(T5) });
   await toLead.waitFor();
   await shot(ins, "08-dashboard-to-lead");
-  await toLead.locator('input[name="price"]').fill("450");
+  assert(!(await toLead.locator('input[name="price"]').count()), "the instructor sets no price");
   await toLead.getByRole("button", { name: "Lead this weekend" }).click();
   await ins.waitForURL(new RegExp(`/dashboard\\?led=${T5}#mine$`));
   await ins.getByText(`You lead ${formatWeekend(T5)}.`).waitFor();
   await ins.locator("section", { hasText: "Your weekends" }).locator(".pill", { hasText: "You lead" }).first().waitFor();
-  assert(true, "Ines leads the full weekend at €450 and sees it in Your weekends");
+  assert(true, "Ines leads the full weekend and sees it in Your weekends");
 
   const tomCtx = await ctx();
   const tom = await signIn(tomCtx, "tomasz@example.com", "demo-password");
@@ -329,7 +360,6 @@ async function shot(page, name) {
   await tom.goto(`${BASE}/dashboard`);
   assert(!(await tom.locator("section", { hasText: "Weekends to lead" }).locator("article", { hasText: formatWeekend(T5) }).count()),
     "taken on: the weekend is no longer offered to the others");
-  assert(!(await tom.getByText("Join a team").count()), "no team to join: one instructor takes the weekend");
   const insMine = ins.locator("section", { hasText: "Your weekends" }).locator("article", { hasText: formatWeekend(T5) });
   await insMine.locator("summary").click();
   await insMine.getByText("Bram Example").waitFor();
@@ -340,33 +370,64 @@ async function shot(page, name) {
   await pub.getByText("Ines Example").first().waitFor();
   assert(true, "the public weekend page shows its instructor");
 
-  // ── 9. A pays through Stripe
-  await waitMail((m) => m.rcpt.includes(PART_A) && /Please pay your place/.test(m.subject), "A is asked to pay, by e-mail");
+  // ── 9. A pays through Stripe: health and waiver are confirmed here, at paying
   await a.p.goto(`${BASE}/me`);
-  await a.p.locator(".pill", { hasText: "To pay" }).first().waitFor();
+  const payA = a.p.getByRole("button", { name: "Pay €1,490" });
+  await payA.click();
+  assert(await a.p.locator('input[name="health"]:invalid').count(), "paying needs the health statement and the waiver first");
+  await a.p.check('input[name="health"]');
+  await a.p.check('input[name="waiver"]');
   await shot(a.p, "09-me-to-pay");
-  await a.p.getByRole("button", { name: "Pay €450" }).click();
+  await payA.click();
   await a.p.waitForURL(/\/me\?paid=1&session_id=cs_test_/);
   await a.p.getByText("The payment is not through yet.").waitFor();
   const sessionId = new URL(a.p.url()).searchParams.get("session_id");
   const session = (await (await fetch(`${MOCK}/sessions`)).json()).find((s) => s.id === sessionId);
-  assert(session.params["line_items[0][price_data][unit_amount]"] === "45000" && session.params["metadata[kind]"] === "weekend",
-    "the checkout asks Stripe for €450, for this weekend place");
+  const [held] = await sql("SELECT hold_until FROM whc.registrations WHERE email = $1 AND status = 'confirmed'", [PART_A]);
+  const expires = Number(session.params["expires_at"]) * 1000;
+  assert(session.params["line_items[0][price_data][unit_amount]"] === "149000" && session.params["metadata[kind]"] === "weekend",
+    "the checkout asks Stripe for €1,490, for this weekend place");
+  assert(expires > Date.now() + 30 * 60000 && expires <= new Date(held.hold_until).getTime() + 1000,
+    "the payment page closes when the hold ends, not later");
   await fetch(`${MOCK}/pay/${sessionId}`, { method: "POST" });
   await a.p.goto(`${BASE}/me?paid=1&session_id=${sessionId}`);
   await a.p.getByText("Thank you. Your place is paid").waitFor();
   await a.p.locator(".pill", { hasText: /^Paid$/ }).waitFor();
   assert(true, "paid: A sees it, recorded once");
-  await waitMail((m) => m.rcpt.includes(PART_A) && /^Paid: /.test(m.subject), "and gets a receipt mail from the house");
+  const receipt = (await waitMail((m) => m.rcpt.includes(PART_A) && /^Paid: /.test(m.subject), "and gets a receipt mail from the house"))[0];
+  assert(receipt.body.includes("no refunds") || receipt.body.includes("not refunded"), "the receipt says: no refunds, move instead");
+  assert(!(await a.p.getByRole("button", { name: "Cancel" }).count()), "a paid place has no Cancel button");
 
-  // ── 10. someone cancels → B moves up, hears of it, can pay
+  // ── 10. someone cancels → B moves up, gets 24 hours; B lets them pass → the place goes on
   await others[0].p.goto(`${BASE}/me`);
-  await others[0].p.click('button:has-text("Cancel")');
+  await others[0].p.getByRole("button", { name: "Cancel" }).click();
   await others[0].p.locator(".pill", { hasText: /^Cancelled$/ }).first().waitFor();
   await waitMail((m) => m.rcpt.includes(PART_B) && /^A place is free for you/.test(m.subject), "one cancels → B moves up and gets an e-mail");
   await b.p.goto(`${BASE}/me`);
-  await b.p.getByRole("button", { name: "Pay €450" }).waitFor();
-  assert(true, "B can pay the place now");
+  await b.p.getByRole("button", { name: "Pay €1,490" }).waitFor();
+  await b.p.getByText("Held for you until").first().waitFor();
+  assert(true, "B can pay the place now, held for 24 hours");
+
+  await sql("UPDATE whc.registrations SET hold_until = now() - interval '1 minute' WHERE email = $1 AND status = 'confirmed'", [PART_B]);
+  await b.p.goto(`${BASE}/me`);
+  await b.p.locator(".pill", { hasText: /^Cancelled$/ }).first().waitFor();
+  await waitMail((m) => m.rcpt.includes(PART_B) && /^Your held place has gone on/.test(m.subject), "B does not pay in 24 hours: the place goes on, B hears of it");
+  await pub.goto(weekendUrl);
+  await pub.getByText("1 place free").first().waitFor();
+  assert(true, "nobody waits any more: the weekend shows one place free again");
+
+  // A cannot come: the paid place moves to another weekend
+  await a.p.goto(`${BASE}/me`);
+  await a.p.getByText("Cannot come? Move to another weekend").click();
+  await a.p.locator('select[name="thursday"]').selectOption(T13);
+  await a.p.getByRole("button", { name: "Move my place" }).click();
+  await a.p.waitForURL(/\/me\?moved=1$/);
+  await a.p.getByText("Your place has moved.").waitFor();
+  await a.p.locator("article", { hasText: formatWeekend(T13) }).locator(".pill", { hasText: /^Paid$/ }).waitFor();
+  await waitMail((m) => m.rcpt.includes(PART_A) && m.subject === `Moved: your place is now ${short(T13)}`, "A cannot come: the paid place moves to another weekend, with a mail");
+  await pub.goto(weekendUrl);
+  await pub.getByText("2 places free").first().waitFor();
+  assert(true, "and frees the old place");
 
   // ── 11. admin: weekends, sign-ups, CSV, mail
   await admin.goto(`${BASE}/admin/registrations`);
@@ -399,7 +460,7 @@ async function shot(page, name) {
   await admin.click('button:has-text("Save")');
   await admin.getByText("15 places for participants").first().waitFor();
   await pub.goto(`${BASE}/retreats/weekend-${T11}`);
-  await pub.getByText("Only 15 places left.").first().waitFor();
+  await pub.getByText("15 places free").first().waitFor();
   await admin.fill('input[name="beds"]', "20");
   await admin.click('button:has-text("Save")');
   await admin.getByText("17 places for participants").first().waitFor();
@@ -444,32 +505,40 @@ async function shot(page, name) {
   await ins.getByText("Used").first().waitFor();
   assert(true, "Level 1 with a valid invitation is accepted; the code shows as used");
 
-  // ── 15. passwords: change your own, the admin resets a forgotten one
+  // ── 15. passwords: the admin makes one for a guest, the guest changes it
+  await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_B)}`);
+  await admin.getByRole("button", { name: "New password" }).click();
+  const fresh = (await admin.locator("span.select-all").textContent()).trim();
+  assert(/^[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/.test(fresh), "the admin makes a password for a guest");
   await b.p.goto(`${BASE}/me`);
-  await b.p.fill('input[name="current"]', PW);
-  await b.p.fill('input[name="next"]', "a-new-password-2");
-  await b.p.click('button:has-text("Change password")');
-  await b.p.getByText("Your new password is set.").waitFor();
-  await b.p.goto(`${BASE}/me`);
-  assert(/\/me$/.test(b.p.url()), "after changing the password this device stays signed in");
+  assert(/\/login/.test(b.p.url()), "the reset ends the guest's old login");
+  const bp = await signIn(b.c, PART_B, fresh, "/me");
+  await bp.waitForURL(/\/me$/);
+  assert(true, "the guest signs in with the new password");
+  await bp.fill('input[name="current"]', fresh);
+  await bp.fill('input[name="next"]', "a-new-password-2");
+  await bp.click('button:has-text("Change password")');
+  await bp.getByText("Your new password is set.").waitFor();
+  await bp.goto(`${BASE}/me`);
+  assert(/\/me$/.test(bp.url()), "after changing the password this device stays signed in");
   const otherDevice = await ctx();
   const od = await otherDevice.newPage();
   await od.goto(`${BASE}/login`);
-  await od.fill('input[name="email"]', PART_B);
-  await od.fill('input[name="password"]', PW);
-  await od.click('button[type="submit"]');
+  const of = await passwordForm(od);
+  await of.locator('input[name="email"]').fill(PART_B);
+  await of.locator('input[name="password"]').fill(fresh);
+  await of.locator('button[type="submit"]').click();
   await od.getByText("E-mail or password is not right.").waitFor();
   assert(true, "the old password no longer works");
-
-  await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_A)}`);
-  await admin.getByRole("button", { name: "New password" }).click();
-  const fresh = (await admin.locator("span.select-all").textContent()).trim();
-  assert(/^[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/.test(fresh), "the admin makes a new password for a guest who forgot theirs");
-  await a.p.goto(`${BASE}/me`);
-  assert(/\/login/.test(a.p.url()), "the reset ends the guest's old login");
-  const back = await signIn(await ctx(), PART_A, fresh);
-  await back.waitForURL(/\/me$/);
-  assert(true, "the guest signs in with the new password");
+  const linkMail = await ctx();
+  const lm = await linkMail.newPage();
+  await lm.goto(`${BASE}/login`);
+  await lm.locator('input[name="email"]').first().fill(PART_A);
+  await lm.getByRole("button", { name: "E-mail me a link" }).click();
+  const sent = (await waitMail((m) => m.rcpt.includes(PART_A) && /^Your sign-in link/.test(m.subject), "E-mail me a link: the link comes by mail"))[0];
+  await lm.goto(linkIn(sent.body));
+  await lm.waitForURL(/\/me$/);
+  assert(true, "and signs the guest in, no password");
 
   // ── 16. the first-admin setup is closed once there is an admin
   assert((await (await ctx()).request.get(`${BASE}/setup`)).status() === 404, "/setup is gone once the house has its admin");

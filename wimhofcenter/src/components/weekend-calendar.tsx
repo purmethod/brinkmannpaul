@@ -8,7 +8,6 @@ import { look, type Look } from "@/components/weekends";
 const WEEK = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-const dayMs = (d: string) => Date.parse(`${d}T00:00:00Z`);
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 /** Monday 0 … Sunday 6 */
 const col = (d: string) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
@@ -43,21 +42,19 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
     return Array.from({ length: months }, (_, k) => {
       const first = new Date(Date.UTC(y, m - 1 + k, 1));
       const last = new Date(Date.UTC(y, m + k, 0));
-      const days: { day: string; weekend: WeekendView | null; band: "start" | "mid" | "end" | "solo" | null }[] = [];
-      for (let t = first.getTime(); t <= last.getTime(); t += 86_400_000) {
+      const month = iso(first.getTime()).slice(0, 7);
+      // whole weeks, Monday to Sunday: the days of the months around show in grey, so a weekend
+      // that starts on the 31st or ends on the 1st is seen whole in both months
+      const from = first.getTime() - col(iso(first.getTime())) * 86_400_000;
+      const to = last.getTime() + (6 - col(iso(last.getTime()))) * 86_400_000;
+      const days: { day: string; inMonth: boolean; weekend: WeekendView | null; band: "start" | "mid" | "end" | null }[] = [];
+      for (let t = from; t <= to; t += 86_400_000) {
         const day = iso(t);
         const c = col(day);
-        let weekend: WeekendView | null = null;
-        if (c >= 3) weekend = byThursday.get(iso(dayMs(day) - (c - 3) * 86_400_000)) ?? null;
-        let band: (typeof days)[number]["band"] = null;
-        if (weekend) {
-          const isStart = c === 3 || day.endsWith("-01");
-          const isEnd = c === 6 || iso(t + 86_400_000).endsWith("-01");
-          band = isStart && isEnd ? "solo" : isStart ? "start" : isEnd ? "end" : "mid";
-        }
-        days.push({ day, weekend, band });
+        const weekend = c >= 3 ? byThursday.get(iso(t - (c - 3) * 86_400_000)) ?? null : null;
+        days.push({ day, inMonth: day.startsWith(month), weekend, band: weekend ? (c === 3 ? "start" : c === 6 ? "end" : "mid") : null });
       }
-      return { key: iso(first.getTime()).slice(0, 7), y: first.getUTCFullYear(), m: first.getUTCMonth(), lead: col(iso(first.getTime())), days };
+      return { key: month, y: first.getUTCFullYear(), m: first.getUTCMonth(), days };
     });
   }, [weekends, today, months]);
 
@@ -152,32 +149,32 @@ export function WeekendCalendar({ weekends, today, months = 12 }: { weekends: We
                   {w}
                 </span>
               ))}
-              {Array.from({ length: month.lead }).map((_, i) => (
-                <span key={`lead-${i}`} aria-hidden="true" />
-              ))}
-              {month.days.map(({ day, weekend, band }) => {
+              {month.days.map(({ day, inMonth, weekend, band }) => {
                 const n = Number(day.slice(8));
-                const isToday = day === today;
+                const isToday = day === today && inMonth;
                 const number = (
                   <span className={`relative ${isToday ? "underline decoration-1 underline-offset-[5px]" : ""}`}>{n}</span>
                 );
+                // a day of the month before or after: grey, and the band of its weekend fainter
+                const other = inMonth ? "" : "opacity-40";
                 if (!weekend || day <= today) {
                   // rest days, days gone by, and weekends further out than the list
                   const rest = col(day) < 3;
                   return (
                     <span
                       key={day}
-                      className={`meta flex h-11 items-center justify-center text-[13px] ${day < today ? "opacity-30" : rest ? "text-mute/60" : "text-mute"}`}
+                      aria-hidden={inMonth ? undefined : true}
+                      className={`meta flex h-11 items-center justify-center text-[13px] ${!inMonth ? "text-mute/50" : day < today ? "opacity-30" : rest ? "text-mute/60" : "text-mute"}`}
                     >
                       {number}
                     </span>
                   );
                 }
-                const shape =
-                  band === "solo" ? "rounded-[8px]" : band === "start" ? "rounded-l-[8px]" : band === "end" ? "rounded-r-[8px]" : "";
+                const shape = band === "start" ? "rounded-l-[8px]" : band === "end" ? "rounded-r-[8px]" : "";
                 const l = look(weekend);
-                const cls = `meta flex h-11 items-center justify-center text-[13px] transition-colors ${shape} ${TONE[l]}`;
-                const first = band === "start" || band === "solo";
+                const cls = `meta flex h-11 items-center justify-center text-[13px] transition-colors ${shape} ${TONE[l]} ${other}`;
+                // the weekend is named once a month: on its first day in this month
+                const first = inMonth && (band === "start" || day.endsWith("-01"));
                 if (l === "booked") {
                   return (
                     <span key={day} className={cls} aria-label={first ? label(weekend) : undefined} title="Booked">

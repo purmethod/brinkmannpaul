@@ -48,9 +48,12 @@ const pay = (id) => fetch(`${MOCK}/pay/${id}`, { method: "POST" });
 async function signIn(context, email, password, next = "/account") {
   const page = await context.newPage();
   await page.goto(`${BASE}/login?next=${encodeURIComponent(next)}`);
-  await page.fill('input[name="email"]', email);
-  await page.fill('input[name="password"]', password);
-  await page.click('button[type="submit"]');
+  // the login page leads with "E-mail me a link"; the password form is folded under it
+  await page.getByText("Sign in with a password").click();
+  const form = page.locator("details form");
+  await form.locator('input[name="email"]').fill(email);
+  await form.locator('input[name="password"]').fill(password);
+  await form.locator('button[type="submit"]').click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
   return page;
 }

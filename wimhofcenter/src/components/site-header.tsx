@@ -23,16 +23,24 @@ export function SiteHeader() {
 
   // out of the way while reading, back as soon as you scroll up
   const [hidden, setHidden] = useState(false);
+  // once the page has moved, the header gets its own white ground, so nothing shows through the logo
+  const [solid, setSolid] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
+    // a page opened halfway down (back button, reload) starts solid
+    const first = requestAnimationFrame(() => setSolid(window.scrollY > 40));
     const onScroll = () => {
       const y = window.scrollY;
+      setSolid(y > 40);
       if (Math.abs(y - last) < 6) return;
       setHidden(y > last && y > 120);
       last = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(first);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -47,7 +55,11 @@ export function SiteHeader() {
   return (
     <>
       <header
-        className={`pointer-events-none fixed inset-x-0 top-0 z-40 text-white mix-blend-difference transition-transform duration-500 ease-[var(--ease-calm)] ${hidden && !open ? "-translate-y-full" : ""}`}
+        className={`fixed inset-x-0 top-0 z-40 transition-[transform,background-color] duration-500 ease-[var(--ease-calm)] ${
+          solid && !open
+            ? "border-b border-line bg-paper/95 text-ink backdrop-blur-md"
+            : "pointer-events-none text-white mix-blend-difference"
+        } ${hidden && !open ? "-translate-y-full" : ""}`}
       >
         <div className="wrap flex h-[76px] items-center justify-between md:h-[92px]">
           <Link href="/" className="pointer-events-auto" aria-label={`${site.foundation} · ${site.name}, home`}>

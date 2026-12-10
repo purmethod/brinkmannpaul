@@ -8,6 +8,8 @@ import {
   attachRegistrationSession,
   canPay,
   cancelRegistration as cancelRule,
+  confirmForPayment,
+  moveRegistration as moveRule,
   updateMyDetails as updateDetailsRule,
   weekendLabel,
 } from "@/lib/db/rules";
@@ -32,7 +34,27 @@ export async function cancelRegistration(formData: FormData) {
   revalidatePath("/dashboard");
 }
 
-/** To Stripe, to pay the place of a weekend that takes place. */
+/** Cannot come: a paid place moves to another weekend with a free place. */
+export async function moveWeekend(formData: FormData) {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/login?next=/me");
+  const id = String(formData.get("registration_id") ?? "");
+  const thursday = String(formData.get("thursday") ?? "");
+  let error: string | null = null;
+  try {
+    await transact((db, now) => moveRule(db, viewer.id, id, thursday, todayIso(), now));
+  } catch (e) {
+    error = messageOf(e);
+  }
+  sendOutboxSoon();
+  revalidatePath("/me");
+  revalidatePath("/retreats", "layout");
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  redirect(error ? `/me?move=${encodeURIComponent(error)}` : "/me?moved=1");
+}
+
+/** To Stripe, to pay a held place. The checkout stays open as long as the place is held (at least 30 minutes). */
 export async function payForWeekend(formData: FormData) {
   const viewer = await getViewer();
   if (!viewer) redirect("/login?next=/me");
@@ -42,7 +64,19 @@ export async function payForWeekend(formData: FormData) {
   const r = g ? db.retreats.find((x) => x.id === g.retreat_id) : undefined;
   if (!g || !r || !canPay(db, g, todayIso())) redirect("/me");
   if (!stripeReady()) redirect("/me?pay=soon");
+  if (!g.health_confirmed || !g.waiver_accepted) {
+    const health = formData.get("health") === "on";
+    const waiver = formData.get("waiver") === "on";
+    const ok = await transact((d, now) => confirmForPayment(d, viewer.id, g.id, health, waiver, now)).then(
+      () => true,
+      () => false,
+    );
+    if (!ok) redirect("/me?pay=confirm");
+  }
 
+  // Stripe keeps a checkout open 30 minutes to 24 hours; the hold covers it
+  const left = Math.ceil((Date.parse(g.hold_until ?? "") - Date.now()) / 60_000);
+  const minutes = Math.min(Math.max(Number.isFinite(left) ? left : 24 * 60, 31), 23 * 60 + 59);
   let url: string;
   try {
     const session = await createCheckout({
@@ -53,9 +87,11 @@ export async function payForWeekend(formData: FormData) {
       email: viewer.email,
       reference: g.id,
       metadata: { registration_id: g.id },
-      idempotencyKey: `weekend-${g.id}-${r.price_cents}-${r.led_at ?? ""}`,
+      expiresInMinutes: minutes,
+      idempotencyKey: `weekend-${g.id}-${r.price_cents}-${g.confirmed_at ?? ""}-${Math.floor(Date.now() / 1_800_000)}`,
     });
-    await transact((d, now) => attachRegistrationSession(d, g.id, session.id, now));
+    const until = new Date(Date.now() + (minutes + 1) * 60_000).toISOString();
+    await transact((d, now) => attachRegistrationSession(d, g.id, session.id, until, now));
     url = session.url;
   } catch (error) {
     console.error("[pay]", error instanceof Error ? error.message : error);

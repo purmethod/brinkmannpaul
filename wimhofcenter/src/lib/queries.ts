@@ -16,6 +16,11 @@ export async function getWeekend(slug: string) {
   return weekendBySlug(await getDb(), slug);
 }
 
+/** The price of a place, in cents (set by the admin). */
+export async function getPrice(): Promise<number> {
+  return (await getDb()).settings.price_cents;
+}
+
 /** How many people the house sleeps (set by the admin). */
 export async function getBeds(): Promise<number> {
   return (await getDb()).settings.beds;

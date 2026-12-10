@@ -5,16 +5,16 @@ import { HouseFacts } from "@/components/house-facts";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { WeekendsSection } from "@/components/weekends-section";
-import { house, pillars, site } from "@/content/site";
+import { house, idea, site } from "@/content/site";
 import { todayIso } from "@/lib/format";
-import { getBeds, getWeekends } from "@/lib/queries";
+import { getBeds, getPrice, getWeekends } from "@/lib/queries";
 import { placesFor } from "@/lib/db/rules";
 
 export const revalidate = 60;
 
 export default async function Home() {
   const today = todayIso();
-  const [weekends, beds] = await Promise.all([getWeekends(56), getBeds()]);
+  const [weekends, beds, price] = await Promise.all([getWeekends(56), getBeds(), getPrice()]);
   const places = placesFor(beds);
   const clips = site.heroClips;
 
@@ -56,38 +56,31 @@ export default async function Home() {
       </section>
 
       {/* right under the hero: the calendar, then how to get a place */}
-      <WeekendsSection weekends={weekends} today={today} places={places} />
+      <WeekendsSection weekends={weekends} today={today} places={places} price={price} />
 
-      {/* the house in three lines */}
-      <section className="wrap pb-28 pt-12 md:pb-44 md:pt-20">
-        <Reveal>
-          <p className="eyebrow mb-10 text-mute">The house</p>
-        </Reveal>
-        <Reveal>
-          <p className="headline max-w-[16ch]">
-            One house. Hand‑picked instructors. Thursday to Sunday.
-          </p>
-        </Reveal>
-      </section>
-
-      <section className="wrap pb-28 md:pb-44">
-        <ol className="grid gap-px overflow-hidden rounded-[2px] bg-line md:grid-cols-3">
-          {pillars.map((p, i) => (
-            <li key={p.n} className="bg-paper py-8 pr-6 md:px-8 md:first:pl-0">
-              <Reveal delay={i * 0.12} className="flex h-full min-h-[136px] flex-col justify-between md:min-h-[276px]">
-                <span className="meta text-mute">{p.n}</span>
-                <div>
-                  <h2 className="title">{p.title}</h2>
-                  <p className="mt-4 max-w-[30ch] text-mute">{p.text}</p>
-                </div>
-              </Reveal>
-            </li>
+      {/* the idea: participants first, then the instructors are told; at the place where the method was born */}
+      <section className="wrap pb-20 md:pb-28" aria-labelledby="idea-title">
+        <div className="hairline grid gap-8 pt-10 md:grid-cols-12 md:gap-10 md:pt-14">
+          <Reveal className="md:col-span-6">
+            <p className="eyebrow mb-6 text-mute">The idea</p>
+            <h2 id="idea-title" className="headline max-w-[13ch]">{idea.title}</h2>
+          </Reveal>
+          <Reveal delay={0.1} className="md:col-span-5 md:col-start-8 md:self-end">
+            <p className="text-[18px] leading-[1.6] text-mute">{idea.intro}</p>
+          </Reveal>
+        </div>
+        <div className="mt-10 grid gap-px overflow-hidden bg-line md:mt-14 md:grid-cols-2">
+          {idea.sides.map((side, i) => (
+            <Reveal key={side.title} delay={i * 0.08} className="bg-paper py-6 pr-6 md:px-8 md:py-8 md:first:pl-0">
+              <h3 className="title">{side.title}</h3>
+              <p className="mt-3 max-w-[40ch] text-[16px] leading-[1.6] text-mute">{side.text}</p>
+            </Reveal>
           ))}
-        </ol>
+        </div>
       </section>
 
       {/* the house: its picture once there is one, until then its facts */}
-      <section className="wrap pb-28 md:pb-44">
+      <section className="wrap pb-20 md:pb-28">
         {house.heroImage ? (
           <Link href="/house" className="group block">
             <Reveal className="aspect-[4/5] overflow-hidden md:aspect-[16/8]">
@@ -126,7 +119,7 @@ export default async function Home() {
       </section>
 
       {/* support the center */}
-      <section className="wrap pb-28 md:pb-44">
+      <section className="wrap pb-20 md:pb-28">
         <div className="hairline grid gap-10 pt-10 md:grid-cols-12 md:pt-14">
           <Reveal className="md:col-span-6">
             <p className="eyebrow mb-8 text-mute">Support the center</p>
@@ -144,7 +137,7 @@ export default async function Home() {
 
       {/* teach */}
       <section className="bg-ink text-paper">
-        <div className="wrap py-28 md:py-44">
+        <div className="wrap py-20 md:py-28">
           <Reveal>
             <p className="eyebrow mb-10 text-paper/55">Instructors</p>
           </Reveal>

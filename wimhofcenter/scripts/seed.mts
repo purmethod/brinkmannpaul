@@ -86,7 +86,7 @@ await transact((db: Db) => {
 
   fill(thursday(1), 17);
   const led = R.weekendOf(db, thursday(1))!;
-  R.leadWeekend(db, ids[0], led.id, 45000, day(0), now);
+  R.leadWeekend(db, ids[0], led.id, day(0), now);
   R.joinWeekend(db, ids[1], led.id, day(0), now);
   for (const g of db.registrations.filter((x) => x.retreat_id === led.id).slice(0, 5)) R.markRegistrationPaid(db, g.id, `cs_demo_${g.id.slice(0, 8)}`, now);
 

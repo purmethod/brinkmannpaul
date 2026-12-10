@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { PlacesMeter, WeekendPill, placeSteps, placesText } from "@/components/weekends";
-import { contraindications } from "@/content/site";
 import { getViewer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { daysBetween, waitlistPosition } from "@/lib/db/rules";
+import { canPay, daysBetween, houseTime, waitlistPosition } from "@/lib/db/rules";
+import { stripeReady } from "@/lib/stripe";
+import { PayForm } from "@/components/pay-form";
 import { euros, formatDay, formatWeekend, todayIso } from "@/lib/format";
 import { getWeekend } from "@/lib/queries";
 import { RegisterForm } from "./register-form";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/retreats/[slug]">
   if (!w) return { title: "Retreat" };
   return {
     title: `Weekend ${formatWeekend(w.starts_on, true)}`,
-    description: `Weekend retreat at the Wim Hof Center, Thursday to Sunday, ${formatWeekend(w.starts_on, true)}. ${placesText(w)}. Only ${w.places} places; applying is free.`,
+    description: `Weekend retreat at the Wim Hof Center, Thursday to Sunday, ${formatWeekend(w.starts_on, true)}. ${placesText(w)}. ${euros(w.price_cents, w.currency)} a place; applying is free.`,
   };
 }
 
@@ -37,12 +38,13 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
   const begun = w.starts_on <= today;
   const canSignUp = !begun && (w.state === "open" || w.state === "full" || w.state === "led");
   const full = w.left === 0;
+  const settled = registration?.paid_status === "paid" || registration?.paid_status === "waived";
 
   const facts = [
     { label: "Arrival", value: `Thursday ${formatDay(w.starts_on).replace(/ \d{4}$/, "")}` },
     { label: "Departure", value: `Sunday ${formatDay(w.ends_on).replace(/ \d{4}$/, "")}` },
     { label: "Places", value: placesText(w) },
-    { label: "Price", value: w.lead ? (w.price_cents ? euros(w.price_cents, w.currency) : "Free") : "By e-mail, when the weekend is full" },
+    { label: "Price", value: w.price_cents ? euros(w.price_cents, w.currency) : "Free" },
   ];
 
   return (
@@ -77,7 +79,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
           <Reveal>
             <h2 className="title mb-8">How to get a place</h2>
             <ol className="hairline">
-              {placeSteps(w.places).map((step) => (
+              {placeSteps(w.price_cents).map((step) => (
                 <li key={step.n} className="grid grid-cols-12 gap-4 border-b border-line py-6">
                   <span className="col-span-2 font-serif text-[2rem] leading-none text-mute">{step.n}</span>
                   <div className="col-span-10">
@@ -109,39 +111,33 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
             {registration ? (
               <div className="notice" role="status">
                 <p className="font-serif text-[1.6rem] leading-tight">
-                  {registration.status !== "confirmed"
-                    ? "You are on the waitlist."
-                    : registration.paid_status === "paid" || registration.paid_status === "waived"
-                      ? "Your place is safe."
-                      : "Application received."}
+                  {registration.status !== "confirmed" ? "You are on the waitlist." : settled ? "Your place is safe." : "Your place is held."}
                 </p>
                 <p className="mt-3 text-mute">
-                  {registration.status === "confirmed"
-                    ? w.lead
-                      ? registration.paid_status === "paid" || registration.paid_status === "waived"
-                        ? "All set. See you on Thursday."
-                        : "The weekend takes place. Pay in your account, and your place is safe."
-                      : "When the weekend is full, you get an e-mail with the price."
-                    : `Number ${position} on the waitlist. If a place frees up, it moves to you by itself.`}
+                  {registration.status !== "confirmed"
+                    ? `Number ${position}. If a place frees up, you get an e-mail and 24 hours to pay.`
+                    : settled
+                      ? "See you on Thursday."
+                      : `Pay by ${registration.hold_until ? houseTime(registration.hold_until) : "tomorrow"} (Polish time), or it goes to the next person.`}
                 </p>
-                <Link href="/me" className="btn btn-ink btn-sm mt-6">Your weekends</Link>
+                <div className="mt-6 flex flex-col items-start gap-5">
+                  {canPay(db, registration, today) && stripeReady() ? (
+                    <PayForm
+                      registrationId={registration.id}
+                      confirmed={registration.health_confirmed && registration.waiver_accepted}
+                      label={`Pay ${euros(w.price_cents, w.currency)}`}
+                    />
+                  ) : null}
+                  <Link href="/me" className="btn btn-line btn-sm">Your weekends</Link>
+                </div>
               </div>
             ) : canSignUp ? (
               <>
-                <p className="eyebrow mb-3 text-mute">{full ? "Waitlist" : "Apply · free"}</p>
-                <p className="title mb-2">{full ? "All places are taken." : `Only ${w.left} ${w.left === 1 ? "place" : "places"} left.`}</p>
-                <p className="meta mb-10 text-mute">
-                  {full ? "Join the waitlist. If a place frees up, you get it." : "Nothing to pay now."}
+                <h2 className="font-serif text-[clamp(2.6rem,6vw,3.6rem)] leading-[0.95]">{full ? "Join the waitlist" : "Apply free"}</h2>
+                <p className="meta mb-10 mt-4 text-mute">
+                  {full ? "All places are taken. If one frees up, you get an e-mail and 24 hours to pay." : "Nothing to pay now."}
                 </p>
-                <RegisterForm
-                  thursday={w.starts_on}
-                  email={viewer?.email ?? null}
-                  defaultName={viewer?.fullName ?? ""}
-                  defaultPhone={viewer?.phone ?? ""}
-                  full={full}
-                  contraindications={contraindications}
-                  returnTo={`/retreats/${w.slug}#join`}
-                />
+                <RegisterForm thursday={w.starts_on} email={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} full={full} />
               </>
             ) : (
               <div className="notice">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { WeekendView } from "@/lib/queries";
-import { formatWeekend } from "@/lib/format";
+import { euros, formatWeekend } from "@/lib/format";
 
 /** What a visitor needs to know, nothing more: free, waitlist or booked. */
 export type Look = "free" | "waitlist" | "booked";
@@ -108,16 +108,20 @@ export function WeekendRow({ weekend }: { weekend: WeekendView }) {
 }
 
 /** How to get a place, in three steps a child can follow. */
-export function placeSteps(places: number) {
+export function placeSteps(priceCents: number) {
   return [
-    { n: "1", title: "Apply", text: `Pick a weekend, Thursday to Sunday. Only ${places} places. Applying costs nothing.` },
-    { n: "2", title: `${places} people`, text: `When ${places} people have applied, an instructor takes the weekend.` },
-    { n: "3", title: "Pay, and you are in", text: "You get an e-mail with the price. Pay, and your place is safe." },
+    { n: "1", title: "Apply free", text: "Pick a weekend, Thursday to Sunday. Applying costs nothing." },
+    {
+      n: "2",
+      title: "Pay within 24 hours",
+      text: `You get an e-mail with the link to pay ${euros(priceCents)}. Pay within 24 hours, and the place is yours. If not, it goes to the next person.`,
+    },
+    { n: "3", title: "Cannot come?", text: "There are no refunds. You move your place to another weekend." },
   ];
 }
 
-export function HowItWorks({ places, className = "", dark = false }: { places: number; className?: string; dark?: boolean }) {
-  const steps = placeSteps(places);
+export function HowItWorks({ price, className = "", dark = false }: { price: number; className?: string; dark?: boolean }) {
+  const steps = placeSteps(price);
   return (
     <ol className={`grid gap-px overflow-hidden rounded-[2px] ${dark ? "bg-white/15" : "bg-line"} md:grid-cols-3 ${className}`}>
       {steps.map((s) => (

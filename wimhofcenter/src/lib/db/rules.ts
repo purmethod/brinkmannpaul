@@ -7,7 +7,8 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, User } from "./types.ts";
-import { DEFAULT_BEDS, DEFAULT_SPOTS, TEAM_SIZE } from "./types.ts";
+import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, TEAM_SIZE } from "./types.ts";
+import { linkToken } from "../session.ts";
 
 export class RuleError extends Error {
   code: string;
@@ -21,7 +22,7 @@ export function emptyDb(now = new Date().toISOString()): Db {
   return {
     version: 1,
     secret: randomBytes(32).toString("hex"),
-    settings: { beds: DEFAULT_BEDS, updated_at: now },
+    settings: { beds: DEFAULT_BEDS, price_cents: DEFAULT_PRICE_CENTS, updated_at: now },
     users: [],
     instructors: [],
     applications: [],
@@ -444,7 +445,7 @@ export function openWeekend(db: Db, thursday: string, today: string, now: string
     duration_days: 4,
     ends_on: weekendEnd(thursday),
     capacity: placesFor(db.settings.beds),
-    price_cents: 0,
+    price_cents: db.settings.price_cents,
     currency: "EUR",
     summary: null,
     description: "",
@@ -503,7 +504,24 @@ export function setBeds(db: Db, beds: number, now: string) {
   }
 }
 
-// ───────────── signing up: places and waitlist
+const MAX_PRICE_CENTS = 1_000_000;
+
+/** The price of a place: weekends ahead take it; places already paid keep theirs. */
+export function setPrice(db: Db, priceCents: number, now: string) {
+  if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > MAX_PRICE_CENTS) {
+    throw new RuleError("Enter the price of a place in euros, up to 10,000.");
+  }
+  db.settings.price_cents = priceCents;
+  db.settings.updated_at = now;
+  const today = now.slice(0, 10);
+  for (const r of db.retreats) {
+    if (r.status !== "approved" || r.starts_on <= today) continue;
+    r.price_cents = priceCents;
+    r.updated_at = now;
+  }
+}
+
+// ───────────── applying: places, 24 hours to pay, waitlist
 
 export const seatsTaken = (db: Db, retreatId: string) =>
   db.registrations.filter((g) => g.retreat_id === retreatId && g.status === "confirmed").length;
@@ -525,24 +543,41 @@ export function waitlistPosition(db: Db, registrationId: string): number | null 
   return waitlistOrder(db, g.retreat_id).indexOf(g) + 1;
 }
 
-/** What a participant pays: nothing until an instructor has taken the weekend on and set the price. */
-const startingPaidStatus = (r: Retreat): PaidStatus => (r.instructor_id && r.price_cents === 0 ? "waived" : "unpaid");
+/** A place at no price needs no payment. */
+const startingPaidStatus = (r: Retreat): PaidStatus => (r.price_cents === 0 ? "waived" : "unpaid");
+
+/** Until when a place is held for payment, from now. */
+export const holdEnd = (now: string) => new Date(Date.parse(now) + HOLD_HOURS * 3_600_000).toISOString();
+
+const WARSAW = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Warsaw",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+/** "Friday 11 December, 14:10", in the house's time (Poland). */
+export function houseTime(iso: string): string {
+  const p = Object.fromEntries(WARSAW.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.weekday} ${p.day} ${p.month}, ${p.hour}:${p.minute}`;
+}
 
 /** A place if one is free, else the waitlist. Asking twice keeps the first place. */
 export function register(
   db: Db,
   userId: string,
   retreatId: string,
-  input: { full_name: string; phone: string; health: boolean; waiver: boolean },
+  input: { full_name: string; phone?: string; health?: boolean; waiver?: boolean },
   today: string,
   now: string,
 ): { registration: Registration; status: "confirmed" | "waitlisted"; waitlist_position: number | null; is_new: boolean } {
   const user = need(userById(db, userId), "Account not found.");
-  if (!input.health || !input.waiver) throw new RuleError("Please confirm your health and accept the waiver.");
   const fullName = input.full_name.trim();
-  const phone = input.phone.trim();
+  const phone = (input.phone ?? "").trim();
   if (fullName.length < 2 || fullName.length > 120) throw new RuleError("Please enter your full name.");
-  if (!/^[+0-9 ()./-]{5,40}$/.test(phone)) throw new RuleError("Please enter a phone number we can reach you on.");
+  if (phone && !/^[+0-9 ()./-]{5,40}$/.test(phone)) throw new RuleError("Please enter a phone number we can reach you on.");
 
   const r = db.retreats.find((x) => x.id === retreatId && x.status === "approved");
   if (!r) throw new RuleError("This weekend is not open for applications.", "not_found");
@@ -563,10 +598,11 @@ export function register(
       full_name: fullName,
       phone,
       email: user.email,
-      health_confirmed: true,
-      waiver_accepted: true,
+      health_confirmed: Boolean(input.health),
+      waiver_accepted: Boolean(input.waiver),
       status: next,
       paid_status: existing.paid_status === "paid" ? "paid" : paid,
+      hold_until: next === "confirmed" && existing.paid_status !== "paid" && paid === "unpaid" ? holdEnd(now) : null,
       confirmed_at: next === "confirmed" ? now : null,
       cancelled_at: null,
       created_at: now,
@@ -583,10 +619,11 @@ export function register(
       full_name: fullName,
       email: user.email,
       phone,
-      health_confirmed: true,
-      waiver_accepted: true,
+      health_confirmed: Boolean(input.health),
+      waiver_accepted: Boolean(input.waiver),
       status: next,
       paid_status: paid,
+      hold_until: next === "confirmed" && paid === "unpaid" ? holdEnd(now) : null,
       stripe_session_id: null,
       paid_at: null,
       confirmed_at: next === "confirmed" ? now : null,
@@ -597,21 +634,58 @@ export function register(
     db.registrations.push(registration);
   }
   user.full_name = user.full_name ?? fullName;
-  user.phone = user.phone ?? phone;
+  user.phone = user.phone ?? (phone || null);
   return { registration, status: next, waitlist_position: position(registration), is_new: true };
 }
 
-/** What the participant reads about paying, once an instructor leads the weekend. */
-function payLines(db: Db, r: Retreat): string {
-  const lead = instructorOf(db, r.instructor_id);
-  if (!lead) {
-    return [
-      `Only ${r.capacity} places. When all are taken, an instructor of the house takes the weekend on.`,
-      "Then we write to you with the price and the link to pay. Pay, and your place is safe.",
-    ].join("\n");
-  }
-  if (r.price_cents === 0) return `${lead.display_name} leads the weekend. There is nothing to pay.`;
-  return `${lead.display_name} leads the weekend. Your place is ${euros(r.price_cents, r.currency)}. Pay it here:\n${SITE}/me`;
+/** What the participant reads about paying for a held place. */
+function payLines(db: Db, r: Retreat, g: Registration, now: string): string {
+  if (g.paid_status === "waived") return "There is nothing to pay.";
+  return [
+    `Your place is ${euros(r.price_cents, r.currency)}. Pay within ${HOLD_HOURS} hours, by ${houseTime(g.hold_until ?? holdEnd(g.updated_at))} (Polish time), and it is yours:`,
+    signInLink(db, g.user_id, now),
+    "If it is not paid by then, it goes to the next person waiting.",
+  ].join("\n");
+}
+
+const NO_REFUNDS = "Paid places are not refunded. If you cannot come, you move your place to another weekend, in your account.";
+
+/** A link that signs its person in and opens their weekends (7 days; a new password ends it). */
+export function signInLink(db: Db, userId: string, now: string, next = "/me"): string {
+  const u = userById(db, userId);
+  if (!u) return `${SITE}${next}`;
+  const query = next === "/me" ? "" : `&next=${encodeURIComponent(next)}`;
+  return `${SITE}/in?t=${linkToken(db.secret, u.id, u.password, Date.parse(now))}${query}`;
+}
+
+/** Someone asks to sign in without a password: the link goes to the address, if it has an account. */
+export function mailSignInLink(db: Db, email: string, now: string): boolean {
+  const u = userByEmail(db, email);
+  if (!u) return false;
+  const home = u.role === "admin" ? "/admin" : isApprovedInstructor(db, u.id) ? "/dashboard" : "/me";
+  queueMail(
+    db,
+    {
+      to: u.email,
+      topic: `link:${u.id}:${now.slice(0, 15)}`,
+      subject: "Your sign-in link: Wim Hof Center",
+      body: [hello(u.full_name), "here is your link to sign in. It works for 7 days:", signInLink(db, u.id, now, home), "If you did not ask for it, you can leave this e-mail."].join("\n\n"),
+    },
+    now,
+  );
+  return true;
+}
+
+/** Before paying: the person confirms the health statement and accepts the waiver, once. */
+export function confirmForPayment(db: Db, userId: string, registrationId: string, health: boolean, waiver: boolean, now: string) {
+  const g = db.registrations.find((x) => x.id === registrationId && x.user_id === userId);
+  if (!g) throw new RuleError("Application not found.", "not_found");
+  if (g.health_confirmed && g.waiver_accepted) return;
+  if (!health) throw new RuleError("Please confirm the health statement.");
+  if (!waiver) throw new RuleError("Please accept the liability waiver.");
+  g.health_confirmed = true;
+  g.waiver_accepted = true;
+  g.updated_at = now;
 }
 
 /** Signs a participant up for a weekend; the row is made with the first one. */
@@ -619,7 +693,7 @@ export function signUp(
   db: Db,
   userId: string,
   thursday: string,
-  input: { full_name: string; phone: string; health: boolean; waiver: boolean },
+  input: { full_name: string; phone?: string; health?: boolean; waiver?: boolean },
   today: string,
   now: string,
 ) {
@@ -634,12 +708,15 @@ export function signUp(
         {
           to: g.email,
           topic: `signup:${g.id}:${g.created_at}`,
-          subject: `Your application: ${shortWeekend(r.starts_on)} at the Wim Hof Center`,
+          subject:
+            g.paid_status === "waived"
+              ? `Your place: ${shortWeekend(r.starts_on)} at the Wim Hof Center`
+              : `Pay within ${HOLD_HOURS} hours: your place ${shortWeekend(r.starts_on)}`,
           body: [
             hello(g.full_name),
-            `we have your application for the weekend of ${when}. Arrival is on Thursday, departure on Sunday.`,
-            payLines(db, r),
-            `Your weekend, and how to cancel: ${SITE}/me`,
+            `a place for the weekend of ${when} is held for you. Arrival is on Thursday, departure on Sunday.`,
+            payLines(db, r, g, now),
+            NO_REFUNDS,
           ].join("\n\n"),
         },
         now,
@@ -654,8 +731,8 @@ export function signUp(
           body: [
             hello(g.full_name),
             `all places for the weekend of ${when} are taken. You are number ${out.waitlist_position} on the waitlist.`,
-            "If a place frees up, the first person waiting moves up, and we write to you.",
-            `Your weekends: ${SITE}/me`,
+            `If a place frees up, the first person waiting gets it and an e-mail, with ${HOLD_HOURS} hours to pay.`,
+            `Your weekends: ${signInLink(db, g.user_id, now)}`,
           ].join("\n\n"),
         },
         now,
@@ -688,9 +765,9 @@ export function noteFull(db: Db, r: Retreat, now: string, round = "") {
         body: [
           hello(p.name),
           `the weekend of ${when} at the Wim Hof Center is full: ${r.capacity} participants have signed up and are available.`,
-          "It needs an instructor. If you want to lead it, take it on in your dashboard and set the price:",
+          "It needs an instructor. If you want to lead it, take it on in your dashboard:",
           `${SITE}/dashboard`,
-          "The first instructor to take it on leads it. Then the participants get an e-mail to pay.",
+          "The first instructor to take it on leads it.",
         ].join("\n\n"),
       },
       now,
@@ -709,6 +786,8 @@ export function promoteWaitlist(db: Db, retreatId: string, now: string): string[
     .map((g) => {
       g.status = "confirmed";
       g.confirmed_at = now;
+      if (g.paid_status !== "paid") g.paid_status = startingPaidStatus(r);
+      g.hold_until = g.paid_status === "unpaid" ? holdEnd(now) : null;
       g.updated_at = now;
       queueMail(
         db,
@@ -718,9 +797,9 @@ export function promoteWaitlist(db: Db, retreatId: string, now: string): string[
           subject: `A place is free for you: ${shortWeekend(r.starts_on)}`,
           body: [
             hello(g.full_name),
-            `a place has freed up for the weekend of ${weekendLabel(r.starts_on)}. It is yours now.`,
-            payLines(db, r),
-            `Your weekend, and how to cancel: ${SITE}/me`,
+            `a place has freed up for the weekend of ${weekendLabel(r.starts_on)}. It is held for you.`,
+            payLines(db, r, g, now),
+            NO_REFUNDS,
           ].join("\n\n"),
         },
         now,
@@ -729,16 +808,135 @@ export function promoteWaitlist(db: Db, retreatId: string, now: string): string[
     });
 }
 
-/** Own sign-up, or any for the admin. A freed place goes to the first person waiting. */
+/**
+ * Own application, or any for the admin. A paid place is not cancelled by its person: it moves to
+ * another weekend instead. A freed place goes to the first person waiting.
+ */
 export function cancelRegistration(db: Db, registrationId: string, actor: { id: string; admin: boolean }, now: string): string[] {
   const g = db.registrations.find((x) => x.id === registrationId);
-  if (!g || (g.user_id !== actor.id && !actor.admin)) throw new RuleError("Sign-up not found.", "not_found");
+  if (!g || (g.user_id !== actor.id && !actor.admin)) throw new RuleError("Application not found.", "not_found");
   if (g.status === "cancelled") return [];
+  if (g.paid_status === "paid" && !actor.admin) {
+    throw new RuleError("A paid place cannot be cancelled. Move it to another weekend instead.", "paid");
+  }
   const wasConfirmed = g.status === "confirmed";
   g.status = "cancelled";
   g.cancelled_at = now;
+  g.hold_until = null;
   g.updated_at = now;
   return wasConfirmed ? promoteWaitlist(db, g.retreat_id, now) : [];
+}
+
+/** A held place not paid in time, or one held without a time (from before holds). */
+function holdState(db: Db, g: Registration, now: string): "start" | "over" | null {
+  if (g.status !== "confirmed" || (g.paid_status !== "unpaid" && g.paid_status !== "pending")) return null;
+  const r = db.retreats.find((x) => x.id === g.retreat_id);
+  if (!r || r.status !== "approved" || r.starts_on <= now.slice(0, 10)) return null;
+  if (!g.hold_until) return "start";
+  return g.hold_until <= now ? "over" : null;
+}
+
+/** Is there a held place to give on, or a hold to start? (Cheap: reads only.) */
+export const holdsDue = (db: Db, now: string) => db.registrations.some((g) => holdState(db, g, now) !== null);
+
+/**
+ * Places not paid within the 24 hours go to the next person waiting, who then has 24 hours. Runs
+ * with every change and whenever a page finds one due, so nobody has to do it by hand.
+ */
+export function sweepHolds(db: Db, now: string): number {
+  let changed = 0;
+  const freed = new Set<string>();
+  for (const g of db.registrations) {
+    const state = holdState(db, g, now);
+    if (!state) continue;
+    const r = db.retreats.find((x) => x.id === g.retreat_id)!;
+    changed++;
+    if (r.price_cents === 0) {
+      g.paid_status = "waived";
+      g.hold_until = null;
+      g.updated_at = now;
+      continue;
+    }
+    if (state === "start") {
+      g.hold_until = holdEnd(now);
+      g.updated_at = now;
+      queueMail(
+        db,
+        {
+          to: g.email,
+          topic: `hold:${g.id}:${g.confirmed_at ?? g.created_at}`,
+          subject: `Pay within ${HOLD_HOURS} hours: your place ${shortWeekend(r.starts_on)}`,
+          body: [hello(g.full_name), `a place for the weekend of ${weekendLabel(r.starts_on)} is held for you.`, payLines(db, r, g, now), NO_REFUNDS].join("\n\n"),
+        },
+        now,
+      );
+      continue;
+    }
+    g.status = "cancelled";
+    g.cancelled_at = now;
+    g.hold_until = null;
+    g.updated_at = now;
+    freed.add(r.id);
+    queueMail(
+      db,
+      {
+        to: g.email,
+        topic: `expired:${g.id}:${g.confirmed_at ?? g.created_at}`,
+        subject: `Your held place has gone on: ${shortWeekend(r.starts_on)}`,
+        body: [
+          hello(g.full_name),
+          `your place for the weekend of ${weekendLabel(r.starts_on)} was not paid within ${HOLD_HOURS} hours, so it has gone to the next person.`,
+          `You can apply again, for this weekend or another: ${SITE}/retreats`,
+        ].join("\n\n"),
+      },
+      now,
+    );
+  }
+  for (const id of freed) promoteWaitlist(db, id, now);
+  return changed;
+}
+
+/**
+ * Cannot come? A paid place moves to another weekend with a free place: the payment goes with it,
+ * and the place left behind goes to the first person waiting there.
+ */
+export function moveRegistration(db: Db, userId: string, registrationId: string, thursday: string, today: string, now: string): Retreat {
+  const g = db.registrations.find((x) => x.id === registrationId && x.user_id === userId);
+  if (!g || g.status === "cancelled") throw new RuleError("Application not found.", "not_found");
+  if (g.status !== "confirmed" || (g.paid_status !== "paid" && g.paid_status !== "waived")) {
+    throw new RuleError("Only a paid place moves to another weekend.");
+  }
+  const from = need(db.retreats.find((x) => x.id === g.retreat_id), "Weekend not found.");
+  if (from.starts_on <= today) throw new RuleError("This weekend has begun.", "closed");
+  const to = openWeekend(db, thursday, today, now);
+  if (to.id === from.id) throw new RuleError("This is your weekend already. Choose another one.");
+  const there = db.registrations.filter((x) => x.retreat_id === to.id && x.user_id === userId);
+  if (there.some((x) => x.status !== "cancelled")) throw new RuleError("You have a place or a waitlist spot on that weekend already.");
+  if (seatsTaken(db, to.id) >= to.capacity) throw new RuleError("That weekend is full. Choose one with a free place.", "taken");
+  if (there.some((x) => x.paid_status === "paid")) throw new RuleError("Please write to the house to move to that weekend.");
+  // an earlier, ended application for that weekend makes way
+  db.registrations = db.registrations.filter((x) => !there.includes(x));
+  g.retreat_id = to.id;
+  g.confirmed_at = now;
+  g.hold_until = null;
+  g.updated_at = now;
+  queueMail(
+    db,
+    {
+      to: g.email,
+      topic: `moved:${g.id}:${now}`,
+      subject: `Moved: your place is now ${shortWeekend(to.starts_on)}`,
+      body: [
+        hello(g.full_name),
+        `your place has moved from the weekend of ${weekendLabel(from.starts_on)} to the weekend of ${weekendLabel(to.starts_on)}. Your payment goes with it.`,
+        `Arrival is on Thursday, departure on Sunday. Your weekend: ${signInLink(db, g.user_id, now)}`,
+      ].join("\n\n"),
+    },
+    now,
+  );
+  promoteWaitlist(db, from.id, now);
+  noteFull(db, to, now);
+  return to;
 }
 
 export function setPaidStatus(db: Db, registrationId: string, status: PaidStatus, now: string) {
@@ -751,7 +949,6 @@ export function setPaidStatus(db: Db, registrationId: string, status: PaidStatus
 
 // ───────────── instructors take weekends on
 
-const MAX_PRICE_CENTS = 1_000_000;
 const teamOf = (db: Db, retreatId: string) => db.team.filter((t) => t.retreat_id === retreatId);
 
 function weekendForTeam(db: Db, instructorId: string, retreatId: string, today: string): Retreat {
@@ -762,42 +959,16 @@ function weekendForTeam(db: Db, instructorId: string, retreatId: string, today: 
   return r;
 }
 
-/**
- * An instructor takes a full weekend on and sets the price. The first one leads it; the
- * participants with a place are then asked to pay.
- */
-export function leadWeekend(db: Db, instructorId: string, retreatId: string, priceCents: number, today: string, now: string): Retreat {
+/** An instructor takes a full weekend on. The first one leads it. */
+export function leadWeekend(db: Db, instructorId: string, retreatId: string, today: string, now: string): Retreat {
   const r = weekendForTeam(db, instructorId, retreatId, today);
   if (r.instructor_id === instructorId) return r;
   if (r.instructor_id) throw new RuleError("Another instructor already leads this weekend.", "taken");
   if (!r.full_at) throw new RuleError(`A weekend can be taken on once all ${r.capacity} places are taken.`);
-  if (!Number.isInteger(priceCents) || priceCents < 0 || priceCents > MAX_PRICE_CENTS) {
-    throw new RuleError("Enter the price per participant in euros, up to 10,000.");
-  }
   r.instructor_id = instructorId;
-  r.price_cents = priceCents;
   r.led_at = now;
   r.updated_at = now;
   db.team = db.team.filter((t) => !(t.retreat_id === r.id && t.instructor_id === instructorId));
-  for (const g of db.registrations) {
-    if (g.retreat_id !== r.id || g.status === "cancelled") continue;
-    if (g.paid_status !== "paid") g.paid_status = startingPaidStatus(r);
-    g.updated_at = now;
-    if (g.status !== "confirmed") continue;
-    queueMail(
-      db,
-      {
-        to: g.email,
-        topic: `pay:${g.id}:${now}`,
-        subject:
-          priceCents === 0
-            ? `Your weekend ${shortWeekend(r.starts_on)} takes place`
-            : `Your weekend ${shortWeekend(r.starts_on)} takes place. Please pay your place`,
-        body: [hello(g.full_name), `your weekend of ${weekendLabel(r.starts_on)} takes place.`, payLines(db, r)].join("\n\n"),
-      },
-      now,
-    );
-  }
   return r;
 }
 
@@ -818,23 +989,13 @@ export function leaveWeekend(db: Db, instructorId: string, retreatId: string, to
   db.team = db.team.filter((t) => !(t.retreat_id === retreatId && t.instructor_id === instructorId));
 }
 
-/** The admin frees a weekend's lead again, as long as nobody has paid yet. */
+/** The admin frees a weekend's lead again; the participants' places and payments stay. */
 export function releaseLead(db: Db, retreatId: string, now: string) {
   const r = need(db.retreats.find((x) => x.id === retreatId), "Weekend not found.");
   if (!r.instructor_id) return;
-  if (db.registrations.some((g) => g.retreat_id === r.id && g.paid_status === "paid")) {
-    throw new RuleError("Participants have paid for this weekend. Refund them first.");
-  }
   r.instructor_id = null;
-  r.price_cents = 0;
   r.led_at = null;
   r.updated_at = now;
-  for (const g of db.registrations) {
-    if (g.retreat_id === r.id && g.status !== "cancelled") {
-      g.paid_status = "unpaid";
-      g.updated_at = now;
-    }
-  }
   // the instructors hear of it again
   r.full_at = null;
   noteFull(db, r, now, `:${now}`);
@@ -896,19 +1057,24 @@ export function reopenRetreat(db: Db, retreatId: string, now: string) {
 
 // ───────────── paying for a place
 
-/** May this sign-up be paid now? A place, a lead, a price, not yet paid, not yet begun. */
+/** May this place be paid now? Held, with a price, not yet paid, not yet begun. */
 export function canPay(db: Db, g: Registration, today: string): boolean {
   const r = db.retreats.find((x) => x.id === g.retreat_id);
   return Boolean(
-    r && r.status === "approved" && r.instructor_id && r.price_cents > 0 && r.starts_on > today &&
+    r && r.status === "approved" && r.price_cents > 0 && r.starts_on > today &&
       g.status === "confirmed" && (g.paid_status === "unpaid" || g.paid_status === "pending"),
   );
 }
 
-export function attachRegistrationSession(db: Db, registrationId: string, sessionId: string, now: string) {
+/**
+ * The checkout is open until `until`: the place stays held at least that long, so nobody pays
+ * for a place that has gone on.
+ */
+export function attachRegistrationSession(db: Db, registrationId: string, sessionId: string, until: string | null, now: string) {
   const g = db.registrations.find((x) => x.id === registrationId);
   if (!g) return;
   g.stripe_session_id = sessionId;
+  if (until && g.status === "confirmed" && g.hold_until && g.hold_until < until) g.hold_until = until;
   g.updated_at = now;
 }
 
@@ -919,6 +1085,13 @@ export function markRegistrationPaid(db: Db, registrationId: string, sessionId: 
   g.paid_status = "paid";
   g.paid_at = now;
   g.stripe_session_id = sessionId;
+  g.hold_until = null;
+  // paid after all: the person keeps the place, even if the house sleeps one more
+  if (g.status !== "confirmed") {
+    g.status = "confirmed";
+    g.confirmed_at = now;
+    g.cancelled_at = null;
+  }
   g.updated_at = now;
   const r = db.retreats.find((x) => x.id === g.retreat_id);
   if (r) {
@@ -930,8 +1103,9 @@ export function markRegistrationPaid(db: Db, registrationId: string, sessionId: 
         subject: `Paid: your weekend ${shortWeekend(r.starts_on)}`,
         body: [
           hello(g.full_name),
-          `thank you. Your place for the weekend of ${weekendLabel(r.starts_on)} is paid.`,
-          `See you on Thursday at the foot of Śnieżka. Your weekend: ${SITE}/me`,
+          `thank you. Your place for the weekend of ${weekendLabel(r.starts_on)} is paid and safe.`,
+          NO_REFUNDS,
+          `See you on Thursday at the foot of Śnieżka. Your weekend: ${signInLink(db, g.user_id, now)}`,
         ].join("\n\n"),
       },
       now,

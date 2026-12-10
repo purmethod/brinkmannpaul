@@ -45,7 +45,7 @@ function house(instructors = ["Anna Nowak"]) {
 }
 
 const guest = (db: Db, n: number) => R.createUser(db, { email: `guest${n}@example.com`, password: "h" }, NOW).id;
-const guestInput = { full_name: "Guest Person", phone: "+48 600 000 000", health: true, waiver: true };
+const guestInput: { full_name: string; phone?: string; health?: boolean; waiver?: boolean } = { full_name: "Guest Person", phone: "+48 600 000 000", health: true, waiver: true };
 const signUp = (db: Db, userId: string, thursday = "2027-04-08", today = TODAY, over: Partial<typeof guestInput> = {}) =>
   R.signUp(db, userId, thursday, { ...guestInput, ...over }, today, NOW);
 /** `n` new guests signed up for one weekend. */
@@ -141,7 +141,7 @@ test("20 beds: 17 places for participants, 3 for the instructors", () => {
   assert.equal(retreat.instructor_id, null);
 });
 
-test("sign-up only for a Thursday ahead, never on a booked weekend", () => {
+test("applying only for a Thursday ahead, never on a booked weekend; name is enough", () => {
   const { db, admin } = house();
   const g = guest(db, 1);
   assert.throws(() => signUp(db, g, "2027-04-09"), /Thursday to Sunday/);
@@ -151,20 +151,37 @@ test("sign-up only for a Thursday ahead, never on a booked weekend", () => {
   assert.equal(V.weekendView(db, "2027-04-15").state, "booked");
   assert.equal(db.retreats.length, 0);
   assert.throws(() => R.register(db, g, "nope", guestInput, TODAY, NOW), /not open/);
-  assert.throws(() => signUp(db, g, THU, TODAY, { health: false }), /health/);
+  // no phone, no health statement yet: those come with paying
+  const out = R.signUp(db, g, THU, { full_name: "Guest Person" }, TODAY, NOW);
+  assert.equal(out.status, "confirmed");
+  assert.equal(out.registration.phone, "");
+  assert.equal(out.registration.health_confirmed, false);
+  assert.throws(() => R.confirmForPayment(db, g, out.registration.id, false, true, NOW), /health/);
+  assert.throws(() => R.confirmForPayment(db, g, out.registration.id, true, false, NOW), /waiver/);
+  R.confirmForPayment(db, g, out.registration.id, true, true, NOW);
+  assert.equal(out.registration.health_confirmed && out.registration.waiver_accepted, true);
 });
 
-test("17 places, then the waitlist; the last place tells every instructor and the admin, once", () => {
+test("17 places, each held 24 hours to pay; then the waitlist; the last place tells every instructor and the admin, once", () => {
   const { db, ids } = house(["A One", "B Two"]);
   const out = Array.from({ length: 19 }, (_, n) => signUp(db, guest(db, n)));
   assert.equal(out.filter((o) => o.status === "confirmed").length, 17);
   assert.deepEqual(out.slice(17).map((o) => o.waitlist_position), [1, 2]);
+  assert.equal(out[0].registration.hold_until, "2027-03-02T10:00:00.000Z");
+  assert.equal(out[17].registration.hold_until, null);
   const r = out[0].retreat;
+  assert.equal(r.price_cents, 149000);
   assert.ok(r.full_at);
   const full = db.mails.filter((m) => m.topic === `full:${r.id}`);
   assert.deepEqual(full.map((m) => m.to_email).sort(), ["i0@example.com", "i1@example.com", "paul@example.com"]);
   assert.match(full[0].subject, /^17 participants for 8–11 April/);
   assert.match(full[0].body, /\{site\}\/dashboard/);
+  assert.doesNotMatch(full[0].body, /price/);
+  const held = db.mails.find((m) => m.to_email === "guest0@example.com")!;
+  assert.match(held.subject, /^Pay within 24 hours: your place 8–11 April/);
+  assert.match(held.body, /Your place is €1,490\. Pay within 24 hours, by Tuesday 2 March, 11:00 \(Polish time\)/);
+  assert.match(held.body, /\{site\}\/in\?t=/);
+  assert.match(held.body, /not refunded/);
   assert.equal(db.mails.filter((m) => m.topic.startsWith("signup:")).length, 19);
   assert.match(db.mails.find((m) => m.to_email === "guest18@example.com")!.body, /number 2 on the waitlist/);
   assert.equal(V.weekendView(db, THU).state, "full");
@@ -175,39 +192,46 @@ test("17 places, then the waitlist; the last place tells every instructor and th
   assert.equal(db.mails.length, mails);
 });
 
-test("a weekend is taken on once full; the first instructor leads, the participants are asked to pay", () => {
+test("a held place can be paid at once; a weekend is taken on once full, the first instructor leads", () => {
   const { db, ids } = house(["A One", "B Two"]);
   const first = signUp(db, guest(db, 0));
-  assert.throws(() => R.leadWeekend(db, ids[0], first.retreat.id, 45000, TODAY, NOW), /once all 17 places/);
+  assert.equal(R.canPay(db, first.registration, TODAY), true);
+  assert.throws(() => R.leadWeekend(db, ids[0], first.retreat.id, TODAY, NOW), /once all 17 places/);
   const out = [first, ...Array.from({ length: 17 }, (_, n) => signUp(db, guest(db, n + 1)))];
-  assert.throws(() => R.leadWeekend(db, ids[0], first.retreat.id, 12.5, TODAY, NOW), /price/);
-  R.leadWeekend(db, ids[0], first.retreat.id, 45000, TODAY, NOW);
-  assert.throws(() => R.leadWeekend(db, ids[1], first.retreat.id, 1000, TODAY, NOW), /already leads/);
+  const mails = db.mails.length;
+  R.leadWeekend(db, ids[0], first.retreat.id, TODAY, NOW);
+  assert.throws(() => R.leadWeekend(db, ids[1], first.retreat.id, TODAY, NOW), /already leads/);
+  assert.equal(db.mails.length, mails); // the participants have their e-mail to pay already
   const w = V.weekendView(db, THU);
   assert.equal(w.state, "led");
   assert.equal(w.lead!.display_name, "A One");
-  assert.equal(w.price_cents, 45000);
-  const pay = db.mails.filter((m) => m.topic.startsWith("pay:"));
-  assert.equal(pay.length, 17);
-  assert.match(pay[0].body, /A One leads the weekend\. Your place is €450\. Pay it here:\n\{site\}\/me/);
-  assert.equal(R.canPay(db, out[0].registration, TODAY), true);
   assert.equal(R.canPay(db, out[17].registration, TODAY), false); // waiting
   assert.equal(R.canPay(db, out[0].registration, THU), false); // begun
 });
 
-test("a free weekend: nothing to pay", () => {
-  const { db, ids } = house();
-  const out = fill(db, 17);
-  R.leadWeekend(db, ids[0], out[0].retreat.id, 0, TODAY, NOW);
-  assert.ok(out.every((o) => o.registration.paid_status === "waived"));
+test("a place at no price: nothing to pay, nothing held", () => {
+  const { db } = house();
+  R.setPrice(db, 0, NOW);
+  const out = fill(db, 2);
+  assert.ok(out.every((o) => o.registration.paid_status === "waived" && o.registration.hold_until === null));
   assert.equal(R.canPay(db, out[0].registration, TODAY), false);
+});
+
+test("the price: €1,490 at first; the admin changes it for every weekend ahead", () => {
+  const { db } = house();
+  assert.equal(db.settings.price_cents, 149000);
+  const r = fill(db, 1)[0].retreat;
+  R.setPrice(db, 99000, NOW);
+  assert.equal(r.price_cents, 99000);
+  assert.equal(V.weekendView(db, "2027-04-15").price_cents, 99000);
+  assert.throws(() => R.setPrice(db, 12.5, NOW), /price/);
 });
 
 test("the team: the lead and two more, then it is complete", () => {
   const { db, ids } = house(["A One", "B Two", "C Three", "D Four"]);
   const r = fill(db, 17)[0].retreat;
   R.joinWeekend(db, ids[1], r.id, TODAY, NOW);
-  R.leadWeekend(db, ids[1], r.id, 30000, TODAY, NOW); // a team member takes the lead: no longer counted twice
+  R.leadWeekend(db, ids[1], r.id, TODAY, NOW); // a team member takes the lead: no longer counted twice
   assert.equal(db.team.length, 0);
   R.joinWeekend(db, ids[0], r.id, TODAY, NOW);
   R.joinWeekend(db, ids[0], r.id, TODAY, NOW);
@@ -220,42 +244,90 @@ test("the team: the lead and two more, then it is complete", () => {
   assert.equal(V.weekendView(db, THU).team_open, 1);
 });
 
-test("a freed place goes to the first person waiting, who hears of it and pays", () => {
-  const { db, ids } = house();
+test("not paid within 24 hours: the place goes on to the first person waiting, who has 24 hours", () => {
+  const { db } = house();
+  const out = fill(db, 18);
+  for (const o of out.slice(1, 17)) R.markRegistrationPaid(db, o.registration.id, `cs_${o.registration.id}`, NOW);
+  assert.equal(R.holdsDue(db, "2027-03-02T09:59:00.000Z"), false);
+  assert.equal(R.sweepHolds(db, "2027-03-02T09:59:00.000Z"), 0);
+  const later = "2027-03-02T10:00:01.000Z";
+  assert.equal(R.holdsDue(db, later), true);
+  assert.equal(R.sweepHolds(db, later), 1);
+  assert.equal(out[0].registration.status, "cancelled");
+  assert.equal(out[17].registration.status, "confirmed");
+  assert.equal(out[17].registration.hold_until, "2027-03-03T10:00:01.000Z");
+  assert.match(db.mails.find((m) => m.topic.startsWith(`expired:${out[0].registration.id}`))!.body, /gone to the next person/);
+  assert.match(db.mails.find((m) => m.topic.startsWith(`promoted:${out[17].registration.id}`))!.body, /Pay within 24 hours/);
+  assert.equal(R.holdsDue(db, later), false);
+  // the paid ones stay
+  assert.ok(out.slice(1, 17).every((o) => o.registration.status === "confirmed"));
+});
+
+test("a freed place goes to the first person waiting; a paid place is not cancelled, only moved", () => {
+  const { db } = house();
   const out = fill(db, 19);
-  R.leadWeekend(db, ids[0], out[0].retreat.id, 45000, TODAY, NOW);
   const moved = R.cancelRegistration(db, out[4].registration.id, { id: out[4].registration.user_id, admin: false }, NOW);
   assert.deepEqual(moved, [out[17].registration.id]);
   assert.equal(R.waitlistPosition(db, out[18].registration.id), 1);
-  const mail = db.mails.find((m) => m.topic.startsWith(`promoted:${out[17].registration.id}`))!;
-  assert.match(mail.body, /Your place is €450/);
   assert.equal(R.canPay(db, out[17].registration, TODAY), true);
   assert.throws(() => R.cancelRegistration(db, out[5].registration.id, { id: out[6].registration.user_id, admin: false }, NOW), /not found/);
+  R.markRegistrationPaid(db, out[5].registration.id, "cs_5", NOW);
+  assert.throws(() => R.cancelRegistration(db, out[5].registration.id, { id: out[5].registration.user_id, admin: false }, NOW), /cannot be cancelled/);
+  R.cancelRegistration(db, out[5].registration.id, { id: "admin", admin: true }, NOW); // the house can, and refunds
+  assert.equal(out[5].registration.status, "cancelled");
 });
 
-test("paid once; a lead with payments in stays", () => {
+test("cannot come: a paid place moves to a weekend with a free place, the payment with it", () => {
+  const { db } = house();
+  const out = fill(db, 18);
+  const g = out[0].registration;
+  assert.throws(() => R.moveRegistration(db, g.user_id, g.id, "2027-04-15", TODAY, NOW), /Only a paid place/);
+  R.markRegistrationPaid(db, g.id, "cs_0", NOW);
+  assert.throws(() => R.moveRegistration(db, g.user_id, g.id, THU, TODAY, NOW), /your weekend already/);
+  fill(db, 17, "2027-04-22");
+  assert.throws(() => R.moveRegistration(db, g.user_id, g.id, "2027-04-22", TODAY, NOW), /full/);
+  const to = R.moveRegistration(db, g.user_id, g.id, "2027-04-15", TODAY, NOW);
+  assert.equal(g.retreat_id, to.id);
+  assert.equal(g.paid_status, "paid");
+  assert.equal(out[17].registration.status, "confirmed"); // the place left behind went on
+  assert.match(db.mails.find((m) => m.topic.startsWith(`moved:${g.id}`))!.body, /Your payment goes with it/);
+  assert.throws(() => R.moveRegistration(db, out[1].registration.user_id, g.id, "2027-04-29", TODAY, NOW), /not found/);
+});
+
+test("paid once, even a moment after the hold; the checkout keeps the place held", () => {
   const { db, ids } = house();
   const out = fill(db, 17);
   const r = out[0].retreat;
-  R.leadWeekend(db, ids[0], r.id, 45000, TODAY, NOW);
-  R.attachRegistrationSession(db, out[0].registration.id, "cs_1", NOW);
-  assert.ok(R.markRegistrationPaid(db, out[0].registration.id, "cs_1", NOW));
-  assert.equal(R.markRegistrationPaid(db, out[0].registration.id, "cs_1", NOW), null);
-  assert.equal(db.mails.filter((m) => m.topic === `paid:${out[0].registration.id}`).length, 1);
-  assert.equal(R.canPay(db, out[0].registration, TODAY), false);
-  assert.throws(() => R.releaseLead(db, r.id, NOW), /Refund them first/);
+  const g = out[0].registration;
+  R.attachRegistrationSession(db, g.id, "cs_1", "2027-03-02T10:30:00.000Z", NOW);
+  assert.equal(g.hold_until, "2027-03-02T10:30:00.000Z");
+  assert.ok(R.markRegistrationPaid(db, g.id, "cs_1", NOW));
+  assert.equal(R.markRegistrationPaid(db, g.id, "cs_1", NOW), null);
+  assert.equal(g.hold_until, null);
+  assert.equal(db.mails.filter((m) => m.topic === `paid:${g.id}`).length, 1);
+  assert.equal(R.canPay(db, g, TODAY), false);
+  // a lead can be freed: payments stay
+  R.leadWeekend(db, ids[0], r.id, TODAY, NOW);
+  R.releaseLead(db, r.id, NOW);
+  assert.equal(g.paid_status, "paid");
+  // paid after the place had gone on: the person keeps a place all the same
+  const h = out[1].registration;
+  R.sweepHolds(db, "2027-03-03T10:00:00.000Z");
+  assert.equal(h.status, "cancelled");
+  R.markRegistrationPaid(db, h.id, "cs_2", "2027-03-03T10:01:00.000Z");
+  assert.equal(h.status, "confirmed");
 });
 
-test("the admin frees a lead: everyone unpaid again, the instructors hear of the weekend again", () => {
+test("the admin frees a lead: the instructors hear of the weekend again", () => {
   const { db, ids } = house();
   const r = fill(db, 17)[0].retreat;
-  R.leadWeekend(db, ids[0], r.id, 45000, TODAY, NOW);
-  const later = "2027-03-02T10:00:00.000Z";
+  R.leadWeekend(db, ids[0], r.id, TODAY, NOW);
+  const later = "2027-03-01T11:00:00.000Z";
   R.releaseLead(db, r.id, later);
   assert.equal(r.instructor_id, null);
   assert.equal(V.weekendView(db, THU).state, "full");
   assert.equal(db.mails.filter((m) => m.topic === `full:${r.id}:${later}`).length, 2);
-  R.leadWeekend(db, ids[0], r.id, 0, TODAY, later);
+  R.leadWeekend(db, ids[0], r.id, TODAY, later);
   assert.equal(V.weekendView(db, THU).state, "led");
 });
 
@@ -263,7 +335,7 @@ test("a cancelled weekend ends every sign-up and tells everyone; it can open aga
   const { db, ids } = house(["A One", "B Two"]);
   const out = fill(db, 18);
   const r = out[0].retreat;
-  R.leadWeekend(db, ids[0], r.id, 45000, TODAY, NOW);
+  R.leadWeekend(db, ids[0], r.id, TODAY, NOW);
   R.joinWeekend(db, ids[1], r.id, TODAY, NOW);
   R.markRegistrationPaid(db, out[0].registration.id, "cs_1", NOW);
   R.cancelRetreat(db, r.id, NOW);
@@ -276,6 +348,23 @@ test("a cancelled weekend ends every sign-up and tells everyone; it can open aga
   assert.throws(() => signUp(db, guest(db, 99)), /does not take place/);
   R.reopenRetreat(db, r.id, NOW);
   assert.equal(signUp(db, guest(db, 100)).status, "confirmed");
+});
+
+test("sign-in links: for the account, signed, ended by a new password", async () => {
+  const S = await import("../src/lib/session.ts");
+  const { db } = house();
+  const id = guest(db, 1);
+  const link = R.signInLink(db, id, NOW);
+  const token = decodeURIComponent(/t=([^&]+)/.exec(link)![1]);
+  const u = R.userById(db, id)!;
+  const at = Date.parse(NOW);
+  assert.equal(S.verifyLink(db.secret, token, u.password, at), true);
+  assert.equal(S.verifySession(db.secret, token, u.password, at), false); // a link is not a login cookie
+  assert.equal(S.verifyLink(db.secret, token, "other-hash-xxxxxxxxxxxxxxxxxxxxxx", at), false);
+  assert.equal(S.verifyLink(db.secret, token, u.password, at + 8 * 86400_000), false);
+  assert.equal(R.mailSignInLink(db, "nobody@example.com", NOW), false);
+  assert.equal(R.mailSignInLink(db, "GUEST1@example.com", NOW), true);
+  assert.match(db.mails.at(-1)!.body, /\{site\}\/in\?t=/);
 });
 
 test("fewer beds: weekends nobody leads yet get fewer places; more beds move people up", () => {
@@ -320,7 +409,7 @@ test("the outbox: one mail per topic and address; a mail is never claimed twice;
 test("the public list of weekends: open, full, led, booked; no names of participants", () => {
   const { db, admin, ids } = house();
   fill(db, 17);
-  R.leadWeekend(db, ids[0], db.retreats[0].id, 45000, TODAY, NOW);
+  R.leadWeekend(db, ids[0], db.retreats[0].id, TODAY, NOW);
   signUp(db, guest(db, 50), "2027-04-22");
   R.blockDays(db, "2027-04-29", "2027-05-02", "Family", admin.id, NOW);
   const list = V.weekends(db, TODAY, 9);
@@ -337,7 +426,7 @@ test("the dashboard: full weekends to take on, teams to join, own weekends with 
   const { db, ids } = house(["A One", "B Two", "C Three"]);
   const a = fill(db, 17)[0].retreat;
   const b = fill(db, 17, "2027-04-15")[0].retreat;
-  R.leadWeekend(db, ids[0], b.id, 30000, TODAY, NOW);
+  R.leadWeekend(db, ids[0], b.id, TODAY, NOW);
   const two = V.instructorWeekends(db, ids[1], TODAY);
   assert.deepEqual(two.toLead.map((w) => w.starts_on), [a.starts_on]);
   assert.deepEqual(two.toJoin.map((w) => w.starts_on), [b.starts_on]);

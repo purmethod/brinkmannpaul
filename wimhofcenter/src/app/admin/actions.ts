@@ -80,6 +80,20 @@ export async function releaseLead(formData: FormData) {
   refresh();
 }
 
+export async function setPrice(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const raw = String(formData.get("price") ?? "").trim().replace(",", ".");
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) return { error: "Enter the price of a place in euros, for example 1490." };
+  const cents = Math.round(Number(raw) * 100);
+  try {
+    await transact((db, now) => rules.setPrice(db, cents, now));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  refresh();
+  return { ok: true, message: `A place costs ${rules.euros(cents)} now, on every weekend ahead.` };
+}
+
 export async function setBeds(_: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const beds = Number(String(formData.get("beds") ?? "").trim());

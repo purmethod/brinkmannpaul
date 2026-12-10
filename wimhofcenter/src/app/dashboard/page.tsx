@@ -6,8 +6,8 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
 import { PlacesMeter, WeekendPill, placesText } from "@/components/weekends";
 import { requireInstructor } from "@/lib/auth";
-import { euros, formatWeekend, todayIso } from "@/lib/format";
 import { getDb } from "@/lib/db";
+import { formatWeekend, todayIso } from "@/lib/format";
 import { instructorWeekends } from "@/lib/db/views";
 
 function When({ starts_on }: { starts_on: string }) {
@@ -34,8 +34,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <section aria-labelledby="to-lead">
           <h1 id="to-lead" className="headline">Weekends to lead</h1>
           <p className="mt-4 max-w-[52ch] text-[15px] text-mute">
-            These weekends are full and need an instructor. Take one on and set the price: the participants then get an
-            e-mail to pay. You also get an e-mail when a weekend fills.
+            These weekends are full and need an instructor. The first to take one on leads it. You get an e-mail
+            whenever a weekend fills.
           </p>
           <div className="hairline mt-8">
             {toLead.length === 0 ? (
@@ -63,7 +63,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <h2 id="mine" className="title scroll-mt-28">Your weekends</h2>
           {ledNow ? (
             <div className="notice mt-6" role="status">
-              You lead {formatWeekend(ledNow.starts_on)}. The participants now get an e-mail to pay.
+              You lead {formatWeekend(ledNow.starts_on)}.
             </div>
           ) : null}
           <div className="hairline mt-6">
@@ -80,7 +80,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     </div>
                   </div>
                   <p className="mt-4 text-[15px] text-mute">
-                    {placesText(w)} · {w.price_cents ? `${euros(w.price_cents, w.currency)} per participant` : "free"}
+                    {placesText(w)}
                     {w.lead && w.role !== "lead" ? ` · led by ${w.lead.display_name}` : ""}
                     {w.team.length ? ` · team: ${w.team.map((t) => t.display_name).join(", ")}` : ""}
                   </p>

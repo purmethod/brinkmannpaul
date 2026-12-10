@@ -2,21 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/form-bits";
+import { PayForm } from "@/components/pay-form";
 import { requireViewer } from "@/lib/auth";
 import { euros, formatWeekend, todayIso } from "@/lib/format";
 import { getDb, readDbNow } from "@/lib/db";
-import { canPay, waitlistPosition } from "@/lib/db/rules";
+import { canPay, houseTime, waitlistPosition } from "@/lib/db/rules";
+import { weekends } from "@/lib/db/views";
 import { recordPaid } from "@/lib/payments";
 import { getCheckout, stripeReady } from "@/lib/stripe";
 import { PasswordForm } from "@/app/account/password-form";
 import { site } from "@/content/site";
-import { cancelRegistration, payForWeekend, updateMyDetails } from "./actions";
+import { cancelRegistration, moveWeekend, updateMyDetails } from "./actions";
 
 export const metadata: Metadata = { title: "Your weekends", robots: { index: false } };
 
 export default async function MePage({ searchParams }: PageProps<"/me">) {
   const viewer = await requireViewer("/me");
-  const { session_id: sessionId, paid, pay } = await searchParams;
+  const { session_id: sessionId, paid, pay, moved, move } = await searchParams;
 
   // back from Stripe: the payment is recorded here too, asked from Stripe itself
   let returned: "paid" | "waiting" | null = null;
@@ -51,6 +53,9 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
     .filter((a) => a.user_id === viewer.id)
     .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];
   const payable = stripeReady();
+  // where a paid place can move: weekends ahead with a free place, where this person is not already
+  const mine = new Set(rows.filter((x) => x.g.status !== "cancelled").map((x) => x.r.starts_on));
+  const moveTo = weekends(db, today, 52).filter((w) => w.left > 0 && w.state !== "booked" && w.state !== "cancelled" && !mine.has(w.starts_on));
 
   return (
     <section className="wrap pb-28 pt-36 md:pt-48">
@@ -86,8 +91,14 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
         <div className="notice mt-14" role="status">The payment is not through yet. It shows here as soon as Stripe confirms it.</div>
       ) : pay === "soon" ? (
         <div className="notice mt-14" role="status">Online payment opens in the next days. We write to you as soon as it does.</div>
+      ) : pay === "confirm" ? (
+        <div className="notice mt-14" role="alert">Please confirm the health statement and accept the waiver, then pay.</div>
       ) : pay === "error" ? (
         <div className="notice mt-14" role="alert">The payment page did not open. Please try again in a moment.</div>
+      ) : moved === "1" ? (
+        <div className="notice mt-14" role="status">Your place has moved. Your payment goes with it.</div>
+      ) : typeof move === "string" ? (
+        <div className="notice mt-14" role="alert">{move.slice(0, 200)}</div>
       ) : null}
 
       <div className="hairline mt-14">
@@ -101,28 +112,24 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
             const upcoming = r.starts_on > today;
             const off = g.status === "cancelled" || r.status === "cancelled";
             const position = waitlistPosition(db, g.id);
+            const settled = g.paid_status === "paid" || g.paid_status === "waived";
             const state = off
               ? { label: r.status === "cancelled" ? "Weekend cancelled" : "Cancelled", tone: "off" }
               : g.status === "waitlisted"
                 ? { label: `Waitlist · ${position}`, tone: "wait" }
                 : g.paid_status === "paid"
                   ? { label: "Paid", tone: "live" }
-                  : lead && (g.paid_status === "waived" || r.price_cents === 0)
+                  : settled
                     ? { label: "Confirmed", tone: "live" }
-                    : lead
-                      ? { label: "To pay", tone: "wait" }
-                      : { label: "Applied", tone: "live" };
+                    : { label: "To pay", tone: "wait" };
             const next = off
               ? null
               : g.status === "waitlisted"
-                ? "If a place frees up, it moves to you by itself, and we write to you."
-                : !lead
-                  ? "When the weekend is full, you get an e-mail with the price. Pay here, and your place is safe."
-                  : g.paid_status === "paid"
-                    ? `Led by ${lead.display_name}. All set: arrive on Thursday, leave on Sunday.`
-                    : r.price_cents === 0
-                      ? `Led by ${lead.display_name}. Nothing to pay.`
-                      : `Led by ${lead.display_name}. Your place: ${euros(r.price_cents, r.currency)}.`;
+                ? "If a place frees up, you get an e-mail and 24 hours to pay for it."
+                : !settled
+                  ? `Held for you until ${g.hold_until ? houseTime(g.hold_until) : "tomorrow"} (Polish time). Pay by then, or it goes to the next person.`
+                  : `${lead ? `Led by ${lead.display_name}. ` : ""}Your place is safe: arrive on Thursday, leave on Sunday.`;
+            const canMove = upcoming && !off && g.status === "confirmed" && settled;
             return (
               <article key={g.id} className={`grid grid-cols-12 items-start gap-x-4 gap-y-4 border-b border-line py-8 ${off ? "opacity-60" : ""}`}>
                 <div className="col-span-12 md:col-span-4">
@@ -138,25 +145,49 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                 <div className="col-span-12 flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-3 md:justify-end">
                   {canPay(db, g, today) ? (
                     payable ? (
-                      <form action={payForWeekend}>
-                        <input type="hidden" name="registration_id" value={g.id} />
-                        <SubmitButton className="btn btn-ink btn-sm" pendingLabel="Opening…">
-                          Pay {euros(r.price_cents, r.currency)}
-                        </SubmitButton>
-                      </form>
+                      <PayForm registrationId={g.id} confirmed={g.health_confirmed && g.waiver_accepted} label={`Pay ${euros(r.price_cents, r.currency)}`} />
                     ) : (
                       <span className="text-[14px] text-mute">Online payment opens soon.</span>
                     )
                   ) : null}
-                  {upcoming && !off && g.paid_status !== "paid" ? (
+                  {upcoming && !off && !settled ? (
                     <form action={cancelRegistration}>
                       <input type="hidden" name="registration_id" value={g.id} />
-                      <ConfirmButton question={`Cancel your place for ${formatWeekend(r.starts_on)}?`}>Cancel</ConfirmButton>
+                      <ConfirmButton question={`Cancel ${g.status === "waitlisted" ? "your waitlist spot" : "your place"} for ${formatWeekend(r.starts_on)}?`}>
+                        Cancel
+                      </ConfirmButton>
                     </form>
-                  ) : upcoming && !off ? (
-                    <a href={`mailto:${site.contactEmail}`} className="link text-[14px]">Cancel by e-mail</a>
                   ) : null}
                 </div>
+                {canMove ? (
+                  <details className="col-span-12 md:col-span-8 md:col-start-5">
+                    <summary className="link cursor-pointer text-[15px]">Cannot come? Move to another weekend</summary>
+                    <p className="mt-3 max-w-[52ch] text-[14px] text-mute">
+                      Paid places are not refunded. Your payment moves with you to a weekend with a free place.
+                    </p>
+                    {moveTo.length ? (
+                      <form action={moveWeekend} className="mt-5 flex flex-wrap items-end gap-3">
+                        <input type="hidden" name="registration_id" value={g.id} />
+                        <label className="field min-w-[220px]">
+                          <span className="field-label">New weekend</span>
+                          <select className="input" name="thursday" required defaultValue="">
+                            <option value="" disabled>Choose a weekend</option>
+                            {moveTo.map((w) => (
+                              <option key={w.starts_on} value={w.starts_on}>
+                                {formatWeekend(w.starts_on)} {w.ends_on.slice(0, 4)} · {w.left} {w.left === 1 ? "place" : "places"} free
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <SubmitButton className="btn btn-ink btn-sm" pendingLabel="Moving…">Move my place</SubmitButton>
+                      </form>
+                    ) : (
+                      <p className="mt-4 text-[14px]">
+                        No weekend has a free place right now. <a href={`mailto:${site.contactEmail}`} className="link">Write to the house</a>.
+                      </p>
+                    )}
+                  </details>
+                ) : null}
               </article>
             );
           })

@@ -92,7 +92,7 @@ export function weekendView(db: Db, thursday: string): WeekendView {
     lead: lead ? face(lead) : null,
     team,
     team_open: Math.max(TEAM_SIZE - (lead ? 1 : 0) - team.length, 0),
-    price_cents: r?.price_cents ?? 0,
+    price_cents: r?.price_cents ?? db.settings.price_cents,
     currency: r?.currency ?? "EUR",
   };
 }
