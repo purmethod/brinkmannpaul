@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/env";
 import { mailtoOf } from "@/lib/mailto";
 import { mailConfigured } from "@/lib/outbox";
 import { markSentByHand, retryMail } from "../actions";
-import { SendForm } from "./send-form";
+import { SendForm, TestForm } from "./send-form";
 
 export default async function AdminMailPage() {
   const db = await getDb();
@@ -28,7 +28,10 @@ export default async function AdminMailPage() {
         </div>
         <div className="md:col-span-4 md:col-start-9 md:self-end">
           {ready ? (
-            <SendForm />
+            <div className="flex flex-col gap-6">
+              <SendForm />
+              <TestForm />
+            </div>
           ) : (
             <p className="notice text-[15px]">
               No mailbox is set up yet, so the mails wait here. In Vercel, add <span className="meta">SMTP_URL</span> (for example

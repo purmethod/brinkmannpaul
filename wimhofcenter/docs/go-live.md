@@ -22,7 +22,7 @@ In **Vercel → Project wimhofcenter → Settings → Environment Variables** (P
 | `SMTP_URL` | `smtps://hello%40wimhofcenter.com:PASSWORT@SMTP-SERVER:465` (`@` im Namen als `%40`) |
 | `MAIL_FROM` | `Wim Hof Center <hello@wimhofcenter.com>` |
 
-Danach neu deployen: **Deployments → … → Redeploy**. Zum Prüfen unter **Admin → Mail** auf „Send now“ klicken.
+Danach neu deployen: **Deployments → … → Redeploy**. Dann unter **Admin → Mail** auf „Send me a test mail“ klicken. Die Seite sagt sofort, ob der Versand klappt, und wenn nicht, woran es liegt (Passwort, Server, Port). Klappt er, schickt „Send now“ alle wartenden Mails los.
 
 ## 3. Zahlung über Stripe
 
