@@ -49,3 +49,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: every page names its wimhofcenter.com address as canonical; the admin tile counts only mails still to send ("Mails to send by hand" without a mailbox) — live.
 - 2026-12-10: a place held by e-mail (payments opened, moved up from the waitlist) keeps its 24 hours until that mail has gone out, by the outbox or by hand; a failing mailbox shows at the top of the admin with its error — live.
 - 2026-12-10: Admin → Mail → "Send me a test mail": checks the mailbox settings at once and says what is wrong — live.
+- 2026-12-10: the admin warns when Stripe runs on a test key (payments look real, no money arrives) — live.

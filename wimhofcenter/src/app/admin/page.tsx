@@ -44,6 +44,12 @@ export default async function AdminPage() {
           what: "No e-mail goes out yet; mails wait in the outbox. Until then, Admin → Mail sends each one from your own mail.",
           how: "Add SMTP_URL (smtps://user:password@host:465) and MAIL_FROM (Wim Hof Center <hello@wimhofcenter.com>).",
         },
+    /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "")
+      ? {
+          what: "Stripe runs in test mode: payments look real, but no money arrives.",
+          how: "Replace STRIPE_SECRET_KEY with the live key (sk_live_…, Stripe → Developers → API keys, test mode off) and the webhook secret of a live webhook, then redeploy.",
+        }
+      : null,
     failing.length
       ? {
           what: `${failing.length === 1 ? "An e-mail" : `${failing.length} e-mails`} could not be sent: ${failing[0].error}`,
