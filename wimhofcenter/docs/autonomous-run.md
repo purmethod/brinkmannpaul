@@ -31,3 +31,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: profile prompt in the dashboard; instructors page lists only profiles with a text — live.
 - 2026-12-10: error pages, page audit clean (titles, h1, labels, links, phone overflow), mail texts with sign-in links, admin shows missing setup — live.
 - 2026-12-10: weekends in waves (Admin → Weekends → Open for applications; empty = all), cron rate limit — live.
+- 2026-12-10: no mail promised without a mailbox; the day turns at midnight Polish time (was UTC) — live.
