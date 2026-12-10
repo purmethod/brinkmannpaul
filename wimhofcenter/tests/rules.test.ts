@@ -630,3 +630,16 @@ test("who moved up has 24 hours from the mail that says so; who signed up on the
   assert.equal(R.sweepHolds(db, "2027-03-03T10:30:00.000Z"), 0);
   assert.equal(up.status, "confirmed");
 });
+
+test("a mail is due when new, or once its pause after a failed try is over", () => {
+  const db = R.emptyDb();
+  assert.equal(R.mailsDue(db, NOW), false);
+  const m = R.queueMail(db, { to: "a@example.com", subject: "Hi", body: "Text", topic: "t" }, NOW)!;
+  assert.equal(R.mailsDue(db, NOW), true);
+  R.claimMails(db, NOW);
+  R.mailFailed(db, m.id, "421 try later");
+  assert.equal(R.mailsDue(db, NOW), false);
+  assert.equal(R.mailsDue(db, "2027-03-01T10:10:00.000Z"), true);
+  R.mailSent(db, m.id, "2027-03-01T10:10:00.000Z");
+  assert.equal(R.mailsDue(db, "2027-03-02T10:00:00.000Z"), false);
+});
