@@ -30,7 +30,7 @@ export async function signUpForWeekend(_: FormState, formData: FormData): Promis
   if (!hasStore()) return { error: "Applications open soon.", fields };
 
   if (!viewer) {
-    const [byMail, byIp] = [await allowRequest(`book:${email}`, 5, 15), await allowRequest(`book-ip:${await clientIp()}`, 20, 60)];
+    const [byMail, byIp] = [await allowRequest(`book:${email}`, 5, 15), await allowRequest(`book-ip:${await clientIp()}`, 60, 60)];
     if (!byMail || !byIp) return { error: "Too many applications at once. Please wait a few minutes.", fields };
   }
 

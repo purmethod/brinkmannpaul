@@ -4,9 +4,12 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
 import { formatDateTime } from "@/lib/format";
 import { getDb } from "@/lib/db";
-import { instructorOf } from "@/lib/db/rules";
+import { instructorOf, mailByHand, MAX_TRIES } from "@/lib/db/rules";
 import { fileUrl } from "@/lib/db/views";
-import { approveApplication, rejectApplication } from "../../actions";
+import { siteUrl } from "@/lib/env";
+import { mailtoOf } from "@/lib/mailto";
+import { mailConfigured } from "@/lib/outbox";
+import { approveApplication, markSentByHand, rejectApplication } from "../../actions";
 
 export default async function ApplicationPage({ params }: PageProps<"/admin/applications/[id]">) {
   const { id } = await params;
@@ -30,6 +33,11 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
     `${first},\n\nthank you for applying to teach at the Wim Hof Center. We would like to meet you in our group video call with the new instructors:\n\n[date, time (Polish time), link]\n\nIt takes about 45 minutes. Please reply to this e-mail to say you come.\n\nWim Hof Center`,
   );
   const note = mail("Welcome · Wim Hof Center", `${first},\n\n`);
+  const ready = mailConfigured();
+  // without a mailbox the welcome waits: the admin sends it from their own mail, with the link to the dashboard
+  const welcome = db.mails.find((m) => m.topic === `welcome:${a.id}`);
+  const welcomeByHand =
+    welcome && !welcome.sent_at && (!ready || welcome.tries >= MAX_TRIES) ? mailByHand(db, welcome.id, new Date().toISOString()) : null;
   const confirmedByLink = a.whm_certified && Boolean(a.profile_url);
   const what = [a.whm_certified ? "Certified Wim Hof Method instructor" : null, a.yoga_teacher ? "Yoga teacher" : null].filter(Boolean).join(" · ");
 
@@ -97,7 +105,12 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
           <div className="hairline mt-6 flex flex-col gap-3 pt-8">
             <form action={approveApplication}>
               <input type="hidden" name="id" value={a.id} />
-              <ConfirmButton className="btn btn-ink w-full" question={`Approve ${a.full_name}? They get a welcome e-mail with the link to their dashboard.`}>
+              <ConfirmButton
+                className="btn btn-ink w-full"
+                question={ready
+                  ? `Approve ${a.full_name}? They get a welcome e-mail with the link to their dashboard.`
+                  : `Approve ${a.full_name}? Then send the welcome from your own mail: the next page has it ready.`}
+              >
                 Approve
               </ConfirmButton>
             </form>
@@ -107,18 +120,37 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
                 Decline
               </ConfirmButton>
             </form>
-            <p className="text-[13px] text-mute">Approved: a welcome e-mail goes out at once. Declined: no e-mail; write to them yourself.</p>
+            <p className="text-[13px] text-mute">
+              {ready ? "Approved: a welcome e-mail goes out at once." : "Approved: you send the welcome from your own mail, written for you."}{" "}
+              Declined: no e-mail; write to them yourself.
+            </p>
           </div>
         ) : (
           <div className="hairline mt-6 flex flex-col gap-4 pt-8">
             <p className="text-[14px] text-mute">Decided {a.reviewed_at ? formatDateTime(a.reviewed_at) : ""}.</p>
-            {a.status === "approved" ? (
-              <p className="text-[14px] text-mute">The welcome e-mail with the link to the dashboard has gone out.</p>
-            ) : null}
-            <a className="btn btn-ink" href={a.status === "approved" ? note : decline}>
-              Write to {first} ↗
-            </a>
-            <p className="text-[13px] text-mute">Opens your own mail{a.status === "approved" ? "" : " with a prepared letter"}.</p>
+            {a.status === "approved" && welcomeByHand ? (
+              <>
+                <p className="notice text-[15px]">
+                  The welcome has not gone out yet{ready ? "" : ": the house has no mailbox yet"}. Send it from your own mail. It holds {first}&apos;s
+                  link to the dashboard, good for 7 days.
+                </p>
+                <a className="btn btn-ink" href={mailtoOf(welcomeByHand, siteUrl())}>Send the welcome ↗</a>
+                <form action={markSentByHand}>
+                  <input type="hidden" name="id" value={welcomeByHand.id} />
+                  <ConfirmButton className="btn btn-line btn-sm" question="Did the welcome go out from your mail?">Mark as sent</ConfirmButton>
+                </form>
+              </>
+            ) : (
+              <>
+                {a.status === "approved" && welcome ? (
+                  <p className="text-[14px] text-mute">The welcome e-mail with the link to the dashboard has gone out.</p>
+                ) : null}
+                <a className="btn btn-ink" href={a.status === "approved" ? note : decline}>
+                  Write to {first} ↗
+                </a>
+                <p className="text-[13px] text-mute">Opens your own mail{a.status === "approved" ? "" : " with a prepared letter"}.</p>
+              </>
+            )}
           </div>
         )}
       </aside>

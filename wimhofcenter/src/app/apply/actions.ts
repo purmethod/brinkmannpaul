@@ -35,7 +35,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
   if (!f.whm && !f.yoga) return fail("Tick at least one: Wim Hof Method instructor, or yoga teacher.");
   if (f.profile_url && !/^https?:\/\//i.test(f.profile_url)) f.profile_url = `https://${f.profile_url}`;
   if (!hasStore()) return fail("Applications open soon.");
-  if (!(await allowRequest(`apply:${f.email}`, 5, 60)) || !(await allowRequest(`apply-ip:${await clientIp()}`, 10, 60))) {
+  if (!(await allowRequest(`apply:${f.email}`, 5, 60)) || !(await allowRequest(`apply-ip:${await clientIp()}`, 30, 60))) {
     return fail("Too many attempts. Please try again in an hour.");
   }
 

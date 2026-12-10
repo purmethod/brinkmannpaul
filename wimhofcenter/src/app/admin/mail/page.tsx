@@ -1,9 +1,11 @@
 import { SubmitButton } from "@/components/form-bits";
 import { formatDateTime } from "@/lib/format";
 import { getDb } from "@/lib/db";
-import { MAX_TRIES, NOT_SENT } from "@/lib/db/rules";
+import { mailByHand, MAX_TRIES, NOT_SENT } from "@/lib/db/rules";
+import { siteUrl } from "@/lib/env";
+import { mailtoOf } from "@/lib/mailto";
 import { mailConfigured } from "@/lib/outbox";
-import { retryMail } from "../actions";
+import { markSentByHand, retryMail } from "../actions";
 import { SendForm } from "./send-form";
 
 export default async function AdminMailPage() {
@@ -11,6 +13,8 @@ export default async function AdminMailPage() {
   const mails = [...db.mails].sort((a, b) => (a.created_at < b.created_at ? 1 : -1)).slice(0, 200);
   const waiting = db.mails.filter((m) => !m.sent_at).length;
   const ready = mailConfigured();
+  const site = siteUrl();
+  const now = new Date().toISOString();
 
   return (
     <div className="grid gap-14">
@@ -29,7 +33,8 @@ export default async function AdminMailPage() {
             <p className="notice text-[15px]">
               No mailbox is set up yet, so the mails wait here. In Vercel, add <span className="meta">SMTP_URL</span> (for example
               smtps://hello%40wimhofcenter.com:password@smtp.your-host.com:465) and <span className="meta">MAIL_FROM</span>{" "}
-              (Wim Hof Center &lt;hello@wimhofcenter.com&gt;), then deploy again.
+              (Wim Hof Center &lt;hello@wimhofcenter.com&gt;), then deploy again. Until then, open a waiting mail and send it
+              from your own mail: one click writes it, with fresh links.
             </p>
           )}
           <p className="meta mt-4 text-mute">{waiting} waiting</p>
@@ -39,6 +44,7 @@ export default async function AdminMailPage() {
       <section className="hairline">
         {mails.length === 0 ? <p className="py-8 text-mute">No mail yet.</p> : null}
         {mails.map((m) => {
+          const hand = !m.sent_at && (!ready || m.tries >= MAX_TRIES) ? mailByHand(db, m.id, now) : null;
           const state = m.sent_at
             ? { label: "Sent", tone: "live" }
             : m.error === NOT_SENT
@@ -60,6 +66,15 @@ export default async function AdminMailPage() {
               </summary>
               <pre className="mt-4 whitespace-pre-wrap rounded-[2px] bg-mist/60 p-4 font-sans text-[14px] leading-relaxed">{m.body}</pre>
               {m.error ? <p className="field-error mt-3">{m.error}</p> : null}
+              {hand ? (
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <a className="btn btn-ink btn-sm" href={mailtoOf(hand, site)}>Send from your mail ↗</a>
+                  <form action={markSentByHand}>
+                    <input type="hidden" name="id" value={m.id} />
+                    <SubmitButton className="btn btn-line btn-sm" pendingLabel="…">Mark as sent</SubmitButton>
+                  </form>
+                </div>
+              ) : null}
               {!m.sent_at && m.error ? (
                 <form action={retryMail} className="mt-3">
                   <input type="hidden" name="id" value={m.id} />

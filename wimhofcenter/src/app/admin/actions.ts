@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/form-bits";
 import { requireAdmin } from "@/lib/auth";
-import { getDb, messageOf, transact } from "@/lib/db";
+import { getDb, messageOf, readDbNow, transact } from "@/lib/db";
 import * as rules from "@/lib/db/rules";
 import type { PaidStatus, PlaqueStatus } from "@/lib/db/types";
 import { formatRange } from "@/lib/format";
+import { siteUrl } from "@/lib/env";
 import { copyStoredFile } from "@/lib/media";
 import { hashPassword, newPassword } from "@/lib/password";
 import { mailConfigured, sendOutbox, sendOutboxSoon } from "@/lib/outbox";
@@ -166,6 +167,24 @@ export async function retryMail(formData: FormData) {
   await run((db) => rules.retryMail(db, id));
   sendOutboxSoon();
   refresh();
+}
+
+/** Sent from the admin's own mailbox: the outbox leaves it. */
+export async function markSentByHand(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db, now) => rules.sentByHand(db, id, now));
+  refresh();
+}
+
+/** A sign-in link for one account, for the admin to pass on (7 days). */
+export async function makeSignInLink(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const db = await readDbNow();
+  if (!rules.userById(db, id)) return { error: "Account not found." };
+  const now = new Date().toISOString();
+  return { ok: true, message: rules.signInLink(db, id, now, rules.homeOf(db, id)).replace(rules.SITE, siteUrl()) };
 }
 
 // ── registrations

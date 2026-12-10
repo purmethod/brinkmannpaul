@@ -40,9 +40,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             No account yet? <Link className="link" href="/retreats">Apply for a retreat</Link> or{" "}
             <Link className="link" href="/apply">apply as an instructor</Link>.
           </p>
-          <p>
-            Forgot your password? <Link className="link" href="/contact">Write to us</Link>: the house sets a new one for you.
-          </p>
+          {mailConfigured() ? (
+            <p>Forgot your password? Ask for a link above: with it you set a new one.</p>
+          ) : (
+            <p>
+              Forgot your password? <Link className="link" href="/contact">Write to us</Link>: the house sends you a link to sign in.
+            </p>
+          )}
         </div>
       </div>
     </section>
