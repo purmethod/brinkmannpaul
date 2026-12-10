@@ -1,9 +1,9 @@
 import { site } from "@/content/site";
 
 /**
- * The house's name in type: the Wim Hof Stiftung above the Wim Hof Center, both in the same serif,
- * the same size, the same weight. One lockup, read in one glance. With an official logo in /public
- * (site.logo), that image stands in for the Center's line.
+ * The house's name in type: the Wim Hof Stiftung above the Wim Hof Center. The foundation in its own
+ * Garamond capitals, spaced like an engraving; the Center below in the house serif. With an official
+ * logo in /public (site.logo), that image stands in for the Center's line.
  */
 export function Logo({ className = "", foundation = false }: { className?: string; foundation?: boolean }) {
   const line = "block font-serif text-[22px] leading-[1.02] tracking-[-0.005em] md:text-[25px]";
@@ -16,7 +16,7 @@ export function Logo({ className = "", foundation = false }: { className?: strin
   if (!foundation) return <span className={className}>{name}</span>;
   return (
     <span className={`inline-flex flex-col items-start ${className}`}>
-      <span className={line}>{site.foundation}</span>{" "}
+      <span className="foundation mb-1.5 block text-[11.5px] leading-none md:mb-2 md:text-[13px]">{site.foundation}</span>{" "}
       {name}
     </span>
   );

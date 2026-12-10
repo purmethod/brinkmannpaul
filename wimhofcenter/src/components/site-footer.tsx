@@ -11,7 +11,7 @@ export function SiteFooter() {
             <Logo foundation />
             <p className="mt-5 max-w-sm text-[15px] text-mute">{site.description}</p>
             <p className="mt-3 max-w-sm text-[15px] text-mute">
-              A house of the <span className="text-ink">{site.foundation}</span>.
+              A house of the <span className="foundation text-[0.82em] text-ink">{site.foundation}</span>.
             </p>
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-3 text-[15px] md:col-span-6 md:grid-cols-3">
@@ -25,7 +25,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className="flex flex-col gap-3 pb-10 text-[13px] text-mute md:flex-row md:items-center md:justify-between">
-          <p className="eyebrow">© {site.foundation} · {site.place}</p>
+          <p className="eyebrow">© <span className="foundation">{site.foundation}</span> · {site.place}</p>
           <div className="flex gap-6">
             <Link href="/privacy" className="link">Privacy</Link>
             <Link href="/waiver" className="link">Waiver</Link>

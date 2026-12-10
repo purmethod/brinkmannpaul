@@ -93,6 +93,15 @@ async function passwordForm(page) {
 const linkIn = (body) => (body.match(/https?:\/\/\S+\/in\?t=\S+/) ?? [])[0];
 
 /** straight into the local test database (expire a hold without waiting 24 hours) */
+/** Places taken on the weekend that starts on this Thursday. */
+async function taken(thursday) {
+  const rows = await sql(
+    "SELECT count(*)::int AS n FROM whc.registrations g JOIN whc.retreats r ON r.id = g.retreat_id WHERE r.starts_on = $1 AND g.status = 'confirmed'",
+    [thursday],
+  );
+  return rows[0].n;
+}
+
 async function sql(text, values = []) {
   const { Client } = require("pg");
   const url =
@@ -134,13 +143,13 @@ async function shot(page, name) {
   await page.getByText("Tick at least one").first().waitFor();
   assert(true, "neither ticked: it asks what you are");
 
-  // ── 2. a certified instructor with a profile link: received, the house checks the profile
+  // ── 2. a certified instructor with a profile link: received; the house meets every new instructor in a video call
   await page.check('input[name="whm_certified"]');
   await page.getByText("Add your profile link or an invitation code").click();
   await page.fill('input[name="profile_url"]', "instructors.example.com/ines");
   await page.click('button:has-text("Apply to teach")');
   await page.getByText("Application received.").waitFor();
-  await page.getByText("We check your profile").first().waitFor();
+  await page.getByText("short group video call, once a month").first().waitFor();
   await shot(page, "01-apply-thanks");
   const applied = (await waitMail((m) => m.rcpt.includes(NEW_INSTRUCTOR) && m.subject === "Your application to teach: Wim Hof Center", "the applicant gets an e-mail"))[0];
   assert(linkIn(applied.body), "with a link that signs in");
@@ -206,7 +215,7 @@ async function shot(page, name) {
   await pub.locator('main a[href="#weekends"]', { hasText: "Apply for a Retreat" }).click();
   await pub.waitForFunction(() => location.hash === "#weekends");
   assert(true, "Apply for a Retreat leads straight to the weekend calendar on the home page");
-  await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 10 places free"]`).first().waitFor();
+  await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 17 places"]`).first().waitFor();
   await pub.locator(`[data-weekend="${T7}"][aria-label$=", booked"]`).first().waitFor();
   await pub.locator(`a[data-weekend="${T3}"][aria-label$=", waitlist"]`).first().waitFor();
   await pub.locator(`a[data-weekend="${T1}"][aria-label$=", waitlist"]`).first().waitFor();
@@ -260,8 +269,8 @@ async function shot(page, name) {
 
   await pub.locator(`a[data-weekend="${T5}"][aria-label]`).first().click();
   await pub.waitForURL(new RegExp(`/retreats/weekend-${T5}$`));
-  await pub.getByText("10 places free").first().waitFor();
-  assert(true, "a tap on the weekend's band opens the weekend with its places");
+  await pub.getByText("17 places", { exact: true }).first().waitFor();
+  assert(!(await pub.getByText(/places? free|places? left/).count()), "a tap on the weekend's band opens the weekend: 17 places, no count of what is left");
   await pub.getByRole("heading", { name: "Apply free" }).waitFor();
   await pub.getByText("Nothing to pay now.").first().waitFor();
   assert((await pub.locator("#join form input:not([type=hidden]):not([name=\"company\"])").count()) === 2, "applying asks for two things: name and e-mail");
@@ -407,8 +416,8 @@ async function shot(page, name) {
   await b.p.locator(".pill", { hasText: /^Cancelled$/ }).first().waitFor();
   await waitMail((m) => m.rcpt.includes(PART_B) && /^Not paid in time: /.test(m.subject), "B does not pay in 24 hours: the place goes on, B hears of it");
   await pub.goto(weekendUrl);
-  await pub.getByText("1 place free").first().waitFor();
-  assert(true, "nobody waits any more: the weekend shows one place free again");
+  await pub.locator(".pill", { hasText: /^Free$/ }).first().waitFor();
+  assert((await taken(T5)) === 16, "nobody waits any more: the place is free again, the weekend shows Free");
 
   // A cannot come: the paid place moves to another weekend
   await a.p.goto(`${BASE}/me`);
@@ -419,9 +428,7 @@ async function shot(page, name) {
   await a.p.getByText("Your place has moved.").waitFor();
   await a.p.locator("article", { hasText: formatWeekend(T13) }).locator(".pill", { hasText: /^Paid$/ }).waitFor();
   await waitMail((m) => m.rcpt.includes(PART_A) && m.subject === `Moved: your place is now ${short(T13)}`, "A cannot come: the paid place moves to another weekend, with a mail");
-  await pub.goto(weekendUrl);
-  await pub.getByText("2 places free").first().waitFor();
-  assert(true, "and frees the old place");
+  assert((await taken(T5)) === 15, "and frees the old place");
 
   // ── 11. admin: weekends, sign-ups, CSV, mail
   await admin.goto(`${BASE}/admin/registrations`);
@@ -454,7 +461,7 @@ async function shot(page, name) {
   await admin.click('button:has-text("Save")');
   await admin.getByText("15 places for participants").first().waitFor();
   await pub.goto(`${BASE}/retreats/weekend-${T11}`);
-  await pub.getByText("15 places free").first().waitFor();
+  await pub.getByText("15 places", { exact: true }).first().waitFor();
   await admin.fill('input[name="beds"]', "20");
   await admin.click('button:has-text("Save")');
   await admin.getByText("17 places for participants").first().waitFor();

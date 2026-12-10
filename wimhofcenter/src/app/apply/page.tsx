@@ -17,7 +17,7 @@ const STEPS = [
   {
     n: "2",
     title: "We confirm you",
-    text: "With a link to your profile in the official instructor directory, we confirm you without a call. Otherwise we meet you in a short group video call, once a month. With an invitation code from an instructor of the house, you are in at once.",
+    text: "We meet every new instructor in a short group video call, once a month. With an invitation code from an instructor of the house, you are in at once.",
   },
   {
     n: "3",

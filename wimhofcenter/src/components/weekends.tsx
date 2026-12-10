@@ -61,11 +61,19 @@ export function PlacesMeter({ weekend, className = "" }: { weekend: WeekendView;
   );
 }
 
+/** For the public: the size of the group ("17 places"), never a count of what is left. */
 export function placesText(w: WeekendView): string {
   const l = look(w);
   if (l === "booked") return "Booked";
   if (l === "soon") return "Opens soon";
   if (l === "waitlist") return "Full · waitlist open";
+  return `${w.places} places`;
+}
+
+/** For the team: how many places are still free. */
+export function freeText(w: WeekendView): string {
+  const l = look(w);
+  if (l !== "free") return placesText(w);
   return `${w.left} ${w.left === 1 ? "place" : "places"} free`;
 }
 
@@ -84,10 +92,7 @@ export function WeekendRow({ weekend }: { weekend: WeekendView }) {
           <WeekendPill weekend={weekend} />
           {weekend.lead ? <span className="text-[14px] text-mute">with {weekend.lead.display_name}</span> : null}
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <PlacesMeter weekend={weekend} />
-          <span className="meta text-[13px] text-mute">{placesText(weekend)}</span>
-        </div>
+        <span className="meta text-[13px] text-mute">{placesText(weekend)}</span>
       </div>
       <div className="col-span-12 sm:col-span-3 sm:text-right">
         {s.action ? (

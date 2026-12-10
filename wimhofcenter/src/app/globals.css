@@ -8,6 +8,7 @@
   --color-mist: #e8e8e3; /* placeholders, wells */
   --color-line: rgb(10 10 10 / 0.14);
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-noble: var(--font-cormorant), var(--font-instrument-serif), Georgia, serif;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
   --ease-breath: cubic-bezier(0.45, 0, 0.55, 1);
@@ -503,4 +504,13 @@ body {
     transform: none !important;
     transition: none !important;
   }
+}
+
+/* The Wim Hof Stiftung's name: Garamond capitals, spaced like an engraving */
+.foundation {
+  font-family: var(--font-noble);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-feature-settings: "kern", "liga";
 }

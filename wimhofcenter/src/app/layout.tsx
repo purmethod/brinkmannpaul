@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Cormorant_Garamond, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { site } from "@/content/site";
@@ -10,6 +10,13 @@ const serif = Instrument_Serif({
   variable: "--font-instrument-serif",
   weight: "400",
   style: ["normal", "italic"],
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+// the Wim Hof Stiftung's own letters: a Garamond, in spaced capitals, like an engraved name
+const noble = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  weight: ["500", "600"],
   subsets: ["latin", "latin-ext"],
   display: "swap",
 });
@@ -36,7 +43,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${serif.variable} ${sans.variable} ${mono.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${serif.variable} ${noble.variable} ${sans.variable} ${mono.variable} antialiased`}>
       <head>
         {/* reveals only hide content when JavaScript runs */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { WeekendPill, placesText } from "@/components/weekends";
+import { WeekendPill, freeText } from "@/components/weekends";
 import { formatWeekend, todayIso } from "@/lib/format";
 import { getDb, holdsRun } from "@/lib/db";
 import { mailConfigured } from "@/lib/outbox";
@@ -120,7 +120,7 @@ export default async function AdminPage() {
               >
                 <span className="col-span-12 font-serif text-[1.5rem] leading-tight sm:col-span-3">{formatWeekend(w.starts_on)}</span>
                 <span className="col-span-6 sm:col-span-3"><WeekendPill weekend={w} inner /></span>
-                <span className="meta col-span-6 text-[13px] text-mute sm:col-span-3">{placesText(w)}</span>
+                <span className="meta col-span-6 text-[13px] text-mute sm:col-span-3">{freeText(w)}</span>
                 <span className="col-span-12 text-[15px] text-mute sm:col-span-3 sm:text-right">{w.lead ? w.lead.display_name : "No instructor yet"}</span>
               </Link>
             ))

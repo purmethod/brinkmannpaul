@@ -4,7 +4,7 @@ import { LeadForm } from "./lead-form";
 import { leaveWeekend } from "./actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
-import { PlacesMeter, WeekendPill, placesText } from "@/components/weekends";
+import { PlacesMeter, WeekendPill, freeText } from "@/components/weekends";
 import { requireInstructor } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { formatWeekend, todayIso } from "@/lib/format";
@@ -100,7 +100,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     </div>
                   </div>
                   <p className="mt-4 text-[15px] text-mute">
-                    {placesText(w)}
+                    {freeText(w)}
                     {w.lead && w.role !== "lead" ? ` · led by ${w.lead.display_name}` : ""}
                     {w.team.length ? ` · team: ${w.team.map((t) => t.display_name).join(", ")}` : ""}
                   </p>

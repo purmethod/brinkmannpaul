@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { WeekendCalendar } from "@/components/weekend-calendar";
-import { WeekendPill, placesText } from "@/components/weekends";
+import { WeekendPill, freeText } from "@/components/weekends";
 import { euros, formatRange, formatWeekend, todayIso } from "@/lib/format";
 import { getDb } from "@/lib/db";
 import { allWeekends, weekends as weekendList } from "@/lib/db/views";
@@ -44,7 +44,7 @@ export default async function AdminWeekendsPage() {
               <div className="col-span-12 md:col-span-5">
                 <div className="flex flex-wrap items-center gap-3">
                   <WeekendPill weekend={w} inner />
-                  <span className="meta text-[13px] text-mute">{placesText(w)}</span>
+                  <span className="meta text-[13px] text-mute">{freeText(w)}</span>
                 </div>
                 <p className="mt-2 text-[14px] text-mute">
                   {w.lead ? `Led by ${w.lead.display_name}` : w.filled ? "Waiting for an instructor" : "Filling"} · {w.price_cents ? euros(w.price_cents, w.currency) : "free"}

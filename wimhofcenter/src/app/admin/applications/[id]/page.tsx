@@ -38,7 +38,6 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
   const welcome = db.mails.find((m) => m.topic === `welcome:${a.id}`);
   const welcomeByHand =
     welcome && !welcome.sent_at && (!ready || welcome.tries >= MAX_TRIES) ? mailByHand(db, welcome.id, new Date().toISOString()) : null;
-  const confirmedByLink = a.whm_certified && Boolean(a.profile_url);
   const what = [a.whm_certified ? "Certified Wim Hof Method instructor" : null, a.yoga_teacher ? "Yoga teacher" : null].filter(Boolean).join(" · ");
 
   const facts: (readonly [string, React.ReactNode])[] = [
@@ -92,14 +91,10 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
         {a.video_url ? <a className="btn btn-line" href={a.video_url} target="_blank" rel="noreferrer">Watch the video ↗</a> : null}
         {cert ? <a className="btn btn-line" href={cert} target="_blank" rel="noreferrer">Open the certificate ↗</a> : null}
         {a.status === "pending" ? (
-          <p className="text-[14px] leading-[1.6] text-mute">
-            {confirmedByLink
-              ? "A certified instructor with a profile link: check the profile, then approve."
-              : "No profile link, or not a certified Wim Hof Method instructor: invite them to the group video call first."}
-          </p>
-        ) : null}
-        {a.status === "pending" && !confirmedByLink ? (
-          <a className="btn btn-line" href={call}>Invite to the video call ↗</a>
+          <>
+            <p className="text-[14px] leading-[1.6] text-mute">Meet them in the group video call first, then approve.</p>
+            <a className="btn btn-line" href={call}>Invite to the video call ↗</a>
+          </>
         ) : null}
         {a.status === "pending" ? (
           <div className="hairline mt-6 flex flex-col gap-3 pt-8">
