@@ -33,3 +33,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-10: weekends in waves (Admin → Weekends → Open for applications; empty = all), cron rate limit — live.
 - 2026-12-10: no mail promised without a mailbox; the day turns at midnight Polish time (was UTC) — live.
 - 2026-12-10: accessibility pass with axe-core (already in node_modules): calendar labels name the visible day, month headings in order, logo name, admin table header — live.
+- 2026-12-10: nothing on screen waits for the scripts (reveal only below the fold); LCP on a slow phone under 1 s on every page (was 3.5 s on /retreats and /house) — live.
