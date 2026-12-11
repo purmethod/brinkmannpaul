@@ -14,10 +14,11 @@ const serif = Instrument_Serif({
   display: "swap",
 });
 // the Wim Hof Stiftung's own letters: a Garamond, in spaced capitals, like an engraved name
+// only the foundation's name is set in it: plain Latin capitals, one weight
 const noble = Cormorant_Garamond({
   variable: "--font-cormorant",
-  weight: ["500", "600"],
-  subsets: ["latin", "latin-ext"],
+  weight: "600",
+  subsets: ["latin"],
   display: "swap",
 });
 const sans = Geist({ variable: "--font-geist", subsets: ["latin", "latin-ext"], display: "swap" });
