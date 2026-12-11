@@ -25,6 +25,11 @@ export default function PrivacyPage() {
         What you write through the contact page (your name, your e-mail and your message) is read only by the house, to
         answer you, and deleted on request.
       </p>
+      <h2>Building the house</h2>
+      <p>
+        An idea, a support or a plaque keeps your name, your e-mail and what you send, read only by the house. Of a
+        plaque, only its text is shown on this site, once the house has approved it.
+      </p>
       <h2>Where it lives</h2>
       <p>
         The site runs on Vercel, our host. Records such as accounts, applications and sign-ups are kept in a private
@@ -41,7 +46,9 @@ export default function PrivacyPage() {
       <h2>Your rights</h2>
       <p>
         Ask for a copy, a correction or deletion at any time: <a className="link" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>,
-        or through the <Link className="link" href="/contact">contact page</Link>.
+        or through the <Link className="link" href="/contact">contact page</Link>. On deletion your account goes with
+        everything the house holds about you; a paid place or a paid support stays on record only as long as the law
+        asks it of the books. The daily backups are kept for 30 days, then deleted.
       </p>
     </TextPage>
   );
