@@ -7,10 +7,10 @@ import { requireAdmin } from "@/lib/auth";
 import { getDb, messageOf, readDbNow, transact } from "@/lib/db";
 import * as rules from "@/lib/db/rules";
 import type { PaidStatus, PlaqueStatus } from "@/lib/db/types";
-import { formatRange } from "@/lib/format";
+import { formatRange, formatWeekend, todayIso } from "@/lib/format";
 import { siteUrl } from "@/lib/env";
 import { copyStoredFile } from "@/lib/media";
-import { hashPassword, newPassword } from "@/lib/password";
+import { hashPassword, newPassword, noPassword } from "@/lib/password";
 import { mailConfigured, sendOutbox, sendOutboxSoon } from "@/lib/outbox";
 import { deliver, smtpConfig } from "@/lib/smtp";
 import { recordPaid } from "@/lib/payments";
@@ -269,6 +269,34 @@ export async function setPaidStatus(formData: FormData) {
   const status = String(formData.get("paid_status") ?? "unpaid") as PaidStatus;
   await run((db, now) => rules.setPaidStatus(db, id, status, now));
   refresh();
+}
+
+/** Someone asked by message or phone: the admin enters them for a weekend, with the same e-mails as their own application. */
+export async function addPerson(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const fields = {
+    thursday: String(formData.get("thursday") ?? ""),
+    full_name: String(formData.get("full_name") ?? "").trim(),
+    email: String(formData.get("email") ?? "").trim(),
+  };
+  const hash = noPassword();
+  try {
+    const out = await transact((db, now) => rules.addPerson(db, fields, hash, todayIso(), now));
+    sendOutboxSoon();
+    refresh();
+    const name = out.registration.full_name;
+    const when = formatWeekend(out.retreat.starts_on, true);
+    if (!out.is_new) return { ok: true, message: `${name} is already signed up for ${when}.` };
+    return {
+      ok: true,
+      message:
+        out.status === "confirmed"
+          ? `${name} has a place for ${when}. The e-mail with the next step is on its way.`
+          : `${name} is number ${out.waitlist_position} on the waiting list for ${when}, and has an e-mail saying so.`,
+    };
+  } catch (error) {
+    return { error: messageOf(error), fields };
+  }
 }
 
 export async function adminCancelRegistration(formData: FormData) {

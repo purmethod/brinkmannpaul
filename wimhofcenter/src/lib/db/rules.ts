@@ -988,6 +988,21 @@ export function confirmForPayment(db: Db, userId: string, registrationId: string
 }
 
 /** Signs a participant up for a weekend; the row is made with the first one. */
+/**
+ * The admin enters someone who asked by message or on the phone: as if they had applied themselves,
+ * with the same place or waiting list and the same e-mails. A new address gets an account without a
+ * password; its e-mails sign it in.
+ */
+export function addPerson(db: Db, input: { thursday: string; full_name: string; email: string }, passwordHash: string, today: string, now: string) {
+  const fullName = input.full_name.trim().replace(/\s+/g, " ");
+  const email = normEmail(input.email);
+  if (fullName.length < 2 || fullName.length > 120) throw new RuleError("Please enter their full name.");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) throw new RuleError("Please enter a valid e-mail address.");
+  const known = userByEmail(db, email);
+  const userId = known ? known.id : createUser(db, { email, password: passwordHash, full_name: fullName }, now).id;
+  return signUp(db, userId, input.thursday, { full_name: fullName }, today, now);
+}
+
 export function signUp(
   db: Db,
   userId: string,

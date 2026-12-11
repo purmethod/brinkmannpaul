@@ -494,6 +494,20 @@ async function shot(page, name) {
     const svg = await qr.text();
     assert(qr.ok() && qr.headers()["content-type"] === "image/svg+xml" && /^<svg [^>]*viewBox="0 0 (37|41|45|49)/.test(svg) && /filename="wim-hof-center-[a-z0-9-]+-qr\.svg"/.test(qr.headers()["content-disposition"]), "for print: each weekend as a QR code to its page");
   }
+  {
+    // someone who asked by message: the admin enters them, they get the same e-mail as their own application
+    const pia = `pia.${stamp}@example.com`;
+    await admin.goto(`${BASE}/admin/registrations`);
+    const add = admin.locator("section", { has: admin.getByRole("heading", { name: "Add someone" }) });
+    await add.locator('select[name="thursday"]').selectOption(T13);
+    await add.locator('input[name="full_name"]').fill("Pia Example");
+    await add.locator('input[name="email"]').fill(pia);
+    await add.getByRole("button", { name: "Add to the weekend" }).click();
+    await add.getByText(/^Pia Example has a place for .*The e-mail with the next step is on its way\.$/).waitFor();
+    assert(true, "the admin adds someone who asked by message, with name and e-mail");
+    await waitMail((m) => m.rcpt.includes(pia) && /\/in\?t=/.test(m.body), "and they get the same e-mail as their own application, with a sign-in link");
+    await admin.goto(`${BASE}/admin/weekends`);
+  }
   await admin.locator('select[name="thursday"]').selectOption(T9);
   await admin.fill('input[name="note"]', "Private group");
   await admin.getByRole("button", { name: "Mark as booked" }).click();
