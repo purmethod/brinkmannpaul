@@ -148,6 +148,23 @@ export async function inviteToCall(): Promise<FormState> {
   };
 }
 
+export async function setArrivalNote(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const note = String(formData.get("note") ?? "");
+  try {
+    await transact((db, now) => rules.setArrivalNote(db, note, now));
+  } catch (error) {
+    return { error: messageOf(error), fields: { note } };
+  }
+  refresh();
+  return {
+    ok: true,
+    message: note.trim()
+      ? `Saved. Everyone with a place gets it ${rules.ARRIVAL_DAYS} days before their weekend.`
+      : "Removed. No arrival e-mail goes out.",
+  };
+}
+
 export async function setOpenWeekends(_: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const raw = String(formData.get("open") ?? "").trim().toLowerCase();

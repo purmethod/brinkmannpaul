@@ -62,6 +62,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     R.markRegistrationPaid(db, regs[1].id, "cs_test_3", NOW);
     R.setBeds(db, 18, NOW);
     R.setOpenWeekends(db, 6, NOW);
+    R.setArrivalNote(db, "Ul. Przykładowa 1, Karpacz.\nArrive Thursday from 15:00.", NOW);
     R.addMessage(db, { full_name: "Ann Lee", email: "ann@example.com", message: "A question about March." }, NOW);
     return copy(db);
   });
@@ -73,6 +74,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
   assert.ok(loaded.mails.length > 5);
   assert.equal(loaded.settings.beds, 18);
   assert.equal(loaded.settings.open_weekends, 6);
+  assert.equal(loaded.settings.arrival_note, "Ul. Przykładowa 1, Karpacz.\nArrive Thursday from 15:00.");
 });
 
 test("twelve guests at once for three places: three seats, nine on the waitlist", { skip }, async () => {
@@ -249,4 +251,13 @@ test("a new instance starting while others read takes no table lock and waits fo
     await reader.query("COMMIT");
     await reader.end();
   }
+});
+
+test("the arrival note lives beside the tables: no new column, so no table is locked to keep it", { skip }, async () => {
+  await transact((db) => R.setArrivalNote(db, "Arrive on Thursday from 15:00.", NOW));
+  assert.equal((await loadDb()).settings.arrival_note, "Arrive on Thursday from 15:00.");
+  await transact((db) => R.setArrivalNote(db, "Arrive on Thursday from 16:00.", NOW));
+  assert.equal((await loadDb()).settings.arrival_note, "Arrive on Thursday from 16:00.");
+  await transact((db) => R.setArrivalNote(db, "", NOW));
+  assert.equal((await loadDb()).settings.arrival_note, null);
 });

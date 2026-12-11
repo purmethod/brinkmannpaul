@@ -312,6 +312,7 @@ const SCHEMA_VERSION = createHash("sha256").update(SCHEMA).digest("hex").slice(0
 
 const LOAD = `SELECT json_build_object(
   'house', (SELECT row_to_json(h) FROM whc.house h WHERE id = 1),
+  'arrival_note', (SELECT value FROM whc.meta WHERE key = 'arrival_note'),
   ${TABLES.map((t) => `'${t.key}', COALESCE((SELECT json_agg(x ORDER BY x.seq) FROM ${tableName(t)} x), '[]'::json)`).join(",\n  ")}
 ) AS db`;
 
@@ -495,6 +496,7 @@ async function fillEmptyHouse(client: PoolClient) {
     }
     imported.settings.call_at ??= null;
     imported.settings.call_link ??= null;
+    imported.settings.arrival_note ??= null;
     for (const i of imported.instructors) i.yoga_teacher ??= false;
   }
   await writeChanges(client, emptySnapshot(), imported ?? emptyDb());
@@ -502,7 +504,7 @@ async function fillEmptyHouse(client: PoolClient) {
 
 // ───────────── reading
 
-type Snapshot = { house: string | null; rows: Record<TableKey, Map<string, { json: string; seq: number }>>; maxSeq: Record<TableKey, number> };
+type Snapshot = { house: string | null; arrival: string | null; rows: Record<TableKey, Map<string, { json: string; seq: number }>>; maxSeq: Record<TableKey, number> };
 
 function emptySnapshot(): Snapshot {
   const rows = {} as Snapshot["rows"];
@@ -511,7 +513,7 @@ function emptySnapshot(): Snapshot {
     rows[t.key] = new Map();
     maxSeq[t.key] = 0;
   }
-  return { house: null, rows, maxSeq };
+  return { house: null, arrival: null, rows, maxSeq };
 }
 
 const houseJson = (db: Db) =>
@@ -535,6 +537,8 @@ type Raw = {
     call_link?: string | null;
     updated_at: string;
   } | null;
+  /** kept in whc.meta: a setting added later needs no new column, so no table is locked to add it */
+  arrival_note?: string | null;
 } & Record<TableKey, Record<string, unknown>[]>;
 
 /** Timestamps come back as the rules wrote them: ISO with milliseconds, in UTC. */
@@ -551,9 +555,10 @@ function fromRaw(raw: Raw): { db: Db; snap: Snapshot } {
           open_weekends: raw.house.open_weekends ?? null,
           call_at: raw.house.call_at ? new Date(raw.house.call_at).toISOString() : null,
           call_link: raw.house.call_link ?? null,
+          arrival_note: raw.arrival_note ?? null,
           updated_at: new Date(raw.house.updated_at).toISOString(),
         }
-      : base.settings,
+      : { ...base.settings, arrival_note: raw.arrival_note ?? null },
   };
   for (const t of TABLES) {
     const stamps = t.cols.filter((c) => c.type === "ts").map((c) => c.name);
@@ -568,6 +573,7 @@ function fromRaw(raw: Raw): { db: Db; snap: Snapshot } {
     (db as Record<TableKey, unknown>)[t.key] = list;
   }
   if (raw.house) snap.house = houseJson(db);
+  snap.arrival = db.settings.arrival_note;
   return { db, snap };
 }
 
@@ -610,6 +616,16 @@ async function writeChanges(client: PoolClient, snap: Snapshot, db: Db): Promise
         db.settings.updated_at,
       ],
     );
+    wrote = true;
+  }
+  if (snap.arrival !== db.settings.arrival_note) {
+    if (db.settings.arrival_note === null) await client.query("DELETE FROM whc.meta WHERE key = 'arrival_note'");
+    else {
+      await client.query(
+        "INSERT INTO whc.meta (key, value) VALUES ('arrival_note', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+        [db.settings.arrival_note],
+      );
+    }
     wrote = true;
   }
 
