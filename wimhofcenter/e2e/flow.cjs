@@ -314,6 +314,8 @@ async function shot(page, name) {
     "the mail says until when, in Polish time, with a link that signs in");
   await a.p.getByRole("button", { name: "Pay €1,490" }).first().waitFor();
   assert(true, "signed in right away: the weekend page offers to pay at once");
+  assert((await pub.getByRole("button", { name: "Share this weekend" }).count()) === 1 && (await a.p.getByRole("button", { name: "Bring someone along" }).count()) === 1,
+    "the weekend can be shared; once signed up, to bring someone along");
   await a.p.getByRole("link", { name: "Your weekends" }).first().click();
   await a.p.waitForURL(/\/me$/);
   await a.p.locator(".pill", { hasText: "To pay" }).first().waitFor();
