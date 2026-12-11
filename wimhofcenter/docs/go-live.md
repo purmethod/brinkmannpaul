@@ -68,6 +68,7 @@ Wartende Mails verschickst du bis dahin selbst:
 ## Im Alltag
 
 - **Anreise-Hinweis:** unter **Admin → Weekends → A week before** einmal Adresse, Anreise, Ankunftszeit und Packliste eintragen. Die Seite mailt den Text 7 Tage vor jedem Wochenende an alle mit Platz; wer später nachrückt, bekommt ihn mit dem nächsten täglichen Lauf. Auf /me steht er zusätzlich, auch ohne Mail.
+- **Der Tag danach:** unter **Admin → Weekends → The day after** einen kurzen Text (Dank, Bitte um ein paar Worte zum Wochenende). Er geht am Tag nach jedem Wochenende an alle, die einen Platz hatten. Antworten landen in deinem Postfach, Stoff für Instagram. Leer heißt: keine Mail.
 - **Morgen-Mail:** Sobald Mail läuft, bekommst du jeden Morgen (gegen 5:17 Uhr) eine Zusammenfassung: neue Anmeldungen, Zahlungen, Absagen, sonstige Eingänge und die Belegung der nächsten Wochenenden. Nichts passiert, keine Mail.
 - **Anfrage per DM, Telefon oder Mail:** unter **Admin → Sign-ups → Add someone** Wochenende, Name und E-Mail eintragen. Die Person bekommt dieselben Mails wie bei eigener Anmeldung.
 - **An alle eines Wochenendes schreiben:** unter **Admin → Weekends** bei jedem Wochenende „Write to everyone“. Dein Mailprogramm öffnet sich, alle mit Platz stehen in BCC. Instructors haben denselben Link im Dashboard.
