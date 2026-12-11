@@ -841,3 +841,26 @@ test("the day after: everyone who had a place gets the admin's note once; not be
   R.setAfterNote(db, "", NOW);
   assert.equal(db.settings.after_note, null);
 });
+
+test("the day of the video call: everyone invited who still waits gets a reminder with the time and the link, once", () => {
+  const db = R.emptyDb(NOW);
+  const admin = R.setupAdmin(db, { email: "paul@example.com", password: "h", full_name: "Paul" }, NOW);
+  const anna = R.submitApplication(db, application(), { passwordHash: "h" }, NOW).application!;
+  const jan = R.submitApplication(db, application({ full_name: "Jan Kowal", email: "jan@example.com" }), { passwordHash: "h" }, NOW).application!;
+  R.setCall(db, "2027-03-11T19:00", "https://meet.example.com/whc", NOW);
+  assert.equal(R.inviteToCall(db, NOW), 2);
+  // invited after the invitations went out: not reminded of a call nobody asked them to
+  R.submitApplication(db, application({ full_name: "Ola Lis", email: "ola@example.com" }), { passwordHash: "h" }, NOW);
+  R.rejectApplication(db, jan.id, admin.id, NOW);
+
+  assert.equal(R.callReminders(db, "2027-03-10T04:17:00.000Z"), 0, "the day before: nothing");
+  const morning = "2027-03-11T04:17:00.000Z";
+  assert.equal(R.callReminders(db, morning), 1, "on the day: Anna (Jan was decided, Ola not invited)");
+  const mail = db.mails.find((m) => m.topic === `call-today:${anna.id}:2027-03-11T18:00:00.000Z`)!;
+  assert.equal(mail.to_email, "anna@example.com");
+  assert.equal(mail.subject, "Today at 19:00 (Polish time): our video call · Wim Hof Center");
+  assert.match(mail.body, /Hello Anna,/);
+  assert.match(mail.body, /https:\/\/meet\.example\.com\/whc/);
+  assert.equal(R.callReminders(db, "2027-03-11T09:00:00.000Z"), 0, "once");
+  assert.equal(R.callReminders(db, "2027-03-11T19:00:00.000Z"), 0, "after the call: none");
+});
