@@ -141,6 +141,7 @@ export async function keepCopy(): Promise<boolean> {
   const store = getDriver();
   if (!store || !hasDatabase()) return false;
   const day = new Date().toISOString().slice(0, 10);
+  if (lastBackup === day) return false; // kept today already (by a change, or an earlier run)
   await store.keep(`db-${day}`, JSON.stringify(await loadDb()), 30);
   lastBackup = day;
   return true;
