@@ -59,3 +59,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-11: /apply nennt den Termin des nächsten Videocalls, sobald einer eingetragen ist — live.
 - 2026-12-11: Review: die Webhook-Route liest das gespeicherte Secret höchstens alle 2 s neu (gefälschte Anfragen belasten die Datenbank nicht), der Admin liest es immer frisch; Stiftung-Schrift lädt nur einen Schnitt; Formulare offener Seiten funktionieren nach einem Deploy weiter (geprüft) — live.
 - 2026-12-11: „Add to calendar“: auf /me für jedes Wochenende mit Platz (Do–So, ganztägig) und für eingeladene Bewerber der Videocall mit Uhrzeit und Link (.ics) — live.
+- 2026-12-11: „Add to calendar“ auch im Instructor-Dashboard und auf der Wochenend-Seite; der Wartelisten-Hinweis volles Wochenende nennt die 24 Stunden nur, wenn die Frist wirklich läuft — live.

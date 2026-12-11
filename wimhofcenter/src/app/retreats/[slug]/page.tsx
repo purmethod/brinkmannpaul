@@ -137,13 +137,16 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                     />
                   ) : null}
                   <Link href="/me" className="btn btn-line btn-sm">Your weekends</Link>
+                  {registration.status === "confirmed" ? (
+                    <a className="link text-[15px]" href={`/retreats/${w.slug}/calendar.ics`}>Add to calendar</a>
+                  ) : null}
                 </div>
               </div>
             ) : canSignUp ? (
               <>
                 <h2 className="font-serif text-[clamp(2.6rem,6vw,3.6rem)] leading-[0.95]">{full ? "Join the waitlist" : "Apply free"}</h2>
                 <p className="meta mb-10 mt-4 text-mute">
-                  {full ? "All places are taken. If one frees up, you get an e-mail and 24 hours to pay." : "Nothing to pay now."}
+                  {full ? `All places are taken. ${waitText(payMode())}` : "Nothing to pay now."}
                 </p>
                 <RegisterForm thursday={w.starts_on} email={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} full={full} mode={payMode()} />
               </>
