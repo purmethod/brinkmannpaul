@@ -630,6 +630,23 @@ export async function transact<T>(change: (db: Db, now: string) => T, onWritten?
   return result;
 }
 
+// ───────────── settings the site keeps for itself (outside the document, never sent to a page)
+
+export async function readSetting(key: string): Promise<string | null> {
+  await ensureReady();
+  const { rows } = await getPool().query<{ value: string }>("SELECT value FROM whc.meta WHERE key = $1", [key]);
+  return rows[0]?.value ?? null;
+}
+
+export async function writeSetting(key: string, value: string): Promise<void> {
+  if (key === "schema") throw new Error("reserved");
+  await ensureReady();
+  await getPool().query(
+    "INSERT INTO whc.meta (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+    [key, value],
+  );
+}
+
 // ───────────── throttle
 
 /** At most `limit` times in `minutes` for this hash. Older than a day is forgotten. */

@@ -27,11 +27,9 @@ Danach neu deployen: **Deployments → … → Redeploy**. Dann unter **Admin �
 ## 3. Zahlung über Stripe
 
 1. **Stripe → Developers → API keys**: den Live-Secret-Key (`sk_live_…`) als `STRIPE_SECRET_KEY` in Vercel eintragen. Aus einem anderen Vercel-Projekt (z. B. souralf) lässt er sich nicht kopieren: Dort ist er als „Sensitive“ gespeichert, und Vercel gibt den Wert nicht mehr heraus, auch nicht über die API. Also direkt aus Stripe holen („Reveal live key“).
-2. **Stripe → Developers → Webhooks → Add endpoint**:
-   - URL: `https://wimhofcenter.com/api/stripe/webhook`
-   - Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `checkout.session.async_payment_failed`
-   - Das Signing Secret (`whsec_…`) als `STRIPE_WEBHOOK_SECRET` in Vercel eintragen.
-3. Neu deployen.
+2. Neu deployen.
+3. **Admin → oben „Connect Stripe“** klicken. Die Seite legt den Webhook bei Stripe selbst an (`https://wimhofcenter.com/api/stripe/webhook`, die vier Checkout-Ereignisse) und speichert das Signing Secret in der eigenen Datenbank. Nichts zu kopieren, kein `STRIPE_WEBHOOK_SECRET` nötig. Beim Wechsel von Test- auf Live-Key einmal neu klicken.
+   - Von Hand geht es weiterhin: Stripe → Developers → Webhooks → Add endpoint, dann `whsec_…` als `STRIPE_WEBHOOK_SECRET` in Vercel. Ein Wert in Vercel hat Vorrang.
 
 ## Was beim Einschalten passiert
 

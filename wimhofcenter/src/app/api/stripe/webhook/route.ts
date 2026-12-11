@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { recordPaid, recordReleased } from "@/lib/payments";
-import { verifyStripeSignature, type StripeSession } from "@/lib/stripe";
+import { verifyStripeSignature, webhookSecret, type StripeSession } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 
@@ -10,9 +10,11 @@ export const dynamic = "force-dynamic";
  * admin's check record payments too). Every step can run twice without harm.
  */
 export async function POST(request: NextRequest) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
   const payload = await request.text();
-  if (!verifyStripeSignature(payload, request.headers.get("stripe-signature"), secret)) {
+  const signature = request.headers.get("stripe-signature");
+  const signed = async (fresh: boolean) => verifyStripeSignature(payload, signature, (await webhookSecret(fresh)) ?? "");
+  // a secret kept from before a new "Connect Stripe" is read again once
+  if (!(await signed(false)) && !(await signed(true))) {
     return NextResponse.json({ error: "invalid signature" }, { status: 400 });
   }
 
