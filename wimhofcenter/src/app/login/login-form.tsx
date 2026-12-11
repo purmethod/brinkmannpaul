@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormMessage, SubmitButton, type FormState } from "@/components/form-bits";
+import { FormMessage, SubmitButton, type FormState, EmailInput } from "@/components/form-bits";
 import { signIn } from "./actions";
 
 export function LoginForm({ next }: { next: string }) {
@@ -12,7 +12,7 @@ export function LoginForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
       <label className="field">
         <span className="field-label">E-mail</span>
-        <input
+        <EmailInput
           className="input"
           type="email"
           name="email"

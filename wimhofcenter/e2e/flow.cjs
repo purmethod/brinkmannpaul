@@ -545,11 +545,29 @@ async function shot(page, name) {
   assert((await pub.locator('footer a[href="/contact"]').count()) === 1, "the footer's Contact opens the contact page");
   await cp.goto(`${BASE}/contact`);
   await cp.fill('input[name="full_name"]', "Dora Example");
-  await cp.fill('input[name="email"]', asker);
+  await cp.fill('input[name="email"]', asker.replace(/\.com$/, ".con"));
   await cp.fill('textarea[name="message"]', "Can I bring my sister to the same weekend?");
+  await cp.getByRole("button", { name: "Send" }).click();
+  await cp.getByText("If yours is right, just send again.").waitFor();
+  assert(!(await cp.getByText("Thank you. Your message is with us.").count()), "a mistyped e-mail (.con) holds the form once and offers the right one");
+  await cp.getByRole("button", { name: asker }).click();
+  assert((await cp.inputValue('input[name="email"]')) === asker, "one tap takes the offered address");
   await cp.getByRole("button", { name: "Send" }).click();
   await cp.getByText("Thank you. Your message is with us.").waitFor();
   assert(true, "a question in three fields: name, e-mail, message");
+  {
+    const again = await cp.context().newPage();
+    await again.goto(`${BASE}/contact`);
+    await again.fill('input[name="full_name"]', "Dora Example");
+    await again.fill('input[name="email"]', `dora.${stamp}@gmial.com`);
+    await again.fill('textarea[name="message"]', "My address really is like this.");
+    await again.getByRole("button", { name: "Send" }).click();
+    await again.getByRole("button", { name: `dora.${stamp}@gmail.com` }).waitFor();
+    await again.getByRole("button", { name: "Send" }).click();
+    await again.getByText("Thank you. Your message is with us.").waitFor();
+    assert(true, "sent again, the address goes as typed: a hint, never a block");
+    await again.close();
+  }
   await waitMail((m) => m.subject === "Message from Dora Example" && m.body.includes(asker), "the admin gets it by e-mail");
   await admin.goto(`${BASE}/admin/messages`);
   const msg = admin.locator("article", { hasText: "Can I bring my sister" });

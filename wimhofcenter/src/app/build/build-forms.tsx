@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { FormMessage, Honeypot, SubmitButton, type FormState } from "@/components/form-bits";
+import { FormMessage, Honeypot, SubmitButton, type FormState, EmailInput } from "@/components/form-bits";
 import { INSCRIPTION_MAX, SUPPORT_AMOUNTS, SUPPORT_DEFAULT } from "@/content/build";
 import type { PlaqueSpot } from "@/lib/queries";
 import { reservePlace, sendIdea, supportBuild } from "./actions";
@@ -39,7 +39,7 @@ export function IdeaForm() {
         </label>
         <label className="field">
           <span className="field-label">E-mail</span>
-          <input className="input" name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={value("email")} />
+          <EmailInput className="input" name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={value("email")} />
         </label>
       </div>
       <label className="field">
@@ -163,7 +163,7 @@ export function PlaceForm({ spots }: { spots: PlaqueSpot[] }) {
         </label>
         <label className="field">
           <span className="field-label">E-mail</span>
-          <input className="input" name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={value("email")} />
+          <EmailInput className="input" name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={value("email")} />
         </label>
         <label className="field md:col-span-2">
           <span className="field-label">A note for us · optional</span>

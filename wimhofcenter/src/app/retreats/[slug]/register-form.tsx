@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { PayMode } from "@/lib/db/types";
 import { useActionState } from "react";
-import { FormMessage, Honeypot, SubmitButton, type FormState } from "@/components/form-bits";
+import { FormMessage, Honeypot, SubmitButton, type FormState, EmailInput } from "@/components/form-bits";
 import { heldText, waitText } from "@/lib/pay-text";
 import { signUpForWeekend } from "./actions";
 
@@ -71,7 +71,7 @@ export function RegisterForm({
       ) : (
         <label className="field">
           <span className="field-label">E-mail</span>
-          <input className="input" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={v("email")} />
+          <EmailInput className="input" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={v("email")} />
         </label>
       )}
       <FormMessage state={state} />
