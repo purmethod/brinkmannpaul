@@ -28,7 +28,7 @@ export const hasStore = () => hasDatabase();
 let lastGood: { db: Db; at: string } | null = null;
 /** After a failed read, pages use that copy for a short while instead of waiting on the database again. */
 let downUntil = 0;
-const DOWN_MS = 20_000;
+const DOWN_MS = 10_000;
 /** An outage was seen here: once the database answers again, what was kept meanwhile is entered. */
 let sawOutage = false;
 

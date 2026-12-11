@@ -14,6 +14,7 @@ const path = require("node:path");
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const SINK = process.env.SMTP_SINK_URL ?? "http://127.0.0.1:2526";
+const MOCK = process.env.STRIPE_MOCK_URL ?? "http://127.0.0.1:12111";
 const PG_STOP = process.env.PG_STOP ?? "pg_ctlcluster 16 main stop";
 const PG_START = process.env.PG_START ?? "pg_ctlcluster 16 main start";
 const env = fs.readFileSync(path.resolve(__dirname, "../.env.local"), "utf8");
@@ -62,6 +63,8 @@ function stopDb() {
 async function startDb() {
   execSync(PG_START, { stdio: "ignore" });
   await until(() => sql("SELECT 1").then(() => true), "the database is back");
+  // for 10 seconds after a failed read the pages show the copy without asking the database again
+  await new Promise((r) => setTimeout(r, 11_000));
 }
 
 (async () => {
@@ -162,6 +165,34 @@ async function startDb() {
   );
   await until(async () => (await mails()).some((m) => m.subject === "Instructor application: Theo Outage"), "the admin hears of Theo");
 
+  // ── Gina pays; while she is at Stripe the database goes down: back on the site she reads that it is paid
+  const ginaMail = (await mails()).find((m) => m.rcpt.includes(`gina.${stamp}@example.com`));
+  const link = (ginaMail.body.match(/https?:\/\/\S+\/in\?t=\S+/) ?? [])[0];
+  assert(link, "her e-mail carries a sign-in link");
+  const gina = await page(devices["iPhone 15 Pro"]);
+  await gina.goto(link.replace(/^https?:\/\/[^/]+/, BASE));
+  await gina.goto(`${BASE}/me`);
+  const pay = gina.getByRole("button", { name: /^Pay / });
+  await pay.click();
+  await gina.check('input[name="health"]');
+  await gina.check('input[name="waiver"]');
+  await pay.click();
+  await gina.waitForURL(/session_id=cs_test_/);
+  const sessionId = new URL(gina.url()).searchParams.get("session_id");
+  await fetch(`${MOCK}/pay/${sessionId}`, { method: "POST" });
+  stopDb();
+  try {
+    await gina.goto(`${BASE}/me?paid=1&session_id=${sessionId}`);
+    await gina.getByText("Thank you. Your place is paid").waitFor({ timeout: 40_000 });
+    assert(!(await gina.getByRole("button", { name: /^Pay / }).count()), "back from Stripe during the outage: paid, and no button to pay twice");
+  } finally {
+    await startDb();
+  }
+  await gina.goto(`${BASE}/me?paid=1&session_id=${sessionId}`);
+  await gina.locator(".pill", { hasText: /^Paid$/ }).waitFor();
+  const [paid] = await sql("SELECT paid_status FROM whc.registrations WHERE email = $1", [`gina.${stamp}@example.com`]);
+  assert(paid.paid_status === "paid", "once the database is back, the payment is recorded");
+
   // ── a second outage: the next page view after it enters what was kept, without waiting for the daily run
   const asker2 = await page(devices["iPhone 15 Pro"]);
   await asker2.goto(`${BASE}/contact`);
@@ -175,7 +206,6 @@ async function startDb() {
   } finally {
     await startDb();
   }
-  await admin.waitForTimeout(21_000); // past the moment pages use the copy without asking the database
   await admin.goto(`${BASE}/admin/messages`);
   await until(async () => (await sql("SELECT 1 FROM whc.messages WHERE email = $1", [`paula.${stamp}@example.com`])).length === 1, "the next page view enters Paula's message by itself");
   assert(kept().length === before, "nothing waits any more");

@@ -27,12 +27,15 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
 
   // back from Stripe: the payment is recorded here too, asked from Stripe itself
   let returned: "paid" | "waiting" | null = null;
+  // paid at Stripe: shown as paid even when the house's data cannot take it this moment (the webhook brings it later)
+  let paidHere: string | null = null;
   if (typeof sessionId === "string") {
     try {
       const session = await getCheckout(sessionId);
       if (session?.metadata?.kind === "weekend") {
-        await recordPaid(session);
         returned = session.payment_status === "paid" ? "paid" : "waiting";
+        if (returned === "paid") paidHere = session.metadata?.registration_id ?? session.client_reference_id ?? null;
+        await recordPaid(session);
       }
     } catch (error) {
       console.error("[me] payment", error instanceof Error ? error.message : error);
@@ -176,7 +179,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                   ) : null}
                 </div>
                 <div className="col-span-12 flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-3 md:justify-end">
-                  {canPay(db, g, today) ? (
+                  {canPay(db, g, today) && g.id !== paidHere ? (
                     payable ? (
                       <PayForm registrationId={g.id} confirmed={g.health_confirmed && g.waiver_accepted} label={`Pay ${euros(r.price_cents, r.currency)}`} />
                     ) : (
