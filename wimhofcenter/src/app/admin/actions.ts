@@ -14,7 +14,7 @@ import { hashPassword, newPassword } from "@/lib/password";
 import { mailConfigured, sendOutbox, sendOutboxSoon } from "@/lib/outbox";
 import { deliver, smtpConfig } from "@/lib/smtp";
 import { recordPaid } from "@/lib/payments";
-import { recentCheckouts, stripeReady } from "@/lib/stripe";
+import { connectWebhook, recentCheckouts, stripeReady } from "@/lib/stripe";
 
 function refresh() {
   revalidatePath("/admin", "layout");
@@ -183,6 +183,19 @@ export async function sendTestMail(): Promise<FormState> {
   return r?.ok
     ? { ok: true, message: `Sent to ${viewer.email}. If it is not in the inbox in a minute, look in spam: then add SPF and DKIM.` }
     : { error: `Not sent: ${r?.error ?? "no answer"}. Check SMTP_URL (user, password, host, port) and MAIL_FROM.` };
+}
+
+/** Sets up the Stripe webhook for this site, so each payment is recorded the moment it is made. */
+export async function connectStripe(): Promise<FormState> {
+  await requireAdmin();
+  try {
+    const url = await connectWebhook();
+    revalidatePath("/admin");
+    return { ok: true, message: `Connected: Stripe reports each payment to ${url}.` };
+  } catch (error) {
+    console.error("[stripe connect]", error instanceof Error ? error.message : error);
+    return { error: `Not connected: ${error instanceof Error ? error.message : "no answer from Stripe"}.` };
+  }
 }
 
 export async function retryMail(formData: FormData) {

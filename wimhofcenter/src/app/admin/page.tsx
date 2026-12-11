@@ -1,14 +1,18 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { WeekendPill, freeText } from "@/components/weekends";
 import { formatWeekend, todayIso } from "@/lib/format";
 import { getDb, holdsRun } from "@/lib/db";
 import { mailConfigured } from "@/lib/outbox";
-import { stripeReady } from "@/lib/stripe";
+import { stripeReady, webhookSecret } from "@/lib/stripe";
+import { ConnectStripe } from "./connect-stripe";
 import { siteUrl } from "@/lib/env";
 import { NOT_SENT } from "@/lib/db/rules";
 import { allWeekends } from "@/lib/db/views";
 import { mailDns } from "@/lib/mail-dns";
 import { site } from "@/content/site";
+
+type Missing = { what: string; how: string; action?: ReactNode };
 
 export default async function AdminPage() {
   const db = await getDb();
@@ -33,8 +37,9 @@ export default async function AdminPage() {
 
   // what the house still needs before people can book: environment variables and DNS records in Vercel
   const dns = await mailDns(site.contactEmail);
+  const hook = stripeReady() ? await webhookSecret() : null;
   const failing = ready ? db.mails.filter((m) => !m.sent_at && m.error && m.error !== NOT_SENT) : [];
-  const missing = [
+  const missing = ([
     stripeReady()
       ? null
       : { what: "Payments are off.", how: "Add STRIPE_SECRET_KEY (from the Stripe dashboard, Developers → API keys)." },
@@ -47,7 +52,7 @@ export default async function AdminPage() {
     /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "")
       ? {
           what: "Stripe runs in test mode: payments look real, but no money arrives.",
-          how: "Replace STRIPE_SECRET_KEY with the live key (sk_live_…, Stripe → Developers → API keys, test mode off) and the webhook secret of a live webhook, then redeploy.",
+          how: "Replace STRIPE_SECRET_KEY with the live key (sk_live_…, Stripe → Developers → API keys, test mode off), redeploy, then connect Stripe here again.",
         }
       : null,
     failing.length
@@ -56,9 +61,13 @@ export default async function AdminPage() {
           how: "Check SMTP_URL and MAIL_FROM in Vercel and redeploy, then Admin → Mail → Try again (or send it from your own mail there). A place held by e-mail keeps its 24 hours until its mail has gone out.",
         }
       : null,
-    process.env.STRIPE_WEBHOOK_SECRET
+    !stripeReady() || hook
       ? null
-      : { what: "Stripe does not report payments to the site yet.", how: `Add a webhook in Stripe to ${siteUrl()}/api/stripe/webhook and STRIPE_WEBHOOK_SECRET.` },
+      : {
+          what: "Stripe does not report payments to the site yet. They are recorded when people come back from paying, or with Check payments.",
+          how: `One click sets up the webhook to ${siteUrl()}/api/stripe/webhook at Stripe. Nothing to copy.`,
+          action: <ConnectStripe />,
+        },
     dns.inbox
       ? null
       : {
@@ -71,7 +80,7 @@ export default async function AdminPage() {
           what: `Mail the house sends from ${dns.domain} may land in spam: ${dns.spf ? "DMARC is" : dns.dmarc ? "SPF is" : "SPF and DMARC are"} missing.`,
           how: `In Vercel → Domains → ${dns.domain}: the SPF TXT record your mail provider gives you, and a TXT record _dmarc with v=DMARC1; p=none.`,
         },
-  ].filter((x): x is { what: string; how: string } => Boolean(x));
+  ] as (Missing | null)[]).filter((x): x is Missing => Boolean(x));
 
   return (
     <div className="grid gap-20">
@@ -89,6 +98,7 @@ export default async function AdminPage() {
               <li key={m.what} className="text-[15px]">
                 <span className="block">{m.what}</span>
                 <span className="block text-mute">{m.how}</span>
+                {m.action ?? null}
               </li>
             ))}
           </ul>

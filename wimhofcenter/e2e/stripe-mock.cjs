@@ -2,12 +2,14 @@
  * A stand-in for the Stripe API in tests: creates Checkout Sessions and remembers them.
  *   node e2e/stripe-mock.cjs   (port 12111; the app runs with STRIPE_API_BASE=http://127.0.0.1:12111)
  * GET /sessions lists what the app asked for; POST /pay/<id> marks a session as paid, as a buyer would.
+ * Webhook endpoints can be listed, created (with a signing secret) and deleted; GET /endpoints shows them.
  */
 const http = require("node:http");
 
 const PORT = Number(process.env.STRIPE_MOCK_PORT ?? 12111);
 const APP = process.env.BASE_URL ?? "http://localhost:3000";
 const sessions = [];
+const endpoints = [];
 
 function asStripe(s) {
   const p = s.params;
@@ -62,7 +64,27 @@ http
         return s ? json(res, 200, asStripe(s)) : json(res, 404, { error: { message: "No such checkout.session" } });
       }
 
+      if (req.method === "GET" && url.pathname === "/v1/webhook_endpoints") {
+        return json(res, 200, { data: endpoints.map((e) => ({ ...e, secret: undefined })) });
+      }
+      if (req.method === "POST" && url.pathname === "/v1/webhook_endpoints") {
+        const params = new URLSearchParams(body);
+        const events = [...params.entries()].filter(([k]) => k.startsWith("enabled_events[")).map(([, v]) => v);
+        if (!params.get("url") || !events.length) return json(res, 400, { error: { message: "url and enabled_events are required" } });
+        const e = { id: `we_test_${endpoints.length + 1}`, object: "webhook_endpoint", url: params.get("url"), enabled_events: events, secret: `whsec_mock_${Date.now().toString(36)}` };
+        endpoints.push(e);
+        return json(res, 200, e);
+      }
+      const hook = url.pathname.match(/^\/v1\/webhook_endpoints\/([^/]+)$/);
+      if (req.method === "DELETE" && hook) {
+        const i = endpoints.findIndex((e) => e.id === hook[1]);
+        if (i < 0) return json(res, 404, { error: { message: "No such webhook endpoint" } });
+        endpoints.splice(i, 1);
+        return json(res, 200, { id: hook[1], deleted: true });
+      }
+
       // test helpers
+      if (req.method === "GET" && url.pathname === "/endpoints") return json(res, 200, endpoints);
       if (req.method === "GET" && url.pathname === "/sessions") return json(res, 200, sessions);
       const pay = url.pathname.match(/^\/pay\/([^/]+)$/);
       if (req.method === "POST" && pay) {

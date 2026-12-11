@@ -1,10 +1,12 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { siteUrl } from "@/lib/env";
+import { hasDatabase, readSetting, writeSetting } from "@/lib/db/pg";
 
 /**
  * Stripe without the SDK: Checkout Sessions over the REST API and signed webhooks.
- * STRIPE_SECRET_KEY creates sessions; STRIPE_WEBHOOK_SECRET checks what Stripe sends back.
+ * STRIPE_SECRET_KEY creates sessions; the webhook secret checks what Stripe sends back. It comes from
+ * STRIPE_WEBHOOK_SECRET, or from the admin's "Connect Stripe", which sets up the webhook and keeps it.
  * STRIPE_API_BASE points the tests at a stand-in for Stripe.
  */
 export function stripeReady(): boolean {
@@ -132,4 +134,74 @@ export async function recentCheckouts(days = 7): Promise<StripeSession[]> {
   const since = Math.floor(Date.now() / 1000) - days * 86400;
   const list = await stripeGet<{ data: StripeSession[] }>(`/v1/checkout/sessions?limit=100&created[gte]=${since}`);
   return list?.data ?? [];
+}
+
+// ───────────── the webhook, set up from the admin
+
+/** What Stripe reports to the house. */
+export const WEBHOOK_EVENTS = [
+  "checkout.session.completed",
+  "checkout.session.async_payment_succeeded",
+  "checkout.session.expired",
+  "checkout.session.async_payment_failed",
+] as const;
+
+/** One secret per key: a new key (test → live) needs its own webhook. */
+const settingFor = (key: string) => `stripe_webhook:${createHash("sha256").update(key).digest("hex").slice(0, 16)}`;
+let remembered: { setting: string; secret: string } | null = null;
+
+/** The secret Stripe signs with: from Vercel, or the one "Connect Stripe" stored (looked up until found). */
+export async function webhookSecret(fresh = false): Promise<string | null> {
+  if (process.env.STRIPE_WEBHOOK_SECRET) return process.env.STRIPE_WEBHOOK_SECRET;
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key || !hasDatabase()) return null;
+  const setting = settingFor(key);
+  if (!fresh && remembered?.setting === setting) return remembered.secret;
+  const secret = await readSetting(setting).catch(() => null);
+  if (secret) remembered = { setting, secret };
+  return secret;
+}
+
+type Endpoint = { id: string; url: string; secret?: string };
+
+/**
+ * Sets up the webhook for this site at Stripe and keeps its secret: nothing to copy by hand.
+ * Older webhooks to the same address go (their secret cannot be read back, so they would only fail).
+ */
+export async function connectWebhook(): Promise<string> {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw new Error("payments are off (STRIPE_SECRET_KEY is missing)");
+  if (!hasDatabase()) throw new Error("the site has no database");
+  const base = (process.env.STRIPE_API_BASE ?? "https://api.stripe.com").replace(/\/$/, "");
+  const url = `${siteUrl()}/api/stripe/webhook`;
+  const auth = { Authorization: `Bearer ${key}` };
+  const fail = async (res: Response, what: string) => {
+    const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+    return new Error(`Stripe ${res.status}: ${body.error?.message ?? what}`);
+  };
+
+  const listed = await fetch(`${base}/v1/webhook_endpoints?limit=100`, { headers: auth, cache: "no-store" });
+  if (!listed.ok) throw await fail(listed, "could not list the webhooks");
+  const older = ((await listed.json()) as { data?: Endpoint[] }).data?.filter((e) => e.url === url) ?? [];
+
+  const params: Record<string, string> = { url, description: "Wim Hof Center (set up from the admin)" };
+  WEBHOOK_EVENTS.forEach((event, i) => (params[`enabled_events[${i}]`] = event));
+  const res = await fetch(`${base}/v1/webhook_endpoints`, {
+    method: "POST",
+    headers: { ...auth, "Content-Type": "application/x-www-form-urlencoded" },
+    body: encode(params),
+    cache: "no-store",
+  });
+  if (!res.ok) throw await fail(res, "could not create the webhook");
+  const created = (await res.json()) as Endpoint;
+  if (!created.secret) throw new Error("Stripe sent no signing secret");
+
+  const setting = settingFor(key);
+  await writeSetting(setting, created.secret);
+  remembered = { setting, secret: created.secret };
+  for (const e of older) {
+    const gone = await fetch(`${base}/v1/webhook_endpoints/${e.id}`, { method: "DELETE", headers: auth, cache: "no-store" });
+    if (!gone.ok) console.error("[stripe] old webhook not removed", gone.status);
+  }
+  return url;
 }
