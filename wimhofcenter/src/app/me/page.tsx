@@ -3,6 +3,9 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/form-bits";
 import { PayForm } from "@/components/pay-form";
+import { ShareButton } from "@/components/share-button";
+import { site } from "@/content/site";
+import { siteUrl } from "@/lib/env";
 import { requireViewer } from "@/lib/auth";
 import { euros, formatWeekend, todayIso } from "@/lib/format";
 import { getDb, payMode, readDbNow } from "@/lib/db";
@@ -176,6 +179,14 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                   ) : null}
                   {upcoming && !off && g.status === "confirmed" ? (
                     <a className="link text-[15px]" href={`/retreats/${r.slug}/calendar.ics`}>Add to calendar</a>
+                  ) : null}
+                  {upcoming && !off ? (
+                    <ShareButton
+                      url={`${siteUrl()}/retreats/${r.slug}`}
+                      title={`Weekend ${formatWeekend(r.starts_on, true)} · ${site.name}`}
+                      text={`Weekend retreat at the ${site.name}, ${formatWeekend(r.starts_on, true)}: Thursday to Sunday at Śnieżka, Poland.`}
+                      label="Bring someone along"
+                    />
                   ) : null}
                   {upcoming && !off && !settled ? (
                     <form action={cancelRegistration}>
