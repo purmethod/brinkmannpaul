@@ -28,6 +28,10 @@ Built in-house: accounts and login, the house rules, file access, the mail sende
 
 - **Data:** Postgres (Neon on Vercel, `DATABASE_URL`), real tables with keys, checks and foreign keys, all in the schema `whc` (`src/lib/db/pg.ts`). The tables are made on first use. The rules are plain TypeScript in `src/lib/db/rules.ts` (weekends, places, waitlist, lead and team, booked weekends, beds, outbox, invitations, plaques): a change takes the house's write lock, loads the data, applies the rule and writes back only the rows that changed, in one transaction. One change at a time keeps the last bed and the last place on the house from going to two people.
 - **Backups:** Neon keeps its own history; on top, the first change of each day writes `backups/db-YYYY-MM-DD.json` to the private Blob store, kept 30 days.
+  To go back to one: copy that file to `data/db.json` in the Blob store, then empty the database
+  (`DROP SCHEMA whc CASCADE`) and redeploy. The first request rebuilds the tables and takes the copy
+  over, login key included. Afterwards click "Connect Stripe" in the admin once more (its webhook secret lives outside
+  the copy, in `whc.meta`). Neon's own point-in-time restore is the faster way when the plan offers it.
 - **Files:** certificates, portraits and covers in the private Vercel Blob store, served by `/files/…` after a check: portraits and covers of approved instructors are public, everything from an application only for the admin.
 - **Login:** e-mail and password. Passwords are salted scrypt hashes; the login is an HTTP-only cookie signed with a key kept in the database, valid 30 days. A new password ends every older login. Sign-in, sign-up, applying and setup are throttled (hashes only, table `whc.limits`).
 - **Moving in:** an empty database takes over the data of the earlier Blob document store (`data/db.json`) once, login key included.

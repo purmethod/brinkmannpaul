@@ -86,6 +86,9 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                   <>
                     You are invited to our group video call on {houseTime(call.at)} (Polish time):{" "}
                     <a className="link break-all" href={call.link} target="_blank" rel="noreferrer">{call.link}</a>
+                    <span className="mt-3 block">
+                      <a className="link" href="/me/call.ics">Add to calendar</a>
+                    </span>
                   </>
                 )
               : `Your application to teach has arrived. ${applicationNext(db, new Date().toISOString())}`
@@ -170,6 +173,9 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                     ) : (
                       <span className="text-[14px] text-mute">Online payment opens soon.</span>
                     )
+                  ) : null}
+                  {upcoming && !off && g.status === "confirmed" ? (
+                    <a className="link text-[15px]" href={`/retreats/${r.slug}/calendar.ics`}>Add to calendar</a>
                   ) : null}
                   {upcoming && !off && !settled ? (
                     <form action={cancelRegistration}>
