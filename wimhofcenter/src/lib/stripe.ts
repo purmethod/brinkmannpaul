@@ -148,17 +148,22 @@ export const WEBHOOK_EVENTS = [
 
 /** One secret per key: a new key (test → live) needs its own webhook. */
 const settingFor = (key: string) => `stripe_webhook:${createHash("sha256").update(key).digest("hex").slice(0, 16)}`;
-let remembered: { setting: string; secret: string } | null = null;
+let remembered: { setting: string; secret: string | null; at: number } | null = null;
 
-/** The secret Stripe signs with: from Vercel, or the one "Connect Stripe" stored (looked up until found). */
-export async function webhookSecret(fresh = false): Promise<string | null> {
+/**
+ * The secret Stripe signs with: from Vercel, or the one "Connect Stripe" stored. A lookup is kept
+ * for `maxAgeMs`; without it a found secret is kept and a missing one is looked up each time.
+ */
+export async function webhookSecret(maxAgeMs?: number): Promise<string | null> {
   if (process.env.STRIPE_WEBHOOK_SECRET) return process.env.STRIPE_WEBHOOK_SECRET;
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key || !hasDatabase()) return null;
   const setting = settingFor(key);
-  if (!fresh && remembered?.setting === setting) return remembered.secret;
-  const secret = await readSetting(setting).catch(() => null);
-  if (secret) remembered = { setting, secret };
+  const known = remembered?.setting === setting ? remembered : null;
+  const keep = maxAgeMs ?? (known?.secret ? Infinity : 0);
+  if (known && Date.now() - known.at <= keep) return known.secret;
+  const secret = await readSetting(setting).catch(() => known?.secret ?? null);
+  remembered = { setting, secret, at: Date.now() };
   return secret;
 }
 
@@ -198,7 +203,7 @@ export async function connectWebhook(): Promise<string> {
 
   const setting = settingFor(key);
   await writeSetting(setting, created.secret);
-  remembered = { setting, secret: created.secret };
+  remembered = { setting, secret: created.secret, at: Date.now() };
   for (const e of older) {
     const gone = await fetch(`${base}/v1/webhook_endpoints/${e.id}`, { method: "DELETE", headers: auth, cache: "no-store" });
     if (!gone.ok) console.error("[stripe] old webhook not removed", gone.status);

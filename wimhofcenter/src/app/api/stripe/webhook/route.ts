@@ -11,10 +11,10 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(request: NextRequest) {
   const payload = await request.text();
-  const signature = request.headers.get("stripe-signature");
-  const signed = async (fresh: boolean) => verifyStripeSignature(payload, signature, (await webhookSecret(fresh)) ?? "");
-  // a secret kept from before a new "Connect Stripe" is read again once
-  if (!(await signed(false)) && !(await signed(true))) {
+  // read again at most every two seconds: a new "Connect Stripe" counts at once, a flood of forged
+  // requests costs the database next to nothing
+  const secret = (await webhookSecret(2000)) ?? "";
+  if (!verifyStripeSignature(payload, request.headers.get("stripe-signature"), secret)) {
     return NextResponse.json({ error: "invalid signature" }, { status: 400 });
   }
 
