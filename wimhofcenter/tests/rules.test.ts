@@ -576,6 +576,35 @@ test("the dashboard: full weekends to take on, teams to join, own weekends with 
 
 // ───────────── help build the center
 
+test("removal on request: places go to the next person, everything about them goes; paid places, instructors and admins stay", () => {
+  const { db, admin, ids } = house(["A One"]);
+  const out = Array.from({ length: 18 }, (_, n) => signUp(db, guest(db, n)));
+  const gone = out[0].registration.user_id;
+  R.addMessage(db, { full_name: "Guest Person", email: "Guest0@example.com", message: "A question for you" }, NOW);
+  R.addIdea(db, { full_name: "Guest Person", email: "guest0@example.com", idea: "A sauna", link: null }, NOW);
+  R.reservePlaque(db, { spot: "door", full_name: "Guest Person", email: "guest0@example.com", inscription: "For Lena", note: null }, NOW, 35);
+  const app = R.submitApplication(db, application({ full_name: "Guest Person", email: "guest0@example.com" }), { userId: gone }, NOW).application!;
+  assert.ok(db.mails.some((m) => m.to_email === "paul@example.com" && m.body.includes("guest0@example.com")));
+
+  const res = R.forgetPerson(db, gone, NOW);
+  assert.deepEqual(res, { email: "guest0@example.com", kept: 1 });
+  assert.equal(db.users.some((u) => u.id === gone), false);
+  assert.equal(db.registrations.some((g) => g.user_id === gone), false);
+  assert.equal(db.applications.some((a) => a.id === app.id), false);
+  assert.equal(db.messages.length + db.ideas.length, 0);
+  assert.equal(db.mails.some((m) => m.to_email === "guest0@example.com" || m.body.includes("guest0@example.com")), false);
+  assert.equal(db.plaques.length, 1); // kept for the books
+  const next = db.registrations.find((g) => g.id === out[17].registration.id)!;
+  assert.equal(next.status, "confirmed");
+  assert.ok(db.mails.some((m) => m.to_email === "guest17@example.com" && m.topic.startsWith("promoted:")));
+  assert.throws(() => R.forgetPerson(db, gone, NOW), /not found/);
+
+  R.markRegistrationPaid(db, out[1].registration.id, "cs_1", NOW);
+  assert.throws(() => R.forgetPerson(db, out[1].registration.user_id, NOW), /has paid for 8–11 April.*stays on record/);
+  assert.throws(() => R.forgetPerson(db, ids[0], NOW), /not instructors or admins/);
+  assert.throws(() => R.forgetPerson(db, admin.id, NOW), /not instructors or admins/);
+});
+
 test("plaque places: held while paying, free again when the checkout runs out, paid once", () => {
   const db = R.emptyDb(NOW);
   R.updateSpot(db, "door", 1, 100000);

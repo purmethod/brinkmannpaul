@@ -1129,6 +1129,40 @@ export function cancelRegistration(db: Db, registrationId: string, actor: { id: 
   return wasConfirmed ? promoteWaitlist(db, g.retreat_id, now) : [];
 }
 
+/**
+ * Removes a guest or an applicant on their request: the account, their places (a held place goes to
+ * the next person waiting), applications, messages, ideas and the mails to them. A paid place stays
+ * on record for the books, so such a person is not removed here; nor are instructors and admins.
+ * Paid supports and plaques are kept for the books too. Returns what was kept.
+ */
+export function forgetPerson(db: Db, userId: string, now: string): { email: string; kept: number } {
+  const u = need(db.users.find((x) => x.id === userId), "Account not found.");
+  if (u.role !== "participant") throw new RuleError("Only guests and applicants are removed here, not instructors or admins.");
+  const paid = db.registrations.find((g) => g.user_id === u.id && (g.paid_status === "paid" || g.paid_status === "pending"));
+  if (paid) {
+    const r = db.retreats.find((x) => x.id === paid.retreat_id);
+    throw new RuleError(
+      `${u.full_name ?? u.email} has paid for ${r ? shortWeekend(r.starts_on) : "a weekend"}. A paid place stays on record for the books, so the account stays.`,
+    );
+  }
+  const email = u.email;
+  for (const g of db.registrations.filter((x) => x.user_id === u.id && x.status !== "cancelled")) {
+    cancelRegistration(db, g.id, { id: u.id, admin: true }, now);
+  }
+  const apps = new Set(db.applications.filter((a) => a.user_id === u.id || normEmail(a.email) === email).map((a) => a.id));
+  for (const c of db.codes) if (c.used_by_application && apps.has(c.used_by_application)) c.used_by_application = null;
+  db.registrations = db.registrations.filter((g) => g.user_id !== u.id);
+  db.applications = db.applications.filter((a) => !apps.has(a.id));
+  db.messages = db.messages.filter((m) => normEmail(m.email) !== email);
+  db.ideas = db.ideas.filter((i) => normEmail(i.email) !== email);
+  // mails to them, and notices to the admin that name them
+  db.mails = db.mails.filter((m) => m.to_email !== email && !m.body.toLowerCase().includes(email));
+  db.users = db.users.filter((x) => x.id !== u.id);
+  const kept =
+    db.plaques.filter((p) => normEmail(p.email) === email).length + db.contributions.filter((c) => c.email && normEmail(c.email) === email).length;
+  return { email, kept };
+}
+
 /** Marks a waiting mail that is not to go out any more; the admin sees why. */
 export const NOT_SENT = "Not sent: payment was not open yet. The link to pay goes out when it opens.";
 
