@@ -493,6 +493,9 @@ async function shot(page, name) {
     const qr = await admin.request.get(`${BASE}${href.replace("story.png", "qr.svg")}`);
     const svg = await qr.text();
     assert(qr.ok() && qr.headers()["content-type"] === "image/svg+xml" && /^<svg [^>]*viewBox="0 0 (37|41|45|49)/.test(svg) && /filename="wim-hof-center-[a-z0-9-]+-qr\.svg"/.test(qr.headers()["content-disposition"]), "for print: each weekend as a QR code to its page");
+    const all = await admin.getByRole("link", { name: "Write to everyone" }).first().getAttribute("href");
+    const bcc = decodeURIComponent(/^mailto:\?bcc=([^&]+)&subject=/.exec(all)?.[1] ?? "").split(",");
+    assert(bcc.length >= 1 && bcc.length <= 17 && bcc.every((e) => /@example\.com$/.test(e)) && /subject=Your%20weekend%20at%20the%20Wim%20Hof%20Center/.test(all), "one e-mail to everyone with a place, in BCC, from the admin's own mail app");
   }
   {
     // someone who asked by message: the admin enters them, they get the same e-mail as their own application
