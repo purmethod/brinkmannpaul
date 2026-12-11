@@ -189,6 +189,10 @@ async function shot(page, name) {
   await page.reload();
   await page.getByRole("link", { name: "https://meet.example.com/whc-call" }).waitFor();
   assert(true, "her account shows the invitation with the link too");
+  const callIcs = await page.request.get(`${BASE}/me/call.ics`);
+  const callText = await callIcs.text();
+  assert(callIcs.ok() && callIcs.headers()["content-type"].startsWith("text/calendar") && callText.includes("DTSTART:") && callText.includes("meet.example.com/whc-call"),
+    "\"Add to calendar\" gives her the call with its time and link");
   await admin.reload();
   await admin.getByText("Everyone who waits is invited to this call.").waitFor();
   assert(true, "invited once: the button is gone until someone new waits");
@@ -307,6 +311,10 @@ async function shot(page, name) {
   await a.p.locator(".pill", { hasText: "To pay" }).first().waitFor();
   await a.p.getByText("Held for you until").first().waitFor();
   assert(true, "a new address is signed in on this device and sees the held place in Your weekends");
+  const icsHref = await a.p.getByRole("link", { name: "Add to calendar" }).first().getAttribute("href");
+  const ics = await (await fetch(`${BASE}${icsHref}`)).text();
+  assert(ics.includes(`DTSTART;VALUE=DATE:${T5.replace(/-/g, "")}`) && ics.includes("SUMMARY:Wim Hof Center weekend"),
+    "\"Add to calendar\" puts the weekend in the calendar, Thursday to Sunday");
 
   // the link in the mail opens Your weekends on any device, no password
   const mailDevice = await ctx();
