@@ -32,7 +32,7 @@ export function RegisterForm({
       <div role="status" aria-live="polite">
         <p className="title">We have your application.</p>
         <p className="mt-4 text-mute">
-          It is safe with us. Our system is catching its breath, so your place is confirmed by e-mail a little later, to{" "}
+          It is safe with us. Our system is catching its breath, so the e-mail about your place comes a little later, to{" "}
           {state.fields?.email}.
         </p>
       </div>
