@@ -73,3 +73,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-11: „For Instagram“ zusätzlich mit den zwei Kernbotschaften als Story/Post: „Choose your weekend.“ (Only 17 places a weekend) und „Teach where the method was born.“ (Instructors wanted); geteilte Links auf /retreats und /apply zeigen dieselben Bilder — live.
 - 2026-12-11: „Bring someone along“ auch unter „Your weekends“ (/me) bei jedem kommenden Wochenende — live.
 - 2026-12-11: Eigene Vorschaubilder auch für /build („Build it with us.“), /house („The House“) und /instructors — jeder geteilte Link der Seite sieht jetzt nach dem Haus aus — live.
+- 2026-12-11: Mail mit iCloud+ Schritt für Schritt (docs/go-live.md) und als Hinweis direkt in der Admin-Checkliste: smtp.mail.me.com:587, iCloud-Adresse als Benutzer, app-spezifisches Passwort — live.

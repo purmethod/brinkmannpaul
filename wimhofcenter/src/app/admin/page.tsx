@@ -47,7 +47,7 @@ export default async function AdminPage() {
       ? null
       : {
           what: "No e-mail goes out yet; mails wait in the outbox. Until then, Admin → Mail sends each one from your own mail.",
-          how: "Add SMTP_URL (smtps://user:password@host:465) and MAIL_FROM (Wim Hof Center <hello@wimhofcenter.com>).",
+          how: "Add SMTP_URL and MAIL_FROM (Wim Hof Center <hello@wimhofcenter.com>). With iCloud+: SMTP_URL = smtp://you%40icloud.com:APP-PASSWORD@smtp.mail.me.com:587, with an app-specific password from account.apple.com (Sign-In and Security). Any other mailbox: smtps://user:password@host:465.",
         },
     /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? "")
       ? {
