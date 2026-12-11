@@ -6,6 +6,7 @@ import { allowRequest, hasStore, messageOf, transact } from "@/lib/db";
 import { addMessage, normEmail } from "@/lib/db/rules";
 import { sendOutboxSoon } from "@/lib/outbox";
 import { filledByBot } from "@/lib/honeypot";
+import { isRefusal, rescue } from "@/lib/rescue";
 
 /** A question for the house: kept for the admin, who answers by e-mail. */
 export async function sendMessage(_: FormState, formData: FormData): Promise<FormState> {
@@ -24,6 +25,8 @@ export async function sendMessage(_: FormState, formData: FormData): Promise<For
   try {
     await transact((db, now) => addMessage(db, f, now));
   } catch (error) {
+    // the data cannot be reached: the message is kept and reaches the admin later
+    if (!isRefusal(error) && (await rescue("message", f, error))) return { ok: true };
     return fail(messageOf(error));
   }
   sendOutboxSoon();

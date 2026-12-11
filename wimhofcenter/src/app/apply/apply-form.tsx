@@ -12,6 +12,15 @@ import { submitApplication, type ApplyState } from "./actions";
 export function ApplyForm({ account, defaultName }: { account: string | null; defaultName: string }) {
   const [state, action] = useActionState<ApplyState, FormData>(submitApplication, null);
 
+  if (state?.ok && state.rescued) {
+    return (
+      <div role="status" aria-live="polite" className="notice">
+        <p className="font-serif text-[1.6rem] leading-tight">Application received.</p>
+        <p className="mt-3 text-mute">It is safe with us. Our system is catching its breath, so the e-mail about it comes a little later.</p>
+      </div>
+    );
+  }
+
   if (state?.ok) {
     const { outcome, next, signed, mailed } = state;
     return (

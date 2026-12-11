@@ -5,7 +5,7 @@
  * - On Vercel: the private Vercel Blob store connected to the project (BLOB_READ_WRITE_TOKEN or OIDC).
  * - Locally and in tests: a folder (STORE_DIR, e.g. ".data").
  */
-import { mkdir, readFile, rm, writeFile, copyFile as fsCopyFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile, copyFile as fsCopyFile } from "node:fs/promises";
 import path from "node:path";
 
 export type StoredFile = { body: ReadableStream<Uint8Array> | Uint8Array; contentType: string; size: number | null };
@@ -14,8 +14,12 @@ export interface Driver {
   kind: "blob" | "folder";
   /** A document of the earlier store (data/<name>.json), or null. Read once, to move it into Postgres. */
   read(name: string): Promise<{ text: string } | null>;
-  /** A copy kept apart from the live data (daily backups). */
+  /** A copy kept apart from the live data (daily backups, sign-ups kept through an outage). */
   keep(name: string, text: string, days: number): Promise<void>;
+  /** The names of kept copies that start with `prefix`. */
+  listKept(prefix: string): Promise<string[]>;
+  readKept(name: string): Promise<string | null>;
+  dropKept(name: string): Promise<void>;
   putFile(filePath: string, body: Uint8Array, contentType: string): Promise<void>;
   getFile(filePath: string): Promise<StoredFile | null>;
   copyFile(from: string, to: string): Promise<void>;
@@ -42,6 +46,16 @@ function folderDriver(dir: string): Driver {
       const file = abs(`backups/${name}.json`);
       await mkdir(path.dirname(file), { recursive: true });
       await writeFile(file, text);
+    },
+    async listKept(prefix) {
+      const names = await readdir(path.join(dir, "backups")).catch(() => [] as string[]);
+      return names.filter((n) => n.startsWith(prefix) && n.endsWith(".json")).map((n) => n.slice(0, -5)).sort();
+    },
+    async readKept(name) {
+      return readFile(abs(`backups/${name}.json`), "utf8").catch(() => null);
+    },
+    async dropKept(name) {
+      await rm(abs(`backups/${name}.json`), { force: true });
     },
     async putFile(filePath, body, contentType) {
       const file = abs(`files/${filePath}`);
@@ -97,6 +111,27 @@ function blobDriver(): Driver {
         allowOverwrite: true,
         ttlDays: days,
       });
+    },
+    async listKept(prefix) {
+      const { list } = await sdk();
+      const names: string[] = [];
+      let cursor: string | undefined;
+      do {
+        const page = await list({ prefix: `backups/${safe(prefix)}`, limit: 1000, cursor });
+        for (const b of page.blobs) if (b.pathname.endsWith(".json")) names.push(b.pathname.slice("backups/".length, -5));
+        cursor = page.hasMore ? page.cursor : undefined;
+      } while (cursor);
+      return names.sort();
+    },
+    async readKept(name) {
+      const { get } = await sdk();
+      const result = await get(`backups/${safe(name)}.json`, { access: "private", useCache: false }).catch(() => null);
+      if (!result || result.statusCode !== 200 || !result.stream) return null;
+      return text(result.stream);
+    },
+    async dropKept(name) {
+      const { del } = await sdk();
+      await del(`backups/${safe(name)}.json`);
     },
     async putFile(filePath, body, contentType) {
       const { put } = await sdk();

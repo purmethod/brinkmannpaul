@@ -8,10 +8,13 @@ import { applicationNext, normEmail, submitApplication as submitRule, type Apply
 import { mailConfigured, sendOutboxSoon } from "@/lib/outbox";
 import { noPassword } from "@/lib/password";
 import { filledByBot } from "@/lib/honeypot";
+import { isRefusal, rescue } from "@/lib/rescue";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-export type ApplyState = (NonNullable<FormState> & { outcome?: ApplyOutcome; next?: string; signed?: boolean; mailed?: boolean }) | null;
+export type ApplyState =
+  | (NonNullable<FormState> & { outcome?: ApplyOutcome; next?: string; signed?: boolean; mailed?: boolean; rescued?: boolean })
+  | null;
 
 /**
  * Apply to teach: name, e-mail, two questions, a link and a code if there are any. A new address
@@ -64,6 +67,8 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
       };
     });
   } catch (error) {
+    // the data cannot be reached: the application is kept and entered later, with its e-mail
+    if (!isRefusal(error) && (await rescue("apply", f, error))) return { ok: true, rescued: true };
     return fail(messageOf(error));
   }
 

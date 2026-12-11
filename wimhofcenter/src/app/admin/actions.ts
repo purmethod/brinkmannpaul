@@ -15,6 +15,7 @@ import { mailConfigured, sendOutbox, sendOutboxSoon } from "@/lib/outbox";
 import { deliver, smtpConfig } from "@/lib/smtp";
 import { recordPaid } from "@/lib/payments";
 import { connectWebhook, recentCheckouts, stripeReady } from "@/lib/stripe";
+import { enterRescued } from "@/lib/rescue";
 
 function refresh() {
   revalidatePath("/admin", "layout");
@@ -125,6 +126,14 @@ export async function setCall(_: FormState, formData: FormData): Promise<FormSta
   revalidatePath("/admin/applications");
   revalidatePath("/me");
   return { ok: true, message: at ? "Saved. New applicants read the date right away." : "No call is set now." };
+}
+
+/** What was kept during an outage, entered now instead of with the next daily run. */
+export async function enterRescuedNow() {
+  await requireAdmin();
+  await enterRescued();
+  sendOutboxSoon();
+  revalidatePath("/", "layout");
 }
 
 /** Every applicant who waits gets the invitation to the next call, once. */

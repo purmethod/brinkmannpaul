@@ -11,6 +11,9 @@ import { NOT_SENT } from "@/lib/db/rules";
 import { allWeekends } from "@/lib/db/views";
 import { mailDns } from "@/lib/mail-dns";
 import { site } from "@/content/site";
+import { rescuedWaiting } from "@/lib/rescue";
+import { enterRescuedNow } from "./actions";
+import { SubmitButton } from "@/components/form-bits";
 
 type Missing = { what: string; how: string; action?: ReactNode };
 
@@ -38,6 +41,7 @@ export default async function AdminPage() {
   // what the house still needs before people can book: environment variables and DNS records in Vercel
   const dns = await mailDns(site.contactEmail);
   const hook = stripeReady() ? await webhookSecret(0) : null;
+  const kept = await rescuedWaiting();
   const failing = ready ? db.mails.filter((m) => !m.sent_at && m.error && m.error !== NOT_SENT) : [];
   const missing = ([
     stripeReady()
@@ -91,6 +95,28 @@ export default async function AdminPage() {
   return (
     <div className="grid gap-20">
       <h1 className="sr-only">The house today</h1>
+      {kept.length ? (
+        <section className="notice" aria-labelledby="kept-title">
+          <h2 id="kept-title" className="title">Kept during an outage</h2>
+          <p className="mt-3 max-w-[60ch] text-[15px] text-mute">
+            {kept.length === 1 ? "One request" : `${kept.length} requests`} came in while the data could not be reached. The
+            people read that we have them. The daily run enters them, with their e-mails; or now:
+          </p>
+          <ul className="mt-4 flex flex-col gap-1 text-[15px]">
+            {kept.slice(0, 10).map((k) => (
+              <li key={k.name}>
+                {k.fields.full_name || k.fields.email},{" "}
+                <span className="text-mute">
+                  {k.kind === "weekend" ? `weekend of ${formatWeekend(k.fields.thursday)}` : k.kind === "apply" ? "to lead weekends" : "a message"}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <form action={enterRescuedNow} className="mt-6">
+            <SubmitButton className="btn btn-ink btn-sm" pendingLabel="Entering…">Enter them now</SubmitButton>
+          </form>
+        </section>
+      ) : null}
       {missing.length ? (
         <section className="notice" aria-labelledby="setup-title">
           <h2 id="setup-title" className="title">To set up</h2>

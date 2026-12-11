@@ -70,7 +70,8 @@ DATABASE_URL=postgres://localhost/whc_e2e npm run seed     # an empty database f
 node e2e/stripe-mock.cjs &                 # a stand-in for the Stripe API on :12111
 node e2e/smtp-sink.cjs &                   # a mailbox on :2525 that keeps what it gets (JSON on :2526/messages)
 npm run build && npm start                 # with .env.local: DATABASE_URL, STORE_DIR=.data-e2e, ADMIN_SETUP_CODE, STRIPE_* for the mock, SMTP_URL=smtp://127.0.0.1:2525
-node e2e/flow.cjs                          # 56 steps: apply → approve → calendar → free sign-up → full → instructors mailed → lead + team → pay → waitlist → admin
+node e2e/outage.cjs                        # 20 steps: the database stops mid sign-up → kept → entered by the daily run or one admin click
+node e2e/flow.cjs                          # 123 steps: apply → approve → calendar → free sign-up → full → instructors mailed → lead + team → pay → waitlist → admin
 node e2e/build.cjs                         # 36 steps: idea → support → a place on the house → return page, webhook, admin check → review
 ```
 
