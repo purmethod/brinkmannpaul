@@ -723,8 +723,19 @@ async function shot(page, name) {
 
   // ── 16. the morning mail: the daily run writes the admin one summary of the day, and only one
   {
+    // the note for arrival: written once, mailed a week before each weekend by the daily run
+    await admin.goto(`${BASE}/admin/weekends`);
+    const arrival = admin.locator("form", { has: admin.locator('textarea[name="note"]') });
+    await arrival.locator('textarea[name="note"]').fill("Ul. Przykładowa 1, Karpacz.\nArrive on Thursday from 15:00.");
+    await arrival.getByRole("button", { name: "Save" }).click();
+    await arrival.getByText("Saved. Everyone with a place gets it 7 days before their weekend.").waitFor();
+    await admin.reload();
+    assert((await admin.inputValue('textarea[name="note"]')).startsWith("Ul. Przykładowa 1"), "the admin writes the note for arrival once; it stays");
+  }
+  {
     const run = async () => (await (await ctx()).request.get(`${BASE}/api/cron`)).json();
     const first = await run();
+    assert(typeof first.arrivals === "number", "the daily run writes the arrival notes");
     const digest = (await waitMail((m) => m.rcpt.includes("admin@example.com") && /^The house: \d+ new sign-ups/.test(m.subject), "the admin's morning mail"))[0];
     assert(first.digests === 1 && /New \(\d+\):/.test(digest.body) && (await run()).digests === 0, "the daily run mails the admin who signed up, once a day");
   }

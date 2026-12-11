@@ -795,3 +795,31 @@ test("the admin adds someone who asked by message: a place or the waiting list, 
   assert.throws(() => R.addPerson(db, { thursday: "2027-04-08", full_name: "X", email: "x@example.com" }, "h", TODAY, NOW), /full name/);
   assert.throws(() => R.addPerson(db, { thursday: "2027-04-08", full_name: "Xa Yb", email: "not-an-address" }, "h", TODAY, NOW), /valid e-mail/);
 });
+
+test("arrival note: a week before, everyone with a place gets it once; later places get it too; no note, no mail", () => {
+  const { db } = house(["A One"]);
+  const out = fill(db, 18, "2027-04-08"); // 17 places, one waiting
+  const arrivals = () => db.mails.filter((m) => m.topic.startsWith("arrival:"));
+  // no note: nothing
+  assert.equal(R.arrivalMails(db, "2027-04-01T04:17:00.000Z"), 0);
+  R.setArrivalNote(db, "  Ul. Przykładowa 1, Karpacz.\r\nArrive on Thursday from 15:00.  ", NOW);
+  assert.equal(db.settings.arrival_note, "Ul. Przykładowa 1, Karpacz.\nArrive on Thursday from 15:00.");
+  // eight days before: not yet
+  assert.equal(R.arrivalMails(db, "2027-03-31T04:17:00.000Z"), 0);
+  // seven days before: everyone with a place, not the one waiting
+  assert.equal(R.arrivalMails(db, "2027-04-01T04:17:00.000Z"), 17);
+  assert.match(arrivals()[0].subject, /^Your weekend 8–11 April: arriving at the Wim Hof Center$/);
+  assert.match(arrivals()[0].body, /For your arrival:\n\nUl\. Przykładowa 1, Karpacz\.\nArrive on Thursday from 15:00\.\n\nYour weekends: .*\/in\?t=/);
+  assert.equal(arrivals().some((m) => m.to_email === out[17].registration.email), false);
+  // the next day: nobody twice
+  assert.equal(R.arrivalMails(db, "2027-04-02T04:17:00.000Z"), 0);
+  // a place frees up: the one waiting moves up and gets it with the next run
+  R.cancelRegistration(db, out[0].registration.id, { id: out[0].registration.user_id, admin: false }, "2027-04-02T09:00:00.000Z");
+  assert.equal(R.arrivalMails(db, "2027-04-03T04:17:00.000Z"), 1);
+  assert.ok(arrivals().some((m) => m.to_email === out[17].registration.email));
+  // after the weekend has begun: nothing more
+  assert.equal(R.arrivalMails(db, "2027-04-09T04:17:00.000Z"), 0);
+  assert.throws(() => R.setArrivalNote(db, "x".repeat(3001), NOW), /3,000 characters/);
+  R.setArrivalNote(db, "   ", NOW);
+  assert.equal(db.settings.arrival_note, null);
+});

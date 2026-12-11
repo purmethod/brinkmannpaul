@@ -23,7 +23,7 @@ export function emptyDb(now = new Date().toISOString()): Db {
   return {
     version: 1,
     secret: randomBytes(32).toString("hex"),
-    settings: { beds: DEFAULT_BEDS, price_cents: DEFAULT_PRICE_CENTS, open_weekends: null, call_at: null, call_link: null, updated_at: now },
+    settings: { beds: DEFAULT_BEDS, price_cents: DEFAULT_PRICE_CENTS, open_weekends: null, call_at: null, call_link: null, arrival_note: null, updated_at: now },
     users: [],
     instructors: [],
     applications: [],
@@ -1797,6 +1797,53 @@ export function morningDigest(db: Db, now: string): number {
       now,
     );
     if (mail) written++;
+  }
+  return written;
+}
+
+/** How many days before a weekend its arrival note goes out. */
+export const ARRIVAL_DAYS = 7;
+export const ARRIVAL_NOTE_MAX = 3000;
+
+/** The admin's note for arrival (address, how to get there, what to bring). Empty: no arrival mail. */
+export function setArrivalNote(db: Db, text: string, now: string) {
+  const note = text.replace(/\r\n?/g, "\n").trim();
+  if (note.length > ARRIVAL_NOTE_MAX) throw new RuleError(`The note can be ${ARRIVAL_NOTE_MAX.toLocaleString("en")} characters at most.`);
+  db.settings.arrival_note = note || null;
+  db.settings.updated_at = now;
+}
+
+/**
+ * A week before each weekend everyone with a place gets the admin's arrival note; whoever takes a
+ * place later, with the next daily run. Without a note: nothing. Returns how many were written.
+ */
+export function arrivalMails(db: Db, now: string): number {
+  const note = db.settings.arrival_note?.trim();
+  if (!note) return 0;
+  const today = houseDay(now);
+  let written = 0;
+  for (const r of db.retreats) {
+    if (r.status === "cancelled") continue;
+    const days = daysBetween(today, r.starts_on);
+    if (days < 0 || days > ARRIVAL_DAYS) continue;
+    for (const g of db.registrations.filter((x) => x.retreat_id === r.id && x.status === "confirmed")) {
+      const mail = queueMail(
+        db,
+        {
+          to: g.email,
+          topic: `arrival:${r.id}`,
+          subject: `Your weekend ${shortWeekend(r.starts_on)}: arriving at the Wim Hof Center`,
+          body: [
+            hello(g.full_name),
+            `your weekend at the Wim Hof Center is close: ${weekendLabel(r.starts_on)}. For your arrival:`,
+            note,
+            `Your weekends: ${signInLink(db, g.user_id, now)}`,
+          ].join("\n\n"),
+        },
+        now,
+      );
+      if (mail) written++;
+    }
   }
   return written;
 }
