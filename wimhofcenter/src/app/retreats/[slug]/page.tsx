@@ -13,6 +13,8 @@ import { PayForm } from "@/components/pay-form";
 import { euros, formatDay, formatWeekend, todayIso } from "@/lib/format";
 import { getWeekend } from "@/lib/queries";
 import { site } from "@/content/site";
+import { siteUrl } from "@/lib/env";
+import { JsonLd } from "@/components/json-ld";
 import { RegisterForm } from "./register-form";
 
 export async function generateMetadata({ params }: PageProps<"/retreats/[slug]">): Promise<Metadata> {
@@ -55,8 +57,33 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
     { label: "Price", value: w.price_cents ? euros(w.price_cents, w.currency) : "Free" },
   ];
 
+  const url = `${siteUrl()}/retreats/${w.slug}`;
+  const event = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: `Weekend retreat at the ${site.name}, ${formatWeekend(w.starts_on, true)}`,
+    description: `Thursday to Sunday at Śnieżka, Poland. Breath, cold and quiet, for a few days at a time. ${w.places} places; applying is free.`,
+    startDate: w.starts_on,
+    endDate: w.ends_on,
+    eventStatus: w.state === "cancelled" ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    maximumAttendeeCapacity: w.places,
+    image: [`${url}/opengraph-image`],
+    url,
+    location: { "@type": "Place", name: `${site.name}, Śnieżka, Karkonosze`, address: { "@type": "PostalAddress", addressCountry: "PL" } },
+    organizer: { "@type": "Organization", name: site.name, url: siteUrl() },
+    offers: {
+      "@type": "Offer",
+      url,
+      price: (w.price_cents / 100).toFixed(2),
+      priceCurrency: w.currency,
+      availability: w.left > 0 && canSignUp ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+    },
+  };
+
   return (
     <>
+      {w.state !== "booked" ? <JsonLd data={event} /> : null}
       <section className="wrap pt-36 md:pt-48">
         <Link href="/retreats" className="eyebrow rise mb-8 inline-block text-mute">← All weekends</Link>
         <p className="eyebrow rise mb-6 text-mute" style={{ ["--rise-delay" as string]: "0.1s" }}>
