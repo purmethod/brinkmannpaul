@@ -176,6 +176,22 @@ async function shot(page, name) {
   assert(true, "admin signs in with e-mail and password and lands on /admin");
   await shot(admin, "02-admin-overview");
   await admin.goto(`${BASE}/admin/applications`);
+  // the group video call: set once, then one click invites everyone who waits
+  const callDay = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+  await admin.fill('input[name="at"]', `${callDay}T19:00`);
+  await admin.fill('input[name="link"]', "https://meet.example.com/whc-call");
+  await admin.click('button:has-text("Save the call")');
+  await admin.getByText("Saved. New applicants read the date right away.").waitFor();
+  await admin.getByRole("button", { name: "Invite the 1 applicant who waits" }).click();
+  await admin.getByText("Invited 1 applicant.").waitFor();
+  const invitation = (await waitMail((m) => m.rcpt.includes(NEW_INSTRUCTOR) && /^Video call on .+, 19:00 \(Polish time\)/.test(m.subject), "the admin sets the call once and invites: Ines gets the date and the link"))[0];
+  assert(invitation.body.includes("https://meet.example.com/whc-call"), "the invitation carries the link of the call");
+  await page.reload();
+  await page.getByRole("link", { name: "https://meet.example.com/whc-call" }).waitFor();
+  assert(true, "her account shows the invitation with the link too");
+  await admin.reload();
+  await admin.getByText("Everyone who waits is invited to this call.").waitFor();
+  assert(true, "invited once: the button is gone until someone new waits");
   await admin.getByText("Ines Example").first().click();
   await admin.waitForURL(/\/admin\/applications\/[0-9a-f-]+$/);
   assert((await admin.getByRole("link", { name: "Open the profile ↗" }).getAttribute("href")) === "https://instructors.example.com/ines",

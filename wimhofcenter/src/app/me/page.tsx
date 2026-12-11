@@ -7,7 +7,7 @@ import { requireViewer } from "@/lib/auth";
 import { euros, formatWeekend, todayIso } from "@/lib/format";
 import { getDb, payMode, readDbNow } from "@/lib/db";
 import { heldText, waitText } from "@/lib/pay-text";
-import { applicationNext, canPay, houseTime, waitlistPosition } from "@/lib/db/rules";
+import { applicationNext, canPay, houseTime, nextCall, waitlistPosition } from "@/lib/db/rules";
 import { weekends } from "@/lib/db/views";
 import { recordPaid } from "@/lib/payments";
 import { getCheckout, stripeReady } from "@/lib/stripe";
@@ -55,6 +55,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
   const application = db.applications
     .filter((a) => a.user_id === viewer.id)
     .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];
+  const call = nextCall(db, new Date().toISOString());
   const payable = stripeReady();
   const mode = payMode();
   // where a paid place can move: weekends ahead with a free place, where this person is not already
@@ -80,7 +81,14 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
       {application && viewer.instructor?.status !== "approved" ? (
         <div className="notice mt-14" role="status">
           {application.status === "pending"
-            ? `Your application to teach has arrived. ${applicationNext()}`
+            ? call && application.invited_to === call.at
+              ? (
+                  <>
+                    You are invited to our group video call on {houseTime(call.at)} (Polish time):{" "}
+                    <a className="link break-all" href={call.link} target="_blank" rel="noreferrer">{call.link}</a>
+                  </>
+                )
+              : `Your application to teach has arrived. ${applicationNext(db, new Date().toISOString())}`
             : application.status === "rejected"
               ? "The house is not able to invite you to teach at this moment. Thank you for applying."
               : "You teach here now. Your dashboard is open."}

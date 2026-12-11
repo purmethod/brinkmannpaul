@@ -95,6 +95,55 @@ test("without a profile link, or as a yoga teacher only: the group video call co
   assert.match(db.mails.find((m) => m.topic === `applied:${r.application!.id}`)!.body, /group video call, once a month/);
 });
 
+test("the house clock: a date-time field in Polish time is the right moment, summer and winter", () => {
+  assert.equal(R.fromHouseClock("2027-01-14T19:00"), "2027-01-14T18:00:00.000Z"); // winter: UTC+1
+  assert.equal(R.fromHouseClock("2027-07-14T19:00"), "2027-07-14T17:00:00.000Z"); // summer: UTC+2
+  assert.equal(R.toHouseClock("2027-07-14T17:00:00.000Z"), "2027-07-14T19:00");
+  assert.equal(R.fromHouseClock("2027-03-28T02:30"), null, "a time the clock skips");
+  assert.equal(R.fromHouseClock("14.01.2027 19:00"), null);
+});
+
+test("the group video call: set once, applicants read the date, one click invites everyone who waits, once", () => {
+  const db = R.emptyDb(NOW);
+  R.setupAdmin(db, { email: "paul@example.com", password: "h", full_name: "Paul" }, NOW);
+  assert.throws(() => R.setCall(db, "2027-02-01T19:00", "https://meet.example.com/x", NOW), /ahead/);
+  assert.throws(() => R.setCall(db, "2027-03-11T19:00", "meet.example.com/x", NOW), /https/);
+  assert.throws(() => R.setCall(db, "tomorrow", "https://meet.example.com/x", NOW), /date and time/);
+  assert.throws(() => R.inviteToCall(db, NOW), /Set the date/);
+
+  const first = R.submitApplication(db, application(), { passwordHash: "h" }, NOW).application!;
+  R.setCall(db, "2027-03-11T19:00", "https://meet.example.com/whc", NOW);
+  assert.equal(db.settings.call_at, "2027-03-11T18:00:00.000Z");
+  const second = R.submitApplication(db, application({ full_name: "Jan Kowal", email: "jan@example.com" }), { passwordHash: "h" }, NOW).application!;
+  // a new applicant reads the date at once, without the link
+  const applied = db.mails.find((m) => m.topic === `applied:${second.id}`)!.body;
+  assert.match(applied, /The next one is on Thursday 11 March, 19:00 \(Polish time\)/);
+  assert.ok(!applied.includes("meet.example.com"));
+
+  assert.equal(R.toInvite(db, NOW).length, 2);
+  assert.equal(R.inviteToCall(db, NOW), 2);
+  const invitation = db.mails.find((m) => m.topic === `call:${first.id}:2027-03-11T18:00:00.000Z`)!;
+  assert.equal(invitation.to_email, "anna@example.com");
+  assert.match(invitation.subject, /Video call on Thursday 11 March, 19:00/);
+  assert.match(invitation.body, /Hello Anna,/);
+  assert.match(invitation.body, /https:\/\/meet\.example\.com\/whc/);
+  // twice is once; someone decided is not invited
+  assert.equal(R.inviteToCall(db, NOW), 0);
+  R.submitApplication(db, application({ full_name: "Ola Lis", email: "ola@example.com" }), { passwordHash: "h" }, NOW);
+  R.rejectApplication(db, db.applications.at(-1)!.id, db.users.find((u) => u.role === "admin")!.id, NOW);
+  assert.equal(R.inviteToCall(db, NOW), 0);
+  assert.equal(db.mails.filter((m) => m.topic.startsWith("call:")).length, 2);
+
+  // the next month's call invites those still waiting again
+  R.setCall(db, "2027-04-08T19:00", "https://meet.example.com/whc", NOW);
+  assert.equal(R.inviteToCall(db, NOW), 2);
+  // once the call is over, nothing is set ahead
+  assert.equal(R.nextCall(db, "2027-04-09T00:00:00.000Z"), null);
+  assert.match(R.applicationNext(db, "2027-04-09T00:00:00.000Z"), /We write to you with the date/);
+  R.setCall(db, null, null, NOW);
+  assert.equal(R.nextCall(db, NOW), null);
+});
+
 test("a known address applies without its password: the application joins that account", () => {
   const db = R.emptyDb(NOW);
   const guest = R.createUser(db, { email: "anna@example.com", password: "secret" }, NOW);
