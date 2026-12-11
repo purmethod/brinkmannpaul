@@ -37,7 +37,7 @@ export default async function AdminPage() {
 
   // what the house still needs before people can book: environment variables and DNS records in Vercel
   const dns = await mailDns(site.contactEmail);
-  const hook = stripeReady() ? await webhookSecret() : null;
+  const hook = stripeReady() ? await webhookSecret(0) : null;
   const failing = ready ? db.mails.filter((m) => !m.sent_at && m.error && m.error !== NOT_SENT) : [];
   const missing = ([
     stripeReady()
