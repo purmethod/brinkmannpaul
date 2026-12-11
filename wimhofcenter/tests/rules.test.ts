@@ -894,3 +894,16 @@ test("a full weekend still without an instructor: everyone who can lead hears of
   assert.ok(late.db.retreats.find((x) => x.starts_on === "2027-03-25")!.full_at, "it filled two days before");
   assert.equal(R.leadReminders(late.db, at("2027-03-24")), 0, "the day after it filled: not again yet");
 });
+
+test("rather a sure place: the waitlist mail names the next weekend with a free place", () => {
+  const { db } = house();
+  fill(db, 17);
+  fill(db, 17, "2027-04-15");
+  assert.equal(R.nextFreeWeekend(db, THU, TODAY), "2027-04-22", "the next one is full too: the one after");
+  const waiting = signUp(db, guest(db, 200));
+  assert.equal(waiting.status, "waitlisted");
+  const mail = db.mails.find((m) => m.topic === `signup:${waiting.registration.id}:${waiting.registration.created_at}`)!;
+  assert.match(mail.body, /Rather a sure place\? The weekend of .*22.*April 2027 has places: \{site\}\/retreats\/weekend-2027-04-22/);
+  // asked from a later weekend: the one after it
+  assert.equal(R.nextFreeWeekend(db, "2027-04-22", TODAY), "2027-04-29");
+});

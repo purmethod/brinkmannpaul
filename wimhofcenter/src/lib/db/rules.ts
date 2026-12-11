@@ -800,6 +800,23 @@ const takesPeople = (db: Db, thursday: string) => !weekendBlock(db, thursday) &&
  * Not open yet: later than the weekends the house has opened. A weekend that already has people
  * in it stays open.
  */
+/**
+ * The first weekend after `after` (a Thursday) where a place can be taken now, within half a year, or
+ * null: for someone who would rather have a sure place than wait.
+ */
+export function nextFreeWeekend(db: Db, after: string, today: string): string | null {
+  let t = nextThursday(addDays(after > today ? after : today, 1));
+  for (let n = 0; n < 26; n++, t = addDays(t, 7)) {
+    if (opensLater(db, t, today)) continue;
+    const r = weekendOf(db, t);
+    if (r?.status === "cancelled") continue;
+    const taken = r ? seatsTaken(db, r.id) : 0;
+    if (weekendBlock(db, t) && taken === 0) continue;
+    if (taken < (r ? r.capacity : placesFor(db.settings.beds))) return t;
+  }
+  return null;
+}
+
 export function opensLater(db: Db, thursday: string, today: string): boolean {
   const open = db.settings.open_weekends;
   if (!open || thursday <= today) return false;
@@ -1077,6 +1094,7 @@ export function signUp(
             hello(g.full_name),
             `all places for the weekend of ${when} are taken. You are number ${out.waitlist_position} on the waitlist.`,
             `If a place frees up, the first person waiting gets it and an e-mail, with ${HOLD_HOURS} hours to pay.`,
+            ...freeInstead(db, r.starts_on, today),
             `Your weekends: ${signInLink(db, g.user_id, now)}`,
           ].join("\n\n"),
         },
@@ -1086,6 +1104,12 @@ export function signUp(
     noteFull(db, r, now);
   }
   return { ...out, retreat: r };
+}
+
+/** For the waitlist mail: the next weekend with a free place, as a line with its link. */
+function freeInstead(db: Db, thursday: string, today: string): string[] {
+  const t = nextFreeWeekend(db, thursday, today);
+  return t ? [`Rather a sure place? The weekend of ${weekendLabel(t)} has places: {site}/retreats/${weekendSlug(t)}`] : [];
 }
 
 /** Every approved instructor of the house, and the admin. */
