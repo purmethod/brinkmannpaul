@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/auth";
 import { allowRequest, hasStore, keepCopy, transact } from "@/lib/db";
-import { afterMails, arrivalMails, callReminders, morningDigest } from "@/lib/db/rules";
+import { afterMails, arrivalMails, callReminders, leadReminders, morningDigest } from "@/lib/db/rules";
 import { mailConfigured, sendOutbox } from "@/lib/outbox";
 import { enterRescued } from "@/lib/rescue";
 
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Once a day (vercel.json), whether anyone visits or not: held places whose 24 hours are over go to
- * the next person waiting, what was kept during an outage is entered, the admin's morning mail, the notes before and after a weekend and the reminder on the day of a video call are written, and the outbox
+ * the next person waiting, what was kept during an outage is entered, the admin's morning mail, the notes before and after a weekend and the reminders (a video call today, a full weekend still without an instructor) are written, and the outbox
  * is sent, and today's copy of the data is kept. Every page view does the same when one is due, except these mails. With CRON_SECRET set, only Vercel's
  * scheduler may call it.
  */
@@ -28,10 +28,16 @@ export async function GET(request: NextRequest) {
   const rescued = await enterRescued();
   // without a mailbox the morning mails would pile up and all arrive on the day it is set up
   const mailing = mailConfigured();
-  const { digests, arrivals, afters, calls } = await transact((db, now) =>
+  const { digests, arrivals, afters, calls, leads } = await transact((db, now) =>
     mailing
-      ? { digests: morningDigest(db, now), arrivals: arrivalMails(db, now), afters: afterMails(db, now), calls: callReminders(db, now) }
-      : { digests: 0, arrivals: 0, afters: 0, calls: 0 },
+      ? {
+          digests: morningDigest(db, now),
+          arrivals: arrivalMails(db, now),
+          afters: afterMails(db, now),
+          calls: callReminders(db, now),
+          leads: leadReminders(db, now),
+        }
+      : { digests: 0, arrivals: 0, afters: 0, calls: 0, leads: 0 },
   );
   // the public pages are cached for a minute: show the freed places right away
   revalidatePath("/", "layout");
@@ -40,5 +46,5 @@ export async function GET(request: NextRequest) {
     console.error("[cron] copy", error);
     return false;
   });
-  return NextResponse.json({ ok: true, rescued: rescued.entered, digests, arrivals, afters, calls, sent: mail.sent, failed: mail.failed, copied });
+  return NextResponse.json({ ok: true, rescued: rescued.entered, digests, arrivals, afters, calls, leads, sent: mail.sent, failed: mail.failed, copied });
 }
