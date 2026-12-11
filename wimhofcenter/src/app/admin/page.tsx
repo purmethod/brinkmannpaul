@@ -80,6 +80,12 @@ export default async function AdminPage() {
           what: `Mail the house sends from ${dns.domain} may land in spam: ${dns.spf ? "DMARC is" : dns.dmarc ? "SPF is" : "SPF and DMARC are"} missing.`,
           how: `In Vercel → Domains → ${dns.domain}: the SPF TXT record your mail provider gives you, and a TXT record _dmarc with v=DMARC1; p=none.`,
         },
+    db.settings.arrival_note
+      ? null
+      : {
+          what: "No note for arrival yet.",
+          how: "Weekends → A week before: the address, how to get there, when to arrive, what to bring. It is mailed 7 days before each weekend to everyone with a place.",
+        },
   ] as (Missing | null)[]).filter((x): x is Missing => Boolean(x));
 
   return (
