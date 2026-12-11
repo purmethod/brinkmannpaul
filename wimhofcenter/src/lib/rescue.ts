@@ -18,6 +18,7 @@ export type Rescued = { name: string; kind: RescueKind; fields: Record<string, s
 
 const PREFIX = "inbox-";
 const KEEP_DAYS = 30;
+const MAX_FIELD = 5000;
 
 /** Is this an error the rules gave (a refusal the person should read), not an outage? */
 export const isRefusal = (error: unknown) => error instanceof RuleError;
@@ -28,6 +29,8 @@ export async function rescue(kind: RescueKind, fields: Record<string, string>, e
   noteOutage();
   const store = getDriver();
   if (!store) return false;
+  // the limits on requests cannot be counted while the data is out: nothing larger than a form allows is kept
+  if (Object.values(fields).some((v) => typeof v !== "string" || v.length > MAX_FIELD)) return false;
   const at = new Date().toISOString();
   const name = `${PREFIX}${at.replace(/[^0-9]/g, "")}-${randomBytes(4).toString("hex")}`;
   try {

@@ -864,3 +864,33 @@ test("the day of the video call: everyone invited who still waits gets a reminde
   assert.equal(R.callReminders(db, "2027-03-11T09:00:00.000Z"), 0, "once");
   assert.equal(R.callReminders(db, "2027-03-11T19:00:00.000Z"), 0, "after the call: none");
 });
+
+test("a full weekend still without an instructor: everyone who can lead hears of it again 21 and 7 days before, once each", () => {
+  const { db, ids } = house(["A One", "B Two"]);
+  fill(db, 17);
+  const r = db.retreats.find((x) => x.starts_on === "2027-04-08")!;
+  assert.ok(r.full_at && !r.instructor_id);
+  const at = (day: string) => `${day}T04:17:00.000Z`;
+  assert.equal(R.leadReminders(db, at("2027-03-17")), 0, "22 days before: nothing");
+  assert.equal(R.leadReminders(db, at("2027-03-18")), 3, "21 days before: both instructors and the admin");
+  const mail = db.mails.find((m) => m.topic === `lead-again:${r.id}:21` && m.to_email === "i0@example.com")!;
+  assert.equal(mail.subject, "Still no instructor for 8–11 April: 17 participants are coming");
+  assert.match(mail.body, /is full and starts in 21 days\. It still has no instructor\./);
+  assert.match(mail.body, /next=%2Fdashboard/);
+  assert.equal(R.leadReminders(db, at("2027-03-25")), 0, "once");
+  assert.equal(R.leadReminders(db, at("2027-04-01")), 3, "7 days before: again");
+  assert.equal(R.leadReminders(db, at("2027-04-02")), 0, "and once");
+
+  // a weekend with its instructor: never
+  fill(db, 17, "2027-04-15");
+  const led = db.retreats.find((x) => x.starts_on === "2027-04-15")!;
+  R.leadWeekend(db, ids[0], led.id, TODAY, NOW);
+  assert.equal(R.leadReminders(db, at("2027-04-08")), 0, "led: no reminder");
+
+  // full only a few days before: the first mail is enough for three days
+  const late = house(["C Three"]);
+  const lateFull = "2027-03-23T09:00:00.000Z";
+  Array.from({ length: 17 }, (_, n) => R.signUp(late.db, R.createUser(late.db, { email: `g${n}@example.com`, password: "h" }, NOW).id, "2027-03-25", { full_name: "Guest Person" }, "2027-03-23", lateFull));
+  assert.ok(late.db.retreats.find((x) => x.starts_on === "2027-03-25")!.full_at, "it filled two days before");
+  assert.equal(R.leadReminders(late.db, at("2027-03-24")), 0, "the day after it filled: not again yet");
+});

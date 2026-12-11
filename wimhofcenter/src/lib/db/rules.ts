@@ -1088,6 +1088,56 @@ export function signUp(
   return { ...out, retreat: r };
 }
 
+/** Every approved instructor of the house, and the admin. */
+function whoCanLead(db: Db) {
+  return [
+    ...db.instructors.filter((i) => i.status === "approved").map((i) => ({ id: i.id, email: userById(db, i.id)?.email, name: i.display_name })),
+    ...db.users
+      .filter((u) => u.role === "admin" && !db.instructors.some((i) => i.id === u.id && i.status === "approved"))
+      .map((u) => ({ id: u.id, email: u.email, name: u.full_name })),
+  ];
+}
+
+/** When a full weekend without an instructor is asked about again: days before it starts. */
+export const LEAD_AGAIN_DAYS = [21, 7];
+
+/**
+ * A full weekend that still has no instructor 21 and 7 days before (the daily run): every instructor
+ * and the admin hear of it again, once each time. Not in the days right after the first mail.
+ * Returns how many were written.
+ */
+export function leadReminders(db: Db, now: string): number {
+  const today = houseDay(now);
+  let written = 0;
+  for (const r of db.retreats) {
+    if (r.status !== "approved" || r.instructor_id || !r.full_at || seatsTaken(db, r.id) < r.capacity) continue;
+    const days = daysBetween(today, r.starts_on);
+    const at = LEAD_AGAIN_DAYS.filter((d) => days >= 0 && days <= d).at(-1);
+    if (at === undefined || daysBetween(houseDay(r.full_at), today) < 3) continue;
+    for (const p of whoCanLead(db)) {
+      if (!p.email) continue;
+      const mail = queueMail(
+        db,
+        {
+          to: p.email,
+          topic: `lead-again:${r.id}:${at}`,
+          subject: `Still no instructor for ${shortWeekend(r.starts_on)}: ${r.capacity} participants are coming`,
+          body: [
+            hello(p.name),
+            `the weekend of ${weekendLabel(r.starts_on)} is full and starts in ${days === 1 ? "1 day" : `${days} days`}. It still has no instructor.`,
+            "If you can lead it, take it on in your dashboard:",
+            signInLink(db, p.id, now, "/dashboard"),
+            "The first instructor to take it on leads it.",
+          ].join("\n\n"),
+        },
+        now,
+      );
+      if (mail) written++;
+    }
+  }
+  return written;
+}
+
 /** The last place is taken: every instructor of the house (and the admin) hears of it, once. */
 export function noteFull(db: Db, r: Retreat, now: string, round = "") {
   if (r.full_at || r.status !== "approved" || seatsTaken(db, r.id) < r.capacity) return;
@@ -1095,13 +1145,7 @@ export function noteFull(db: Db, r: Retreat, now: string, round = "") {
   r.updated_at = now;
   if (r.instructor_id) return;
   const when = weekendLabel(r.starts_on);
-  const people = [
-    ...db.instructors.filter((i) => i.status === "approved").map((i) => ({ id: i.id, email: userById(db, i.id)?.email, name: i.display_name })),
-    ...db.users
-      .filter((u) => u.role === "admin" && !db.instructors.some((i) => i.id === u.id && i.status === "approved"))
-      .map((u) => ({ id: u.id, email: u.email, name: u.full_name })),
-  ];
-  for (const p of people) {
+  for (const p of whoCanLead(db)) {
     if (!p.email) continue;
     queueMail(
       db,
