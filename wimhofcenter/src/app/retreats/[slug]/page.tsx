@@ -7,7 +7,7 @@ import { WeekendPill, placeSteps, placesText } from "@/components/weekends";
 import { heldText, waitText } from "@/lib/pay-text";
 import { getViewer } from "@/lib/auth";
 import { getDb, payMode } from "@/lib/db";
-import { canPay, daysBetween, houseTime, waitlistPosition } from "@/lib/db/rules";
+import { canPay, daysBetween, houseTime, nextFreeWeekend, waitlistPosition, weekendSlug } from "@/lib/db/rules";
 import { stripeReady } from "@/lib/stripe";
 import { PayForm } from "@/components/pay-form";
 import { euros, formatDay, formatWeekend, todayIso } from "@/lib/format";
@@ -49,6 +49,9 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
   const begun = w.starts_on <= today;
   const canSignUp = !begun && !w.soon && (w.state === "open" || w.state === "full" || w.state === "led");
   const full = w.left === 0;
+  const waiting = registration ? registration.status !== "confirmed" : false;
+  const free = (full && canSignUp && !registration) || (waiting && !begun) ? nextFreeWeekend(db, w.starts_on, today) : null;
+  const instead = free ? { href: `/retreats/${weekendSlug(free)}`, label: formatWeekend(free) } : null;
   const settled = registration?.paid_status === "paid" || registration?.paid_status === "waived";
 
   const facts = [
@@ -171,6 +174,11 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                         ? `Pay by ${houseTime(registration.hold_until)} (Polish time), or it goes to the next person.`
                         : heldText(payMode())}
                 </p>
+                {waiting && instead ? (
+                  <Link href={instead.href} className="arrow-link mt-4 text-[15px]">
+                    Rather a sure place? {instead.label} has places <span aria-hidden="true">→</span>
+                  </Link>
+                ) : null}
                 <div className="mt-6 flex flex-col items-start gap-5">
                   {canPay(db, registration, today) && stripeReady() ? (
                     <PayForm
@@ -191,7 +199,12 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                 <p className="meta mb-10 mt-4 text-mute">
                   {full ? `All places are taken. ${waitText(payMode())}` : "Nothing to pay now."}
                 </p>
-                <RegisterForm thursday={w.starts_on} email={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} full={full} mode={payMode()} />
+                {instead ? (
+                  <Link href={instead.href} className="arrow-link -mt-6 mb-10 text-[15px]">
+                    Rather a sure place? {instead.label} has places <span aria-hidden="true">→</span>
+                  </Link>
+                ) : null}
+                <RegisterForm thursday={w.starts_on} email={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} full={full} mode={payMode()} instead={instead} />
               </>
             ) : (
               <div className="notice">

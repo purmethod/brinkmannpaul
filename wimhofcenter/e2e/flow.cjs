@@ -381,6 +381,10 @@ async function shot(page, name) {
   await b.p.getByText("You are on the waitlist.").first().waitFor();
   await b.p.getByText(/^Number 1[. ]/).first().waitFor();
   assert(true, "participant B → waitlist (number 1)");
+  const sure = b.p.getByRole("link", { name: /^Rather a sure place\? .* has places/ }).first();
+  assert(/^\/retreats\/weekend-\d{4}-\d{2}-\d{2}$/.test(await sure.getAttribute("href")) && (await sure.getAttribute("href")) !== `/retreats/weekend-${T5}`,
+    "and is offered the next weekend with places, rather than waiting");
+  await waitMail((m) => m.rcpt.includes(PART_B) && /^Waitlist: /.test(m.subject) && m.body.includes("Rather a sure place?"), "the waitlist mail offers it too");
 
   // ── 8. Ines takes the weekend on: no price to set, the house has one
   await ins.goto(`${BASE}/dashboard`);

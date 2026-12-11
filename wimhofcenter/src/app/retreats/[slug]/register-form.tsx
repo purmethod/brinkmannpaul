@@ -17,8 +17,11 @@ export function RegisterForm({
   defaultName,
   full,
   mode,
+  instead = null,
 }: {
   thursday: string;
+  /** the next weekend with a free place, for someone who would rather not wait */
+  instead?: { href: string; label: string } | null;
   email: string | null;
   defaultName: string;
   full: boolean;
@@ -58,6 +61,11 @@ export function RegisterForm({
                 ? "We have sent you an e-mail with the link to pay. Pay within 24 hours, and the place is yours. If not, it goes to the next person."
                 : heldText(mode)}
         </p>
+        {waitlisted && instead ? (
+          <Link href={instead.href} className="arrow-link mt-6 text-[15px]">
+            Rather a sure place? {instead.label} has places <span aria-hidden="true">→</span>
+          </Link>
+        ) : null}
         {signedIn ? (
           <Link href="/me" className="btn btn-ink btn-sm mt-8">{waitlisted || already || mode === "soon" ? "Your weekends" : "Pay now"}</Link>
         ) : null}
