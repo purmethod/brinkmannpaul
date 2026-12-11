@@ -731,6 +731,10 @@ async function shot(page, name) {
     await arrival.getByText("Saved. Everyone with a place gets it 7 days before their weekend.").waitFor();
     await admin.reload();
     assert((await admin.inputValue('textarea[name="note"]')).startsWith("Ul. Przykładowa 1"), "the admin writes the note for arrival once; it stays");
+    await a.p.goto(`${BASE}/me`);
+    await a.p.getByText("For your arrival").first().click();
+    await a.p.getByText("Arrive on Thursday from 15:00.").first().waitFor();
+    assert(true, "and whoever has a place reads it in their weekends, with or without the e-mail");
   }
   {
     const run = async () => (await (await ctx()).request.get(`${BASE}/api/cron`)).json();
