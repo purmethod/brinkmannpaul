@@ -104,6 +104,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     {w.lead && w.role !== "lead" ? ` · led by ${w.lead.display_name}` : ""}
                     {w.team.length ? ` · team: ${w.team.map((t) => t.display_name).join(", ")}` : ""}
                   </p>
+                  {w.starts_on >= today ? (
+                    <a className="link mt-3 inline-block text-[15px]" href={`/retreats/${w.slug}/calendar.ics`}>Add to calendar</a>
+                  ) : null}
                   <details className="mt-5">
                     <summary className="cursor-pointer text-[15px] underline decoration-1 underline-offset-4">
                       {w.participants.length} participants
