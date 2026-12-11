@@ -17,6 +17,8 @@ export default async function AdminWeekendsPage() {
   const year = weekendList(db, today, 56);
   const withPeople = allWeekends(db).filter((w) => w.ends_on >= today);
   const blocks = db.blocks.filter((b) => b.ends_on >= today).sort((a, b) => (a.starts_on < b.starts_on ? -1 : 1));
+  // the weekends one can apply for, to post
+  const share = year.filter((w) => !w.soon && (w.state === "open" || w.state === "full" || w.state === "led")).slice(0, 12);
   const free = year.filter((w) => w.state === "open" && w.taken === 0).map((w) => ({ thursday: w.starts_on, label: formatWeekend(w.starts_on, true) }));
 
   return (
@@ -76,6 +78,24 @@ export default async function AdminWeekendsPage() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section>
+        <h2 className="title mb-3">For Instagram</h2>
+        <p className="mb-8 max-w-[60ch] text-mute">
+          Each weekend as a picture in the house&apos;s look, ready to post: a story (9:16) or a post (4:5). A shared link to a
+          weekend shows the same picture on its own.
+        </p>
+        <ul className="hairline">
+          {share.map((w) => (
+            <li key={w.slug} className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line py-4">
+              <span className="min-w-[11rem] font-serif text-[1.3rem] leading-none">{formatWeekend(w.starts_on, true)}</span>
+              <a className="link text-[15px]" href={`/retreats/${w.slug}/story.png`} download>Story</a>
+              <a className="link text-[15px]" href={`/retreats/${w.slug}/post.png`} download>Post</a>
+              <Link className="link text-[15px] text-mute" href={`/retreats/${w.slug}`}>The page</Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="grid gap-16 lg:grid-cols-2">
