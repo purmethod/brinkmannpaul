@@ -22,6 +22,16 @@ In **Vercel → Project wimhofcenter → Settings → Environment Variables** (P
 | `SMTP_URL` | `smtps://hello%40wimhofcenter.com:PASSWORT@SMTP-SERVER:465` (`@` im Namen als `%40`) |
 | `MAIL_FROM` | `Wim Hof Center <hello@wimhofcenter.com>` |
 
+**Mit iCloud+ (eigene Domain bei Apple, kein Mail-Dienstleister):**
+
+1. iCloud+ → **Eigene E-Mail-Domain** → `wimhofcenter.com` hinzufügen, `hello@wimhofcenter.com` anlegen. Die DNS-Einträge, die Apple anzeigt (MX, TXT für SPF und Bestätigung, CNAME für DKIM), in **Vercel → Domains → wimhofcenter.com → DNS** eintragen.
+2. **account.apple.com → Anmeldung und Sicherheit → App-spezifische Passwörter** → eines für „Wim Hof Center“ erzeugen (Zwei-Faktor muss an sein; das Passwort wird nur einmal gezeigt).
+3. In Vercel eintragen (Benutzer ist die volle **iCloud**-Adresse, z. B. `name@icloud.com`, nicht die Domain-Adresse; `@` als `%40`):
+   - `SMTP_URL` = `smtp://name%40icloud.com:APP-PASSWORT@smtp.mail.me.com:587` (Port 587, STARTTLS)
+   - `MAIL_FROM` = `Wim Hof Center <hello@wimhofcenter.com>`
+
+Quelle: Apple, iCloud-Mail-Servereinstellungen (support.apple.com/kb/HT1625).
+
 Danach neu deployen: **Deployments → … → Redeploy**. Dann unter **Admin → Mail** auf „Send me a test mail“ klicken. Die Seite sagt sofort, ob der Versand klappt, und wenn nicht, woran es liegt (Passwort, Server, Port). Klappt er, schickt „Send now“ alle wartenden Mails los.
 
 ## 3. Zahlung über Stripe
