@@ -19,9 +19,9 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 2. [x] Admin applications page for the new shape: one-click approve/decline, profile link shown.
 3. [x] Dashboard: prompt a new instructor to complete the profile; public profile only once it has a bio.
 4. [x] Weekends released in waves (admin setting "open weekends": N; the rest "opens soon"). Default: all open.
-5. [ ] Whole-site pass: copy, empty states, mobile, focus, contrast, 404, metadata, sitemap.
+5. [x] Whole-site pass: copy, empty states, mobile, focus, contrast, 404, metadata, sitemap.
 6. [x] Mail texts: every mail has a sign-in link where an account is involved; plain, short.
-7. [ ] Reliability: errors on pages, rate limits, backups, the cron, the outbox.
+7. [x] Reliability: errors on pages, rate limits, backups, the cron, the outbox.
 
 ## Log
 
@@ -62,3 +62,4 @@ himself in Vercel; until then the 24-hour clock is paused by design.
 - 2026-12-11: „Add to calendar“ auch im Instructor-Dashboard und auf der Wochenend-Seite; der Wartelisten-Hinweis volles Wochenende nennt die 24 Stunden nur, wenn die Frist wirklich läuft — live.
 - 2026-12-11: Admin → People: „Remove on request“ (DSGVO) löscht Gast oder Bewerber samt Plätzen (ein gehaltener Platz geht an den Nächsten auf der Warteliste), Bewerbungen, Nachrichten, Ideen und Mails; bezahlte Plätze, Plaketten und Spenden bleiben für die Buchhaltung, Instructors und Admins sind ausgenommen; Backups laufen nach 30 Tagen ab — live.
 - 2026-12-11: Bot-Falle (verstecktes Feld) heißt nicht mehr „company“: Browser-Autofill und Passwortmanager hätten es bei gespeicherter Firmenadresse ausfüllen können — dann wäre eine echte Anmeldung still als Bot verworfen worden (mit „Platz gehalten“-Meldung). Neuer neutraler Name, Ignore-Attribute für 1Password/LastPass/Bitwarden/Dashlane, eine zentrale Prüfung — live.
+- 2026-12-11: Kalender: die Monatsknöpfe zeigen das ganze Jahr („Jan 2027 →“ statt „Jan 27 →“, das wie der 27. Januar las). Prüfung der ganzen Seite: axe nach den Animationen ohne echte Funde (nur Blend-Header und inaktive Kalendertage); Rate-Limits, Outbox-Wiederholung, Tages-Backup (30 Tage), Mail-Aufräumen (120 Tage) bestätigt — Backlog 5 und 7 erledigt — live.
