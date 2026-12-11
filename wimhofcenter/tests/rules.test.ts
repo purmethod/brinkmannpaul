@@ -732,3 +732,38 @@ test("a mail held back before payments opened is not sent again by a retry", () 
   assert.equal(held.error, R.NOT_SENT);
   assert.equal(R.claimMails(db, NOW).some((m) => m.id === held.id), false);
 });
+
+// ───────────── the admin's morning mail
+
+test("morning mail: who signed up, paid or cancelled since the last one; nothing new, no mail; once a day", () => {
+  const { db } = house(["A One"]);
+  const digests = () => db.mails.filter((m) => m.to_email === "paul@example.com" && m.topic.startsWith("digest:"));
+  // before anything happened: no mail
+  assert.equal(R.morningDigest(db, "2027-03-01T09:00:00.000Z"), 0);
+
+  const g = signUp(db, guest(db, 1), "2027-04-08", TODAY, { full_name: "Lena Berg" });
+  const max = signUp(db, guest(db, 2), "2027-04-08", TODAY, { full_name: "Max Weiss" });
+  fill(db, 16, "2027-04-08"); // 15 more places, then one on the waiting list
+  R.markRegistrationPaid(db, g.registration.id, "cs_lena", "2027-03-01T12:00:00.000Z");
+  assert.equal(R.morningDigest(db, "2027-03-02T04:17:00.000Z"), 1);
+  const first = digests()[0];
+  assert.match(first.subject, /^The house: 18 new sign-ups, 1 paid$/);
+  assert.match(first.body, /- Lena Berg, 8–11 April: has a place/);
+  assert.match(first.body, /on the waiting list/);
+  assert.match(first.body, /- 8–11 April: 17 of 17 places, 1 paid, 1 waiting, no lead yet/);
+  assert.match(first.body, /Also: 1 instructor application\./);
+  assert.match(first.body, /\/in\?t=.*next=%2Fadmin/);
+
+  // the same day again: no second mail; the next day with nothing new: none either
+  assert.equal(R.morningDigest(db, "2027-03-02T09:00:00.000Z"), 0);
+  assert.equal(R.morningDigest(db, "2027-03-03T04:17:00.000Z"), 0);
+
+  // a removal on request takes them out of the morning mails too
+  R.addMessage(db, { full_name: "Ola", email: "ola@example.com", message: "A question for you" }, "2027-03-03T10:00:00.000Z");
+  assert.equal(R.morningDigest(db, "2027-03-04T04:17:00.000Z"), 1);
+  assert.match(digests()[1].subject, /^The house: news since yesterday$/);
+  assert.match(digests()[1].body, /Since the last morning mail:\n\nAlso: 1 message\./);
+  R.forgetPerson(db, max.registration.user_id, "2027-03-04T05:00:00.000Z");
+  assert.equal(digests().length, 1, "the mail that named Max Weiss is gone");
+  assert.match(digests()[0].body, /Also: 1 message/);
+});

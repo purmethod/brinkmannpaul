@@ -1149,6 +1149,8 @@ export function forgetPerson(db: Db, userId: string, now: string): { email: stri
   for (const g of db.registrations.filter((x) => x.user_id === u.id && x.status !== "cancelled")) {
     cancelRegistration(db, g.id, { id: u.id, admin: true }, now);
   }
+  // the admin's morning mails name people without their address
+  const names = new Set([u.full_name, ...db.registrations.filter((x) => x.user_id === u.id).map((x) => x.full_name)].filter((n): n is string => !!n?.trim()));
   const apps = new Set(db.applications.filter((a) => a.user_id === u.id || normEmail(a.email) === email).map((a) => a.id));
   for (const c of db.codes) if (c.used_by_application && apps.has(c.used_by_application)) c.used_by_application = null;
   db.registrations = db.registrations.filter((g) => g.user_id !== u.id);
@@ -1156,7 +1158,12 @@ export function forgetPerson(db: Db, userId: string, now: string): { email: stri
   db.messages = db.messages.filter((m) => normEmail(m.email) !== email);
   db.ideas = db.ideas.filter((i) => normEmail(i.email) !== email);
   // mails to them, and notices to the admin that name them
-  db.mails = db.mails.filter((m) => m.to_email !== email && !m.body.toLowerCase().includes(email));
+  db.mails = db.mails.filter(
+    (m) =>
+      m.to_email !== email &&
+      !m.body.toLowerCase().includes(email) &&
+      !(m.topic.startsWith("digest:") && [...names].some((n) => m.body.includes(`- ${n}, `))),
+  );
   db.users = db.users.filter((x) => x.id !== u.id);
   const kept =
     db.plaques.filter((p) => normEmail(p.email) === email).length + db.contributions.filter((c) => c.email && normEmail(c.email) === email).length;
@@ -1676,4 +1683,105 @@ export function updateSpot(db: Db, key: string, places: number, priceCents: numb
   const spot = need(db.spots.find((s) => s.key === key), "Spot not found.");
   spot.places = places;
   spot.price_cents = priceCents;
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * The admin's morning mail (the daily cron): who signed up, paid or cancelled since the last one,
+ * what else came in, and how full the next weekends are. Nothing new: no mail. One a day at most.
+ * Returns how many were written.
+ */
+export function morningDigest(db: Db, now: string): number {
+  const nowMs = Date.parse(now);
+  const today = houseDay(now);
+  let written = 0;
+  for (const admin of db.users.filter((u) => u.role === "admin")) {
+    const to = normEmail(admin.email);
+    const last = Math.max(0, ...db.mails.filter((m) => m.to_email === to && m.topic.startsWith("digest:")).map((m) => Date.parse(m.created_at)));
+    // since the last one; the first, or after a long pause: the last day, at most a week
+    const since = Math.max(last || nowMs - 86_400_000, nowMs - 7 * 86_400_000);
+    const inWindow = (at: string | null) => !!at && Date.parse(at) > since && Date.parse(at) <= nowMs;
+    const weekend = (r: Registration) => {
+      const w = db.retreats.find((x) => x.id === r.retreat_id);
+      return w ? shortWeekend(w.starts_on) : "a weekend";
+    };
+
+    const joined = db.registrations.filter((r) => inWindow(r.created_at));
+    const paid = db.registrations.filter((r) => r.paid_status === "paid" && inWindow(r.paid_at));
+    const cancelled = db.registrations.filter((r) => r.status === "cancelled" && inWindow(r.cancelled_at));
+    const others = [
+      [db.applications.filter((a) => inWindow(a.created_at)).length, "instructor application"],
+      [db.messages.filter((m) => inWindow(m.created_at)).length, "message"],
+      [db.ideas.filter((i) => inWindow(i.created_at)).length, "idea for the house"],
+      [db.plaques.filter((p) => inWindow(p.paid_at)).length, "name plaque paid", "name plaques paid"],
+      [db.contributions.filter((c) => inWindow(c.created_at)).length, "contribution to the build", "contributions to the build"],
+    ] as const;
+    const otherNews = others.filter(([n]) => n > 0).map(([n, one, many]) => plural(n, one, many));
+    if (!joined.length && !paid.length && !cancelled.length && !otherNews.length) continue;
+
+    const sections: string[] = [];
+    if (joined.length) {
+      sections.push(
+        [
+          `New (${joined.length}):`,
+          ...joined.map((r) => {
+            const state = r.status === "confirmed" ? "has a place" : r.status === "waitlisted" ? "on the waiting list" : "cancelled again";
+            return `- ${r.full_name}, ${weekend(r)}: ${state}`;
+          }),
+        ].join("\n"),
+      );
+    }
+    if (paid.length) sections.push([`Paid (${paid.length}):`, ...paid.map((r) => `- ${r.full_name}, ${weekend(r)}`)].join("\n"));
+    if (cancelled.length) sections.push([`Cancelled (${cancelled.length}):`, ...cancelled.map((r) => `- ${r.full_name}, ${weekend(r)}`)].join("\n"));
+    if (otherNews.length) sections.push(`Also: ${otherNews.join(", ")}.`);
+
+    // the next weekends anyone has signed up for
+    const ahead = db.retreats
+      .filter((w) => w.status !== "cancelled" && w.starts_on >= today)
+      .map((w) => {
+        const live = db.registrations.filter((r) => r.retreat_id === w.id && r.status === "confirmed");
+        const waiting = db.registrations.filter((r) => r.retreat_id === w.id && r.status === "waitlisted").length;
+        return { w, taken: live.length, paidCount: live.filter((r) => r.paid_status === "paid").length, waiting };
+      })
+      .filter((x) => x.taken > 0)
+      .sort((a, b) => a.w.starts_on.localeCompare(b.w.starts_on))
+      .slice(0, 6);
+    if (ahead.length) {
+      sections.push(
+        [
+          "The next weekends:",
+          ...ahead.map(({ w, taken, paidCount, waiting }) => {
+            const lead = w.instructor_id ? userById(db, w.instructor_id)?.full_name : null;
+            const bits = [`${taken} of ${w.capacity} places`, `${paidCount} paid`, waiting ? `${waiting} waiting` : null, lead ? `led by ${lead}` : "no lead yet"];
+            return `- ${shortWeekend(w.starts_on)}: ${bits.filter(Boolean).join(", ")}`;
+          }),
+        ].join("\n"),
+      );
+    }
+
+    const headline = [
+      joined.length ? plural(joined.length, "new sign-up") : null,
+      paid.length ? `${paid.length} paid` : null,
+      cancelled.length ? `${cancelled.length} cancelled` : null,
+    ].filter(Boolean);
+    const mail = queueMail(
+      db,
+      {
+        to,
+        topic: `digest:${today}`,
+        subject: headline.length ? `The house: ${headline.join(", ")}` : "The house: news since yesterday",
+        body: [
+          hello(admin.full_name),
+          last ? "Since the last morning mail:" : "In the last 24 hours:",
+          ...sections,
+          "Everything, in the admin:",
+          signInLink(db, admin.id, now, "/admin"),
+        ].join("\n\n"),
+      },
+      now,
+    );
+    if (mail) written++;
+  }
+  return written;
 }
