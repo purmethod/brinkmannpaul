@@ -12,15 +12,22 @@ import { stripeReady } from "@/lib/stripe";
 import { PayForm } from "@/components/pay-form";
 import { euros, formatDay, formatWeekend, todayIso } from "@/lib/format";
 import { getWeekend } from "@/lib/queries";
+import { site } from "@/content/site";
 import { RegisterForm } from "./register-form";
 
 export async function generateMetadata({ params }: PageProps<"/retreats/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const w = await getWeekend(slug);
   if (!w) return { title: "Retreat" };
+  const title = `Weekend ${formatWeekend(w.starts_on, true)}`;
+  const description = `Weekend retreat at the Wim Hof Center, Thursday to Sunday, ${formatWeekend(w.starts_on, true)}. ${placesText(w)}. ${euros(w.price_cents, w.currency)} a place; applying is free.`;
+  // a shared link reads as this weekend, not as the house in general
+  const share = `Thursday to Sunday at Śnieżka, Poland. Only ${w.places} places; applying is free.`;
   return {
-    title: `Weekend ${formatWeekend(w.starts_on, true)}`,
-    description: `Weekend retreat at the Wim Hof Center, Thursday to Sunday, ${formatWeekend(w.starts_on, true)}. ${placesText(w)}. ${euros(w.price_cents, w.currency)} a place; applying is free.`,
+    title,
+    description,
+    openGraph: { siteName: `${site.name} · ${site.foundation}`, type: "website", title: `${title} · ${site.name}`, description: share },
+    twitter: { card: "summary_large_image", title: `${title} · ${site.name}`, description: share },
   };
 }
 
