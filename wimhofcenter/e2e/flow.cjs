@@ -466,6 +466,19 @@ async function shot(page, name) {
   await shot(admin, "10-admin-mail");
 
   await admin.goto(`${BASE}/admin/weekends`);
+  {
+    const story = admin.locator("section", { has: admin.getByRole("heading", { name: "For Instagram" }) }).getByRole("link", { name: "Story" }).first();
+    const href = await story.getAttribute("href");
+    const sizeOf = async (url) => {
+      const r = await admin.request.get(`${BASE}${url}`);
+      const b = await r.body();
+      return r.ok() && r.headers()["content-type"] === "image/png" ? `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` : `HTTP ${r.status()}`;
+    };
+    assert((await sizeOf(href)) === "1080x1920" && (await sizeOf(href.replace("story", "post"))) === "1080x1350", "for Instagram: each weekend as a story and a post, ready to post");
+    const og = await (await ctx()).request.get(`${BASE}/retreats/weekend-${T11}`);
+    const ogUrl = /property="og:image" content="([^"]+)"/.exec(await og.text())[1].replace(/&amp;/g, "&");
+    assert((await sizeOf(new URL(ogUrl).pathname + new URL(ogUrl).search)) === "1200x630", "a shared weekend link shows its own picture");
+  }
   await admin.locator('select[name="thursday"]').selectOption(T9);
   await admin.fill('input[name="note"]', "Private group");
   await admin.getByRole("button", { name: "Mark as booked" }).click();
