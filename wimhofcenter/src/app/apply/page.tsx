@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+import { houseTime, nextCall } from "@/lib/db/rules";
 import { ApplyForm } from "./apply-form";
 
 export const metadata: Metadata = {
@@ -8,7 +10,7 @@ export const metadata: Metadata = {
     "Teach where the Wim Hof Method was born. The house fills the weekend with participants; you lead it. Apply with your name and e-mail.",
 };
 
-const STEPS = [
+const steps = (callAt: string | null) => [
   {
     n: "1",
     title: "Apply",
@@ -17,7 +19,7 @@ const STEPS = [
   {
     n: "2",
     title: "We confirm you",
-    text: "We meet every new instructor in a short group video call, once a month. With an invitation code from an instructor of the house, you are in at once.",
+    text: `We meet every new instructor in a short group video call, ${callAt ? `next on ${houseTime(callAt)} (Polish time)` : "once a month"}. With an invitation code from an instructor of the house, you are in at once.`,
   },
   {
     n: "3",
@@ -27,7 +29,8 @@ const STEPS = [
 ];
 
 export default async function ApplyPage() {
-  const viewer = await getViewer();
+  const [viewer, db] = await Promise.all([getViewer(), getDb().catch(() => null)]);
+  const call = db ? nextCall(db, new Date().toISOString()) : null;
   return (
     <>
       <section className="bg-ink text-paper">
@@ -46,7 +49,7 @@ export default async function ApplyPage() {
       </section>
       <section className="wrap grid gap-14 py-16 md:grid-cols-12 md:gap-10 md:py-24">
         <ol className="hairline md:col-span-5">
-          {STEPS.map((s) => (
+          {steps(call?.at ?? null).map((s) => (
             <li key={s.n} className="grid grid-cols-12 gap-4 border-b border-line py-6">
               <span className="col-span-2 font-serif text-[2rem] leading-none text-mute">{s.n}</span>
               <div className="col-span-10">
