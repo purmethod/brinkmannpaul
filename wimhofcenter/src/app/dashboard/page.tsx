@@ -12,6 +12,7 @@ import { instructorOf, userById } from "@/lib/db/rules";
 import { mailConfigured } from "@/lib/outbox";
 import { hasPassword } from "@/lib/password";
 import { instructorWeekends, profileReady } from "@/lib/db/views";
+import { mailEveryone } from "@/lib/mailto";
 
 function When({ starts_on }: { starts_on: string }) {
   return (
@@ -105,7 +106,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     {w.team.length ? ` · team: ${w.team.map((t) => t.display_name).join(", ")}` : ""}
                   </p>
                   {w.starts_on >= today ? (
-                    <a className="link mt-3 inline-block text-[15px]" href={`/retreats/${w.slug}/calendar.ics`}>Add to calendar</a>
+                    <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+                      <a className="link" href={`/retreats/${w.slug}/calendar.ics`}>Add to calendar</a>
+                      {(() => {
+                        const everyone = mailEveryone(
+                          w.participants.filter((p) => p.status === "confirmed").map((p) => p.email),
+                          `Your weekend at the Wim Hof Center, ${formatWeekend(w.starts_on, true)}`,
+                        );
+                        return everyone ? <a className="link" href={everyone}>Write to everyone</a> : null;
+                      })()}
+                    </p>
                   ) : null}
                   <details className="mt-5">
                     <summary className="cursor-pointer text-[15px] underline decoration-1 underline-offset-4">

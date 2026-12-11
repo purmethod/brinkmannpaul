@@ -5,6 +5,7 @@ import { WeekendPill, freeText } from "@/components/weekends";
 import { euros, formatRange, formatWeekend, todayIso } from "@/lib/format";
 import { getDb } from "@/lib/db";
 import { allWeekends, weekends as weekendList } from "@/lib/db/views";
+import { mailEveryone } from "@/lib/mailto";
 import { cancelRetreat, releaseBlock, releaseLead, reopenRetreat } from "../actions";
 import { BedsForm } from "./beds-form";
 import { PriceForm } from "./price-form";
@@ -37,7 +38,12 @@ export default async function AdminWeekendsPage() {
         <h2 className="title mb-6">With sign-ups</h2>
         <div className="hairline">
           {withPeople.length === 0 ? <p className="py-8 text-mute">No sign-ups ahead yet.</p> : null}
-          {withPeople.map((w) => (
+          {withPeople.map((w) => {
+            const everyone = mailEveryone(
+              db.registrations.filter((g) => g.retreat_id === w.retreat_id && g.status === "confirmed").map((g) => g.email),
+              `Your weekend at the Wim Hof Center, ${formatWeekend(w.starts_on, true)}`,
+            );
+            return (
             <article key={w.slug} className="grid grid-cols-12 items-center gap-x-4 gap-y-3 border-b border-line py-6">
               <div className="col-span-12 md:col-span-3">
                 <p className="font-serif text-[1.6rem] leading-none">{formatWeekend(w.starts_on)}</p>
@@ -55,6 +61,7 @@ export default async function AdminWeekendsPage() {
               </div>
               <div className="col-span-12 flex flex-wrap gap-2 md:col-span-4 md:justify-end">
                 <Link href={`/admin/registrations?retreat=${w.retreat_id}`} className="btn btn-line btn-sm">Sign-ups</Link>
+                {everyone && w.state !== "cancelled" ? <a href={everyone} className="btn btn-line btn-sm">Write to everyone</a> : null}
                 {w.lead && w.state !== "cancelled" ? (
                   <form action={releaseLead}>
                     <input type="hidden" name="id" value={w.retreat_id!} />
@@ -76,7 +83,8 @@ export default async function AdminWeekendsPage() {
                 )}
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
 
