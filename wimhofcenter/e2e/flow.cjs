@@ -321,6 +321,7 @@ async function shot(page, name) {
   await a.p.locator(".pill", { hasText: "To pay" }).first().waitFor();
   await a.p.getByText("Held for you until").first().waitFor();
   assert(true, "a new address is signed in on this device and sees the held place in Your weekends");
+  assert((await a.p.getByRole("button", { name: "Bring someone along" }).count()) >= 1, "Your weekends: bring someone along, from here too");
   const icsHref = await a.p.getByRole("link", { name: "Add to calendar" }).first().getAttribute("href");
   const ics = await (await fetch(`${BASE}${icsHref}`)).text();
   assert(ics.includes(`DTSTART;VALUE=DATE:${T5.replace(/-/g, "")}`) && ics.includes("SUMMARY:Wim Hof Center weekend"),
