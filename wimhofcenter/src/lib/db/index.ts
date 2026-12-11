@@ -22,17 +22,95 @@ setImportSource(async () => {
 /** Is the database set up? Without one the public pages still show, empty. */
 export const hasStore = () => hasDatabase();
 
+// ───────────── while the database cannot be reached
+
+/** The last data this instance read, or the daily copy: shown, read-only, while the database cannot be reached. */
+let lastGood: { db: Db; at: string } | null = null;
+/** After a failed read, pages use that copy for a short while instead of waiting on the database again. */
+let downUntil = 0;
+const DOWN_MS = 20_000;
+/** An outage was seen here: once the database answers again, what was kept meanwhile is entered. */
+let sawOutage = false;
+
+/** Per request: the time of the copy this page shows, when it is not the live data. */
+const shownCopy = cache(() => ({ at: null as string | null }));
+/** When the page shows a copy (the database could not be reached): the copy's time; otherwise null. */
+export const staleSince = () => shownCopy().at;
+
+export function noteOutage() {
+  sawOutage = true;
+}
+
+function recovered() {
+  if (!sawOutage) return;
+  sawOutage = false;
+  const run = () =>
+    import("../rescue")
+      .then((m) => m.enterRescued())
+      .then(({ entered }) => {
+        if (entered) sendSoon();
+      })
+      .catch((error) => console.error("[rescue] after the outage", error));
+  try {
+    after(run);
+  } catch {
+    void run();
+  }
+}
+
+/** The daily copy in the file store: today's or yesterday's. */
+async function savedCopy(): Promise<{ db: Db; at: string } | null> {
+  const store = getDriver();
+  if (!store) return null;
+  for (const back of [0, 1]) {
+    const day = new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+    const text = await store.readKept(`db-${day}`).catch(() => null);
+    if (!text) continue;
+    try {
+      const db = JSON.parse(text) as Db;
+      if (Array.isArray(db.users) && Array.isArray(db.retreats)) return { db, at: day };
+    } catch {
+      console.error("[db] unreadable copy", day);
+    }
+  }
+  return null;
+}
+
 /**
  * Read now, not from this request's earlier read: after a change made while rendering. A held place
  * whose 24 hours are over goes to the next person first, so every page shows what is true now.
  *
- * A read that fails (after one more try on a fresh connection) throws: a cached page then keeps its
- * last good version, and any other page shows the error page. Never an empty house, which would read
- * as "no weekends", a 404 for a real weekend, or a signed-in person sent to the login.
+ * A read that fails (after one more try on a fresh connection) shows the last good data instead: what
+ * this instance read last, or the daily copy. The forms keep working (what they send is kept and
+ * entered later, lib/rescue.ts). Without any copy it throws: a cached page then keeps its last good
+ * version, and any other page shows the error page. Never an empty house, which would read as "no
+ * weekends", a 404 for a real weekend, or a signed-in person sent to the login.
  */
 export async function readDbNow(): Promise<Db> {
   if (!hasDatabase()) return emptyDb();
-  const db = await loadDb();
+  let db: Db | null = null;
+  let failure: unknown = null;
+  // it did not answer a moment ago: the copy, without waiting on it again
+  if (!lastGood || Date.now() >= downUntil) {
+    try {
+      db = await loadDb();
+    } catch (error) {
+      console.error("[db] read failed, showing the last good data:", error);
+      failure = error;
+      downUntil = Date.now() + DOWN_MS;
+      sawOutage = true;
+    }
+  }
+  if (!db) {
+    const copy = lastGood ?? (await savedCopy());
+    if (!copy) throw failure ?? new Error("The data cannot be reached.");
+    lastGood = copy;
+    shownCopy().at = copy.at;
+    // a copy for this page only: nothing is swept or sent from it
+    return structuredClone(copy.db);
+  }
+  lastGood = { db, at: new Date().toISOString() };
+  recovered();
   const now = new Date().toISOString();
   // a mail that waits (or failed and may try again) goes out after this response, not only after the next form
   if (mailsDue(db, now)) sendSoon();
@@ -54,6 +132,19 @@ function sendSoon() {
 
 /** All of the house's data, read once per request. Without a database the pages show an empty house. */
 export const getDb = cache(readDbNow);
+
+/**
+ * Today's copy from the live data, written by the daily run whether anything changed or not: what the
+ * pages show if the database is ever out when a server starts.
+ */
+export async function keepCopy(): Promise<boolean> {
+  const store = getDriver();
+  if (!store || !hasDatabase()) return false;
+  const day = new Date().toISOString().slice(0, 10);
+  await store.keep(`db-${day}`, JSON.stringify(await loadDb()), 30);
+  lastBackup = day;
+  return true;
+}
 
 /** A copy a day in the private file store, kept for 30 days, written after the response. */
 let lastBackup = "";
@@ -82,7 +173,10 @@ export function transact<T>(change: (db: Db, now: string) => T): Promise<T> {
     const out = change(db, now);
     if (!run) pauseHolds(db);
     return out;
-  }, backupOnce);
+  }, backupOnce).then((out) => {
+    recovered();
+    return out;
+  });
 }
 
 /**

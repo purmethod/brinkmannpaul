@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/auth";
-import { allowRequest, hasStore, transact } from "@/lib/db";
+import { allowRequest, hasStore, keepCopy, transact } from "@/lib/db";
 import { afterMails, arrivalMails, morningDigest } from "@/lib/db/rules";
 import { mailConfigured, sendOutbox } from "@/lib/outbox";
 import { enterRescued } from "@/lib/rescue";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 /**
  * Once a day (vercel.json), whether anyone visits or not: held places whose 24 hours are over go to
  * the next person waiting, what was kept during an outage is entered, the admin's morning mail and the notes before and after a weekend are written, and the outbox
- * is sent. Every page view does the same when one is due, except these mails. With CRON_SECRET set, only Vercel's
+ * is sent, and today's copy of the data is kept. Every page view does the same when one is due, except these mails. With CRON_SECRET set, only Vercel's
  * scheduler may call it.
  */
 export async function GET(request: NextRequest) {
@@ -36,5 +36,9 @@ export async function GET(request: NextRequest) {
   // the public pages are cached for a minute: show the freed places right away
   revalidatePath("/", "layout");
   const mail = await sendOutbox();
-  return NextResponse.json({ ok: true, rescued: rescued.entered, digests, arrivals, afters, sent: mail.sent, failed: mail.failed });
+  const copied = await keepCopy().catch((error) => {
+    console.error("[cron] copy", error);
+    return false;
+  });
+  return NextResponse.json({ ok: true, rescued: rescued.entered, digests, arrivals, afters, sent: mail.sent, failed: mail.failed, copied });
 }

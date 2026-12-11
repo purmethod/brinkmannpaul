@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { SubNav } from "@/components/sub-nav";
 import { requireAdmin } from "@/lib/auth";
+import { staleSince } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const viewer = await requireAdmin();
+  const copy = staleSince();
   return (
     <div className="wrap pb-28 pt-28 md:pt-36">
       <div className="mb-6 flex items-center justify-between gap-6">
@@ -28,6 +30,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           { href: "/admin/build", label: "Build" },
         ]}
       />
+      {copy ? (
+        <p role="status" className="notice mt-8 text-[15px]">
+          The data cannot be reached right now. You see the copy from{" "}
+          {copy.length > 10 ? new Date(copy).toLocaleString("en-GB", { timeZone: "Europe/Warsaw", dateStyle: "medium", timeStyle: "short" }) : copy};
+          changes wait until it is back. Sign-ups that come in meanwhile are kept and entered then.
+        </p>
+      ) : null}
       <div className="pt-12 md:pt-16">{children}</div>
     </div>
   );

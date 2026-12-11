@@ -1,8 +1,8 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { BusyError, RuleError, transact } from "@/lib/db";
+import { BusyError, noteOutage, RuleError, transact } from "@/lib/db";
 import { getDriver } from "@/lib/db/store";
-import { addMessage, addPerson, submitApplication } from "@/lib/db/rules";
+import { addMessage, addPerson, normEmail, submitApplication } from "@/lib/db/rules";
 import { todayIso } from "@/lib/format";
 import { noPassword } from "@/lib/password";
 
@@ -25,6 +25,7 @@ export const isRefusal = (error: unknown) => error instanceof RuleError;
 /** Keeps the request; true when it is safe. */
 export async function rescue(kind: RescueKind, fields: Record<string, string>, error: unknown): Promise<boolean> {
   console.error(`[rescue] ${kind} kept for later:`, error);
+  noteOutage();
   const store = getDriver();
   if (!store) return false;
   const at = new Date().toISOString();
@@ -71,6 +72,10 @@ export async function enterRescued(): Promise<{ entered: number; waiting: number
     const f = item.fields;
     try {
       await transact((db, now) => {
+        // entered already (another server ran at the same time, or a drop failed): not twice
+        const email = normEmail(f.email ?? "");
+        if (item.kind === "message" && db.messages.some((m) => m.email === email && m.message === (f.message ?? "").trim())) return;
+        if (item.kind === "apply" && db.applications.some((a) => a.email === email && a.created_at >= item.at)) return;
         try {
           if (item.kind === "weekend") {
             addPerson(db, { thursday: f.thursday, full_name: f.full_name, email: f.email }, noPassword(), todayIso(), now);

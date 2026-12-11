@@ -1,8 +1,8 @@
 /**
- * End-to-end: the database goes down while people sign up. Nobody is lost: a weekend application,
- * an instructor application and a message are kept in the file store, each person reads that we have
- * it, and once the database is back the daily run enters them with their e-mails; or the admin, with
- * one click.
+ * End-to-end: the database goes down while people sign up. The pages still show (the last good
+ * data), and nobody is lost: weekend applications, an instructor application and a message are kept in
+ * the file store, each person reads that we have it, and once the database is back they are entered
+ * with their e-mails: by the daily run, by the next page view, or by the admin with one click.
  * Needs what e2e/flow.cjs needs (a freshly seeded local database, the mail sink, the app on :3000),
  * and the right to stop and start that database:
  *   node e2e/outage.cjs      (PG_STOP / PG_START override "pg_ctlcluster 16 main stop|start")
@@ -31,6 +31,7 @@ const plus = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000)
 const tomorrow = plus(new Date().toISOString().slice(0, 10), 1);
 /** a Thursday far enough ahead to be open in the seed */
 const THURSDAY = plus(plus(tomorrow, (4 - new Date(`${tomorrow}T00:00:00Z`).getUTCDay() + 7) % 7), 15 * 7);
+const LATER = plus(THURSDAY, 7);
 
 const kept = () => (fs.existsSync(KEPT) ? fs.readdirSync(KEPT).filter((n) => n.startsWith("inbox-")) : []);
 
@@ -118,8 +119,23 @@ async function startDb() {
     await asker.getByText("Thank you. Your message is with us.").waitFor({ timeout: 40_000 });
     assert(true, "contact: the message is with us");
 
-    assert(kept().length === before + 3, "all three are kept in the file store");
-    const one = JSON.parse(fs.readFileSync(path.join(KEPT, kept().sort().at(-3)), "utf8"));
+    // someone who arrives only now still finds the weekend and its form: the pages show the last good data
+    const late = await page(devices["iPhone 15 Pro"]);
+    await late.goto(`${BASE}/retreats/weekend-${LATER}`);
+    await late.getByRole("button", { name: "Apply free" }).first().waitFor({ timeout: 40_000 });
+    assert(!(await late.getByText("This page did not load.").count()), "a weekend page opened during the outage still shows, with its form");
+    await late.fill('input[name="full_name"]', "Lars Outage");
+    await late.fill('input[name="email"]', `lars.${stamp}@example.com`);
+    await late.getByRole("button", { name: "Apply free" }).first().click();
+    await late.getByText("We have your application.").waitFor({ timeout: 40_000 });
+    assert(true, "and the application from it is kept too");
+
+    await admin.goto(`${BASE}/admin`);
+    await admin.getByText("The data cannot be reached right now.").waitFor({ timeout: 40_000 });
+    assert(await admin.getByText("Kept during an outage").count(), "the admin sees that it shows a copy, and what was kept");
+
+    assert(kept().length === before + 4, "all four are kept in the file store");
+    const one = JSON.parse(fs.readFileSync(path.join(KEPT, kept().sort()[before]), "utf8"));
     assert(one.kind === "weekend" && one.fields.thursday === THURSDAY && one.fields.email === G, "with what was asked: the weekend, the name, the e-mail");
   } finally {
     await startDb();
@@ -127,13 +143,17 @@ async function startDb() {
 
   // ── the daily run enters them, through the same rules, with the same e-mails
   const run = await (await fetch(`${BASE}/api/cron`, { headers: setting("CRON_SECRET") ? { authorization: `Bearer ${setting("CRON_SECRET")}` } : {} })).json();
-  assert(run.ok && run.rescued === 3, `the daily run enters them (${JSON.stringify(run)})`);
+  assert(run.ok && run.rescued === 4, `the daily run enters them (${JSON.stringify(run)})`);
   assert(kept().length === before, "and the file store is empty again");
   const [reg] = await sql(
     "SELECT g.status FROM whc.registrations g JOIN whc.retreats r ON r.id = g.retreat_id WHERE r.starts_on = $1 AND g.email = $2",
     [THURSDAY, `gina.${stamp}@example.com`],
   );
   assert(reg && reg.status === "confirmed", "Gina has her place on that weekend");
+  assert(
+    (await sql("SELECT 1 FROM whc.registrations g JOIN whc.retreats r ON r.id = g.retreat_id WHERE r.starts_on = $1 AND g.email = $2", [LATER, `lars.${stamp}@example.com`])).length === 1,
+    "and Lars on his",
+  );
   assert((await sql("SELECT 1 FROM whc.applications WHERE email = $1", [`theo.${stamp}@example.com`])).length === 1, "Theo's application waits for the admin");
   assert((await sql("SELECT 1 FROM whc.messages WHERE email = $1", [`olga.${stamp}@example.com`])).length === 1, "Olga's message is in the admin");
   await until(
@@ -142,27 +162,37 @@ async function startDb() {
   );
   await until(async () => (await mails()).some((m) => m.subject === "Instructor application: Theo Outage"), "the admin hears of Theo");
 
-  // ── a second outage: the admin enters it with one click
-  const late = await page(devices["iPhone 15 Pro"]);
-  await late.goto(`${BASE}/contact`);
+  // ── a second outage: the next page view after it enters what was kept, without waiting for the daily run
+  const asker2 = await page(devices["iPhone 15 Pro"]);
+  await asker2.goto(`${BASE}/contact`);
   stopDb();
   try {
-    await late.fill('input[name="full_name"]', "Paula Outage");
-    await late.fill('input[name="email"]', `paula.${stamp}@example.com`);
-    await late.fill('textarea[name="message"]', "Can I come earlier?");
-    await late.getByRole("button", { name: "Send" }).click();
-    await late.getByText("Thank you. Your message is with us.").waitFor({ timeout: 40_000 });
+    await asker2.fill('input[name="full_name"]', "Paula Outage");
+    await asker2.fill('input[name="email"]', `paula.${stamp}@example.com`);
+    await asker2.fill('textarea[name="message"]', "Can I come earlier?");
+    await asker2.getByRole("button", { name: "Send" }).click();
+    await asker2.getByText("Thank you. Your message is with us.").waitFor({ timeout: 40_000 });
   } finally {
     await startDb();
   }
+  await admin.waitForTimeout(21_000); // past the moment pages use the copy without asking the database
+  await admin.goto(`${BASE}/admin/messages`);
+  await until(async () => (await sql("SELECT 1 FROM whc.messages WHERE email = $1", [`paula.${stamp}@example.com`])).length === 1, "the next page view enters Paula's message by itself");
+  assert(kept().length === before, "nothing waits any more");
+
+  // ── the admin's button: something kept (as an outage leaves it) is entered with one click
+  fs.writeFileSync(
+    path.join(KEPT, `inbox-29990101000000000-${stamp.slice(0, 8).padEnd(8, "0")}.json`),
+    JSON.stringify({ kind: "message", fields: { full_name: "Quinn Kept", email: `quinn.${stamp}@example.com`, message: "Kept for the button." }, at: new Date().toISOString() }),
+  );
   await admin.goto(`${BASE}/admin`);
   const notice = admin.locator("section", { hasText: "Kept during an outage" });
   await notice.waitFor();
-  assert(await notice.getByText("Paula Outage").count(), "the admin sees what waits, by name");
+  assert(await notice.getByText("Quinn Kept").count(), "the admin sees what waits, by name");
   await notice.getByRole("button", { name: "Enter them now" }).click();
   await until(async () => !(await admin.getByText("Kept during an outage").count()), "one click enters it; the notice is gone");
-  assert((await sql("SELECT 1 FROM whc.messages WHERE email = $1", [`paula.${stamp}@example.com`])).length === 1, "Paula's message is in the admin");
-  assert(kept().length === before, "nothing waits any more");
+  assert((await sql("SELECT 1 FROM whc.messages WHERE email = $1", [`quinn.${stamp}@example.com`])).length === 1, "Quinn's message is in the admin");
+  assert(kept().length === before, "the file store is empty");
 
   assert(errors.length === 0, `no script errors in the pages${errors.length ? `: ${errors.join(" | ")}` : ""}`);
   await browser.close();
