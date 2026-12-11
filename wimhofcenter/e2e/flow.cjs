@@ -136,7 +136,7 @@ async function shot(page, name) {
   let page = await applicant.newPage();
   watch(page);
   await page.goto(`${BASE}/apply`);
-  assert((await page.locator("#apply form input:visible:not([name=\"company\"])").count()) === 4, "the form shows four things: name, e-mail, two ticks");
+  assert((await page.locator("#apply form input:visible:not([name=\"whc_hp\"])").count()) === 4, "the form shows four things: name, e-mail, two ticks");
   await page.fill('input[name="full_name"]', "Ines Example");
   await page.fill('input[name="email"]', NEW_INSTRUCTOR);
   await page.click('button:has-text("Apply to teach")');
@@ -293,7 +293,7 @@ async function shot(page, name) {
   assert(!(await pub.getByText(/places? free|places? left/).count()), "a tap on the weekend's band opens the weekend: 17 places, no count of what is left");
   await pub.getByRole("heading", { name: "Apply free" }).waitFor();
   await pub.getByText("Nothing to pay now.").first().waitFor();
-  assert((await pub.locator("#join form input:not([type=hidden]):not([name=\"company\"])").count()) === 2, "applying asks for two things: name and e-mail");
+  assert((await pub.locator("#join form input:not([type=hidden]):not([name=\"whc_hp\"])").count()) === 2, "applying asks for two things: name and e-mail");
   assert((await pub.locator("dd", { hasText: "€1,490" }).count()) === 1, "the weekend says what a place costs: €1,490");
 
   const a = await signUp(PART_A, "Anna Example");
@@ -341,7 +341,7 @@ async function shot(page, name) {
   await botPage.goto(weekendUrl);
   await botPage.fill('#join input[name="full_name"]', "Robot Example");
   await botPage.fill('#join input[name="email"]', bot);
-  await botPage.evaluate(() => { document.querySelector('#join input[name="company"]').value = "ACME"; });
+  await botPage.evaluate(() => { document.querySelector('#join input[name="whc_hp"]').value = "ACME"; });
   await botPage.locator('#join button[type="submit"]').click();
   await botPage.waitForTimeout(1500);
   const botRows = await sql("SELECT count(*)::int AS n FROM whc.users WHERE email = $1", [bot]);

@@ -8,6 +8,7 @@ import { clientIp } from "@/lib/auth";
 import { allowRequest, hasStore, messageOf, transact } from "@/lib/db";
 import { addIdea, attachPlaqueSession, releasePlaque, reservePlaque } from "@/lib/db/rules";
 import { createCheckout, stripeReady } from "@/lib/stripe";
+import { filledByBot } from "@/lib/honeypot";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const HOLD_MINUTES = 35; // the checkout itself closes after 31
@@ -24,7 +25,7 @@ export async function sendIdea(_: FormState, formData: FormData): Promise<FormSt
   };
   const fail = (error: string): FormState => ({ error, fields: f });
 
-  if (text(formData, "company")) return { ok: true }; // a bot filled the hidden field
+  if (filledByBot(formData)) return { ok: true }; // a bot filled the hidden field
   if (f.full_name.length < 2 || f.full_name.length > 120) return fail("Please enter your name.");
   if (!EMAIL.test(f.email) || f.email.length > 200) return fail("Please enter a valid e-mail address.");
   if (f.idea.length < 10) return fail("Tell us a little more: ten characters at least.");
@@ -89,7 +90,7 @@ export async function reservePlace(_: FormState, formData: FormData): Promise<Fo
   };
   const fail = (error: string): FormState => ({ error, fields: f });
 
-  if (text(formData, "company")) return { ok: true };
+  if (filledByBot(formData)) return { ok: true };
   if (!f.spot) return fail("Please choose where your plaque goes.");
   if (f.inscription.length < 1) return fail("Please write the text for your plaque.");
   if (f.inscription.length > INSCRIPTION_MAX) return fail(`The text can be ${INSCRIPTION_MAX} characters at most.`);

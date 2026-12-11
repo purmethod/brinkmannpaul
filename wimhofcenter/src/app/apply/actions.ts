@@ -7,6 +7,7 @@ import { allowRequest, hasStore, messageOf, transact } from "@/lib/db";
 import { applicationNext, normEmail, submitApplication as submitRule, type ApplyOutcome } from "@/lib/db/rules";
 import { mailConfigured, sendOutboxSoon } from "@/lib/outbox";
 import { noPassword } from "@/lib/password";
+import { filledByBot } from "@/lib/honeypot";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -28,7 +29,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
     referral_code: String(formData.get("referral_code") ?? "").trim().toUpperCase(),
   };
   const fail = (error: string): ApplyState => ({ error, fields: f });
-  if (String(formData.get("company") ?? "")) return { ok: true }; // a bot filled the hidden field
+  if (filledByBot(formData)) return { ok: true }; // a bot filled the hidden field
 
   if (f.full_name.length < 2 || f.full_name.length > 120) return fail("Please enter your full name.");
   if (!EMAIL.test(f.email) || f.email.length > 200) return fail("Please enter a valid e-mail address.");
