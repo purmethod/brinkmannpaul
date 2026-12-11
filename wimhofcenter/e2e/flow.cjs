@@ -230,6 +230,8 @@ async function shot(page, name) {
     const r = await ins.request.get(`${BASE}${story}`);
     const b = await r.body();
     assert(r.ok() && `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` === "1080x1920", "with her profile public, she has a story to post that she teaches here");
+    const qr = await ins.request.get(`${BASE}${await tell.getByRole("link", { name: "QR code" }).getAttribute("href")}`);
+    assert(qr.ok() && qr.headers()["content-type"] === "image/svg+xml" && (await qr.text()).startsWith("<svg"), "and a QR code to her profile for a flyer at her own events");
   }
   await shot(ins, "04-dashboard");
 
@@ -488,6 +490,9 @@ async function shot(page, name) {
     const og = await (await ctx()).request.get(`${BASE}/retreats/weekend-${T11}`);
     const ogUrl = /property="og:image" content="([^"]+)"/.exec(await og.text())[1].replace(/&amp;/g, "&");
     assert((await sizeOf(new URL(ogUrl).pathname + new URL(ogUrl).search)) === "1200x630", "a shared weekend link shows its own picture");
+    const qr = await admin.request.get(`${BASE}${href.replace("story.png", "qr.svg")}`);
+    const svg = await qr.text();
+    assert(qr.ok() && qr.headers()["content-type"] === "image/svg+xml" && /^<svg [^>]*viewBox="0 0 (37|41|45|49)/.test(svg) && /filename="wim-hof-center-[a-z0-9-]+-qr\.svg"/.test(qr.headers()["content-disposition"]), "for print: each weekend as a QR code to its page");
   }
   await admin.locator('select[name="thursday"]').selectOption(T9);
   await admin.fill('input[name="note"]', "Private group");

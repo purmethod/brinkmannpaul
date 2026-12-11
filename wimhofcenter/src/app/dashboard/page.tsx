@@ -158,10 +158,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <h2 className="title mb-3">Tell your people</h2>
             <p className="mb-6 text-[15px] text-mute">
               That you teach here, as a picture in the house&apos;s look, ready to post. A shared link to your profile shows it too.
+              The QR code opens your profile from a flyer or a slide at your own events.
             </p>
-            <p className="flex gap-6 text-[15px]">
+            <p className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
               <a className="link" href={`/instructors/${me.slug}/story.png`} download>Story</a>
               <a className="link" href={`/instructors/${me.slug}/post.png`} download>Post</a>
+              <a className="link" href={`/instructors/${me.slug}/qr.svg`} download>QR code</a>
             </p>
           </div>
         ) : null}

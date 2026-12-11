@@ -81,10 +81,11 @@ export default async function AdminWeekendsPage() {
       </section>
 
       <section>
-        <h2 className="title mb-3">For Instagram</h2>
+        <h2 className="title mb-3">For Instagram and print</h2>
         <p className="mb-8 max-w-[60ch] text-mute">
           The house&apos;s two asks and each weekend as a picture in the house&apos;s look, ready to post: a story (9:16) or a
-          post (4:5). A shared link to these pages shows the same picture on its own.
+          post (4:5). A shared link to these pages shows the same picture on its own. The QR code opens the page from a
+          poster or a flyer; it prints sharp at any size.
         </p>
         <ul className="hairline">
           {[
@@ -95,6 +96,7 @@ export default async function AdminWeekendsPage() {
               <span className="min-w-[11rem] font-serif text-[1.3rem] leading-none">{p.label}</span>
               <a className="link text-[15px]" href={`${p.path}/story.png`} download>Story</a>
               <a className="link text-[15px]" href={`${p.path}/post.png`} download>Post</a>
+              <a className="link text-[15px]" href={`${p.path}/qr.svg`} download>QR code</a>
               <Link className="link text-[15px] text-mute" href={p.path}>The page</Link>
             </li>
           ))}
@@ -103,6 +105,7 @@ export default async function AdminWeekendsPage() {
               <span className="min-w-[11rem] font-serif text-[1.3rem] leading-none">{formatWeekend(w.starts_on, true)}</span>
               <a className="link text-[15px]" href={`/retreats/${w.slug}/story.png`} download>Story</a>
               <a className="link text-[15px]" href={`/retreats/${w.slug}/post.png`} download>Post</a>
+              <a className="link text-[15px]" href={`/retreats/${w.slug}/qr.svg`} download>QR code</a>
               <Link className="link text-[15px] text-mute" href={`/retreats/${w.slug}`}>The page</Link>
             </li>
           ))}
