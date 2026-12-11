@@ -23,7 +23,8 @@ const TONE: Record<Look, string> = {
 const WORD: Record<Look, string> = { free: "free", waitlist: "waitlist", booked: "booked", soon: "opens soon" };
 
 /** "Jan 27" */
-const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${String(month.y).slice(2)}`;
+/** "Jan 2027": a short "Jan 27" reads as a date */
+const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${month.y}`;
 
 /** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 17 places". */
 function label(w: WeekendView, day: string) {
@@ -34,7 +35,7 @@ function label(w: WeekendView, day: string) {
 
 /**
  * The house month by month. Thursday to Sunday is a band, free, waitlist or booked: tap it to apply.
- * Swipe, or use the buttons: each names the month it brings into view ("Jan 27 →", "← Dec 26").
+ * Swipe, or use the buttons: each names the month it brings into view ("Jan 2027 →", "← Dec 2026").
  */
 export function WeekendCalendar({
   weekends,
@@ -136,13 +137,13 @@ export function WeekendCalendar({
         </ul>
         <div className="ml-auto flex gap-2">
           {prev ? (
-            <button type="button" onClick={() => go(at - 1)} className="btn btn-line btn-sm" aria-label={`${short(prev)}: show ${MONTHS[prev.m]} ${prev.y}`}>
-              <span aria-hidden="true">←</span> {short(prev)}
+            <button type="button" onClick={() => go(at - 1)} className="btn btn-line btn-sm">
+              <span aria-hidden="true">←</span> <span className="sr-only">Show </span>{short(prev)}
             </button>
           ) : null}
           {next ? (
-            <button type="button" onClick={() => go(at + 1)} className="btn btn-line btn-sm" aria-label={`${short(next)}: show ${MONTHS[next.m]} ${next.y}`}>
-              {short(next)} <span aria-hidden="true">→</span>
+            <button type="button" onClick={() => go(at + 1)} className="btn btn-line btn-sm">
+              <span className="sr-only">Show </span>{short(next)} <span aria-hidden="true">→</span>
             </button>
           ) : null}
         </div>

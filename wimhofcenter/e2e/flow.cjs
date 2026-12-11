@@ -253,13 +253,14 @@ async function shot(page, name) {
   {
     const now = day(0);
     const mon = (k) => { const d = new Date(Date.UTC(Number(now.slice(0, 4)), Number(now.slice(5, 7)) - 1 + k, 1)); return [MONTHS[d.getUTCMonth()], d.getUTCFullYear()]; };
-    const shortOf = ([m, y]) => `${m.slice(0, 3)} ${String(y).slice(2)}`;
+    const shortOf = ([m, y]) => `${m.slice(0, 3)} ${y}`;
     const nav = ph.locator("#weekends .ml-auto button");
-    assert((await nav.allTextContents()).join("|") === `${shortOf(mon(1))} →`, `on a phone the calendar starts this month: one button, "${shortOf(mon(1))} →", none back`);
-    await ph.getByRole("button", { name: `Show ${mon(1).join(" ")}` }).click();
-    await ph.getByRole("button", { name: `Show ${mon(0).join(" ")}` }).waitFor();
-    assert((await nav.allTextContents()).join("|") === `← ${shortOf(mon(0))}|${shortOf(mon(2))} →`, `one month on: "← ${shortOf(mon(0))}" and "${shortOf(mon(2))} →"`);
-    await ph.getByRole("button", { name: `Show ${mon(0).join(" ")}` }).click();
+    const navText = async () => (await nav.allTextContents()).map((t) => t.replace("Show ", "")).join("|");
+    assert((await navText()) === `${shortOf(mon(1))} →`, `on a phone the calendar starts this month: one button, "${shortOf(mon(1))} →", none back`);
+    await ph.getByRole("button", { name: `Show ${shortOf(mon(1))}` }).click();
+    await ph.getByRole("button", { name: `Show ${shortOf(mon(0))}` }).waitFor();
+    assert((await navText()) === `← ${shortOf(mon(0))}|${shortOf(mon(2))} →`, `one month on: "← ${shortOf(mon(0))}" and "${shortOf(mon(2))} →"`);
+    await ph.getByRole("button", { name: `Show ${shortOf(mon(0))}` }).click();
     await ph.waitForFunction(() => document.querySelectorAll("#weekends .ml-auto button").length === 1);
     assert(true, "back at this month, the back button is gone again");
     await ph.evaluate(() => window.scrollTo(0, 0));
