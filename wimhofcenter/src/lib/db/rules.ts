@@ -349,6 +349,36 @@ export function callInvitation(db: Db, name: string | null, now: string): { subj
   };
 }
 
+/**
+ * On the day of the call (the daily run, early in the morning): a reminder with the time and the link
+ * to everyone invited to it who still waits, once. Returns how many were written.
+ */
+export function callReminders(db: Db, now: string): number {
+  const call = nextCall(db, now);
+  if (!call || houseDay(call.at) !== houseDay(now)) return 0;
+  const clock = houseTime(call.at).split(", ").at(-1);
+  let written = 0;
+  for (const a of db.applications.filter((x) => x.status === "pending" && x.invited_to === call.at)) {
+    const mail = queueMail(
+      db,
+      {
+        to: a.email,
+        topic: `call-today:${a.id}:${call.at}`,
+        subject: `Today at ${clock} (Polish time): our video call · Wim Hof Center`,
+        body: [
+          hello(a.full_name),
+          `a short reminder: we meet today at ${clock} (Polish time), for about 45 minutes.`,
+          call.link,
+          "If you cannot come, reply to this e-mail, and we invite you to the next one.",
+        ].join("\n\n"),
+      },
+      now,
+    );
+    if (mail) written++;
+  }
+  return written;
+}
+
 /** Invites every applicant who waits to the next call, once each. Returns how many were invited. */
 export function inviteToCall(db: Db, now: string): number {
   const call = need(nextCall(db, now), "Set the date and the link of the next call first.");
