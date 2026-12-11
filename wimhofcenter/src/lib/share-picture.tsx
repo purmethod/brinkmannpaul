@@ -91,6 +91,8 @@ export async function housePicture(text: PictureText, format: PictureFormat, hea
             textAlign: tall ? "center" : "left",
             marginLeft: tall ? 0 : 64,
             marginTop: tall ? 70 : 0,
+            // a long line below wraps inside the picture
+            maxWidth: room,
           }}
         >
           <div style={{ fontSize: 26 * scale, letterSpacing: 5 * scale, color: MUTE }}>{text.eyebrow}</div>

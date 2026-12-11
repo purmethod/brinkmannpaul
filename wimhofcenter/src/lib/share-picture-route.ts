@@ -43,9 +43,26 @@ export async function instructorPictureRoute(params: Promise<{ slug: string }>, 
 }
 
 /** The two asks of the house, for a post: choose a weekend, or apply to teach. */
-export type PagePicture = "retreats" | "apply";
+export type PagePicture = "retreats" | "apply" | "build" | "house" | "instructors";
+
+const PAGE_FILE: Record<PagePicture, string> = {
+  retreats: "choose-your-weekend",
+  apply: "teach-here",
+  build: "build-it-with-us",
+  house: "the-house",
+  instructors: "instructors",
+};
 
 export async function pageText(page: PagePicture): Promise<PictureText> {
+  if (page === "build") {
+    return { eyebrow: "SUPPORT THE CENTER", big: ["Build it", "with us."], where: "Bring an idea, support the build,", offer: "or leave your name on the house." };
+  }
+  if (page === "house") {
+    return { eyebrow: "ŚNIEŻKA · POLAND", big: ["The House"], where: "At the foot of Śnieżka, Poland.", offer: "Breath, cold and quiet." };
+  }
+  if (page === "instructors") {
+    return { eyebrow: "THE INSTRUCTORS OF THE HOUSE", big: ["Instructors"], where: "They lead the weekends", offer: "where the method was born." };
+  }
   if (page === "apply") {
     return { eyebrow: "APPLY AS AN INSTRUCTOR", big: ["Teach where the", "method was born."], where: "The house fills the weekend; you lead it.", offer: "Śnieżka, Poland" };
   }
@@ -60,6 +77,6 @@ export async function pageText(page: PagePicture): Promise<PictureText> {
 
 /** /retreats/story.png, /apply/post.png and the like. */
 export async function pagePictureRoute(page: PagePicture, format: PictureFormat) {
-  const name = `wim-hof-center-${page === "apply" ? "teach-here" : "choose-your-weekend"}-${format}.png`;
+  const name = `wim-hof-center-${PAGE_FILE[page]}-${format}.png`;
   return housePicture(await pageText(page), format, { ...PICTURE_CACHE, "Content-Disposition": `inline; filename="${name}"` });
 }
