@@ -2,14 +2,14 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { clientIp } from "@/lib/auth";
 import { allowRequest, hasStore, transact } from "@/lib/db";
-import { arrivalMails, morningDigest } from "@/lib/db/rules";
+import { afterMails, arrivalMails, morningDigest } from "@/lib/db/rules";
 import { mailConfigured, sendOutbox } from "@/lib/outbox";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Once a day (vercel.json), whether anyone visits or not: held places whose 24 hours are over go to
- * the next person waiting, the admin's morning mail and the arrival notes are written, and the outbox
+ * the next person waiting, the admin's morning mail and the notes before and after a weekend are written, and the outbox
  * is sent. Every page view does the same when one is due, except these mails. With CRON_SECRET set, only Vercel's
  * scheduler may call it.
  */
@@ -25,11 +25,13 @@ export async function GET(request: NextRequest) {
   }
   // without a mailbox the morning mails would pile up and all arrive on the day it is set up
   const mailing = mailConfigured();
-  const { digests, arrivals } = await transact((db, now) =>
-    mailing ? { digests: morningDigest(db, now), arrivals: arrivalMails(db, now) } : { digests: 0, arrivals: 0 },
+  const { digests, arrivals, afters } = await transact((db, now) =>
+    mailing
+      ? { digests: morningDigest(db, now), arrivals: arrivalMails(db, now), afters: afterMails(db, now) }
+      : { digests: 0, arrivals: 0, afters: 0 },
   );
   // the public pages are cached for a minute: show the freed places right away
   revalidatePath("/", "layout");
   const mail = await sendOutbox();
-  return NextResponse.json({ ok: true, digests, arrivals, sent: mail.sent, failed: mail.failed });
+  return NextResponse.json({ ok: true, digests, arrivals, afters, sent: mail.sent, failed: mail.failed });
 }

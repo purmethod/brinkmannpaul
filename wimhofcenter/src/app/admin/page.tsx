@@ -93,7 +93,7 @@ export default async function AdminPage() {
       <h1 className="sr-only">The house today</h1>
       {missing.length ? (
         <section className="notice" aria-labelledby="setup-title">
-          <h2 id="setup-title" className="title">Before people can book</h2>
+          <h2 id="setup-title" className="title">To set up</h2>
           <p className="mt-3 max-w-[60ch] text-[15px] text-mute">
             {holdsRun()
               ? "Each line says where it is set. After a new environment variable, redeploy."

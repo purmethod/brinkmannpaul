@@ -725,12 +725,16 @@ async function shot(page, name) {
   {
     // the note for arrival: written once, mailed a week before each weekend by the daily run
     await admin.goto(`${BASE}/admin/weekends`);
-    const arrival = admin.locator("form", { has: admin.locator('textarea[name="note"]') });
+    const arrival = admin.locator("form", { has: admin.getByText("For arrival", { exact: true }) });
     await arrival.locator('textarea[name="note"]').fill("Ul. Przykładowa 1, Karpacz.\nArrive on Thursday from 15:00.");
     await arrival.getByRole("button", { name: "Save" }).click();
     await arrival.getByText("Saved. Everyone with a place gets it 7 days before their weekend.").waitFor();
+    const after = admin.locator("form", { has: admin.getByText("The day after", { exact: true }) });
+    await after.locator('textarea[name="note"]').fill("Thank you for coming. How was your weekend?");
+    await after.getByRole("button", { name: "Save" }).click();
+    await after.getByText("Saved. Everyone who had a place gets it the day after their weekend.").waitFor();
     await admin.reload();
-    assert((await admin.inputValue('textarea[name="note"]')).startsWith("Ul. Przykładowa 1"), "the admin writes the note for arrival once; it stays");
+    assert((await admin.locator('textarea[name="note"]').first().inputValue()).startsWith("Ul. Przykładowa 1") && (await admin.locator('textarea[name="note"]').nth(1).inputValue()).startsWith("Thank you for coming."), "the admin writes the notes for arrival and the day after once; they stay");
     await a.p.goto(`${BASE}/me`);
     await a.p.getByText("For your arrival").first().click();
     await a.p.getByText("Arrive on Thursday from 15:00.").first().waitFor();

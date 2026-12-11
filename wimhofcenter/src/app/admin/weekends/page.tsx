@@ -10,7 +10,7 @@ import { cancelRetreat, releaseBlock, releaseLead, reopenRetreat } from "../acti
 import { BedsForm } from "./beds-form";
 import { PriceForm } from "./price-form";
 import { OpenForm } from "./open-form";
-import { ArrivalForm } from "./arrival-form";
+import { NoteForm } from "./note-form";
 import { ARRIVAL_DAYS, ARRIVAL_NOTE_MAX } from "@/lib/db/rules";
 import { BlockForm } from "./block-form";
 
@@ -150,7 +150,9 @@ export default async function AdminWeekendsPage() {
           <h2 className="title mb-6 mt-14">Open for applications</h2>
           <OpenForm open={db.settings.open_weekends} />
           <h2 className="title mb-6 mt-14">A week before</h2>
-          <ArrivalForm note={db.settings.arrival_note ?? ""} days={ARRIVAL_DAYS} max={ARRIVAL_NOTE_MAX} />
+          <NoteForm kind="arrival" note={db.settings.arrival_note ?? ""} days={ARRIVAL_DAYS} max={ARRIVAL_NOTE_MAX} />
+          <h2 className="title mb-6 mt-14">The day after</h2>
+          <NoteForm kind="after" note={db.settings.after_note ?? ""} days={1} max={ARRIVAL_NOTE_MAX} />
         </div>
       </section>
     </div>

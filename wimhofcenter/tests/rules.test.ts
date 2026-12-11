@@ -823,3 +823,21 @@ test("arrival note: a week before, everyone with a place gets it once; later pla
   R.setArrivalNote(db, "   ", NOW);
   assert.equal(db.settings.arrival_note, null);
 });
+
+test("the day after: everyone who had a place gets the admin's note once; not before, not weeks later, not without a note", () => {
+  const { db } = house(["A One"]);
+  const out = fill(db, 18, "2027-04-08"); // 17 places, one waiting; the weekend ends on Sunday 11 April
+  const afters = () => db.mails.filter((m) => m.topic.startsWith("after:"));
+  assert.equal(R.afterMails(db, "2027-04-12T04:17:00.000Z"), 0); // no note
+  R.setAfterNote(db, "Thank you for coming. How was it? Reply with a few words.", NOW);
+  assert.equal(R.afterMails(db, "2027-04-11T04:17:00.000Z"), 0); // Sunday: still there
+  assert.equal(R.afterMails(db, "2027-04-12T04:17:00.000Z"), 17); // Monday
+  assert.match(afters()[0].subject, /^Your weekend 8–11 April at the Wim Hof Center$/);
+  assert.match(afters()[0].body, /^Hello Guest,\n\nThank you for coming\. How was it\? Reply with a few words\./);
+  assert.equal(afters().some((m) => m.to_email === out[17].registration.email), false, "not the one still waiting");
+  assert.equal(R.afterMails(db, "2027-04-13T04:17:00.000Z"), 0); // nobody twice
+  db.mails = db.mails.filter((m) => !m.topic.startsWith("after:"));
+  assert.equal(R.afterMails(db, "2027-04-19T04:17:00.000Z"), 0); // more than a week later: no more
+  R.setAfterNote(db, "", NOW);
+  assert.equal(db.settings.after_note, null);
+});

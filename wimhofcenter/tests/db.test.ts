@@ -258,6 +258,10 @@ test("the arrival note lives beside the tables: no new column, so no table is lo
   assert.equal((await loadDb()).settings.arrival_note, "Arrive on Thursday from 15:00.");
   await transact((db) => R.setArrivalNote(db, "Arrive on Thursday from 16:00.", NOW));
   assert.equal((await loadDb()).settings.arrival_note, "Arrive on Thursday from 16:00.");
+  await transact((db) => R.setAfterNote(db, "Thank you for coming.", NOW));
+  assert.equal((await loadDb()).settings.after_note, "Thank you for coming.");
   await transact((db) => R.setArrivalNote(db, "", NOW));
-  assert.equal((await loadDb()).settings.arrival_note, null);
+  const loaded = await loadDb();
+  assert.equal(loaded.settings.arrival_note, null);
+  assert.equal(loaded.settings.after_note, "Thank you for coming.", "each note on its own");
 });
