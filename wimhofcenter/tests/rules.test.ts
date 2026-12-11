@@ -767,3 +767,31 @@ test("morning mail: who signed up, paid or cancelled since the last one; nothing
   assert.equal(digests().length, 1, "the mail that named Max Weiss is gone");
   assert.match(digests()[0].body, /Also: 1 message/);
 });
+
+test("the admin adds someone who asked by message: a place or the waiting list, the same e-mails, one account per address", () => {
+  const { db } = house(["A One"]);
+  const out = R.addPerson(db, { thursday: "2027-04-08", full_name: "  Ola   Nowicka ", email: "Ola@Example.com " }, "none$x", TODAY, NOW);
+  assert.equal(out.status, "confirmed");
+  assert.equal(out.registration.full_name, "Ola Nowicka");
+  const ola = db.users.find((u) => u.email === "ola@example.com")!;
+  assert.equal(ola.password, "none$x");
+  assert.ok(db.mails.some((m) => m.to_email === "ola@example.com" && m.topic.startsWith("signup:")));
+
+  // again: nothing doubles
+  const again = R.addPerson(db, { thursday: "2027-04-08", full_name: "Ola Nowicka", email: "ola@example.com" }, "none$y", TODAY, NOW);
+  assert.equal(again.is_new, false);
+  assert.equal(db.users.filter((u) => u.email === "ola@example.com").length, 1);
+
+  // a known address, another weekend: the same account
+  R.addPerson(db, { thursday: "2027-04-15", full_name: "Ola Nowicka", email: "ola@example.com" }, "none$z", TODAY, NOW);
+  assert.equal(db.registrations.filter((g) => g.user_id === ola.id).length, 2);
+
+  // a full weekend: the waiting list
+  fill(db, 16);
+  const late = R.addPerson(db, { thursday: "2027-04-08", full_name: "Late Person", email: "late@example.com" }, "none$w", TODAY, NOW);
+  assert.equal(late.status, "waitlisted");
+  assert.equal(late.waitlist_position, 1);
+
+  assert.throws(() => R.addPerson(db, { thursday: "2027-04-08", full_name: "X", email: "x@example.com" }, "h", TODAY, NOW), /full name/);
+  assert.throws(() => R.addPerson(db, { thursday: "2027-04-08", full_name: "Xa Yb", email: "not-an-address" }, "h", TODAY, NOW), /valid e-mail/);
+});
