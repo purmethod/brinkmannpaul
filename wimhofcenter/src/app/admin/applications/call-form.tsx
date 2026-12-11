@@ -9,10 +9,10 @@ export function CallForm({ at, link }: { at: string; link: string }) {
   const [state, action] = useActionState<FormState, FormData>(setCall, null);
   return (
     <form action={action} className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-[14rem_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[14rem_1fr]">
         <label className="field">
           <span className="field-label">Date and time (Polish time)</span>
-          <input className="input" type="datetime-local" name="at" defaultValue={at} required />
+          <input className="input min-w-0" type="datetime-local" name="at" defaultValue={at} required />
         </label>
         <label className="field">
           <span className="field-label">Link to the call</span>

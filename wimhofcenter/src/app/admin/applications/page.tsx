@@ -32,7 +32,7 @@ export default async function ApplicationsPage() {
   );
 
   return (
-    <div className="grid gap-20">
+    <div className="grid grid-cols-1 gap-20">
       <section>
         <h1 className="headline mb-8">Applications</h1>
         {pending.length ? list(pending) : <p className="hairline py-8 text-mute">No application is waiting.</p>}
