@@ -153,6 +153,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <Link href={`/instructors/${viewer.instructor?.slug}`} className="arrow-link mt-12 text-[15px]">
           Your public profile <span aria-hidden="true">→</span>
         </Link>
+        {me && profileReady(me) ? (
+          <div className="mt-14">
+            <h2 className="title mb-3">Tell your people</h2>
+            <p className="mb-6 text-[15px] text-mute">
+              That you teach here, as a picture in the house&apos;s look, ready to post. A shared link to your profile shows it too.
+            </p>
+            <p className="flex gap-6 text-[15px]">
+              <a className="link" href={`/instructors/${me.slug}/story.png`} download>Story</a>
+              <a className="link" href={`/instructors/${me.slug}/post.png`} download>Post</a>
+            </p>
+          </div>
+        ) : null}
       </aside>
     </div>
   );

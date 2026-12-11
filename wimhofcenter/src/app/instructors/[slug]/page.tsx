@@ -6,13 +6,23 @@ import { Reveal } from "@/components/reveal";
 import { WeekendRow } from "@/components/weekends";
 import { teaches } from "@/lib/db/views";
 import { getInstructor } from "@/lib/queries";
+import { site } from "@/content/site";
 
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: PageProps<"/instructors/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const instructor = await getInstructor(slug);
-  return { title: instructor?.display_name ?? "Instructor", description: instructor?.headline ?? undefined };
+  if (!instructor) return { title: "Instructor" };
+  const what = teaches(instructor);
+  // a shared profile link reads as this instructor, teaching here
+  const share = `Instructor of the house${what ? `: ${what}` : ""}. Weekends from Thursday to Sunday at Śnieżka, Poland.`;
+  return {
+    title: instructor.display_name,
+    description: instructor.headline ?? share,
+    openGraph: { siteName: `${site.name} · ${site.foundation}`, type: "profile", title: `${instructor.display_name} · ${site.name}`, description: share },
+    twitter: { card: "summary_large_image", title: `${instructor.display_name} · ${site.name}`, description: share },
+  };
 }
 
 export default async function InstructorPage({ params }: PageProps<"/instructors/[slug]">) {
