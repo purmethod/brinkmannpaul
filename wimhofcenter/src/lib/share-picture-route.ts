@@ -1,8 +1,9 @@
 import "server-only";
-import { getWeekend } from "@/lib/queries";
+import { getInstructor, getWeekend } from "@/lib/queries";
+import { profileReady, teaches } from "@/lib/db/views";
 import { formatWeekend, todayIso } from "@/lib/format";
 import { daysBetween } from "@/lib/db/rules";
-import { PICTURE_CACHE, thursdayOf, weekendPicture, type PictureFormat } from "@/lib/share-picture";
+import { housePicture, nameLines, PICTURE_CACHE, thursdayOf, weekendPicture, type PictureFormat, type PictureText } from "@/lib/share-picture";
 
 /** /retreats/weekend-…/story.png and post.png: the weekend for the house's Instagram, ready to post. */
 export async function pictureRoute(params: Promise<{ slug: string }>, format: Exclude<PictureFormat, "link">) {
@@ -14,4 +15,29 @@ export async function pictureRoute(params: Promise<{ slug: string }>, format: Ex
   if (!thursday || !w || ahead < 0 || ahead > 400) return new Response("Not found", { status: 404 });
   const name = `wim-hof-center-${formatWeekend(thursday, true).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${format}.png`;
   return weekendPicture(thursday, w.places, format, { ...PICTURE_CACHE, "Content-Disposition": `inline; filename="${name}"` });
+}
+
+/** An instructor of the house, by name and what they teach: only for a profile that is on the website. */
+export async function instructorText(slug: string): Promise<{ text: PictureText; slug: string } | null> {
+  const i = await getInstructor(slug).catch(() => null);
+  if (!i || !profileReady(i)) return null;
+  const what = teaches(i);
+  return {
+    slug: i.slug,
+    text: {
+      eyebrow: "INSTRUCTOR OF THE HOUSE",
+      big: nameLines(i.display_name),
+      where: what ? `${what} · Śnieżka, Poland` : "Śnieżka, Poland",
+      offer: "Weekends from Thursday to Sunday",
+    },
+  };
+}
+
+/** /instructors/…/story.png and post.png: for the instructor to post that they teach here. */
+export async function instructorPictureRoute(params: Promise<{ slug: string }>, format: Exclude<PictureFormat, "link">) {
+  const { slug } = await params;
+  const found = await instructorText(slug);
+  if (!found) return new Response("Not found", { status: 404 });
+  const name = `wim-hof-center-${found.slug}-${format}.png`;
+  return housePicture(found.text, format, { ...PICTURE_CACHE, "Content-Disposition": `inline; filename="${name}"` });
 }

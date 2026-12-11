@@ -224,6 +224,13 @@ async function shot(page, name) {
   await ins.goto(`${BASE}/dashboard`);
   const codes = (await ins.locator("li .meta").allTextContents()).filter((t) => /^WH-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(t));
   assert(codes.length === 3, "her dashboard has 3 invitations to pass on");
+  {
+    const tell = ins.locator("div", { has: ins.getByRole("heading", { name: "Tell your people" }) }).last();
+    const story = await tell.getByRole("link", { name: "Story" }).getAttribute("href");
+    const r = await ins.request.get(`${BASE}${story}`);
+    const b = await r.body();
+    assert(r.ok() && `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` === "1080x1920", "with her profile public, she has a story to post that she teaches here");
+  }
   await shot(ins, "04-dashboard");
 
   // ── 5. the weekends, right on the home page: calendar, states, the menu on the phone
