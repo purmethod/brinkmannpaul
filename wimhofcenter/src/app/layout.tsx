@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { JsonLd } from "@/components/json-ld";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/env";
 import "./globals.css";
@@ -56,6 +57,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter />
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: site.name,
+            url: siteUrl(),
+            logo: `${siteUrl()}/apple-icon.png`,
+            email: site.contactEmail,
+            description: site.description,
+            address: { "@type": "PostalAddress", addressCountry: "PL" },
+            parentOrganization: { "@type": "Organization", name: site.foundation },
+          }}
+        />
       </body>
     </html>
   );
