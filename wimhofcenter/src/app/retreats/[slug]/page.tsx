@@ -15,6 +15,7 @@ import { getWeekend } from "@/lib/queries";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/env";
 import { JsonLd } from "@/components/json-ld";
+import { ShareButton } from "@/components/share-button";
 import { RegisterForm } from "./register-form";
 
 export async function generateMetadata({ params }: PageProps<"/retreats/[slug]">): Promise<Metadata> {
@@ -99,6 +100,14 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
             <a href="#join" className="btn btn-ink btn-sm md:hidden">
               {full ? "Join the waitlist" : "Apply free"} <span aria-hidden="true">↓</span>
             </a>
+          ) : null}
+          {!begun && w.state !== "booked" && w.state !== "cancelled" ? (
+            <ShareButton
+              url={url}
+              title={`Weekend ${formatWeekend(w.starts_on, true)} · ${site.name}`}
+              text={`Weekend retreat at the ${site.name}, ${formatWeekend(w.starts_on, true)}: Thursday to Sunday at Śnieżka, Poland.`}
+              label={registration ? "Bring someone along" : "Share this weekend"}
+            />
           ) : null}
         </div>
       </section>
