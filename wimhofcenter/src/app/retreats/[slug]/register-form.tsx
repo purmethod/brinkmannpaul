@@ -27,6 +27,18 @@ export function RegisterForm({
 }) {
   const [state, action] = useActionState<FormState, FormData>(signUpForWeekend, null);
 
+  if (state?.ok && state.message === "rescued") {
+    return (
+      <div role="status" aria-live="polite">
+        <p className="title">We have your application.</p>
+        <p className="mt-4 text-mute">
+          It is safe with us. Our system is catching its breath, so your place is confirmed by e-mail a little later, to{" "}
+          {state.fields?.email}.
+        </p>
+      </div>
+    );
+  }
+
   if (state?.ok) {
     const waitlisted = state.message?.startsWith("waitlisted");
     const already = state.message === "already";

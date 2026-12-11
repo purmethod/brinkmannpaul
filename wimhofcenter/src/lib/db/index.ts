@@ -9,7 +9,7 @@ import { smtpConfig } from "../smtp";
 import { emptyDb, holdsDue, mailsDue, pauseHolds, sweepHolds } from "./rules";
 import type { Db, PayMode } from "./types";
 
-export { RuleError };
+export { BusyError, RuleError };
 
 // an empty database takes over what the earlier document store held, once
 setImportSource(async () => {

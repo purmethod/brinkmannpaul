@@ -9,6 +9,7 @@ import { todayIso } from "@/lib/format";
 import { sendOutboxSoon } from "@/lib/outbox";
 import { noPassword } from "@/lib/password";
 import { filledByBot } from "@/lib/honeypot";
+import { isRefusal, rescue } from "@/lib/rescue";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -59,6 +60,11 @@ export async function signUpForWeekend(_: FormState, formData: FormData): Promis
       };
     });
   } catch (error) {
+    // the data cannot be reached: the application is kept and entered later, with its e-mail
+    const kept = !isRefusal(error) && /^\d{4}-\d{2}-\d{2}$/.test(thursday) && EMAIL.test(email);
+    if (kept && (await rescue("weekend", { thursday, full_name: fullName, email }, error))) {
+      return { ok: true, message: "rescued", fields: { email, signed: "" } };
+    }
     return { error: messageOf(error), fields };
   }
 
