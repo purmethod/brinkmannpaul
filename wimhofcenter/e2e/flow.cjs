@@ -686,7 +686,15 @@ async function shot(page, name) {
   await admin.getByText(/has paid for .*A paid place stays on record for the books, so the account stays\./).waitFor();
   assert(true, "a guest who has paid stays: the books need the place");
 
-  // ── 16. the first-admin setup is closed once there is an admin
+  // ── 16. the morning mail: the daily run writes the admin one summary of the day, and only one
+  {
+    const run = async () => (await (await ctx()).request.get(`${BASE}/api/cron`)).json();
+    const first = await run();
+    const digest = (await waitMail((m) => m.rcpt.includes("admin@example.com") && /^The house: \d+ new sign-ups/.test(m.subject), "the admin's morning mail"))[0];
+    assert(first.digests === 1 && /New \(\d+\):/.test(digest.body) && (await run()).digests === 0, "the daily run mails the admin who signed up, once a day");
+  }
+
+  // ── 17. the first-admin setup is closed once there is an admin
   assert((await (await ctx()).request.get(`${BASE}/setup`)).status() === 404, "/setup is gone once the house has its admin");
 
   if (errors.length) throw new Error(`page errors: ${errors.join(" | ")}`);
