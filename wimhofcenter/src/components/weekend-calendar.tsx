@@ -22,7 +22,6 @@ const TONE: Record<Look, string> = {
 
 const WORD: Record<Look, string> = { free: "free", waitlist: "waitlist", booked: "booked", soon: "opens soon" };
 
-/** "Jan 27" */
 /** "Jan 2027": a short "Jan 27" reads as a date */
 const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${month.y}`;
 
