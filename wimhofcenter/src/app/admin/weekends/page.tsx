@@ -83,10 +83,21 @@ export default async function AdminWeekendsPage() {
       <section>
         <h2 className="title mb-3">For Instagram</h2>
         <p className="mb-8 max-w-[60ch] text-mute">
-          Each weekend as a picture in the house&apos;s look, ready to post: a story (9:16) or a post (4:5). A shared link to a
-          weekend shows the same picture on its own.
+          The house&apos;s two asks and each weekend as a picture in the house&apos;s look, ready to post: a story (9:16) or a
+          post (4:5). A shared link to these pages shows the same picture on its own.
         </p>
         <ul className="hairline">
+          {[
+            { label: "Choose your weekend", path: "/retreats" },
+            { label: "Instructors wanted", path: "/apply" },
+          ].map((p) => (
+            <li key={p.path} className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line py-4">
+              <span className="min-w-[11rem] font-serif text-[1.3rem] leading-none">{p.label}</span>
+              <a className="link text-[15px]" href={`${p.path}/story.png`} download>Story</a>
+              <a className="link text-[15px]" href={`${p.path}/post.png`} download>Post</a>
+              <Link className="link text-[15px] text-mute" href={p.path}>The page</Link>
+            </li>
+          ))}
           {share.map((w) => (
             <li key={w.slug} className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line py-4">
               <span className="min-w-[11rem] font-serif text-[1.3rem] leading-none">{formatWeekend(w.starts_on, true)}</span>

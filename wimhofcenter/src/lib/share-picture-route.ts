@@ -1,8 +1,8 @@
 import "server-only";
-import { getInstructor, getWeekend } from "@/lib/queries";
+import { getBeds, getInstructor, getWeekend } from "@/lib/queries";
 import { profileReady, teaches } from "@/lib/db/views";
 import { formatWeekend, todayIso } from "@/lib/format";
-import { daysBetween } from "@/lib/db/rules";
+import { daysBetween, placesFor } from "@/lib/db/rules";
 import { housePicture, nameLines, PICTURE_CACHE, thursdayOf, weekendPicture, type PictureFormat, type PictureText } from "@/lib/share-picture";
 
 /** /retreats/weekend-…/story.png and post.png: the weekend for the house's Instagram, ready to post. */
@@ -40,4 +40,26 @@ export async function instructorPictureRoute(params: Promise<{ slug: string }>, 
   if (!found) return new Response("Not found", { status: 404 });
   const name = `wim-hof-center-${found.slug}-${format}.png`;
   return housePicture(found.text, format, { ...PICTURE_CACHE, "Content-Disposition": `inline; filename="${name}"` });
+}
+
+/** The two asks of the house, for a post: choose a weekend, or apply to teach. */
+export type PagePicture = "retreats" | "apply";
+
+export async function pageText(page: PagePicture): Promise<PictureText> {
+  if (page === "apply") {
+    return { eyebrow: "APPLY AS AN INSTRUCTOR", big: ["Teach where the", "method was born."], where: "The house fills the weekend; you lead it.", offer: "Śnieżka, Poland" };
+  }
+  const places = await getBeds().then(placesFor, () => null);
+  return {
+    eyebrow: places ? `ONLY ${places} PLACES A WEEKEND` : "WEEKEND RETREATS",
+    big: ["Choose your", "weekend."],
+    where: "Thursday to Sunday · Śnieżka, Poland",
+    offer: "Applying is free",
+  };
+}
+
+/** /retreats/story.png, /apply/post.png and the like. */
+export async function pagePictureRoute(page: PagePicture, format: PictureFormat) {
+  const name = `wim-hof-center-${page === "apply" ? "teach-here" : "choose-your-weekend"}-${format}.png`;
+  return housePicture(await pageText(page), format, { ...PICTURE_CACHE, "Content-Disposition": `inline; filename="${name}"` });
 }
