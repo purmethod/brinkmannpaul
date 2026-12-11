@@ -64,3 +64,11 @@ Wartende Mails verschickst du bis dahin selbst:
 - **Admin → Mail:** Mail aufklappen, dann „Send from your mail ↗“. Dein Mailprogramm öffnet sich mit Empfänger, Betreff und Text. Die Links darin sind frisch und 7 Tage gültig. Danach „Mark as sent“, sonst geht die Mail später noch einmal raus.
 - **Instructor freigeben:** Nach „Approve“ steht auf derselben Seite „Send the welcome ↗“. Die Mail enthält den Link zum Dashboard.
 - **Jemand kommt nicht rein:** Unter **Admin → People** auf „Sign-in link“ klicken, dann „Send the link ↗“. Mit dem Link setzt die Person ein Passwort.
+
+## Im Alltag
+
+- **Anreise-Hinweis:** unter **Admin → Weekends → A week before** einmal Adresse, Anreise, Ankunftszeit und Packliste eintragen. Die Seite mailt den Text 7 Tage vor jedem Wochenende an alle mit Platz; wer später nachrückt, bekommt ihn mit dem nächsten täglichen Lauf. Auf /me steht er zusätzlich, auch ohne Mail.
+- **Morgen-Mail:** Sobald Mail läuft, bekommst du jeden Morgen (gegen 5:17 Uhr) eine Zusammenfassung: neue Anmeldungen, Zahlungen, Absagen, sonstige Eingänge und die Belegung der nächsten Wochenenden. Nichts passiert, keine Mail.
+- **Anfrage per DM, Telefon oder Mail:** unter **Admin → Sign-ups → Add someone** Wochenende, Name und E-Mail eintragen. Die Person bekommt dieselben Mails wie bei eigener Anmeldung.
+- **An alle eines Wochenendes schreiben:** unter **Admin → Weekends** bei jedem Wochenende „Write to everyone“. Dein Mailprogramm öffnet sich, alle mit Platz stehen in BCC. Instructors haben denselben Link im Dashboard.
+- **Instagram und Druck:** unter **Admin → Weekends → For Instagram and print** Story (9:16), Post (4:5) und QR-Code (SVG, druckt scharf in jeder Größe) für jedes Wochenende und für „Choose your weekend“ / „Instructors wanted“.

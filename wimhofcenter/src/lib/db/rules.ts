@@ -23,7 +23,7 @@ export function emptyDb(now = new Date().toISOString()): Db {
   return {
     version: 1,
     secret: randomBytes(32).toString("hex"),
-    settings: { beds: DEFAULT_BEDS, price_cents: DEFAULT_PRICE_CENTS, open_weekends: null, call_at: null, call_link: null, arrival_note: null, updated_at: now },
+    settings: { beds: DEFAULT_BEDS, price_cents: DEFAULT_PRICE_CENTS, open_weekends: null, call_at: null, call_link: null, arrival_note: null, after_note: null, updated_at: now },
     users: [],
     instructors: [],
     applications: [],
@@ -1805,13 +1805,19 @@ export function morningDigest(db: Db, now: string): number {
 export const ARRIVAL_DAYS = 7;
 export const ARRIVAL_NOTE_MAX = 3000;
 
-/** The admin's note for arrival (address, how to get there, what to bring). Empty: no arrival mail. */
-export function setArrivalNote(db: Db, text: string, now: string) {
+/** One of the admin's notes for the people of a weekend. Empty: that e-mail does not go out. */
+function setNote(db: Db, which: "arrival_note" | "after_note", text: string, now: string) {
   const note = text.replace(/\r\n?/g, "\n").trim();
   if (note.length > ARRIVAL_NOTE_MAX) throw new RuleError(`The note can be ${ARRIVAL_NOTE_MAX.toLocaleString("en")} characters at most.`);
-  db.settings.arrival_note = note || null;
+  db.settings[which] = note || null;
   db.settings.updated_at = now;
 }
+
+/** The admin's note for arrival (address, how to get there, what to bring). Empty: no arrival mail. */
+export const setArrivalNote = (db: Db, text: string, now: string) => setNote(db, "arrival_note", text, now);
+
+/** The admin's note for the day after a weekend (thanks, a few words back). Empty: no mail. */
+export const setAfterNote = (db: Db, text: string, now: string) => setNote(db, "after_note", text, now);
 
 /**
  * A week before each weekend everyone with a place gets the admin's arrival note; whoever takes a
@@ -1839,6 +1845,36 @@ export function arrivalMails(db: Db, now: string): number {
             note,
             `Your weekends: ${signInLink(db, g.user_id, now)}`,
           ].join("\n\n"),
+        },
+        now,
+      );
+      if (mail) written++;
+    }
+  }
+  return written;
+}
+
+/**
+ * The day after a weekend, everyone who had a place gets the admin's note; up to a week later for a
+ * note written after the weekend. Without a note: nothing. Returns how many were written.
+ */
+export function afterMails(db: Db, now: string): number {
+  const note = db.settings.after_note?.trim();
+  if (!note) return 0;
+  const today = houseDay(now);
+  let written = 0;
+  for (const r of db.retreats) {
+    if (r.status === "cancelled") continue;
+    const since = daysBetween(r.ends_on, today);
+    if (since < 1 || since > 7) continue;
+    for (const g of db.registrations.filter((x) => x.retreat_id === r.id && x.status === "confirmed")) {
+      const mail = queueMail(
+        db,
+        {
+          to: g.email,
+          topic: `after:${r.id}`,
+          subject: `Your weekend ${shortWeekend(r.starts_on)} at the Wim Hof Center`,
+          body: [hello(g.full_name), note].join("\n\n"),
         },
         now,
       );

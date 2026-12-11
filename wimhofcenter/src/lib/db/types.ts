@@ -237,6 +237,7 @@ export type Db = {
   /** open_weekends: only the next N weekends take applications (null: all of them) */
   /** call_at, call_link: the next group video call with new instructors */
   /** arrival_note: the admin's text for arrival, mailed a week before each weekend (null: none) */
+  /** after_note: the admin's text for the day after a weekend (null: none) */
   settings: {
     beds: number;
     price_cents: number;
@@ -244,6 +245,7 @@ export type Db = {
     call_at: string | null;
     call_link: string | null;
     arrival_note: string | null;
+    after_note: string | null;
     updated_at: string;
   };
   users: User[];

@@ -165,6 +165,18 @@ export async function setArrivalNote(_: FormState, formData: FormData): Promise<
   };
 }
 
+export async function setAfterNote(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const note = String(formData.get("note") ?? "");
+  try {
+    await transact((db, now) => rules.setAfterNote(db, note, now));
+  } catch (error) {
+    return { error: messageOf(error), fields: { note } };
+  }
+  refresh();
+  return { ok: true, message: note.trim() ? "Saved. Everyone who had a place gets it the day after their weekend." : "Removed. No e-mail goes out after a weekend." };
+}
+
 export async function setOpenWeekends(_: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const raw = String(formData.get("open") ?? "").trim().toLowerCase();
