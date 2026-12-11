@@ -48,7 +48,8 @@ export default function PrivacyPage() {
         Ask for a copy, a correction or deletion at any time: <a className="link" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>,
         or through the <Link className="link" href="/contact">contact page</Link>. On deletion your account goes with
         everything the house holds about you; a paid place or a paid support stays on record only as long as the law
-        asks it of the books. The daily backups are kept for 30 days, then deleted.
+        asks it of the books. The daily backups are kept for 30 days, then deleted. If the database cannot be reached
+        when you send a form, what you sent is kept privately with Vercel until it is entered, at most 30 days.
       </p>
     </TextPage>
   );
