@@ -111,6 +111,43 @@ export async function setBeds(_: FormState, formData: FormData): Promise<FormSta
 }
 
 /** How many weekends ahead take applications: a number, or every weekend ("all"). */
+/** The next group video call with new instructors: date and time on the house's clock, and the link. */
+export async function setCall(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const clear = formData.get("clear") === "1";
+  const at = clear ? null : String(formData.get("at") ?? "").trim() || null;
+  const link = String(formData.get("link") ?? "").trim() || null;
+  try {
+    await transact((db, now) => rules.setCall(db, at, link, now));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  revalidatePath("/admin/applications");
+  revalidatePath("/me");
+  return { ok: true, message: at ? "Saved. New applicants read the date right away." : "No call is set now." };
+}
+
+/** Every applicant who waits gets the invitation to the next call, once. */
+export async function inviteToCall(): Promise<FormState> {
+  await requireAdmin();
+  let count = 0;
+  try {
+    count = await transact((db, now) => rules.inviteToCall(db, now));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  sendOutboxSoon();
+  revalidatePath("/admin", "layout");
+  revalidatePath("/me");
+  const who = count === 1 ? "1 applicant" : `${count} applicants`;
+  return {
+    ok: true,
+    message: mailConfigured()
+      ? `Invited ${who}. The e-mails are on their way.`
+      : `Invited ${who}. They see the link in their account; the e-mails wait in Admin → Mail, to send from your own mail.`,
+  };
+}
+
 export async function setOpenWeekends(_: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const raw = String(formData.get("open") ?? "").trim().toLowerCase();

@@ -4,7 +4,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
 import { formatDateTime } from "@/lib/format";
 import { getDb } from "@/lib/db";
-import { instructorOf, mailByHand, MAX_TRIES } from "@/lib/db/rules";
+import { callInvitation, houseTime, instructorOf, mailByHand, MAX_TRIES, nextCall } from "@/lib/db/rules";
 import { fileUrl } from "@/lib/db/views";
 import { siteUrl } from "@/lib/env";
 import { mailtoOf } from "@/lib/mailto";
@@ -28,10 +28,15 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
     "Your application · Wim Hof Center",
     `${first},\n\nthank you for applying to teach at the Wim Hof Center.\n\nThe house teaches with a small circle of instructors, and we are not able to invite you at this moment. This is not a judgement on your teaching. We wish you strength and joy in your practice.\n\nWim Hof Center`,
   );
-  const call = mail(
-    "Our video call · Wim Hof Center",
-    `${first},\n\nthank you for applying to teach at the Wim Hof Center. We would like to meet you in our group video call with the new instructors:\n\n[date, time (Polish time), link]\n\nIt takes about 45 minutes. Please reply to this e-mail to say you come.\n\nWim Hof Center`,
-  );
+  // with the next call set, the invitation carries its date and link
+  const now = new Date().toISOString();
+  const invitation = nextCall(db, now) ? callInvitation(db, a.full_name, now) : null;
+  const call = invitation
+    ? mail(invitation.subject, `${invitation.body}\n\nWim Hof Center`)
+    : mail(
+        "Our video call · Wim Hof Center",
+        `${first},\n\nthank you for applying to teach at the Wim Hof Center. We would like to meet you in our group video call with the new instructors:\n\n[date, time (Polish time), link]\n\nIt takes about 45 minutes. Please reply to this e-mail to say you come.\n\nWim Hof Center`,
+      );
   const note = mail("Welcome · Wim Hof Center", `${first},\n\n`);
   const ready = mailConfigured();
   // without a mailbox the welcome waits: the admin sends it from their own mail, with the link to the dashboard
@@ -46,6 +51,7 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
     ["Profile", a.profile_url ? <a key="u" className="link break-all" href={a.profile_url} target="_blank" rel="noreferrer">{a.profile_url.replace(/^https?:\/\//, "")}</a> : "—"],
     ["Invited by", inviter ? `${inviter.display_name} (${a.referral_code})` : "—"],
     ["Applied", formatDateTime(a.created_at)],
+    ...(a.invited_to ? [["Video call", `Invited for ${houseTime(a.invited_to)} (Polish time)`] as const] : []),
     // from the earlier, longer application
     ...(a.phone ? [["Phone", <a key="p" className="link" href={`tel:${a.phone.replace(/[^+0-9]/g, "")}`}>{a.phone}</a>] as const] : []),
     ...(a.country ? [["Country", a.country] as const] : []),

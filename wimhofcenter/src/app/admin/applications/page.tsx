@@ -2,9 +2,15 @@ import Link from "next/link";
 import { StatusPill } from "@/components/status-pill";
 import { formatDateTime } from "@/lib/format";
 import { getDb } from "@/lib/db";
+import { houseTime, nextCall, toHouseClock, toInvite } from "@/lib/db/rules";
+import { CallForm, InviteForm } from "./call-form";
 
 export default async function ApplicationsPage() {
-  const data = [...(await getDb()).applications].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  const db = await getDb();
+  const now = new Date().toISOString();
+  const call = nextCall(db, now);
+  const uninvited = toInvite(db, now).length;
+  const data = [...db.applications].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
   const pending = data.filter((a) => a.status === "pending");
   const decided = data.filter((a) => a.status !== "pending");
 
@@ -30,6 +36,25 @@ export default async function ApplicationsPage() {
       <section>
         <h1 className="headline mb-8">Applications</h1>
         {pending.length ? list(pending) : <p className="hairline py-8 text-mute">No application is waiting.</p>}
+      </section>
+      <section aria-labelledby="call-title" className="notice">
+        <h2 id="call-title" className="title">Group video call</h2>
+        <p className="mt-3 max-w-[60ch] text-[15px] text-mute">
+          {call
+            ? `Next call: ${houseTime(call.at)} (Polish time). Applicants read the date at once; the invitation gives them the link.`
+            : "No call is set. Applicants read that you write to them with the date. Set the next call once, then invite everyone who waits with one click."}
+        </p>
+        <div className="mt-6">
+          <CallForm
+            at={db.settings.call_at ? toHouseClock(db.settings.call_at) : ""}
+            link={db.settings.call_link ?? ""}
+          />
+        </div>
+        {call ? (
+          <div className="mt-6 border-t border-line pt-6">
+            <InviteForm count={uninvited} />
+          </div>
+        ) : null}
       </section>
       {decided.length ? (
         <section>

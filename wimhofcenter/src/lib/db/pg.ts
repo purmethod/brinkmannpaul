@@ -105,6 +105,7 @@ const TABLES: Table[] = [
       reviewed_by uuid
       reviewed_at ts
       instructor_id uuid
+      invited_to ts
       created_at ts NOT NULL`),
   },
   {
@@ -300,6 +301,10 @@ const SCHEMA = [
   "ALTER TABLE whc.house ADD COLUMN IF NOT EXISTS open_weekends integer",
   // which version of these tables the database has: a start with the same one changes nothing
   "CREATE TABLE IF NOT EXISTS whc.meta (key text PRIMARY KEY, value text NOT NULL)",
+  // the monthly group video call with new instructors: when, where, and who was invited to it
+  "ALTER TABLE whc.house ADD COLUMN IF NOT EXISTS call_at timestamptz",
+  "ALTER TABLE whc.house ADD COLUMN IF NOT EXISTS call_link text",
+  "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS invited_to timestamptz",
 ].join(";\n");
 
 /** The fingerprint of SCHEMA, kept in whc.meta once it has run. */
@@ -433,13 +438,19 @@ async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promi
   }
 }
 
-/** The version of the tables the database has, or null before the first start. */
-async function schemaVersion(db: Pick<PoolClient, "query">): Promise<string | null> {
+/**
+ * Has this version of the tables been set up? Each version keeps its own mark, so an instance still
+ * running the version before (during a deploy) finds its mark too and changes nothing.
+ */
+async function schemaDone(db: Pick<PoolClient, "query">): Promise<boolean> {
   // asked so that a missing table is no error (an error would end the transaction it runs in)
   const { rows: exists } = await db.query("SELECT to_regclass('whc.meta') IS NOT NULL AS ok");
-  if (!exists[0]?.ok) return null;
-  const { rows } = await db.query("SELECT value FROM whc.meta WHERE key = 'schema'");
-  return (rows[0]?.value as string | undefined) ?? null;
+  if (!exists[0]?.ok) return false;
+  const { rows } = await db.query("SELECT 1 FROM whc.meta WHERE key = $1 OR (key = 'schema' AND value = $2)", [
+    `schema:${SCHEMA_VERSION}`,
+    SCHEMA_VERSION,
+  ]);
+  return rows.length > 0;
 }
 
 /**
@@ -449,15 +460,15 @@ async function schemaVersion(db: Pick<PoolClient, "query">): Promise<string | nu
  */
 function ensureReady(): Promise<void> {
   ready ??= (async () => {
-    if ((await schemaVersion(getPool())) === SCHEMA_VERSION) return;
+    if (await schemaDone(getPool())) return;
     await inTransaction(async (client) => {
       await client.query("SELECT pg_advisory_xact_lock($1)", [SCHEMA_LOCK]);
-      if ((await schemaVersion(client)) === SCHEMA_VERSION) return; // another instance was first
+      if (await schemaDone(client)) return; // another instance was first
       await client.query(SCHEMA);
       await fillEmptyHouse(client);
       await client.query(
-        "INSERT INTO whc.meta (key, value) VALUES ('schema', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
-        [SCHEMA_VERSION],
+        "INSERT INTO whc.meta (key, value) VALUES ($1, now()::text) ON CONFLICT (key) DO NOTHING",
+        [`schema:${SCHEMA_VERSION}`],
       );
     });
   })().catch((error) => {
@@ -480,7 +491,10 @@ async function fillEmptyHouse(client: PoolClient) {
       a.whm_certified ??= true;
       a.yoga_teacher ??= false;
       a.profile_url ??= null;
+      a.invited_to ??= null;
     }
+    imported.settings.call_at ??= null;
+    imported.settings.call_link ??= null;
     for (const i of imported.instructors) i.yoga_teacher ??= false;
   }
   await writeChanges(client, emptySnapshot(), imported ?? emptyDb());
@@ -501,10 +515,26 @@ function emptySnapshot(): Snapshot {
 }
 
 const houseJson = (db: Db) =>
-  JSON.stringify([db.secret, db.settings.beds, db.settings.price_cents, db.settings.open_weekends, db.settings.updated_at]);
+  JSON.stringify([
+    db.secret,
+    db.settings.beds,
+    db.settings.price_cents,
+    db.settings.open_weekends,
+    db.settings.call_at,
+    db.settings.call_link,
+    db.settings.updated_at,
+  ]);
 
 type Raw = {
-  house: { secret: string; beds: number; price_cents?: number; open_weekends?: number | null; updated_at: string } | null;
+  house: {
+    secret: string;
+    beds: number;
+    price_cents?: number;
+    open_weekends?: number | null;
+    call_at?: string | null;
+    call_link?: string | null;
+    updated_at: string;
+  } | null;
 } & Record<TableKey, Record<string, unknown>[]>;
 
 /** Timestamps come back as the rules wrote them: ISO with milliseconds, in UTC. */
@@ -519,6 +549,8 @@ function fromRaw(raw: Raw): { db: Db; snap: Snapshot } {
           beds: raw.house.beds,
           price_cents: raw.house.price_cents ?? base.settings.price_cents,
           open_weekends: raw.house.open_weekends ?? null,
+          call_at: raw.house.call_at ? new Date(raw.house.call_at).toISOString() : null,
+          call_link: raw.house.call_link ?? null,
           updated_at: new Date(raw.house.updated_at).toISOString(),
         }
       : base.settings,
@@ -563,10 +595,20 @@ async function writeChanges(client: PoolClient, snap: Snapshot, db: Db): Promise
   let wrote = false;
   if (snap.house !== houseJson(db)) {
     await client.query(
-      `INSERT INTO whc.house (id, secret, beds, price_cents, open_weekends, updated_at) VALUES (1, $1, $2, $3, $4, $5)
+      `INSERT INTO whc.house (id, secret, beds, price_cents, open_weekends, call_at, call_link, updated_at)
+       VALUES (1, $1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (id) DO UPDATE SET secret = EXCLUDED.secret, beds = EXCLUDED.beds, price_cents = EXCLUDED.price_cents,
-         open_weekends = EXCLUDED.open_weekends, updated_at = EXCLUDED.updated_at`,
-      [db.secret, db.settings.beds, db.settings.price_cents, db.settings.open_weekends, db.settings.updated_at],
+         open_weekends = EXCLUDED.open_weekends, call_at = EXCLUDED.call_at, call_link = EXCLUDED.call_link,
+         updated_at = EXCLUDED.updated_at`,
+      [
+        db.secret,
+        db.settings.beds,
+        db.settings.price_cents,
+        db.settings.open_weekends,
+        db.settings.call_at,
+        db.settings.call_link,
+        db.settings.updated_at,
+      ],
     );
     wrote = true;
   }
@@ -639,7 +681,7 @@ export async function readSetting(key: string): Promise<string | null> {
 }
 
 export async function writeSetting(key: string, value: string): Promise<void> {
-  if (key === "schema") throw new Error("reserved");
+  if (key === "schema" || key.startsWith("schema:")) throw new Error("reserved");
   await ensureReady();
   await getPool().query(
     "INSERT INTO whc.meta (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",

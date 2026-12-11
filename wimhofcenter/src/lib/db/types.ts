@@ -72,6 +72,8 @@ export type Application = {
   reviewed_by: string | null;
   reviewed_at: string | null;
   instructor_id: string | null;
+  /** the group video call (its time) this applicant was last invited to */
+  invited_to: string | null;
   created_at: string;
 };
 
@@ -233,7 +235,15 @@ export type Db = {
   secret: string;
   /** beds in the house; price of a place in cents (euros) */
   /** open_weekends: only the next N weekends take applications (null: all of them) */
-  settings: { beds: number; price_cents: number; open_weekends: number | null; updated_at: string };
+  /** call_at, call_link: the next group video call with new instructors */
+  settings: {
+    beds: number;
+    price_cents: number;
+    open_weekends: number | null;
+    call_at: string | null;
+    call_link: string | null;
+    updated_at: string;
+  };
   users: User[];
   instructors: Instructor[];
   applications: Application[];

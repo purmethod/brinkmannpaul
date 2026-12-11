@@ -23,7 +23,7 @@ export function emptyDb(now = new Date().toISOString()): Db {
   return {
     version: 1,
     secret: randomBytes(32).toString("hex"),
-    settings: { beds: DEFAULT_BEDS, price_cents: DEFAULT_PRICE_CENTS, open_weekends: null, updated_at: now },
+    settings: { beds: DEFAULT_BEDS, price_cents: DEFAULT_PRICE_CENTS, open_weekends: null, call_at: null, call_link: null, updated_at: now },
     users: [],
     instructors: [],
     applications: [],
@@ -239,6 +239,7 @@ export function submitApplication(
     reviewed_by: null,
     reviewed_at: null,
     instructor_id: null,
+    invited_to: null,
     created_at: now,
   };
   db.applications.push(application);
@@ -282,7 +283,7 @@ export function submitApplication(
       body: [
         hello(fullName),
         "thank you for applying to teach at the Wim Hof Center.",
-        applicationNext(),
+        applicationNext(db, now),
         "You can see where it stands here:",
         signInLink(db, user.id, now, "/me"),
       ].join("\n\n"),
@@ -292,9 +293,71 @@ export function submitApplication(
   return { outcome: "pending", application, user, newUser };
 }
 
-/** What happens next with an application that waits: one sentence, for the mail and the page. */
-export function applicationNext(): string {
-  return "We meet every new instructor in a short group video call, once a month. We write to you with the date.";
+/** What happens next with an application that waits: one or two sentences, for the mail and the page. */
+export function applicationNext(db: Db, now: string): string {
+  const call = nextCall(db, now);
+  return call
+    ? `We meet every new instructor in a short group video call. The next one is on ${houseTime(call.at)} (Polish time); the invitation with the link comes by e-mail.`
+    : "We meet every new instructor in a short group video call, once a month. We write to you with the date.";
+}
+
+// ───────────── the group video call with new instructors
+
+/** The next group video call, if one is set and still ahead. */
+export function nextCall(db: Db, now: string): { at: string; link: string } | null {
+  const { call_at: at, call_link: link } = db.settings;
+  return at && link && at > now ? { at, link } : null;
+}
+
+/** Sets the next call (on the house's clock, as a date-time field gives it), or clears it. */
+export function setCall(db: Db, houseClock: string | null, link: string | null, now: string) {
+  if (!houseClock) {
+    db.settings.call_at = null;
+    db.settings.updated_at = now;
+    return;
+  }
+  const at = fromHouseClock(houseClock);
+  if (!at) throw new RuleError("Enter the date and time of the call.");
+  if (at <= now) throw new RuleError("The call has to be ahead.");
+  if (Date.parse(at) - Date.parse(now) > 366 * 86_400_000) throw new RuleError("Set a call within the next year.");
+  const url = (link ?? "").trim();
+  if (!/^https:\/\//i.test(url) || !URL_RE.test(url) || url.length > 500) {
+    throw new RuleError("Enter the link of the call (https://…), as Zoom, Google Meet or Jitsi give it.");
+  }
+  db.settings.call_at = at;
+  db.settings.call_link = url;
+  db.settings.updated_at = now;
+}
+
+/** Applicants who wait and are not invited to the next call yet. */
+export const toInvite = (db: Db, now: string) => {
+  const call = nextCall(db, now);
+  return call ? db.applications.filter((a) => a.status === "pending" && a.invited_to !== call.at) : [];
+};
+
+/** The invitation to the next call, as a mail: date, time and link. */
+export function callInvitation(db: Db, name: string | null, now: string): { subject: string; body: string } {
+  const call = need(nextCall(db, now), "Set the date and the link of the next call first.");
+  return {
+    subject: `Video call on ${houseTime(call.at)} (Polish time) · Wim Hof Center`,
+    body: [
+      hello(name),
+      "thank you for applying to teach at the Wim Hof Center. We meet new instructors in a short group video call, and we would like to meet you:",
+      `${houseTime(call.at)} (Polish time)\n${call.link}`,
+      "It takes about 45 minutes. If you cannot come, reply to this e-mail, and we invite you to the next one.",
+    ].join("\n\n"),
+  };
+}
+
+/** Invites every applicant who waits to the next call, once each. Returns how many were invited. */
+export function inviteToCall(db: Db, now: string): number {
+  const call = need(nextCall(db, now), "Set the date and the link of the next call first.");
+  const invite = toInvite(db, now);
+  for (const a of invite) {
+    queueMail(db, { to: a.email, topic: `call:${a.id}:${call.at}`, ...callInvitation(db, a.full_name, now) }, now);
+    a.invited_to = call.at;
+  }
+  return invite.length;
 }
 
 function newCode(db: Db): string {
@@ -760,6 +823,38 @@ const WARSAW = new Intl.DateTimeFormat("en-GB", {
 export function houseTime(iso: string): string {
   const p = Object.fromEntries(WARSAW.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
   return `${p.weekday} ${p.day} ${p.month}, ${p.hour}:${p.minute}`;
+}
+
+const WARSAW_CLOCK = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Warsaw",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** A moment as the house's clock shows it: "2027-01-14T19:00" (the value of a date-time field). */
+export function toHouseClock(iso: string): string {
+  const p = Object.fromEntries(WARSAW_CLOCK.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+/** "2027-01-14T19:00" on the house's clock (Poland) → the moment, in ISO. Null when it is no such time. */
+export function fromHouseClock(clock: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(clock.trim());
+  if (!m) return null;
+  const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  if (Number.isNaN(wall)) return null;
+  // guess the moment, then correct it by what the house's clock shows (twice: once more near a change of time)
+  let t = wall;
+  for (let i = 0; i < 2; i++) {
+    const [y, mo, d, h, mi] = toHouseClock(new Date(t).toISOString()).split(/[-T:]/).map(Number);
+    t += wall - Date.UTC(y, mo - 1, d, h, mi);
+  }
+  const at = new Date(t).toISOString();
+  return toHouseClock(at) === `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}` ? at : null;
 }
 
 /** A place if one is free, else the waitlist. Asking twice keeps the first place. */
