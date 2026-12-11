@@ -47,6 +47,11 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Serif", data: font, style: "normal", weight: 400 }] },
+    {
+      ...size,
+      fonts: [{ name: "Serif", data: font, style: "normal", weight: 400 }],
+      // made once, then served from the edge: it changes only with the house's number of beds
+      headers: { "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400" },
+    },
   );
 }
