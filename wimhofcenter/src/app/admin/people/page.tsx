@@ -1,5 +1,6 @@
 import { getDb } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
+import { Forget } from "./forget";
 import { ResetPassword } from "./reset-password";
 import { SignInLink } from "./sign-in-link";
 
@@ -43,6 +44,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/admin/peo
               <div className="col-span-12 flex flex-col gap-2 sm:col-span-3 sm:items-end sm:text-right">
                 <SignInLink id={p.id} name={p.name} email={p.email} />
                 <ResetPassword id={p.id} name={p.name ?? p.email} />
+                {p.role === "participant" ? <Forget id={p.id} name={p.name ?? p.email} /> : null}
               </div>
             </div>
           ))

@@ -643,6 +643,20 @@ async function shot(page, name) {
   const c2 = await signIn(await ctx(), carla, "carla-own-password", "/me");
   assert(/\/me$/.test(c2.url()), "with it she signs in on another device; the next change asks for it");
 
+  // ── 15b. removal on request: the admin removes a guest; her login ends, she is listed no more
+  await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(carla)}`);
+  await admin.getByRole("button", { name: "Remove on request" }).click();
+  await admin.getByText(`Removed ${carla}. Copies in the daily backups go after 30 days.`).waitFor();
+  assert(true, "the admin removes a guest on request, after a confirm");
+  await c2.goto(`${BASE}/me`);
+  assert(/\/login/.test(c2.url()), "her login ends with the account");
+  await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(carla)}`);
+  assert(!(await admin.getByRole("button", { name: "Remove on request" }).count()), "and she is not listed any more");
+  await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_A)}`);
+  await admin.getByRole("button", { name: "Remove on request" }).click();
+  await admin.getByText(/has paid for .*A paid place stays on record for the books, so the account stays\./).waitFor();
+  assert(true, "a guest who has paid stays: the books need the place");
+
   // ── 16. the first-admin setup is closed once there is an admin
   assert((await (await ctx()).request.get(`${BASE}/setup`)).status() === 404, "/setup is gone once the house has its admin");
 

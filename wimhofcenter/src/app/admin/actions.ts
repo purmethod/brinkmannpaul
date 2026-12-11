@@ -290,6 +290,24 @@ export async function setInstructorStatus(formData: FormData) {
 }
 
 /** A new password for someone who forgot theirs. Shown once, here; the admin passes it on. */
+/** Removes a guest or applicant on their request; what the books need stays. */
+export async function forgetPerson(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  let result: { email: string; kept: number };
+  try {
+    result = await transact((db, now) => rules.forgetPerson(db, id, now));
+  } catch (error) {
+    return { error: messageOf(error) };
+  }
+  sendOutboxSoon();
+  // no refresh: the row stays and says what was done; the next visit lists the person no more
+  return {
+    ok: true,
+    message: `Removed ${result.email}${result.kept ? `. Kept for the books: ${result.kept === 1 ? "1 paid support" : `${result.kept} paid supports`}` : ""}. Copies in the daily backups go after 30 days.`,
+  };
+}
+
 export async function resetPassword(_: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
