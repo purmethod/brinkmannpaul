@@ -168,6 +168,12 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                 <div className="col-span-12 md:col-span-5">
                   <span className="pill" data-tone={state.tone}>{state.label}</span>
                   {next ? <p className="mt-3 max-w-[44ch] text-[15px] text-mute">{next}</p> : null}
+                  {!off && g.status === "confirmed" && r.ends_on >= today && db.settings.arrival_note ? (
+                    <details className="mt-4 max-w-[52ch]">
+                      <summary className="cursor-pointer text-[15px] underline decoration-1 underline-offset-4">For your arrival</summary>
+                      <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed">{db.settings.arrival_note}</p>
+                    </details>
+                  ) : null}
                 </div>
                 <div className="col-span-12 flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-3 md:justify-end">
                   {canPay(db, g, today) ? (
