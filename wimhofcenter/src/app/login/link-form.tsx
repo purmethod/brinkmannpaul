@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormMessage, Honeypot, SubmitButton, type FormState } from "@/components/form-bits";
+import { FormMessage, Honeypot, SubmitButton, type FormState, EmailInput } from "@/components/form-bits";
 import { sendSignInLink } from "./actions";
 
 /** Sign in without a password: the house e-mails a link. */
@@ -12,7 +12,7 @@ export function LinkForm() {
       <Honeypot />
       <label className="field">
         <span className="field-label">E-mail</span>
-        <input className="input" type="email" name="email" autoComplete="email" inputMode="email" required defaultValue={state?.fields?.email} placeholder="you@example.com" />
+        <EmailInput className="input" type="email" name="email" autoComplete="email" inputMode="email" required defaultValue={state?.fields?.email} placeholder="you@example.com" />
       </label>
       <FormMessage state={state} />
       <div>

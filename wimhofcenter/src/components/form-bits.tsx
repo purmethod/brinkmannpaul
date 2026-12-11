@@ -1,8 +1,9 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { HONEYPOT } from "@/lib/honeypot";
+import { emailSuggestion } from "@/lib/email-typo";
 
 export function SubmitButton({
   children,
@@ -54,5 +55,69 @@ export function Honeypot() {
         />
       </label>
     </div>
+  );
+}
+
+/**
+ * An e-mail field that catches a typo ("gmial.con"): it offers the likely address, one tap to take it.
+ * Sending is held once for an address that looks mistyped, so the offer is seen even on a phone,
+ * where leaving the field and sending are one tap; sent again, the address goes as typed.
+ */
+export function EmailInput(props: InputHTMLAttributes<HTMLInputElement>) {
+  const ref = useRef<HTMLInputElement>(null);
+  const held = useRef<string | null>(null);
+  const [hint, setHint] = useState<{ address: string; held: boolean } | null>(null);
+
+  useEffect(() => {
+    const input = ref.current;
+    const form = input?.form;
+    if (!input || !form) return;
+    const onSubmit = (event: SubmitEvent) => {
+      const typed = input.value.trim();
+      const address = emailSuggestion(typed);
+      if (!address || held.current === typed) return;
+      event.preventDefault();
+      held.current = typed;
+      setHint({ address, held: true });
+      input.scrollIntoView({ block: "center" });
+    };
+    form.addEventListener("submit", onSubmit);
+    return () => form.removeEventListener("submit", onSubmit);
+  }, []);
+
+  return (
+    <>
+      <input
+        {...props}
+        ref={ref}
+        onBlur={(e) => {
+          const address = emailSuggestion(e.currentTarget.value);
+          setHint(address ? { address, held: held.current === e.currentTarget.value.trim() } : null);
+          props.onBlur?.(e);
+        }}
+        onInput={(e) => {
+          if (hint) setHint(null);
+          props.onInput?.(e);
+        }}
+      />
+      <span aria-live="polite" className="block">
+        {hint ? (
+          <span className="mt-2 block text-[15px] leading-snug">
+            Did you mean{" "}
+            <button
+              type="button"
+              className="link font-medium"
+              onClick={() => {
+                if (ref.current) ref.current.value = hint.address;
+                setHint(null);
+              }}
+            >
+              {hint.address}
+            </button>
+            ?{hint.held ? <span className="text-mute"> If yours is right, just send again.</span> : null}
+          </span>
+        ) : null}
+      </span>
+    </>
   );
 }
