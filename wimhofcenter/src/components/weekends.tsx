@@ -161,9 +161,13 @@ export function HowItWorks({
 }) {
   const steps = placeSteps(price, mode, locale);
   return (
-    <ol className={`grid gap-px overflow-hidden rounded-[2px] ${dark ? "bg-white/15" : "bg-line"} md:grid-cols-3 ${className}`}>
+    // hairlines between the steps, and the page's honeycomb shows through them
+    <ol className={`grid md:grid-cols-3 ${className}`}>
       {steps.map((s) => (
-        <li key={s.n} className={`${dark ? "bg-ink" : "bg-paper"} py-7 pr-6 md:px-7 md:first:pl-0`}>
+        <li
+          key={s.n}
+          className={`${dark ? "border-white/15" : "border-line"} border-t py-7 pr-6 first:border-t-0 md:border-t-0 md:border-l md:px-7 md:first:border-l-0 md:first:pl-0`}
+        >
           <span className={`text-[2.4rem] font-bold leading-none ${dark ? "text-sun" : "text-sea"}`}>{s.n}</span>
           <h3 className="title mt-4">{s.title}</h3>
           <p className={`mt-3 max-w-[32ch] text-[15px] ${dark ? "text-paper/70" : "text-mute"}`}>{s.text}</p>

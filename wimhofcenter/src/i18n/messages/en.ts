@@ -7,6 +7,8 @@ export const en = {
   language: "Language",
   description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, 17 participants, three instructors.",
   place: "Śnieżka · Poland",
+  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
+  foundation: "Wim Hof Foundation",
   nav: {
     home: "Home",
     house: "The House",
@@ -28,9 +30,9 @@ export const en = {
     imprint: "Imprint",
   },
   home: {
-    title: "Wim Hof Center · Śnieżka, Poland · Wim Hof Stiftung",
+    title: "Wim Hof Center · Śnieżka, Poland · Wim Hof Foundation",
     teach: "Teach where it all began",
-    spot: "Secure your place",
+    spot: "Apply for a place",
     sleep: "Sleep in Wim's house",
     house: "About the house",
     wim: { eyebrow: "The Iceman", title: "About Wim Hof" },
@@ -57,6 +59,21 @@ export const en = {
     cold: { title: "Cold", text: "Step by step into the cold, with care and with a guide." },
     commitment: { title: "Commitment", text: "Patience and practice. The method works when you do." },
     began: "Where it all began",
+    sources: "Sources",
+    photos: "Photos",
+  },
+  foundationPage: {
+    metaDescription: "The Wim Hof Foundation holds Wim Hof's will and the method behind it, for good. Its heart is the Wim Hof Center at the foot of Śnieżka, Poland.",
+    will: { title: "Wim's will", text: "No one can change it. Not in 500 years." },
+    medicine: { title: "With medicine", text: "Not against it. Research together." },
+    healing: { title: "Healing", text: "Not only the symptoms." },
+    body: { title: "The body", text: "What it can do for itself, measured." },
+    heart: "Its heart",
+    text: [
+      "The Wim Hof Foundation holds what Wim Hof wants for his method: his intention and the method behind it, set down for good. His will is laid down in the foundation, so that no one can change it, not even in 500 years.",
+      "Its aim is research, together with medicine, not against it: to truly heal people, not only to treat their symptoms, and to show, measured and published, what the body's own capacity to heal adds to medical care.",
+      "The heart of the foundation is the Wim Hof Center at the foot of Śnieżka, in the Karkonosze mountains of Poland.",
+    ],
   },
   science: {
     metaTitle: "Science",

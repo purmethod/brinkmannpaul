@@ -64,9 +64,9 @@ export default async function HousePage() {
             ))}
           </div>
         ) : (
-          <ol className="grid gap-px overflow-hidden bg-line md:grid-cols-2">
+          <ol className="grid md:grid-cols-2">
             {house.rooms.map((room, i) => (
-              <li key={room.key} className="bg-paper py-10 md:p-12 md:odd:pl-0">
+              <li key={room.key} className="border-t border-line py-10 first:border-t-0 md:p-12 md:odd:pl-0 md:even:border-l md:[&:nth-child(2)]:border-t-0">
                 <Reveal delay={(i % 2) * 0.12} className="flex h-full min-h-[180px] flex-col justify-between md:min-h-[284px]">
                   <span className="meta text-mute">0{i + 1}</span>
                   <div>

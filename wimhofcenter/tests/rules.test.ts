@@ -501,7 +501,7 @@ test("the outbox: one mail per topic and address; a mail is never claimed twice;
   assert.equal(R.queueMail(db, mail, NOW), null);
   R.queueMail(db, { ...mail, topic: "t2" }, NOW);
   assert.equal(db.mails[0].to_email, "a@example.com");
-  assert.match(db.mails[0].body, /^B\n\nWim Hof Center · Śnieżka, Poland\nA house of the Wim Hof Stiftung\n$/);
+  assert.match(db.mails[0].body, /^B\n\nWim Hof Center · Śnieżka, Poland\nA house of the Wim Hof Foundation\n$/);
   const claimed = R.claimMails(db, NOW);
   assert.equal(claimed.length, 2);
   assert.equal(R.claimMails(db, NOW).length, 0);

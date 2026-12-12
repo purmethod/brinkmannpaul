@@ -5,6 +5,8 @@ export const de: Messages = {
   language: "Sprache",
   description: "Ein Haus am Fuß der Schneekoppe. Wochenenden von Donnerstag bis Sonntag, 17 Teilnehmer, drei Instruktoren.",
   place: "Schneekoppe · Polen",
+  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
+  foundation: "Wim Hof Stiftung",
   nav: {
     home: "Start",
     house: "Das Haus",
@@ -28,7 +30,7 @@ export const de: Messages = {
   home: {
     title: "Wim Hof Center · Schneekoppe, Polen · Wim Hof Stiftung",
     teach: "Lehre dort, wo alles angefangen hat",
-    spot: "Sichere dir einen Platz",
+    spot: "Bewirb dich um einen Platz",
     sleep: "Schlafe in Wims Haus",
     house: "Über das Haus",
     wim: { eyebrow: "The Iceman", title: "Über Wim Hof" },
@@ -55,6 +57,21 @@ export const de: Messages = {
     cold: { title: "Kälte", text: "Schritt für Schritt in die Kälte, mit Sorgfalt und mit Begleitung." },
     commitment: { title: "Hingabe", text: "Geduld und Übung. Die Methode wirkt, wenn du übst." },
     began: "Wo alles angefangen hat",
+    sources: "Quellen",
+    photos: "Fotos",
+  },
+  foundationPage: {
+    metaDescription: "Die Wim Hof Stiftung bewahrt Wim Hofs Willen und die Methode dahinter, für immer. Ihr Herz ist das Wim Hof Center am Fuß der Schneekoppe in Polen.",
+    will: { title: "Wims Wille", text: "Niemand kann ihn ändern. Auch nicht in 500 Jahren." },
+    medicine: { title: "Mit der Medizin", text: "Nicht gegen sie. Gemeinsam forschen." },
+    healing: { title: "Heilen", text: "Nicht nur Symptome behandeln." },
+    body: { title: "Der Körper", text: "Was er selbst kann, gemessen." },
+    heart: "Ihr Herz",
+    text: [
+      "Die Wim Hof Stiftung bewahrt, was Wim Hof für seine Methode will: seine Absicht und die Methode dahinter, für immer festgehalten. Sein Wille ist in der Stiftung hinterlegt, sodass niemand ihn ändern kann, auch nicht in 500 Jahren.",
+      "Ihr Ziel ist Forschung, gemeinsam mit der Medizin, nicht gegen sie: Menschen wirklich heilen, nicht nur Symptome behandeln, und gemessen und veröffentlicht zeigen, was die Selbstheilungskräfte des Körpers zur medizinischen Behandlung beitragen.",
+      "Das Herz der Stiftung ist das Wim Hof Center am Fuß der Schneekoppe, im Riesengebirge in Polen.",
+    ],
   },
   science: {
     metaTitle: "Wissenschaft",

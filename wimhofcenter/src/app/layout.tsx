@@ -35,8 +35,8 @@ export async function generateMetadata(): Promise<Metadata> {
   description: t.description,
   // each page names its own address on wimhofcenter.com as the one to index (not a vercel.app copy)
   alternates: { canonical: "./" },
-  openGraph: { siteName: `${site.name} · ${site.foundation}`, type: "website", description: t.description },
-  publisher: site.foundation,
+  openGraph: { siteName: `${site.name} · ${t.foundation}`, type: "website", description: t.description },
+  publisher: t.foundation,
   formatDetection: { telephone: false },
   };
 }
@@ -60,7 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-sun focus:px-4 focus:py-2 focus:text-ink">
           {t.skip}
         </a>
-        <SiteHeader locale={locale} t={{ nav: t.nav, menu: t.menu, language: t.language, place: t.place }} />
+        <SiteHeader locale={locale} t={{ nav: t.nav, menu: t.menu, language: t.language, place: t.place, foundation: t.foundation }} />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter t={t} />
         <JsonLd
@@ -73,7 +73,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             email: site.contactEmail,
             description: site.description,
             address: { "@type": "PostalAddress", addressCountry: "PL" },
-            parentOrganization: { "@type": "Organization", name: site.foundation },
+            parentOrganization: { "@type": "Organization", name: t.foundation, legalName: site.foundation },
           }}
         />
       </body>

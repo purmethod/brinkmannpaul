@@ -6,6 +6,8 @@ export const pt: Messages = {
   language: "Idioma",
   description: "Uma casa ao pé do Śnieżka. Fins de semana de quinta a domingo, 17 participantes, três instrutores.",
   place: "Śnieżka · Polônia",
+  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
+  foundation: "Fundação Wim Hof",
   nav: {
     home: "Início",
     house: "A casa",
@@ -27,9 +29,9 @@ export const pt: Messages = {
     imprint: "Informações legais",
   },
   home: {
-    title: "Wim Hof Center · Śnieżka, Polônia · Wim Hof Stiftung",
+    title: "Wim Hof Center · Śnieżka, Polônia · Fundação Wim Hof",
     teach: "Ensine onde tudo começou",
-    spot: "Garanta sua vaga",
+    spot: "Candidate-se a uma vaga",
     sleep: "Durma na casa do Wim",
     house: "Sobre a casa",
     wim: { eyebrow: "The Iceman", title: "Sobre Wim Hof" },
@@ -56,6 +58,21 @@ export const pt: Messages = {
     cold: { title: "Frio", text: "Passo a passo para o frio, com cuidado e com um guia." },
     commitment: { title: "Compromisso", text: "Paciência e prática. O método funciona quando você pratica." },
     began: "Onde tudo começou",
+    sources: "Fontes",
+    photos: "Fotos",
+  },
+  foundationPage: {
+    metaDescription: "A Fundação Wim Hof guarda a vontade de Wim Hof e o método por trás dela, para sempre. O seu coração é o Wim Hof Center, ao pé do Śnieżka, na Polônia.",
+    will: { title: "A vontade de Wim", text: "Ninguém pode mudá-la. Nem em 500 anos." },
+    medicine: { title: "Com a medicina", text: "Não contra ela. Pesquisar juntos." },
+    healing: { title: "Curar", text: "Não só os sintomas." },
+    body: { title: "O corpo", text: "O que ele pode por si, medido." },
+    heart: "O seu coração",
+    text: [
+      "A Fundação Wim Hof guarda o que Wim Hof quer para o seu método: a sua intenção e o método por trás dela, fixados para sempre. A sua vontade está depositada na fundação, para que ninguém possa mudá-la, nem daqui a 500 anos.",
+      "O seu objetivo é pesquisar junto com a medicina, não contra ela: curar as pessoas de verdade, não só tratar os sintomas, e mostrar, medido e publicado, o que a capacidade do corpo de se curar acrescenta ao tratamento médico.",
+      "O coração da fundação é o Wim Hof Center, ao pé do Śnieżka, nos montes Karkonosze, na Polônia.",
+    ],
   },
   science: {
     metaTitle: "Ciência",
