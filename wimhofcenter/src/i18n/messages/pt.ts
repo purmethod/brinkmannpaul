@@ -47,6 +47,25 @@ export const pt: Messages = {
     contact: "Escreva para a casa",
     foundation: "Uma casa da",
     account: "Sua conta",
+    /** the small line above a hex's title: a teaser of what lies behind it */
+    tease: {
+      teach: "Para instrutores",
+      spot: "Retiros de fim de semana",
+      house: "Onde tudo começou",
+      sleep: "O original",
+      breath: "O primeiro pilar",
+      cold: "O segundo pilar",
+      commitment: "O terceiro pilar",
+      group: "Pequeno de propósito",
+      science: "Medido",
+      instructors: "Seus guias",
+      build: "Faça parte",
+      contact: "Perguntas?",
+      account: "Já inscrito?",
+      born: "O começo",
+      began: "A casa",
+      safety: "Importante",
+    },
   },
   wim: {
     metaTitle: "Sobre Wim Hof",
@@ -63,6 +82,7 @@ export const pt: Messages = {
   },
   foundationPage: {
     metaDescription: "A Fundação Wim Hof guarda a vontade de Wim Hof e o método por trás dela, para sempre. O seu coração é o Wim Hof Center, ao pé do Śnieżka, na Polônia.",
+    tease: { will: "Gravado em pedra", medicine: "Pesquisa", healing: "O objetivo", body: "Autocura" },
     will: { title: "A vontade de Wim", text: "Ninguém pode mudá-la. Nem em 500 anos." },
     medicine: { title: "Com a medicina", text: "Não contra ela. Pesquisar juntos." },
     healing: { title: "Curar", text: "Não só os sintomas." },

@@ -20,6 +20,7 @@ const TESTED = ["immune-response-2014", "kilimanjaro-2014"];
 export default async function WimPage() {
   const { locale, t } = await getMessages();
   const w = t.wim;
+  const e = t.home.tease;
   const photos = wimPhotos.filter((p) => p.src);
   const portrait = photos.find((p) => p.key === "portrait-2019")?.src ?? null;
   const photo = (key: string): Cell[] => {
@@ -27,7 +28,7 @@ export default async function WimPage() {
     return p ? [{ key: `photo-${p.key}`, tone: "ice", image: p.src, label: p.alt[locale] }] : [];
   };
   let n = 0;
-  const sleep = (): Cell => ({ key: `sleep-${++n}`, tone: n % 2 ? "cream" : "sun", title: t.home.sleep, long: true, href: "/retreats" });
+  const sleep = (): Cell => ({ key: `sleep-${++n}`, tone: n % 2 ? "cream" : "sun", eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" });
   const step = (key: string, tone: Cell["tone"]): Cell => {
     const s = life.find((x) => x.key === key)!;
     return { key: s.key, tone, eyebrow: typeof s.when === "string" ? s.when : s.when[locale], title: s.title[locale], text: s.text[locale], href: s.href };
@@ -39,7 +40,7 @@ export default async function WimPage() {
 
   const cells: Cell[] = [
     { key: "title", tone: "deep", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait },
-    { key: "born", tone: "cream", title: w.born, text: bornText[locale], long: true },
+    { key: "born", tone: "cream", eyebrow: e.born, title: w.born, text: bornText[locale], long: true },
     step("seventeen", "glacier"),
     step("grief", "sea"),
     step("under-ice", "deep"),
@@ -58,12 +59,12 @@ export default async function WimPage() {
     step("film", "glacier"),
     ...photo("amsterdam-2015"),
     step("book", "sea"),
-    { key: "breath", tone: "deep", title: w.breath.title, text: w.breath.text },
-    { key: "cold", tone: "glacier", title: w.cold.title, text: w.cold.text },
-    { key: "commitment", tone: "sun", title: w.commitment.title, text: w.commitment.text },
-    { key: "safety", tone: "ice", title: safety.title[locale], text: safety.text[locale] },
-    { key: "began", tone: "deep", title: w.began, long: true, href: "/house" },
-    { key: "spot", tone: "sun", title: t.home.spot, long: true, href: "/retreats" },
+    { key: "breath", tone: "deep", eyebrow: e.breath, title: w.breath.title, text: w.breath.text },
+    { key: "cold", tone: "glacier", eyebrow: e.cold, title: w.cold.title, text: w.cold.text },
+    { key: "commitment", tone: "sun", eyebrow: e.commitment, title: w.commitment.title, text: w.commitment.text },
+    { key: "safety", tone: "ice", eyebrow: e.safety, title: safety.title[locale], text: safety.text[locale] },
+    { key: "began", tone: "deep", eyebrow: e.began, title: w.began, long: true, href: "/house" },
+    { key: "spot", tone: "sun", eyebrow: e.spot, title: t.home.spot, long: true, href: "/retreats" },
   ];
 
   return (

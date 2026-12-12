@@ -46,6 +46,25 @@ export const de: Messages = {
     contact: "Schreib dem Haus",
     foundation: "Ein Haus der",
     account: "Dein Konto",
+    /** the small line above a hex's title: a teaser of what lies behind it */
+    tease: {
+      teach: "Für Instruktoren",
+      spot: "Wochenend-Retreats",
+      house: "Wo alles begann",
+      sleep: "Das Original",
+      breath: "Die erste Säule",
+      cold: "Die zweite Säule",
+      commitment: "Die dritte Säule",
+      group: "Bewusst klein",
+      science: "Gemessen",
+      instructors: "Deine Begleiter",
+      build: "Sei dabei",
+      contact: "Fragen?",
+      account: "Schon angemeldet?",
+      born: "Der Anfang",
+      began: "Das Haus",
+      safety: "Wichtig",
+    },
   },
   wim: {
     metaTitle: "Über Wim Hof",
@@ -62,6 +81,7 @@ export const de: Messages = {
   },
   foundationPage: {
     metaDescription: "Die Wim Hof Stiftung bewahrt Wim Hofs Willen und die Methode dahinter, für immer. Ihr Herz ist das Wim Hof Center am Fuß der Schneekoppe in Polen.",
+    tease: { will: "In Stein gemeißelt", medicine: "Forschung", healing: "Das Ziel", body: "Selbstheilung" },
     will: { title: "Wims Wille", text: "Niemand kann ihn ändern. Auch nicht in 500 Jahren." },
     medicine: { title: "Mit der Medizin", text: "Nicht gegen sie. Gemeinsam forschen." },
     healing: { title: "Heilen", text: "Nicht nur Symptome behandeln." },

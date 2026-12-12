@@ -48,6 +48,25 @@ export const en = {
     contact: "Write to the house",
     foundation: "A house of the",
     account: "Your account",
+    /** the small line above a hex's title: a teaser of what lies behind it */
+    tease: {
+      teach: "For instructors",
+      spot: "Weekend retreats",
+      house: "Where it all began",
+      sleep: "The original",
+      breath: "The first pillar",
+      cold: "The second pillar",
+      commitment: "The third pillar",
+      group: "Small on purpose",
+      science: "Measured",
+      instructors: "Your guides",
+      build: "Be part of it",
+      contact: "Questions?",
+      account: "Already signed up?",
+      born: "The beginning",
+      began: "The house",
+      safety: "Important",
+    },
   },
   wim: {
     metaTitle: "About Wim Hof",
@@ -64,6 +83,7 @@ export const en = {
   },
   foundationPage: {
     metaDescription: "The Wim Hof Foundation holds Wim Hof's will and the method behind it, for good. Its heart is the Wim Hof Center at the foot of Śnieżka, Poland.",
+    tease: { will: "Set in stone", medicine: "Research", healing: "The aim", body: "Self-healing" },
     will: { title: "Wim's will", text: "No one can change it. Not in 500 years." },
     medicine: { title: "With medicine", text: "Not against it. Research together." },
     healing: { title: "Healing", text: "Not only the symptoms." },

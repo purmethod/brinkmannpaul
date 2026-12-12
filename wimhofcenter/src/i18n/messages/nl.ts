@@ -46,6 +46,25 @@ export const nl: Messages = {
     contact: "Schrijf het huis",
     foundation: "Een huis van de",
     account: "Jouw account",
+    /** the small line above a hex's title: a teaser of what lies behind it */
+    tease: {
+      teach: "Voor instructeurs",
+      spot: "Weekendretraites",
+      house: "Waar het allemaal begon",
+      sleep: "Het origineel",
+      breath: "De eerste pijler",
+      cold: "De tweede pijler",
+      commitment: "De derde pijler",
+      group: "Bewust klein",
+      science: "Gemeten",
+      instructors: "Je begeleiders",
+      build: "Doe mee",
+      contact: "Vragen?",
+      account: "Al aangemeld?",
+      born: "Het begin",
+      began: "Het huis",
+      safety: "Belangrijk",
+    },
   },
   wim: {
     metaTitle: "Over Wim Hof",
@@ -62,6 +81,7 @@ export const nl: Messages = {
   },
   foundationPage: {
     metaDescription: "De Wim Hof Stichting bewaart de wil van Wim Hof en de methode erachter, voorgoed. Haar hart is het Wim Hof Center aan de voet van de Śnieżka in Polen.",
+    tease: { will: "In steen gebeiteld", medicine: "Onderzoek", healing: "Het doel", body: "Zelfheling" },
     will: { title: "Wims wil", text: "Niemand kan hem veranderen. Ook niet over 500 jaar." },
     medicine: { title: "Met de geneeskunde", text: "Niet ertegen. Samen onderzoeken." },
     healing: { title: "Genezen", text: "Niet alleen symptomen." },
