@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
-import { LANGUAGE_NAME, LETTERS, LOCALES, type Locale } from "@/i18n/locales";
+import { LANG_TAG, LANGUAGE_NAME, LETTERS, LOCALES, type Locale } from "@/i18n/locales";
 import type { Messages } from "@/i18n";
 
 type Words = Pick<Messages, "nav" | "menu" | "language" | "place" | "foundation">;
@@ -56,21 +56,20 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
         <div className="bg-ink text-paper">
           <div className="wrap flex h-8 items-center justify-between gap-4">
             <p className="eyebrow hidden text-[11px] text-paper/70 sm:block">{t.place}</p>
-            <nav aria-label={t.language} className="ml-auto">
-              <ul className="flex items-center gap-1 text-[12px] font-semibold tracking-[0.08em]">
+            <nav aria-label={t.language} className="ms-auto">
+              <ul className="flex items-center gap-0 text-[12px] min-[360px]:gap-1 font-semibold tracking-[0.08em]">
                 {LOCALES.map((code) => (
                   <li key={code}>
                     <a
                       href={`/lang/${code}?to=${encodeURIComponent(pathname)}`}
-                      hrefLang={code === "pt" ? "pt-BR" : code}
-                      lang={code === "pt" ? "pt-BR" : code}
+                      hrefLang={LANG_TAG[code]}
                       title={LANGUAGE_NAME[code]}
                       aria-current={code === locale ? "true" : undefined}
                       rel="nofollow"
                       className="flex h-8 min-w-8 items-center justify-center px-1.5 text-paper/70 transition-colors hover:text-paper aria-[current=true]:text-sun"
                     >
                       <span data-letter>{LETTERS[code]}</span>
-                      <span className="sr-only"> {LANGUAGE_NAME[code]}</span>
+                      <span className="sr-only" lang={LANG_TAG[code]}> {LANGUAGE_NAME[code]}</span>
                     </a>
                   </li>
                 ))}
@@ -101,7 +100,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
             {/* a hexagon with three lines; open, the lines become an X */}
             <button
               type="button"
-              className="-mr-2 flex h-12 w-12 items-center justify-center lg:hidden"
+              className="-me-2 flex h-12 w-12 items-center justify-center lg:hidden"
               aria-expanded={open}
               aria-controls="menu"
               aria-label={open ? t.menu.close : t.menu.open}
@@ -151,7 +150,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
               style={{ ["--rise-delay" as string]: `${i * 0.04}s` }}
             >
               {item.label}
-              <span aria-hidden="true" className="text-[18px] font-normal text-white/40">→</span>
+              <span aria-hidden="true" className="flip-rtl text-[18px] font-normal text-white/40">→</span>
             </Link>
           ))}
           <Link href="/retreats" className="rise btn btn-sun mt-8 w-full" style={{ ["--rise-delay" as string]: `${menu.length * 0.04}s` }}>

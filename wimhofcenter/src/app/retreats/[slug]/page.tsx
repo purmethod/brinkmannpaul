@@ -61,7 +61,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
   const facts = [
     { label: tw.arrival, value: fill(tw.thursday, { date: dayIn(w.starts_on, locale) }) },
     { label: tw.departure, value: fill(tw.sunday, { date: dayIn(w.ends_on, locale) }) },
-    { label: tw.places, value: placesTextIn(w, t.weekends) },
+    { label: tw.places, value: placesTextIn(w, t.weekends, locale) },
     { label: tw.price, value: w.price_cents ? moneyIn(w.price_cents, locale, w.currency) : tw.priceFree },
   ];
 
@@ -122,7 +122,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
       <section className="wrap mt-14 md:mt-20">
         <dl className="hairline grid grid-cols-2 md:grid-cols-4">
           {facts.map((f) => (
-            <div key={f.label} className="border-b border-line py-6 pr-4 md:border-b-0">
+            <div key={f.label} className="border-b border-line py-6 pe-4 md:border-b-0">
               <dt className="eyebrow mb-3 text-mute">{f.label}</dt>
               <dd className="text-[16px] leading-snug">{f.value}</dd>
             </div>
@@ -180,7 +180,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                 </p>
                 {waiting && instead ? (
                   <Link href={instead.href} className="arrow-link mt-4 text-[15px]">
-                    {fill(tw.instead, { label: instead.label })} <span aria-hidden="true">→</span>
+                    {fill(tw.instead, { label: instead.label })} <span aria-hidden="true" className="flip-rtl">→</span>
                   </Link>
                 ) : null}
                 <div className="mt-6 flex flex-col items-start gap-5">
@@ -205,7 +205,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                 </p>
                 {instead ? (
                   <Link href={instead.href} className="arrow-link -mt-6 mb-10 text-[15px]">
-                    {fill(tw.instead, { label: instead.label })} <span aria-hidden="true">→</span>
+                    {fill(tw.instead, { label: instead.label })} <span aria-hidden="true" className="flip-rtl">→</span>
                   </Link>
                 ) : null}
                 <RegisterForm thursday={w.starts_on} email={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} full={full} mode={payMode()} instead={instead} t={{ form: t.form, weekend: t.weekend, pay: t.pay }} />
@@ -219,7 +219,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                   <p className="mt-3 text-mute">{tw.waves}</p>
                 ) : null}
                 <Link href="/retreats" className="arrow-link mt-4 text-[15px]">
-                  {tw.another} <span aria-hidden="true">→</span>
+                  {tw.another} <span aria-hidden="true" className="flip-rtl">→</span>
                 </Link>
               </div>
             )}

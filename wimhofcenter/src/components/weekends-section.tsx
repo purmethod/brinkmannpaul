@@ -25,7 +25,7 @@ export function WeekendsSection({
 }) {
   const H = heading;
   const t = MESSAGES[locale].weekends;
-  const eyebrow = fill(t.eyebrow, { places });
+  const eyebrow = fill(t.eyebrow, { places }, locale);
   return (
     <section id="weekends" className="wrap scroll-mt-20 pb-16 pt-16 md:pb-24 md:pt-24" aria-labelledby="weekends-title">
       {heading === "h1" ? (

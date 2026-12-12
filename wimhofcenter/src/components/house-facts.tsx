@@ -12,7 +12,7 @@ export function HouseFacts({ beds, className = "" }: { beds: number; className?:
   return (
     <dl className={`grid grid-cols-2 md:grid-cols-4 ${className}`}>
       {facts.map((f) => (
-        <div key={f.label} className="py-6 pr-4">
+        <div key={f.label} className="py-6 pe-4">
           <dt className="eyebrow mb-3 text-mute">{f.label}</dt>
           <dd className="font-serif text-[2rem] leading-none">{f.value}</dd>
         </div>
