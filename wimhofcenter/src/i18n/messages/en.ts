@@ -55,9 +55,9 @@ export const en = {
     /** the small line above a hex's title: a teaser of what lies behind it */
     tease: {
       teach: "For instructors",
-      spot: "Weekend retreats",
+      spot: "Original Wim's house",
       house: "Where it all began",
-      sleep: "The original",
+      sleep: "Three nights",
       breath: "The first pillar",
       cold: "The second pillar",
       commitment: "The third pillar",

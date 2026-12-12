@@ -151,7 +151,7 @@ export const life: LifeStep[] = [
     when: "2011",
     title: { en: "Namib Desert", de: "Wüste Namib", es: "Desierto de Namib", fr: "Désert du Namib", nl: "Namibwoestijn", pl: "Pustynia Namib", ar: "صحراء ناميب", ru: "Пустыня Намиб" },
     text: {
-      en: "A full marathon in the heat, without drinking water.",
+      en: "A marathon through the heat, without drinking water.",
       de: "Ein ganzer Marathon in der Hitze, ohne Wasser zu trinken.",
       es: "Una maratón entera en el calor, sin beber agua.",
       fr: "Un marathon complet dans la chaleur, sans boire d'eau.",
@@ -338,17 +338,11 @@ export const wimPhotos: WimPhoto[] = [
   },
 ];
 
-/** Wim Hof on Wikipedia, by language: where each part of his life is written down in full */
-const WIKI = {
-  en: "https://en.wikipedia.org/wiki/Wim_Hof",
-  de: "https://de.wikipedia.org/wiki/Wim_Hof",
-  nl: "https://nl.wikipedia.org/wiki/Wim_Hof",
-};
-
 /**
  * Behind each hex of Wim's life: the story in a few lines (English first; translated once the site
- * is finished), and the original to read or watch in full. Only what the articles say: the English,
- * German and Dutch Wikipedia (as of December 2026); where they differ, the text says less.
+ * is finished), and the best piece the web has on it to read or watch in full: Guinness World
+ * Records, the Himalayan Database, Rolling Stone, Red Bull, Radboud's own report, VICE. Only what
+ * those pages say (checked December 2026); where they differ, the text says so or says less.
  */
 export type LifeSheet = {
   paragraphs: string[];
@@ -356,98 +350,125 @@ export type LifeSheet = {
   sources?: { label: string; href: string }[];
 };
 
-const read = (href: string) => ({ label: "Read the original article", href, external: true });
-const wiki = (lang: keyof typeof WIKI) => ({ label: `Wikipedia (${lang === "en" ? "English" : lang === "de" ? "Deutsch" : "Nederlands"})`, href: WIKI[lang] });
+const SRC = {
+  guinness: { label: "Guinness World Records: Wim Hof, the Iceman", href: "https://www.guinnessworldrecords.com/records/hall-of-fame/wim-hof-the-iceman" },
+  guinnessGrief: {
+    label: "Guinness World Records (2024): how ice swimming helped Wim Hof heal",
+    href: "https://www.guinnessworldrecords.com/news/2024/2/how-ice-swimming-in-freezing-waters-helped-wim-hof-heal-after-wifes-suicide-763853",
+  },
+  rollingStone: {
+    label: "Rolling Stone (2018): Wim Hof says he holds the key to a healthy life",
+    href: "https://au.rollingstone.com/culture/culture-news/wim-hof-says-he-holds-the-key-to-a-healthy-life-but-will-anyone-listen-2226/",
+  },
+  redBull: { label: "Red Bull (2015): this guy can sit in ice for two hours", href: "https://www.redbull.com/int-en/meet-the-record-holder-of-the-longest-icebath" },
+  himalaya: { label: "Himalayan Database: Everest 2007, Dutch expedition", href: "https://himalayan-database.climbing-history.org/expedition/EVER07125/2007" },
+  radboud: {
+    label: "Radboud University via ScienceDaily (2011): research on the Iceman",
+    href: "https://www.sciencedaily.com/releases/2011/04/110422090203.htm",
+  },
+  pnas: { label: "Kox et al., PNAS 2014", href: "https://doi.org/10.1073/pnas.1322174111" },
+  smithsonian: { label: "Smithsonian (2018): science explains how the Iceman resists extreme cold", href: "https://www.smithsonianmag.com/science-nature/science-explains-how-iceman-resists-extreme-cold-180969134/" },
+  vice: { label: "VICE: Inside the Superhuman World of the Iceman", href: "https://www.vice.com/en/article/inside-the-superhuman-world-of-the-iceman" },
+  channel4: { label: "Channel 4, Daredevils: The Ice Man", href: "https://thetvdb.com/series/daredevils/episodes/1105841" },
+  wikiEn: { label: "Wikipedia (English)", href: "https://en.wikipedia.org/wiki/Wim_Hof" },
+  wikiDe: { label: "Wikipedia (Deutsch)", href: "https://de.wikipedia.org/wiki/Wim_Hof" },
+  wikiNl: { label: "Wikipedia (Nederlands)", href: "https://nl.wikipedia.org/wiki/Wim_Hof" },
+};
+const read = (where: string, href: string) => ({ label: `Read it at ${where}`, href, external: true });
 
 export const lifeSheets: Record<string, LifeSheet> = {
   wim: {
     paragraphs: [
-      "Wim Hof, born in 1959 in the Netherlands, is known around the world as the Iceman: for what he can take in the cold, and for the records he set in it.",
+      "Wim Hof, born in 1959 in the Netherlands, is known around the world as the Iceman: for what he can take in the cold, and for the records he set in it. Guinness World Records counts 18 titles in his name.",
       "He traces it all back to his method: cold, breathing and commitment. Since 2011 researchers have been putting it to the test, with results that are promising in some things and mixed in others.",
     ],
-    more: read(WIKI.en),
-    sources: [wiki("en")],
+    more: read("Guinness World Records", SRC.guinness.href),
+    sources: [SRC.guinness, SRC.wikiEn],
   },
   born: {
     paragraphs: ["Wim Hof was born on 20 April 1959 in Sittard, in the south of the Netherlands, one of nine children."],
-    more: read(WIKI.en),
-    sources: [wiki("en")],
+    more: read("Guinness World Records", SRC.guinness.href),
+    sources: [SRC.guinness, SRC.wikiEn],
   },
   seventeen: {
     paragraphs: [
-      "At 17 he felt a sudden urge to jump into the freezing water of the canal in the Beatrixpark.",
-      "It was the first time the cold called him. It never let go of him again.",
+      "One winter day in Amsterdam, at 17, he walked along a half-frozen canal in the Beatrixpark. He felt drawn to the cold water, took off his clothes and went in.",
+      "It gave him a rush, he says, and his head went quiet. He came back the next day, and the day after: the cold never let go of him again.",
     ],
-    more: read(WIKI.en),
-    sources: [wiki("en")],
+    more: read("Rolling Stone", SRC.rollingStone.href),
+    sources: [SRC.rollingStone, SRC.wikiEn],
   },
   grief: {
     paragraphs: [
-      "In 1995 his first wife died. The years after were hard.",
-      "The ice-cold water, he has said, was the only place where his mind found rest from it. The cold became his way through the grief.",
+      "In 1995 he lost his wife Olaya and was left alone with their four children. He fell into a deep depression.",
+      "Relief, he says, came from the cold: from training in it, and from breathing, which helped him master his emotions and come back to himself.",
     ],
-    more: read(WIKI.en),
-    sources: [wiki("en")],
+    more: read("Guinness World Records", SRC.guinnessGrief.href),
+    sources: [SRC.guinnessGrief, SRC.rollingStone],
   },
   "under-ice": {
     paragraphs: [
-      "On 16 March 2000, near Kolari in Finland, he swam 57.5 metres under a layer of ice: a Guinness World Record.",
-      "It was his second attempt. The day before, swimming without goggles, the cold had blinded him under the ice, and a rescue diver had to bring him up.",
+      "In 1999 he swam 50 metres under the ice, holding his breath, without fins or a diving suit. On 16 March 2000, near Kolari in Finland, he went further: 57.5 metres, a Guinness World Record.",
+      "The day before, swimming without goggles, the cold had blinded him under the ice, and a rescue diver had to bring him up. Today the record stands at 80.99 metres.",
     ],
-    more: read(WIKI.en),
-    sources: [wiki("en"), wiki("nl")],
+    more: read("Guinness World Records", SRC.guinness.href),
+    sources: [SRC.guinness, SRC.wikiNl, SRC.wikiEn],
   },
   "half-marathon": {
     paragraphs: [
-      "On 26 January 2007, in Finland near Oulu, he ran a half marathon barefoot on ice and snow, at twenty to thirty degrees below zero.",
-      "His time: 2 hours, 16 minutes and 34 seconds. A record then; it has been broken since.",
+      "On 26 January 2007, near Oulu in Finland, he ran a half marathon barefoot on ice and snow, in shorts, at twenty to thirty degrees below zero.",
+      "His time: 2 hours, 16 minutes and 34 seconds. A Guinness World Record; it has since been broken.",
     ],
-    more: read(WIKI.en),
-    sources: [wiki("en"), wiki("nl")],
+    more: read("Guinness World Records", SRC.guinness.href),
+    sources: [SRC.guinness, SRC.wikiNl],
   },
   everest: {
     paragraphs: [
-      "In May 2007 he set out to climb Mount Everest in shorts and sandals.",
-      "He reached 7,400 metres. His feet, frozen and injured, made him turn back before the top.",
+      "In May 2007 he went up the north side of Mount Everest with a Dutch expedition: without bottled oxygen, bare-chested, in nothing but shorts, socks and high climbing boots.",
+      "On 18 May, at 7,400 metres, he turned back: his legs, he told the leader of the expedition, were starting to freeze. Back in Kathmandu he said he was completely satisfied.",
     ],
-    more: read(WIKI.en),
-    sources: [wiki("en"), wiki("nl"), wiki("de")],
+    more: read("the Himalayan Database", SRC.himalaya.href),
+    sources: [SRC.himalaya, SRC.wikiEn],
   },
   "arctic-marathon": {
     paragraphs: [
-      "In 2009, north of the Arctic Circle in Finland, he ran a full marathon at close to minus twenty degrees.",
-      "He wore nothing but shorts and sandals, and finished in 5 hours and 25 minutes.",
+      "In 2009, far north of the Arctic Circle in Finland, he ran a full marathon at close to minus twenty degrees, in nothing but shorts and sandals.",
+      "He finished in 5 hours and 25 minutes. Channel 4 filmed it for its series Daredevils: The Ice Man.",
     ],
-    more: read(WIKI.de),
-    sources: [wiki("de")],
+    more: read("Wikipedia (Deutsch)", SRC.wikiDe.href),
+    sources: [SRC.wikiDe, SRC.channel4],
   },
   ice: {
     paragraphs: [
-      "Standing up to his neck in ice, he stayed for 1 hour and 44 minutes in 2010.",
-      "He broke his own record again and again. The last time, in 2011, he stayed close to two hours.",
+      "Up to his neck in ice: in 2010 he stayed for 1 hour and 44 minutes, and he kept going.",
+      "Guinness World Records counts 15 times that he broke the record for full body contact with ice. His best, in 2013: 1 hour, 53 minutes and 2 seconds.",
     ],
-    more: read(WIKI.de),
-    sources: [wiki("de"), wiki("nl")],
+    more: read("Red Bull, in his own words", SRC.redBull.href),
+    sources: [SRC.guinness, SRC.redBull, SRC.wikiNl],
   },
   namib: {
-    paragraphs: ["In September 2011 he ran a full marathon in the Namib Desert, in the heat, without drinking water on the way."],
-    more: read(WIKI.de),
-    sources: [wiki("de")],
+    paragraphs: [
+      "In September 2011 he ran through the Namib Desert without drinking on the way, and without training for it beforehand.",
+      "A physiologist measured him: he lost 5.2 litres of fluid, and his core temperature stayed at 37 °C. He calls it a marathon; Guinness World Records lists it as a half marathon.",
+    ],
+    more: read("Red Bull, in his own words", SRC.redBull.href),
+    sources: [SRC.redBull, SRC.guinness, SRC.wikiDe],
   },
   lab: {
     paragraphs: [
-      "In 2011 researchers at Radboud University in Nijmegen began to measure what happens in his body when he breathes and meets the cold.",
-      "It was the start of the research into his method. Many studies have followed since, one of the best known with men he trained here in Poland.",
+      "In April 2011 researchers at Radboud University in Nijmegen gave him a dead bacterial toxin that normally brings on fever and chills, while he practised his technique.",
+      "His immune response was about half that of other volunteers, he hardly felt ill, and his stress hormone rose far higher. One man, the researchers said, proves nothing yet. So Wim trained twelve others, and in 2014 they showed it too.",
     ],
-    more: { label: "See the study", href: "/science#case-study-2012" },
-    sources: [wiki("en")],
+    more: read("ScienceDaily", SRC.radboud.href),
+    sources: [SRC.radboud, SRC.pnas, SRC.smithsonian],
   },
   film: {
     paragraphs: [
-      "In 2015 VICE came to Wim in Poland with a camera: The Superhuman World of Wim Hof.",
-      "It shows the training in these mountains and in this house: the breathing, the snow, the ice-cold water. Much of what you see in it is what a weekend here is made of.",
+      "In 2015 two VICE journalists, Matt Shea and Daisy-May Hudson, came to Poland to train with Wim: the breathing, the snow, the ice-cold water, and in the end up Śnieżka in nothing but shorts.",
+      "Their film has been watched millions of times. Much of what you see in it is what a weekend here is made of.",
     ],
     more: { label: "Watch the film", href: VICE_FILM, external: true },
+    sources: [SRC.vice],
   },
   book: {
     paragraphs: [
