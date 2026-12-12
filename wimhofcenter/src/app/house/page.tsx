@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, type Cell } from "@/components/honeycomb";
+import { ViceMark } from "@/components/press-marks";
 import { houseFilms, housePhotos, houseSources, houseText, houseWords as w, snezkaWiki, type HouseSheet } from "@/content/house";
 import { house } from "@/content/site";
 import { fill } from "@/i18n";
@@ -31,11 +32,20 @@ export default async function HousePage() {
     return p ? [{ key: `photo-${p.key}`, tone: "ice", image: p.src, label: p.alt[locale] }] : [];
   };
   // a film opens its teaser first; from there, the film itself
+  // known from VICE: its own mark, and its name for those who hear the page
   const films: Cell[] = houseFilms.map((f) => ({
     key: `film-${f.key}`,
     tone: "deep",
     eyebrow: w.known[locale],
-    title: f.by,
+    title:
+      f.key === "vice" ? (
+        <>
+          <ViceMark className="press-mark" />
+          <span className="sr-only">{f.by}</span>
+        </>
+      ) : (
+        f.by
+      ),
     titleClass: "film-mark",
     sheet: f.key,
   }));

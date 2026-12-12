@@ -1142,3 +1142,11 @@ dialog.sheet[open]::backdrop {
   letter-spacing: -0.02em;
   line-height: 0.9;
 }
+/* a medium's own mark in place of its name: about half the hex wide, in the colour of the words */
+.hex-title .press-mark {
+  display: block;
+  width: calc(var(--w) * 0.52);
+  max-width: 210px;
+  height: auto;
+  margin-inline: auto;
+}
