@@ -79,8 +79,8 @@ const placesLeft = async (page, label) =>
   watch(page);
   await page.goto(BASE);
   const doors = await page.locator("main ul.comb > li.cell a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-  assert(doors[0] === "/apply" && doors[1] === "/retreats" && doors.includes("/build"),
-    "the home page's cells lead to teaching, to a weekend and to building the center");
+  assert(doors[0] === "/wim" && doors[1] === "/retreats" && doors.includes("/apply") && doors.includes("/build"),
+    "the home page's cells lead to Wim, to a weekend, to teaching and to building the center");
   await page.locator('main ul.comb a[href="/build"]').click();
   await page.waitForURL(`${BASE}/build`);
   assert(await page.getByRole("heading", { level: 1, name: "Build it with us." }).isVisible(), "Help build the center opens");

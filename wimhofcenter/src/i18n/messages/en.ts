@@ -9,6 +9,7 @@ export const en = {
   place: "Śnieżka · Poland",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Wim Hof Foundation",
+  sheet: { close: "Close", sources: "Sources" },
   nav: {
     home: "Home",
     house: "The House",
@@ -84,16 +85,11 @@ export const en = {
   foundationPage: {
     metaDescription: "The Wim Hof Foundation holds Wim Hof's will and the method behind it, for good. Its heart is the Wim Hof Center at the foot of Śnieżka, Poland.",
     tease: { will: "Set in stone", medicine: "Research", healing: "The aim", body: "Self-healing" },
-    will: { title: "Wim's will", text: "No one can change it. Not in 500 years." },
-    medicine: { title: "With medicine", text: "Not against it. Research together." },
-    healing: { title: "Healing", text: "Not only the symptoms." },
-    body: { title: "The body", text: "What it can do for itself, measured." },
+    will: { title: "Wim's will" },
+    medicine: { title: "With medicine" },
+    healing: { title: "Healing" },
+    body: { title: "The body" },
     heart: "Its heart",
-    text: [
-      "The Wim Hof Foundation holds what Wim Hof wants for his method: his intention and the method behind it, set down for good. His will is laid down in the foundation, so that no one can change it, not even in 500 years.",
-      "Its aim is research, together with medicine, not against it: to truly heal people, not only to treat their symptoms, and to show, measured and published, what the body's own capacity to heal adds to medical care.",
-      "The heart of the foundation is the Wim Hof Center at the foot of Śnieżka, in the Karkonosze mountains of Poland.",
-    ],
   },
   science: {
     metaTitle: "Science",

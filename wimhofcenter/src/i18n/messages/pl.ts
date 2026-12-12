@@ -8,6 +8,7 @@ export const pl: Messages = {
   place: "Śnieżka · Polska",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Fundacja Wima Hofa",
+  sheet: { close: "Zamknij", sources: "Źródła" },
   nav: {
     home: "Start",
     house: "Dom",
@@ -50,7 +51,7 @@ export const pl: Messages = {
     tease: {
       teach: "Dla instruktorów",
       spot: "Weekendowe retreaty",
-      house: "Gdzie wszystko się zaczęło",
+      house: "Tu wszystko się zaczęło",
       sleep: "Oryginał",
       breath: "Pierwszy filar",
       cold: "Drugi filar",
@@ -82,16 +83,11 @@ export const pl: Messages = {
   foundationPage: {
     metaDescription: "Fundacja Wima Hofa strzeże woli Wima Hofa i metody, która za nią stoi, na zawsze. Jej sercem jest Wim Hof Center u stóp Śnieżki.",
     tease: { will: "Na zawsze", medicine: "Badania", healing: "Cel", body: "Samoleczenie" },
-    will: { title: "Wola Wima", text: "Nikt jej nie zmieni. Nawet za 500 lat." },
-    medicine: { title: "Z medycyną", text: "Nie przeciw niej. Badać razem." },
-    healing: { title: "Leczenie", text: "Nie tylko objawów." },
-    body: { title: "Ciało", text: "Co potrafi samo, zmierzone." },
+    will: { title: "Wola Wima" },
+    medicine: { title: "Z medycyną" },
+    healing: { title: "Leczenie" },
+    body: { title: "Ciało" },
     heart: "Jej serce",
-    text: [
-      "Fundacja Wima Hofa strzeże tego, czego Wim Hof chce dla swojej metody: jego intencji i metody, która za nią stoi, zapisanych na zawsze. Jego wola jest złożona w fundacji, tak aby nikt nie mógł jej zmienić, nawet za 500 lat.",
-      "Jej celem są badania razem z medycyną, nie przeciw niej: naprawdę leczyć ludzi, a nie tylko ich objawy, i pokazać, zmierzone i opublikowane, co własna zdolność ciała do zdrowienia wnosi do leczenia medycznego.",
-      "Sercem fundacji jest Wim Hof Center u stóp Śnieżki, w Karkonoszach w Polsce.",
-    ],
   },
   science: {
     metaTitle: "Nauka",

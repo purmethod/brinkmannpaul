@@ -14,6 +14,21 @@ export type LifeStep = {
   href?: string;
 };
 
+/** the VICE film, shot where it all began: on YouTube, from VICE's own channel */
+export const VICE_FILM = "https://www.youtube.com/watch?v=VaMjhwFE1Zw";
+
+/** Wim Hof on Wikipedia, in the visitor's language */
+export const wikipedia: Translated = {
+  en: "https://en.wikipedia.org/wiki/Wim_Hof",
+  de: "https://de.wikipedia.org/wiki/Wim_Hof",
+  es: "https://es.wikipedia.org/wiki/Wim_Hof",
+  fr: "https://fr.wikipedia.org/wiki/Wim_Hof",
+  nl: "https://nl.wikipedia.org/wiki/Wim_Hof",
+  pl: "https://pl.wikipedia.org/wiki/Wim_Hof",
+  ar: "https://ar.wikipedia.org/wiki/%D9%88%D9%8A%D9%85_%D9%87%D9%88%D9%81",
+  ru: "https://ru.wikipedia.org/wiki/Wim_Hof",
+};
+
 export const bornText: Translated = {
   en: "In Sittard, one of nine children.",
   de: "In Sittard, eines von neun Kindern.",
@@ -167,15 +182,16 @@ export const life: LifeStep[] = [
     when: "2015",
     title: { en: "The film", de: "Der Film", es: "La película", fr: "Le film", nl: "De film", pl: "Film", ar: "الفيلم", ru: "Фильм" },
     text: {
-      en: "VICE: Inside the Superhuman World of the Iceman.",
-      de: "VICE: Inside the Superhuman World of the Iceman.",
-      es: "VICE: Inside the Superhuman World of the Iceman.",
-      fr: "VICE : Inside the Superhuman World of the Iceman.",
-      nl: "VICE: Inside the Superhuman World of the Iceman.",
-      pl: "VICE: Inside the Superhuman World of the Iceman.",
-      ar: "VICE: Inside the Superhuman World of the Iceman.",
-      ru: "VICE: Inside the Superhuman World of the Iceman.",
+      en: "VICE: The Superhuman World of Wim Hof.",
+      de: "VICE: The Superhuman World of Wim Hof.",
+      es: "VICE: The Superhuman World of Wim Hof.",
+      fr: "VICE : The Superhuman World of Wim Hof.",
+      nl: "VICE: The Superhuman World of Wim Hof.",
+      pl: "VICE: The Superhuman World of Wim Hof.",
+      ar: "VICE: The Superhuman World of Wim Hof.",
+      ru: "VICE: The Superhuman World of Wim Hof.",
     },
+    href: VICE_FILM,
   },
   {
     key: "book",
@@ -191,6 +207,7 @@ export const life: LifeStep[] = [
       ar: "The Wim Hof Method، صادر عن Penguin Random House.",
       ru: "The Wim Hof Method, изд. Penguin Random House.",
     },
+    href: "https://www.penguin.co.uk/books/440919/the-wim-hof-method-by-wim-hof/9781846046308",
   },
 ];
 
@@ -208,6 +225,40 @@ export const safety: { title: Translated; text: Translated } = {
     ru: "Никогда не дышите так в воде, у воды или за рулём.",
   },
 };
+
+/** behind the safety hex: the rule in full, and who talks to a doctor first (as the waiver lists it) */
+export const safetySheet: Translated[] = [
+  {
+    en: "The breathing can make you faint. So never do it in or near water, in the bath, while driving, or anywhere a fall could hurt you. Do it sitting or lying down.",
+    de: "Die Atmung kann dich ohnmächtig werden lassen. Darum nie im oder am Wasser, nie in der Badewanne, nie beim Fahren und nie dort, wo ein Sturz dich verletzen kann. Übe im Sitzen oder Liegen.",
+    es: "La respiración puede hacer que te desmayes. Por eso nunca en el agua ni cerca de ella, ni en la bañera, ni al conducir, ni donde una caída pueda herirte. Practícala sentado o tumbado.",
+    fr: "La respiration peut te faire perdre connaissance. Donc jamais dans l'eau ni près de l'eau, ni dans le bain, ni au volant, ni là où une chute pourrait te blesser. Pratique assis ou allongé.",
+    nl: "De ademhaling kan je laten flauwvallen. Doe haar daarom nooit in of bij water, niet in bad, niet achter het stuur en nergens waar een val je kan verwonden. Oefen zittend of liggend.",
+    pl: "Ten oddech może sprawić, że zemdlejesz. Dlatego nigdy w wodzie ani przy wodzie, nie w wannie, nie za kierownicą i nie tam, gdzie upadek mógłby cię zranić. Ćwicz na siedząco lub na leżąco.",
+    ar: "قد يُفقدك هذا التنفّس وعيك. لذلك لا تمارسه أبدًا في الماء أو قربه، ولا في حوض الاستحمام، ولا أثناء القيادة، ولا حيث قد يؤذيك السقوط. مارسه جالسًا أو مستلقيًا.",
+    ru: "От такого дыхания можно потерять сознание. Поэтому никогда не дышите так в воде или у воды, в ванне, за рулём и там, где падение может вас травмировать. Практикуйте сидя или лёжа.",
+  },
+  {
+    en: "Talk to a doctor first if you are pregnant or have epilepsy, heart or vascular disease (such as coronary heart disease, heart failure or a past stroke), high blood pressure treated with medication, kidney failure, cold urticaria or Raynaud's syndrome (type II).",
+    de: "Sprich vorher mit einer Ärztin oder einem Arzt, wenn du schwanger bist oder Epilepsie hast, eine Herz- oder Gefäßerkrankung (etwa koronare Herzkrankheit, Herzschwäche oder einen früheren Schlaganfall), medikamentös behandelten Bluthochdruck, Nierenversagen, Kälteurtikaria oder das Raynaud-Syndrom (Typ II).",
+    es: "Habla antes con un médico si estás embarazada o tienes epilepsia, una enfermedad cardiovascular (como cardiopatía coronaria, insuficiencia cardíaca o un ictus previo), hipertensión tratada con medicación, insuficiencia renal, urticaria por frío o síndrome de Raynaud (tipo II).",
+    fr: "Parles-en d'abord à un médecin si tu es enceinte ou si tu as une épilepsie, une maladie cardiovasculaire (maladie coronarienne, insuffisance cardiaque, antécédent d'AVC), une hypertension traitée par médicaments, une insuffisance rénale, une urticaire au froid ou un syndrome de Raynaud (type II).",
+    nl: "Overleg eerst met een arts als je zwanger bent of epilepsie hebt, een hart- of vaatziekte (zoals coronaire hartziekte, hartfalen of een eerdere beroerte), hoge bloeddruk waarvoor je medicijnen neemt, nierfalen, koude-urticaria of het syndroom van Raynaud (type II).",
+    pl: "Najpierw porozmawiaj z lekarzem, jeśli jesteś w ciąży lub masz padaczkę, chorobę serca lub naczyń (np. chorobę wieńcową, niewydolność serca lub przebyty udar), nadciśnienie leczone lekami, niewydolność nerek, pokrzywkę z zimna albo zespół Raynauda (typu II).",
+    ar: "تحدّث إلى طبيب أولًا إن كنتِ حاملًا، أو إن كان لديك صرع، أو مرض في القلب أو الأوعية الدموية (مثل مرض الشريان التاجي أو قصور القلب أو سكتة دماغية سابقة)، أو ارتفاع ضغط الدم المعالَج بالأدوية، أو فشل كلوي، أو شرى البرد، أو متلازمة رينو (النوع الثاني).",
+    ru: "Сначала поговорите с врачом, если вы беременны или у вас эпилепсия, болезнь сердца или сосудов (например, ишемическая болезнь сердца, сердечная недостаточность или перенесённый инсульт), гипертония, которую лечат лекарствами, почечная недостаточность, холодовая крапивница или синдром Рейно (II типа).",
+  },
+  {
+    en: "Before you pay for a place at the house, you confirm this.",
+    de: "Bevor du einen Platz im Haus bezahlst, bestätigst du das.",
+    es: "Antes de pagar tu plaza en la casa, lo confirmas.",
+    fr: "Avant de payer ta place à la maison, tu le confirmes.",
+    nl: "Voordat je een plek in het huis betaalt, bevestig je dit.",
+    pl: "Zanim zapłacisz za miejsce w domu, potwierdzasz to.",
+    ar: "قبل أن تدفع ثمن مكانك في البيت، تؤكّد ذلك.",
+    ru: "Перед оплатой места в доме вы подтверждаете это.",
+  },
+];
 
 /** where the life above is written down, with the references behind it */
 export const lifeSources = [

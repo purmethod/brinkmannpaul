@@ -7,6 +7,7 @@ export const fr: Messages = {
   place: "Śnieżka · Pologne",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Fondation Wim Hof",
+  sheet: { close: "Fermer", sources: "Sources" },
   nav: {
     home: "Accueil",
     house: "La maison",
@@ -82,16 +83,11 @@ export const fr: Messages = {
   foundationPage: {
     metaDescription: "La Fondation Wim Hof garde la volonté de Wim Hof et la méthode qui la porte, pour toujours. Son cœur est le Wim Hof Center, au pied du Śnieżka, en Pologne.",
     tease: { will: "Gravé dans la pierre", medicine: "Recherche", healing: "Le but", body: "Autoguérison" },
-    will: { title: "La volonté de Wim", text: "Personne ne peut la changer. Même dans 500 ans." },
-    medicine: { title: "Avec la médecine", text: "Pas contre elle. Chercher ensemble." },
-    healing: { title: "Guérir", text: "Pas seulement les symptômes." },
-    body: { title: "Le corps", text: "Ce qu'il peut par lui-même, mesuré." },
+    will: { title: "La volonté de Wim" },
+    medicine: { title: "Avec la médecine" },
+    healing: { title: "Guérir" },
+    body: { title: "Le corps" },
     heart: "Son cœur",
-    text: [
-      "La Fondation Wim Hof garde ce que Wim Hof veut pour sa méthode : son intention et la méthode qui la porte, fixées pour toujours. Sa volonté est déposée dans la fondation, pour que personne ne puisse la changer, pas même dans 500 ans.",
-      "Son but est la recherche, avec la médecine et non contre elle : vraiment guérir les gens, pas seulement traiter les symptômes, et montrer, mesuré et publié, ce que la capacité du corps à guérir apporte aux soins médicaux.",
-      "Le cœur de la fondation est le Wim Hof Center, au pied du Śnieżka, dans les monts Karkonosze en Pologne.",
-    ],
   },
   science: {
     metaTitle: "Science",
