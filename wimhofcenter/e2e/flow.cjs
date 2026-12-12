@@ -665,8 +665,11 @@ async function shot(page, name) {
   assert(!(await pub.locator('main ul.comb a[href^="http"]').count()), "no hex on /wim leaves the site: each opens its story first");
   await pub.locator('a[data-sheet="under-ice"]').click();
   await pub.locator("dialog#under-ice[open]").waitFor();
-  assert(/guinnessworldrecords\.com/.test((await pub.locator("dialog#under-ice a", { hasText: "Read it at Guinness World Records" }).getAttribute("href")) ?? ""),
+  assert(/outsideonline\.com/.test((await pub.locator("dialog#under-ice a", { hasText: "Read it at Outside" }).getAttribute("href")) ?? ""),
     "the story of a record ends with the best place to read it in full, not always the same encyclopedia");
+  const reads = await pub.locator('dialog a.btn-ink[target="_blank"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  assert(reads.length >= 13 && new Set(reads).size === reads.length && !reads.some((h) => /wikipedia\.org/.test(h ?? "")),
+    "every hex on /wim opens a different article, and none of them is Wikipedia");
   await pub.keyboard.press("Escape");
   await pub.waitForFunction(() => !location.hash);
   await pub.locator('a[data-sheet="everest"]').click();
