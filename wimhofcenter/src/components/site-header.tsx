@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
-import { site } from "@/content/site";
 import { LANGUAGE_NAME, LETTERS, LOCALES, type Locale } from "@/i18n/locales";
 import type { Messages } from "@/i18n";
 
@@ -81,7 +80,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
         </div>
         <div className="border-b border-line bg-paper/95 backdrop-blur-md">
           <div className="wrap flex h-16 items-center justify-between md:h-[76px]">
-            <Link href="/" aria-label={`${site.foundation} ${site.name} · ${t.nav.home}`}>
+            <Link href="/">
               <Logo foundation />
             </Link>
             <nav aria-label="Main" className="hidden items-center gap-7 text-[15px] font-medium lg:flex">
