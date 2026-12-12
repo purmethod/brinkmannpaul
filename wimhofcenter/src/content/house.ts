@@ -1,0 +1,265 @@
+import type { Translated } from "@/i18n/locales";
+import { VICE_FILM } from "@/content/wim";
+
+/**
+ * The house, hex by hex: what it is (17 places, Thursday to Sunday, three instructors), and its
+ * story in between: Wim's base winter after winter, the sceptic who came in 2013, the study of
+ * 2014, the film. Only what the sources say: the Radboud paper (PNAS 2014) for the training in
+ * Poland; Scott Carney's publisher for his visit and his book; VICE's own channel for the film.
+ */
+export type HouseSheet = "house" | "base" | "sceptic" | "study";
+
+/**
+ * Films made at the house: each is a "known from" hex that opens the film itself. More come in
+ * here as they are confirmed (title, who made it, where it is).
+ */
+export const houseFilms: { key: string; by: string; year: number; title: string; url: string }[] = [
+  { key: "vice", by: "VICE", year: 2015, title: "The Superhuman World of Wim Hof", url: VICE_FILM },
+];
+
+/**
+ * Pictures of the house, of Wim in it, and stills from the films shot here: Paul uploads them to
+ * /public/media/house and sets src (and who took it); each becomes a picture hex. Until then none.
+ */
+export const housePhotos: { key: string; src: string | null; alt: Translated; credit?: string }[] = [];
+
+/** Śnieżka on Wikipedia, in the visitor's language */
+export const snezkaWiki: Translated = {
+  en: "https://en.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
+  de: "https://de.wikipedia.org/wiki/Schneekoppe",
+  es: "https://es.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
+  fr: "https://fr.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
+  nl: "https://nl.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
+  pl: "https://pl.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
+  ar: "https://ar.wikipedia.org/wiki/%D8%B3%D9%86%D9%8A%D8%AC%D9%83%D8%A7",
+  ru: "https://ru.wikipedia.org/wiki/%D0%A1%D0%BD%D0%B5%D0%B6%D0%BA%D0%B0",
+};
+
+export const houseSources: Partial<Record<HouseSheet, { label: string; href: string }[]>> = {
+  sceptic: [{ label: "Penguin Random House: What Doesn't Kill Us", href: "https://www.penguinrandomhouse.com/books/592234/what-doesnt-kill-us-by-scott-carney-foreword-by-wim-hof/" }],
+  study: [{ label: "Kox et al., PNAS 2014", href: "https://doi.org/10.1073/pnas.1322174111" }],
+};
+
+export const houseWords = {
+  known: {
+    en: "Known from",
+    de: "Bekannt aus",
+    es: "Visto en",
+    fr: "Vu dans",
+    nl: "Bekend van",
+    pl: "Znany z",
+    ar: "كما ظهر في",
+    ru: "Известен по",
+  },
+  baseEyebrow: {
+    en: "Winter after winter",
+    de: "Winter für Winter",
+    es: "Invierno tras invierno",
+    fr: "Hiver après hiver",
+    nl: "Winter na winter",
+    pl: "Zima po zimie",
+    ar: "شتاءً بعد شتاء",
+    ru: "Зима за зимой",
+  },
+  baseTitle: {
+    en: "Wim's base",
+    de: "Wims Basis",
+    es: "La base de Wim",
+    fr: "La base de Wim",
+    nl: "Wims basis",
+    pl: "Baza Wima",
+    ar: "قاعدة ويم",
+    ru: "База Вима",
+  },
+  daysEyebrow: {
+    en: "Retreats",
+    de: "Retreats",
+    es: "Retiros",
+    fr: "Retraites",
+    nl: "Retreats",
+    pl: "Retreaty",
+    ar: "الخلوات",
+    ru: "Ретриты",
+  },
+  daysTitle: {
+    en: "Thursday to Sunday",
+    de: "Donnerstag bis Sonntag",
+    es: "De jueves a domingo",
+    fr: "Du jeudi au dimanche",
+    nl: "Donderdag tot zondag",
+    pl: "Od czwartku do niedzieli",
+    ar: "من الخميس إلى الأحد",
+    ru: "С четверга по воскресенье",
+  },
+  scepticTitle: {
+    en: "The sceptic",
+    de: "Der Skeptiker",
+    es: "El escéptico",
+    fr: "Le sceptique",
+    nl: "De scepticus",
+    pl: "Sceptyk",
+    ar: "المتشكّك",
+    ru: "Скептик",
+  },
+  team: {
+    en: "3 instructors",
+    de: "3 Instruktoren",
+    es: "3 instructores",
+    fr: "3 instructeurs",
+    nl: "3 instructeurs",
+    pl: "3 instruktorów",
+    ar: "3 مدرّبين",
+    ru: "3 инструктора",
+  },
+  studyTitle: {
+    en: "Trained in the snow",
+    de: "Im Schnee trainiert",
+    es: "Entrenados en la nieve",
+    fr: "Entraînés dans la neige",
+    nl: "Getraind in de sneeuw",
+    pl: "Trening na śniegu",
+    ar: "تدريب في الثلج",
+    ru: "Тренировки в снегу",
+  },
+  peakEyebrow: {
+    en: "Above the house",
+    de: "Über dem Haus",
+    es: "Sobre la casa",
+    fr: "Au-dessus de la maison",
+    nl: "Boven het huis",
+    pl: "Nad domem",
+    ar: "فوق البيت",
+    ru: "Над домом",
+  },
+  peakTitle: {
+    en: "Śnieżka, 1,603 m",
+    de: "Schneekoppe, 1603 m",
+    es: "Śnieżka, 1603 m",
+    fr: "Śnieżka, 1 603 m",
+    nl: "Śnieżka, 1603 m",
+    pl: "Śnieżka, 1603 m",
+    ar: "سنيجكا، 1603 م",
+    ru: "Снежка, 1603 м",
+  },
+  weekends: {
+    en: "See the weekends",
+    de: "Zu den Wochenenden",
+    es: "Ver los fines de semana",
+    fr: "Voir les week-ends",
+    nl: "Bekijk de weekenden",
+    pl: "Zobacz weekendy",
+    ar: "اطّلع على المواعيد",
+    ru: "Смотреть выходные",
+  },
+  watch: {
+    en: "Watch the film",
+    de: "Den Film ansehen",
+    es: "Ver la película",
+    fr: "Voir le film",
+    nl: "Bekijk de film",
+    pl: "Obejrzyj film",
+    ar: "شاهد الفيلم",
+    ru: "Смотреть фильм",
+  },
+  study: {
+    en: "The study",
+    de: "Die Studie",
+    es: "El estudio",
+    fr: "L'étude",
+    nl: "Het onderzoek",
+    pl: "Badanie",
+    ar: "الدراسة",
+    ru: "Исследование",
+  },
+} satisfies Record<string, Translated>;
+
+export const houseText: Record<HouseSheet, Translated[]> = {
+  house: [
+    {
+      en: "A house at the foot of Śnieżka, in the Karkonosze mountains of Poland. Wim Hof's house, where it all began: winter after winter he brought people here, into the snow and the cold.",
+      de: "Ein Haus am Fuß der Schneekoppe, im Riesengebirge in Polen. Wim Hofs Haus, wo alles begann: Winter für Winter brachte er Menschen hierher, in den Schnee und in die Kälte.",
+      es: "Una casa al pie del Śnieżka, en los montes Karkonosze de Polonia. La casa de Wim Hof, donde todo empezó: invierno tras invierno trajo aquí a personas, a la nieve y al frío.",
+      fr: "Une maison au pied du Śnieżka, dans les monts Karkonosze, en Pologne. La maison de Wim Hof, où tout a commencé : hiver après hiver, il y a amené des gens, dans la neige et le froid.",
+      nl: "Een huis aan de voet van de Śnieżka, in het Reuzengebergte in Polen. Het huis van Wim Hof, waar het allemaal begon: winter na winter bracht hij hier mensen, de sneeuw en de kou in.",
+      pl: "Dom u stóp Śnieżki, w Karkonoszach w Polsce. Dom Wima Hofa, gdzie wszystko się zaczęło: zima po zimie przywoził tu ludzi, na śnieg i w zimno.",
+      ar: "بيت عند سفح جبل سنيجكا، في جبال كاركونوشه في بولندا. بيت ويم هوف، حيث بدأ كل شيء: شتاءً بعد شتاء كان يأتي بالناس إلى هنا، إلى الثلج والبرد.",
+      ru: "Дом у подножия Снежки, в Карконоше, в Польше. Дом Вима Хофа, где всё началось: зима за зимой он привозил сюда людей — в снег и в холод.",
+    },
+    {
+      en: "Today it is the Wim Hof Center, a house of the Wim Hof Foundation. One group at a time: 17 participants and three instructors, from Thursday to Sunday.",
+      de: "Heute ist es das Wim Hof Center, ein Haus der Wim Hof Stiftung. Immer nur eine Gruppe: 17 Teilnehmer und drei Instruktoren, von Donnerstag bis Sonntag.",
+      es: "Hoy es el Wim Hof Center, una casa de la Fundación Wim Hof. Un solo grupo cada vez: 17 participantes y tres instructores, de jueves a domingo.",
+      fr: "Aujourd'hui, c'est le Wim Hof Center, une maison de la Fondation Wim Hof. Un seul groupe à la fois : 17 participants et trois instructeurs, du jeudi au dimanche.",
+      nl: "Nu is het het Wim Hof Center, een huis van de Wim Hof Stichting. Telkens één groep: 17 deelnemers en drie instructeurs, van donderdag tot zondag.",
+      pl: "Dziś to Wim Hof Center, dom Fundacji Wima Hofa. Zawsze jedna grupa: 17 uczestników i trzech instruktorów, od czwartku do niedzieli.",
+      ar: "واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: 17 مشاركًا وثلاثة مدرّبين، من الخميس إلى الأحد.",
+      ru: "Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: 17 участников и три инструктора, с четверга по воскресенье.",
+    },
+  ],
+  base: [
+    {
+      en: "Before the studies, the books and the films, there was this house. Winter after winter Wim came here with the people he trained: barefoot through the snow, into ice-cold water, bare-chested up Śnieżka.",
+      de: "Vor den Studien, den Büchern und den Filmen gab es dieses Haus. Winter für Winter kam Wim mit den Menschen hierher, die er trainierte: barfuß durch den Schnee, ins eiskalte Wasser, mit nacktem Oberkörper auf die Schneekoppe.",
+      es: "Antes de los estudios, los libros y las películas, estaba esta casa. Invierno tras invierno, Wim venía aquí con las personas a las que entrenaba: descalzos por la nieve, al agua helada, con el torso desnudo hasta la cima del Śnieżka.",
+      fr: "Avant les études, les livres et les films, il y avait cette maison. Hiver après hiver, Wim venait ici avec ceux qu'il entraînait : pieds nus dans la neige, dans l'eau glacée, torse nu jusqu'au sommet du Śnieżka.",
+      nl: "Vóór de studies, de boeken en de films was er dit huis. Winter na winter kwam Wim hier met de mensen die hij trainde: blootsvoets door de sneeuw, het ijskoude water in, met ontbloot bovenlijf de Śnieżka op.",
+      pl: "Zanim powstały badania, książki i filmy, był ten dom. Zima po zimie Wim przyjeżdżał tu z ludźmi, których trenował: boso po śniegu, do lodowatej wody, z nagim torsem na Śnieżkę.",
+      ar: "قبل الدراسات والكتب والأفلام، كان هذا البيت. شتاءً بعد شتاء كان ويم يأتي إلى هنا مع من يدرّبهم: حفاةً عبر الثلج، إلى الماء المتجمّد، وعراة الصدور صعودًا إلى قمة سنيجكا.",
+      ru: "До исследований, книг и фильмов был этот дом. Зима за зимой Вим приезжал сюда с теми, кого тренировал: босиком по снегу, в ледяную воду, с голым торсом на Снежку.",
+    },
+    {
+      en: "In 2015 VICE came with cameras: The Superhuman World of Wim Hof. Since then the world knows what happens in these mountains.",
+      de: "2015 kam VICE mit Kameras: The Superhuman World of Wim Hof. Seitdem weiß die Welt, was in diesen Bergen geschieht.",
+      es: "En 2015 llegó VICE con cámaras: The Superhuman World of Wim Hof. Desde entonces, el mundo sabe lo que pasa en estas montañas.",
+      fr: "En 2015, VICE est venu avec des caméras : The Superhuman World of Wim Hof. Depuis, le monde sait ce qui se passe dans ces montagnes.",
+      nl: "In 2015 kwam VICE met camera's: The Superhuman World of Wim Hof. Sindsdien weet de wereld wat er in deze bergen gebeurt.",
+      pl: "W 2015 roku przyjechało VICE z kamerami: The Superhuman World of Wim Hof. Od tamtej pory świat wie, co dzieje się w tych górach.",
+      ar: "في عام 2015 جاءت VICE بكاميراتها: The Superhuman World of Wim Hof. ومنذ ذلك الحين يعرف العالم ما يجري في هذه الجبال.",
+      ru: "В 2015 году приехал VICE с камерами: The Superhuman World of Wim Hof. С тех пор мир знает, что происходит в этих горах.",
+    },
+  ],
+  sceptic: [
+    {
+      en: "In the winter of 2013 the American investigative journalist Scott Carney came to Wim's farmhouse in Poland. He came to expose him as a fraud.",
+      de: "Im Winter 2013 kam der amerikanische Investigativjournalist Scott Carney in Wims Bauernhaus in Polen. Er kam, um ihn als Betrüger zu entlarven.",
+      es: "En el invierno de 2013, el periodista de investigación estadounidense Scott Carney llegó a la casa de campo de Wim en Polonia. Venía a desenmascararlo como un fraude.",
+      fr: "À l'hiver 2013, le journaliste d'investigation américain Scott Carney est venu dans la ferme de Wim, en Pologne. Il venait le démasquer comme imposteur.",
+      nl: "In de winter van 2013 kwam de Amerikaanse onderzoeksjournalist Scott Carney naar Wims boerderij in Polen. Hij kwam om hem als bedrieger te ontmaskeren.",
+      pl: "Zimą 2013 roku amerykański dziennikarz śledczy Scott Carney przyjechał do wiejskiego domu Wima w Polsce. Przyjechał, by zdemaskować go jako oszusta.",
+      ar: "في شتاء 2013 جاء الصحفي الاستقصائي الأمريكي سكوت كارني إلى بيت ويم الريفي في بولندا. جاء ليفضحه بوصفه محتالًا.",
+      ru: "Зимой 2013 года американский журналист-расследователь Скотт Карни приехал на ферму Вима в Польше. Он приехал, чтобы разоблачить его как обманщика.",
+    },
+    {
+      en: "He breathed, went into the cold and stayed with it. In the end he climbed Kilimanjaro in 28 hours, in nothing but running shorts and sneakers. His book about it, What Doesn't Kill Us, became a New York Times bestseller.",
+      de: "Er atmete, ging in die Kälte und blieb dabei. Am Ende stieg er in 28 Stunden auf den Kilimandscharo, nur in Laufshorts und Turnschuhen. Sein Buch darüber, What Doesn't Kill Us, wurde ein New-York-Times-Bestseller.",
+      es: "Respiró, se metió en el frío y siguió adelante. Al final subió el Kilimanjaro en 28 horas, solo con un pantalón corto de correr y zapatillas. Su libro, What Doesn't Kill Us, fue un éxito de ventas del New York Times.",
+      fr: "Il a respiré, il est entré dans le froid, et il a continué. Pour finir, il a gravi le Kilimandjaro en 28 heures, vêtu d'un simple short de course et de baskets. Son livre, What Doesn't Kill Us, est devenu un best-seller du New York Times.",
+      nl: "Hij ademde, ging de kou in en hield vol. Uiteindelijk beklom hij de Kilimanjaro in 28 uur, in niets dan een hardloopbroekje en sportschoenen. Zijn boek erover, What Doesn't Kill Us, werd een bestseller van de New York Times.",
+      pl: "Oddychał, wchodził w zimno i wytrwał. W końcu wszedł na Kilimandżaro w 28 godzin, tylko w spodenkach do biegania i butach sportowych. Jego książka o tym, What Doesn't Kill Us, stała się bestsellerem „New York Timesa”.",
+      ar: "تنفّس، ودخل البرد، وواصل. وفي النهاية صعد كليمنجارو في 28 ساعة، لا يرتدي سوى سروال جري قصير وحذاء رياضي. وأصبح كتابه عن ذلك، What Doesn't Kill Us، من الكتب الأكثر مبيعًا في قائمة نيويورك تايمز.",
+      ru: "Он дышал, шёл в холод и не сдавался. В итоге он поднялся на Килиманджаро за 28 часов — в одних беговых шортах и кроссовках. Его книга об этом, What Doesn't Kill Us, стала бестселлером New York Times.",
+    },
+  ],
+  study: [
+    {
+      en: "In 2014 twelve healthy men trained with Wim, the first four days in Poland: barefoot in the snow, in ice-cold water, bare-chested up a snowy mountain.",
+      de: "2014 trainierten zwölf gesunde Männer mit Wim, die ersten vier Tage in Polen: barfuß im Schnee, im eiskalten Wasser, mit nacktem Oberkörper einen verschneiten Berg hinauf.",
+      es: "En 2014, doce hombres sanos entrenaron con Wim, los cuatro primeros días en Polonia: descalzos en la nieve, en agua helada, subiendo con el torso desnudo una montaña nevada.",
+      fr: "En 2014, douze hommes en bonne santé se sont entraînés avec Wim, les quatre premiers jours en Pologne : pieds nus dans la neige, dans l'eau glacée, torse nu sur une montagne enneigée.",
+      nl: "In 2014 trainden twaalf gezonde mannen met Wim, de eerste vier dagen in Polen: blootsvoets in de sneeuw, in ijskoud water, met ontbloot bovenlijf een besneeuwde berg op.",
+      pl: "W 2014 roku dwunastu zdrowych mężczyzn trenowało z Wimem, pierwsze cztery dni w Polsce: boso na śniegu, w lodowatej wodzie, z nagim torsem na ośnieżoną górę.",
+      ar: "في عام 2014 تدرّب اثنا عشر رجلًا سليمًا مع ويم، الأيام الأربعة الأولى في بولندا: حفاةً على الثلج، وفي الماء المتجمّد، وصعودًا إلى جبل مكسوّ بالثلج عراة الصدور.",
+      ru: "В 2014 году двенадцать здоровых мужчин тренировались с Вимом, первые четыре дня в Польше: босиком на снегу, в ледяной воде, с голым торсом на заснеженную гору.",
+    },
+    {
+      en: "Then Radboud University Medical Center gave them a bacterial toxin that normally brings fever and chills. The trained men had fewer symptoms and more of an anti-inflammatory messenger: they had influenced their immune response at will. Until then this was thought impossible.",
+      de: "Dann gab ihnen das Radboud-Universitätsklinikum ein Bakteriengift, das normalerweise Fieber und Schüttelfrost auslöst. Die Trainierten hatten weniger Beschwerden und mehr von einem entzündungshemmenden Botenstoff: Sie hatten ihre Immunantwort willentlich beeinflusst. Bis dahin galt das als unmöglich.",
+      es: "Después, el Centro Médico Universitario Radboud les administró una toxina bacteriana que normalmente provoca fiebre y escalofríos. Los entrenados tuvieron menos síntomas y más de un mensajero antiinflamatorio: habían influido a voluntad en su respuesta inmunitaria. Hasta entonces se creía imposible.",
+      fr: "Puis le centre médical universitaire Radboud leur a administré une toxine bactérienne qui provoque normalement fièvre et frissons. Les hommes entraînés avaient moins de symptômes et davantage d'un messager anti-inflammatoire : ils avaient influencé leur réponse immunitaire par la volonté. On tenait cela pour impossible.",
+      nl: "Daarna gaf het Radboudumc hun een bacterieel gif dat normaal koorts en rillingen geeft. De getrainde mannen hadden minder klachten en meer van een ontstekingsremmende boodschapper: ze hadden hun immuunreactie bewust beïnvloed. Tot dan toe gold dat als onmogelijk.",
+      pl: "Potem Centrum Medyczne Uniwersytetu Radboud podało im toksynę bakteryjną, która zwykle wywołuje gorączkę i dreszcze. Trenujący mieli mniej objawów i więcej przeciwzapalnego przekaźnika: z własnej woli wpłynęli na swoją odpowiedź immunologiczną. Do tej pory uważano to za niemożliwe.",
+      ar: "ثم أعطاهم المركز الطبي لجامعة رادبود سمًّا بكتيريًا يسبّب عادةً الحمّى والقشعريرة. كانت أعراض المتدرّبين أقل، وكان لديهم قدر أكبر من ناقل مضاد للالتهاب: لقد أثّروا في استجابتهم المناعية بإرادتهم. وحتى ذلك الحين كان هذا يُعدّ مستحيلًا.",
+      ru: "Затем Медицинский центр Университета Радбауд ввёл им бактериальный токсин, который обычно вызывает жар и озноб. У тренированных было меньше симптомов и больше противовоспалительного медиатора: они повлияли на свой иммунный ответ усилием воли. До тех пор это считалось невозможным.",
+    },
+  ],
+};

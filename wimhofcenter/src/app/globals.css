@@ -700,6 +700,13 @@ body {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.85;
+  /* one line, as in English: never broken, never hyphenated */
+  white-space: nowrap;
+}
+/* a longer teaser (Wochenend-Retreats) a touch smaller and closer, so it still stands on one line */
+.hex-eyebrow.is-long {
+  font-size: clamp(9px, calc(var(--w) * 0.041), 12.5px);
+  letter-spacing: 0.08em;
 }
 .hex-title {
   font-weight: 700;
@@ -829,4 +836,182 @@ body {
   .menu-mark * {
     transition: none;
   }
+}
+
+/* a hex with a text behind it: a small + beneath its words says it opens */
+.hex-plus {
+  flex: none;
+  width: clamp(12px, calc(var(--w) * 0.07), 20px);
+  height: clamp(12px, calc(var(--w) * 0.07), 20px);
+  margin-top: calc(var(--w) * 0.01);
+  opacity: 0.8;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+
+/* the texts behind the hexes. Without JavaScript: read one after the other below the honeycomb. */
+html:not(.js) .sheets {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 3rem var(--pad) 1rem;
+}
+html:not(.js) dialog.sheet {
+  display: block;
+  position: static;
+  max-width: 62ch;
+  max-height: none;
+  margin: 0 0 3.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+html:not(.js) .sheet-close {
+  display: none;
+}
+/* with JavaScript: laid over the page, the page behind under a veil and held still */
+dialog.sheet {
+  /* in the middle of the screen (the reset at the top takes the browser's margin away) */
+  margin: auto;
+  width: min(40rem, calc(100vw - 2 * var(--pad)));
+  max-width: 100vw;
+  max-height: min(86vh, 54rem);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 30px 80px rgb(0 56 70 / 0.35);
+}
+dialog.sheet::backdrop {
+  background: rgb(0 56 70 / 0.62);
+  backdrop-filter: blur(3px);
+}
+html:has(dialog.sheet[open]) {
+  overflow: hidden;
+}
+dialog.sheet[open] {
+  animation: sheet-in 0.5s var(--ease-calm);
+}
+dialog.sheet[open]::backdrop {
+  animation: sheet-veil 0.4s ease;
+}
+/* on a phone it comes up from below, the full width */
+@media (max-width: 767px) {
+  dialog.sheet {
+    width: 100vw;
+    max-height: 88vh;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+  dialog.sheet[open] {
+    animation-name: sheet-up;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(40%);
+    opacity: 0.4;
+  }
+}
+@keyframes sheet-veil {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet[open],
+  dialog.sheet[open]::backdrop {
+    animation: none;
+  }
+}
+.sheet-body {
+  position: relative;
+  padding: clamp(28px, 5vw, 52px);
+  padding-top: clamp(44px, 6vw, 60px);
+}
+.sheet-close {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  transition: background-color 0.3s var(--ease-calm);
+}
+.sheet-close:hover {
+  background: var(--color-frost);
+}
+.sheet-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-mute);
+}
+.sheet-hex {
+  flex: none;
+  width: 22px;
+  height: 19px;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.sheet-hex.tone-cream,
+.sheet-hex.tone-ice {
+  background: var(--color-glacier);
+}
+.sheet-title {
+  margin-top: 0.6rem;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 5vw, 2.7rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.sheet-text p {
+  margin-top: 1em;
+  font-size: clamp(17px, 1.6vw, 19px);
+  line-height: 1.6;
+}
+.sheet-text p:first-child {
+  margin-top: 1.25rem;
+}
+.sheet-more {
+  margin-top: 1.75rem;
+}
+.sheet-sources {
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-mute);
+}
+:lang(ar) .sheet-title {
+  line-height: 1.4;
+}
+
+.sheet-title .foundation {
+  font-size: 0.72em;
+  letter-spacing: 0.14em;
+}
+
+/* "known from": the name of whoever filmed here, set heavy and tight, as a mark */
+.hex-title.film-mark {
+  font-size: clamp(26px, calc(var(--w) * 0.19), 64px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
 }

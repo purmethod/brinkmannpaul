@@ -7,6 +7,7 @@ export const nl: Messages = {
   place: "Śnieżka · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Wim Hof Stichting",
+  sheet: { close: "Sluiten", sources: "Bronnen" },
   nav: {
     home: "Home",
     house: "Het huis",
@@ -82,16 +83,11 @@ export const nl: Messages = {
   foundationPage: {
     metaDescription: "De Wim Hof Stichting bewaart de wil van Wim Hof en de methode erachter, voorgoed. Haar hart is het Wim Hof Center aan de voet van de Śnieżka in Polen.",
     tease: { will: "In steen gebeiteld", medicine: "Onderzoek", healing: "Het doel", body: "Zelfheling" },
-    will: { title: "Wims wil", text: "Niemand kan hem veranderen. Ook niet over 500 jaar." },
-    medicine: { title: "Met de geneeskunde", text: "Niet ertegen. Samen onderzoeken." },
-    healing: { title: "Genezen", text: "Niet alleen symptomen." },
-    body: { title: "Het lichaam", text: "Wat het zelf kan, gemeten." },
+    will: { title: "Wims wil" },
+    medicine: { title: "Met de geneeskunde" },
+    healing: { title: "Genezen" },
+    body: { title: "Het lichaam" },
     heart: "Haar hart",
-    text: [
-      "De Wim Hof Stichting bewaart wat Wim Hof voor zijn methode wil: zijn bedoeling en de methode erachter, voorgoed vastgelegd. Zijn wil ligt vast in de stichting, zodat niemand hem kan veranderen, ook niet over 500 jaar.",
-      "Haar doel is onderzoek, samen met de geneeskunde, niet ertegen: mensen echt genezen, niet alleen symptomen behandelen, en gemeten en gepubliceerd laten zien wat het zelfherstellend vermogen van het lichaam aan medische zorg toevoegt.",
-      "Het hart van de stichting is het Wim Hof Center, aan de voet van de Śnieżka, in het Reuzengebergte in Polen.",
-    ],
   },
   science: {
     metaTitle: "Wetenschap",

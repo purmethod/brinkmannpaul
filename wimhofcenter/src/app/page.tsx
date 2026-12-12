@@ -31,12 +31,13 @@ export default async function Home() {
   const photo = (k: number): Cell[] =>
     rooms[k] ? [{ key: `photo-${rooms[k].key}`, tone: "ice", image: rooms[k].image, label: rooms[k].alt, href: "/house" }] : [];
 
-  // less is more: one short line a hex; what lies behind it is found by opening it
+  // less is more: one short line a hex; what lies behind it is found by opening it.
+  // Wim first, top left; teaching below the house, at its lower left
   const cells: Cell[] = [
-    { key: "teach", tone: "sun", eyebrow: e.teach, title: h.teach, href: "/apply" },
+    { key: "wim", tone: "sun", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
     { key: "spot", tone: "deep", eyebrow: e.spot, title: h.spot, href: "/retreats" },
     { key: "house", tone: "glacier", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage },
-    { key: "wim", tone: "sea", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
+    { key: "teach", tone: "sea", eyebrow: e.teach, title: h.teach, href: "/apply" },
     { key: "sleep", tone: "cream", eyebrow: e.sleep, title: h.sleep, href: "/retreats" },
     { key: "breath", tone: "deep", eyebrow: e.breath, title: h.breath, href: "/science" },
     { key: "cold", tone: "glacier", eyebrow: e.cold, title: h.cold, href: "/science" },

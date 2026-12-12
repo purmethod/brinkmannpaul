@@ -244,9 +244,8 @@ async function shot(page, name) {
   {
     const cells = pub.locator("main ul.comb > li.cell");
     assert((await cells.count()) >= 12, "the home page is a honeycomb of equal cells");
-    const first = await cells.nth(0).locator("a").getAttribute("href");
-    const second = await cells.nth(1).locator("a").getAttribute("href");
-    assert(first === "/apply" && second === "/retreats", "the first cell is Teach where it all began, the second Apply for a place");
+    const order = await Promise.all([0, 1, 2, 3].map((i) => cells.nth(i).locator("a").getAttribute("href")));
+    assert(order.join(" ") === "/wim /retreats /house /apply", "first About Wim Hof, then Apply for a place, About the house, Teach where it all began");
     await pub.locator("main ul.comb > li.cell:not([data-open=\"wait\"])").first().waitFor();
     assert(true, "the cells open as they come into view");
   }
@@ -650,8 +649,13 @@ async function shot(page, name) {
   assert(/\/login\?next=%2Fdashboard/.test(pub.url()), "signed-out visitor is sent to /login");
   assert((await (await ctx()).request.get(`${BASE}/files/data/db.json`)).status() === 404, "the house's data is never served as a file");
   await pub.goto(`${BASE}/house`);
-  assert((await pub.locator("dd", { hasText: /^20$/ }).count()) === 1 && (await pub.locator("dd", { hasText: /^17$/ }).count()) === 1,
-    "the house page says 20 beds, 17 participants");
+  assert((await pub.locator(".hex-title", { hasText: /^17 places$/ }).count()) === 1, "the house page says 17 places (not beds)");
+  await pub.locator('a[data-sheet="sceptic"]').click();
+  await pub.locator("dialog#sceptic[open]").waitFor();
+  assert(/#sceptic$/.test(pub.url()), "a story hex opens its text, and the address says which");
+  await pub.keyboard.press("Escape");
+  await pub.locator("dialog#sceptic").waitFor({ state: "hidden" });
+  assert(!/#/.test(pub.url()), "closing it takes the # away again");
 
   // ── 14. invitation: a yoga teacher with a code from Ines is in at once
   const invited = await ctx();

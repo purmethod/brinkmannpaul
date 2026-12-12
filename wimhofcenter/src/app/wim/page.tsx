@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { Sheets } from "@/components/hex-sheet";
 import { Honeycomb, type Cell } from "@/components/honeycomb";
 import { studies } from "@/content/science";
-import { bornText, life, lifeSources, safety, wimPhotos } from "@/content/wim";
+import { bornText, life, lifeSources, safety, safetySheet, wikipedia, wimPhotos } from "@/content/wim";
 import { getMessages } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,13 +26,24 @@ export default async function WimPage() {
   const portrait = photos.find((p) => p.key === "portrait-2019")?.src ?? null;
   const photo = (key: string): Cell[] => {
     const p = photos.find((x) => x.key === key);
-    return p ? [{ key: `photo-${p.key}`, tone: "ice", image: p.src, label: p.alt[locale] }] : [];
+    return p ? [{ key: `photo-${p.key}`, tone: "ice", image: p.src, label: p.alt[locale], href: p.source, external: true }] : [];
   };
   let n = 0;
   const sleep = (): Cell => ({ key: `sleep-${++n}`, tone: n % 2 ? "cream" : "sun", eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" });
+  // every hex opens something: the record on Wikipedia, the film, the book, the study
+  const wiki = wikipedia[locale];
   const step = (key: string, tone: Cell["tone"]): Cell => {
     const s = life.find((x) => x.key === key)!;
-    return { key: s.key, tone, eyebrow: typeof s.when === "string" ? s.when : s.when[locale], title: s.title[locale], text: s.text[locale], href: s.href };
+    const href = s.href ?? wiki;
+    return {
+      key: s.key,
+      tone,
+      eyebrow: typeof s.when === "string" ? s.when : s.when[locale],
+      title: s.title[locale],
+      text: s.text[locale],
+      href,
+      external: href.startsWith("http"),
+    };
   };
   const study = (slug: string, tone: Cell["tone"]): Cell[] => {
     const s = studies.find((x) => x.slug === slug);
@@ -39,8 +51,8 @@ export default async function WimPage() {
   };
 
   const cells: Cell[] = [
-    { key: "title", tone: "deep", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait },
-    { key: "born", tone: "cream", eyebrow: e.born, title: w.born, text: bornText[locale], long: true },
+    { key: "title", tone: "deep", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait, href: wiki, external: true },
+    { key: "born", tone: "cream", eyebrow: e.born, title: w.born, text: bornText[locale], long: true, href: wiki, external: true },
     step("seventeen", "glacier"),
     step("grief", "sea"),
     step("under-ice", "deep"),
@@ -59,10 +71,10 @@ export default async function WimPage() {
     step("film", "glacier"),
     ...photo("amsterdam-2015"),
     step("book", "sea"),
-    { key: "breath", tone: "deep", eyebrow: e.breath, title: w.breath.title, text: w.breath.text },
-    { key: "cold", tone: "glacier", eyebrow: e.cold, title: w.cold.title, text: w.cold.text },
-    { key: "commitment", tone: "sun", eyebrow: e.commitment, title: w.commitment.title, text: w.commitment.text },
-    { key: "safety", tone: "ice", eyebrow: e.safety, title: safety.title[locale], text: safety.text[locale] },
+    { key: "breath", tone: "deep", eyebrow: e.breath, title: w.breath.title, text: w.breath.text, href: "/science" },
+    { key: "cold", tone: "glacier", eyebrow: e.cold, title: w.cold.title, text: w.cold.text, href: "/science" },
+    { key: "commitment", tone: "sun", eyebrow: e.commitment, title: w.commitment.title, text: w.commitment.text, href: "/retreats" },
+    { key: "safety", tone: "ice", eyebrow: e.safety, title: safety.title[locale], text: safety.text[locale], sheet: "safety" },
     { key: "began", tone: "deep", eyebrow: e.began, title: w.began, long: true, href: "/house" },
     { key: "spot", tone: "sun", eyebrow: e.spot, title: t.home.spot, long: true, href: "/retreats" },
   ];
@@ -70,6 +82,11 @@ export default async function WimPage() {
   return (
     <>
       <Honeycomb cells={cells} top="var(--head)" />
+      <Sheets
+        close={t.sheet.close}
+        sourcesLabel={t.sheet.sources}
+        sheets={[{ id: "safety", tone: "ice", eyebrow: e.safety, title: safety.title[locale], paragraphs: safetySheet.map((p) => p[locale]) }]}
+      />
       <section className="wrap pb-20 pt-12 text-[14px] text-mute">
         <p>
           <span className="eyebrow me-3 text-ink">{w.sources}</span>

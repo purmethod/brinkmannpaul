@@ -7,6 +7,7 @@ export const de: Messages = {
   place: "Schneekoppe · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Wim Hof Stiftung",
+  sheet: { close: "Schließen", sources: "Quellen" },
   nav: {
     home: "Start",
     house: "Das Haus",
@@ -82,16 +83,11 @@ export const de: Messages = {
   foundationPage: {
     metaDescription: "Die Wim Hof Stiftung bewahrt Wim Hofs Willen und die Methode dahinter, für immer. Ihr Herz ist das Wim Hof Center am Fuß der Schneekoppe in Polen.",
     tease: { will: "In Stein gemeißelt", medicine: "Forschung", healing: "Das Ziel", body: "Selbstheilung" },
-    will: { title: "Wims Wille", text: "Niemand kann ihn ändern. Auch nicht in 500 Jahren." },
-    medicine: { title: "Mit der Medizin", text: "Nicht gegen sie. Gemeinsam forschen." },
-    healing: { title: "Heilen", text: "Nicht nur Symptome behandeln." },
-    body: { title: "Der Körper", text: "Was er selbst kann, gemessen." },
+    will: { title: "Wims Wille" },
+    medicine: { title: "Mit der Medizin" },
+    healing: { title: "Heilen" },
+    body: { title: "Der Körper" },
     heart: "Ihr Herz",
-    text: [
-      "Die Wim Hof Stiftung bewahrt, was Wim Hof für seine Methode will: seine Absicht und die Methode dahinter, für immer festgehalten. Sein Wille ist in der Stiftung hinterlegt, sodass niemand ihn ändern kann, auch nicht in 500 Jahren.",
-      "Ihr Ziel ist Forschung, gemeinsam mit der Medizin, nicht gegen sie: Menschen wirklich heilen, nicht nur Symptome behandeln, und gemessen und veröffentlicht zeigen, was die Selbstheilungskräfte des Körpers zur medizinischen Behandlung beitragen.",
-      "Das Herz der Stiftung ist das Wim Hof Center am Fuß der Schneekoppe, im Riesengebirge in Polen.",
-    ],
   },
   science: {
     metaTitle: "Wissenschaft",

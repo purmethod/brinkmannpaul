@@ -9,6 +9,49 @@ import type { Messages } from "@/i18n";
 
 type Words = Pick<Messages, "nav" | "menu" | "language" | "place" | "foundation">;
 
+/**
+ * A hexagon with three lines; open, the lines become an X. One drawing for each size, at its own size
+ * (never scaled): the stroke is 2px everywhere and every straight line lies on whole pixels.
+ */
+function MenuMark({ height: H, open, className }: { height: number; open: boolean; className: string }) {
+  const side = (H - 2) / Math.sqrt(3);
+  const W = Math.ceil(2 * side + 2.7);
+  const x0 = (W - 2 * side) / 2;
+  const r = (n: number) => Math.round(n * 100) / 100;
+  const points = [
+    [x0 + side / 2, 1],
+    [x0 + 1.5 * side, 1],
+    [x0 + 2 * side, H / 2],
+    [x0 + 1.5 * side, H - 1],
+    [x0 + side / 2, H - 1],
+    [x0, H / 2],
+  ]
+    .map(([x, y]) => `${r(x)} ${r(y)}`)
+    .join(" ");
+  const gap = Math.round(H / 6.4);
+  const mid = H / 2;
+  const half = Math.round(H / 4.5);
+  const cx = Math.round(W / 2);
+  return (
+    <svg aria-hidden="true" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fill="none" stroke="currentColor" strokeWidth="2" className={`menu-mark shrink-0 ${className}`}>
+      <polygon points={points} fill={open ? "#faa61a" : "none"} />
+      {[mid - gap, mid, mid + gap].map((y, n) => (
+        <line
+          key={n}
+          x1={cx - half}
+          x2={cx + half}
+          y1={y}
+          y2={y}
+          style={{
+            transform: open ? (n === 0 ? `translateY(${gap}px) rotate(45deg)` : n === 1 ? "scaleX(0)" : `translateY(-${gap}px) rotate(-45deg)`) : "none",
+            opacity: open && n === 1 ? 0 : 1,
+          }}
+        />
+      ))}
+    </svg>
+  );
+}
+
 export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
   const pathname = usePathname();
   // the menu belongs to the page it was opened on: navigating closes it
@@ -106,26 +149,9 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
               aria-label={open ? t.menu.close : t.menu.open}
               onClick={() => setOpen(!open)}
             >
-              {/* one drawing, one stroke: 2px everywhere, on whole pixels, so every line is equally sharp */}
-              <svg aria-hidden="true" width="42" height="36" viewBox="0 0 42 36" fill="none" stroke="currentColor" strokeWidth="2" className="menu-mark block shrink-0">
-                <polygon
-                  points="11.19 1 30.81 1 40.63 18 30.81 35 11.19 35 1.37 18"
-                  fill={open ? "#faa61a" : "none"}
-                />
-                {[12, 18, 24].map((y, n) => (
-                  <line
-                    key={y}
-                    x1="13"
-                    x2="29"
-                    y1={y}
-                    y2={y}
-                    style={{
-                      transform: open ? (n === 0 ? "translateY(6px) rotate(45deg)" : n === 1 ? "scaleX(0)" : "translateY(-6px) rotate(-45deg)") : "none",
-                      opacity: open && n === 1 ? 0 : 1,
-                    }}
-                  />
-                ))}
-              </svg>
+              {/* as tall as the name beside it: from the top of the foundation's letters to the foot of the Center's */}
+              <MenuMark height={32} open={open} className="translate-y-[6px] md:hidden" />
+              <MenuMark height={38} open={open} className="hidden translate-y-[5px] md:block" />
             </button>
           </div>
         </div>

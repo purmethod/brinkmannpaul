@@ -17,6 +17,8 @@ export type Cell = {
   href?: string;
   /** another site: opens in a new tab */
   external?: boolean;
+  /** the id of the text behind the hex (a Sheet): opening the hex lays that text over the page */
+  sheet?: string;
   /** a picture filling the hex (cover); with words, they sit on a dark veil */
   image?: string | null;
   /** what the hex is called when its own words are not enough (for a picture alone: what it shows) */
@@ -97,12 +99,13 @@ export function Honeycomb({
                       : undefined
                   }
                 >
-                  {cell.eyebrow ? <span className="hex-eyebrow">{cell.eyebrow}</span> : null}
+                  {cell.eyebrow ? <span className={`hex-eyebrow ${typeof cell.eyebrow === "string" && cell.eyebrow.length > 16 ? "is-long" : ""}`}>{cell.eyebrow}</span> : null}
                   {cell.title ? <H className={`hex-title block ${cell.long ? "is-long" : ""} ${cell.titleClass ?? ""}`}>{cell.title}</H> : null}
                   {cell.text ? <span className="hex-text">{cell.text}</span> : null}
+                  {cell.sheet ? <span className="hex-plus" aria-hidden="true" /> : null}
                 </div>
               )}
-              {cell.href ? (
+              {cell.href || cell.sheet ? (
                 <svg className="hex-ring" viewBox="0 0 100 86.6025" preserveAspectRatio="none" aria-hidden="true">
                   <polygon
                     points="27.5 4.33 72.5 4.33 95 43.3 72.5 82.27 27.5 82.27 5 43.3"
@@ -117,7 +120,11 @@ export function Honeycomb({
           );
           return (
             <li key={cell.key} className="cell" style={pos as CSSProperties}>
-              {cell.href ? (
+              {cell.sheet ? (
+                <a className="cell-link" href={`#${cell.sheet}`} data-sheet={cell.sheet} aria-haspopup="dialog" aria-label={cell.label}>
+                  {body}
+                </a>
+              ) : cell.href ? (
                 cell.external ? (
                   <a className="cell-link" href={cell.href} target="_blank" rel="noopener noreferrer" aria-label={cell.label}>
                     {body}

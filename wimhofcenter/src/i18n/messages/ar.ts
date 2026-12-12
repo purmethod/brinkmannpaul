@@ -11,6 +11,7 @@ export const ar: Messages = {
   place: "سنيجكا · بولندا",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "مؤسسة ويم هوف",
+  sheet: { close: "إغلاق", sources: "المصادر" },
   nav: {
     home: "الرئيسية",
     house: "البيت",
@@ -85,16 +86,11 @@ export const ar: Messages = {
   foundationPage: {
     metaDescription: "تحفظ مؤسسة ويم هوف إرادة ويم هوف والطريقة التي تقوم عليها، إلى الأبد. قلبها Wim Hof Center عند سفح جبل سنيجكا في بولندا.",
     tease: { will: "إلى الأبد", medicine: "البحث", healing: "الهدف", body: "الشفاء الذاتي" },
-    will: { title: "إرادة ويم", text: "لا يستطيع أحد تغييرها. ولا بعد 500 عام." },
-    medicine: { title: "مع الطب", text: "لا ضده. نبحث معًا." },
-    healing: { title: "الشفاء", text: "لا الأعراض وحدها." },
-    body: { title: "الجسم", text: "ما يقدر عليه بنفسه، مُقاسًا." },
+    will: { title: "إرادة ويم" },
+    medicine: { title: "مع الطب" },
+    healing: { title: "الشفاء" },
+    body: { title: "الجسم" },
     heart: "قلبها",
-    text: [
-      "تحفظ مؤسسة ويم هوف ما يريده ويم هوف لطريقته: نيّته والطريقة التي تقوم عليها، مثبّتتين إلى الأبد. إرادته مودعة في المؤسسة، فلا يستطيع أحد تغييرها، ولا بعد 500 عام.",
-      "هدفها البحث العلمي، مع الطب لا ضده: أن تشفي الناس حقًا لا أن تعالج أعراضهم فقط، وأن تُظهر، بالقياس والنشر، ما تضيفه قدرة الجسم الذاتية على الشفاء إلى الرعاية الطبية.",
-      "قلب المؤسسة هو Wim Hof Center عند سفح جبل سنيجكا، في جبال كاركونوشه في بولندا.",
-    ],
   },
   science: {
     metaTitle: "العلم",
