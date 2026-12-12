@@ -337,3 +337,123 @@ export const wimPhotos: WimPhoto[] = [
     source: "https://commons.wikimedia.org/wiki/File:Wim_Hof_at_Theater_Amsterdam.jpg",
   },
 ];
+
+/** Wim Hof on Wikipedia, by language: where each part of his life is written down in full */
+const WIKI = {
+  en: "https://en.wikipedia.org/wiki/Wim_Hof",
+  de: "https://de.wikipedia.org/wiki/Wim_Hof",
+  nl: "https://nl.wikipedia.org/wiki/Wim_Hof",
+};
+
+/**
+ * Behind each hex of Wim's life: the story in a few lines (English first; translated once the site
+ * is finished), and the original to read or watch in full. Only what the articles say: the English,
+ * German and Dutch Wikipedia (as of December 2026); where they differ, the text says less.
+ */
+export type LifeSheet = {
+  paragraphs: string[];
+  more?: { label: string; href: string; external?: boolean };
+  sources?: { label: string; href: string }[];
+};
+
+const read = (href: string) => ({ label: "Read the original article", href, external: true });
+const wiki = (lang: keyof typeof WIKI) => ({ label: `Wikipedia (${lang === "en" ? "English" : lang === "de" ? "Deutsch" : "Nederlands"})`, href: WIKI[lang] });
+
+export const lifeSheets: Record<string, LifeSheet> = {
+  wim: {
+    paragraphs: [
+      "Wim Hof, born in 1959 in the Netherlands, is known around the world as the Iceman: for what he can take in the cold, and for the records he set in it.",
+      "He traces it all back to his method: cold, breathing and commitment. Since 2011 researchers have been putting it to the test, with results that are promising in some things and mixed in others.",
+    ],
+    more: read(WIKI.en),
+    sources: [wiki("en")],
+  },
+  born: {
+    paragraphs: ["Wim Hof was born on 20 April 1959 in Sittard, in the south of the Netherlands, one of nine children."],
+    more: read(WIKI.en),
+    sources: [wiki("en")],
+  },
+  seventeen: {
+    paragraphs: [
+      "At 17 he felt a sudden urge to jump into the freezing water of the canal in the Beatrixpark.",
+      "It was the first time the cold called him. It never let go of him again.",
+    ],
+    more: read(WIKI.en),
+    sources: [wiki("en")],
+  },
+  grief: {
+    paragraphs: [
+      "In 1995 his first wife died. The years after were hard.",
+      "The ice-cold water, he has said, was the only place where his mind found rest from it. The cold became his way through the grief.",
+    ],
+    more: read(WIKI.en),
+    sources: [wiki("en")],
+  },
+  "under-ice": {
+    paragraphs: [
+      "On 16 March 2000, near Kolari in Finland, he swam 57.5 metres under a layer of ice: a Guinness World Record.",
+      "It was his second attempt. The day before, swimming without goggles, the cold had blinded him under the ice, and a rescue diver had to bring him up.",
+    ],
+    more: read(WIKI.en),
+    sources: [wiki("en"), wiki("nl")],
+  },
+  "half-marathon": {
+    paragraphs: [
+      "On 26 January 2007, in Finland near Oulu, he ran a half marathon barefoot on ice and snow, at twenty to thirty degrees below zero.",
+      "His time: 2 hours, 16 minutes and 34 seconds. A record then; it has been broken since.",
+    ],
+    more: read(WIKI.en),
+    sources: [wiki("en"), wiki("nl")],
+  },
+  everest: {
+    paragraphs: [
+      "In May 2007 he set out to climb Mount Everest in shorts and sandals.",
+      "He reached 7,400 metres. His feet, frozen and injured, made him turn back before the top.",
+    ],
+    more: read(WIKI.en),
+    sources: [wiki("en"), wiki("nl"), wiki("de")],
+  },
+  "arctic-marathon": {
+    paragraphs: [
+      "In 2009, north of the Arctic Circle in Finland, he ran a full marathon at close to minus twenty degrees.",
+      "He wore nothing but shorts and sandals, and finished in 5 hours and 25 minutes.",
+    ],
+    more: read(WIKI.de),
+    sources: [wiki("de")],
+  },
+  ice: {
+    paragraphs: [
+      "Standing up to his neck in ice, he stayed for 1 hour and 44 minutes in 2010.",
+      "He broke his own record again and again. The last time, in 2011, he stayed close to two hours.",
+    ],
+    more: read(WIKI.de),
+    sources: [wiki("de"), wiki("nl")],
+  },
+  namib: {
+    paragraphs: ["In September 2011 he ran a full marathon in the Namib Desert, in the heat, without drinking water on the way."],
+    more: read(WIKI.de),
+    sources: [wiki("de")],
+  },
+  lab: {
+    paragraphs: [
+      "In 2011 researchers at Radboud University in Nijmegen began to measure what happens in his body when he breathes and meets the cold.",
+      "It was the start of the research into his method. Many studies have followed since, one of the best known with men he trained here in Poland.",
+    ],
+    more: { label: "See the study", href: "/science#case-study-2012" },
+    sources: [wiki("en")],
+  },
+  film: {
+    paragraphs: [
+      "In 2015 VICE came to Wim in Poland with a camera: The Superhuman World of Wim Hof.",
+      "It shows the training in these mountains and in this house: the breathing, the snow, the ice-cold water. Much of what you see in it is what a weekend here is made of.",
+    ],
+    more: { label: "Watch the film", href: VICE_FILM, external: true },
+  },
+  book: {
+    paragraphs: [
+      "In 2020 his own book came out: The Wim Hof Method, published by Penguin Random House.",
+      "In it he tells his story and lays out the method step by step, in his own words.",
+    ],
+    more: { label: "See the book", href: "https://www.penguin.co.uk/books/440919/the-wim-hof-method-by-wim-hof/9781846046308", external: true },
+  },
+};

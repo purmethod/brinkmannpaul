@@ -1,10 +1,10 @@
-import type { Messages } from "./en";
+import type { LocaleMessages } from "./en";
 
 /**
  * The site's words in Arabic, read right to left. Plural forms are split by "|": zero|one|two|few|many|other
  * (3–10 take the plural, 11–99 the singular with tanwin, 100 and more the singular).
  */
-export const ar: Messages = {
+export const ar: LocaleMessages = {
   skip: "انتقل إلى المحتوى",
   language: "اللغة",
   description: "بيت واحد عند سفح جبل سنيجكا. عطلات نهاية أسبوع من الخميس إلى الأحد، 17 مشاركًا وثلاثة مدربين.",
@@ -91,6 +91,29 @@ export const ar: Messages = {
     healing: { title: "الشفاء" },
     body: { title: "الجسم" },
     heart: "قلبها",
+  },
+  instructorsPage: {
+    metaDescription: "المدرّبون الذين يقودون عطلات نهاية الأسبوع في Wim Hof Center، البيت الذي وُلدت فيه الطريقة.",
+    teachHere: "درّس هنا",
+    chosen: "قيد الاختيار",
+    none: "يجري الآن اختيار أول مدرّبي البيت.",
+    teaches: "يدرّس",
+    from: "من",
+    teaching: "الخبرة",
+    years: "{n} سنة|سنة واحدة|سنتان|{n} سنوات|{n} سنة|{n} سنة",
+    led: "قاد",
+    sessions: "{n} ورشة|ورشة أو خلوة واحدة|ورشتان أو خلوتان|{n} ورش وخلوات|{n} ورشة وخلوة|{n} ورشة وخلوة",
+    watch: "شاهد التعريف",
+    weekendsWith: "عطلات نهاية الأسبوع مع {name}",
+    noWeekend: "لا توجد عطلة نهاية أسبوع مقرّرة بعد. كل عطلة مكتملة يقودها مدرّبو البيت.",
+    seeWeekends: "اطّلع على المواعيد",
+    yoga: "يوغا",
+    days: "من الخميس إلى الأحد",
+    share: "مدرّب في البيت. عطلات من الخميس إلى الأحد عند سفح سنيجكا في بولندا.",
+    about: [
+      "يقودون عطلات نهاية الأسبوع في البيت الذي وُلدت فيه الطريقة: ثلاثة مدرّبين مع كل مجموعة من 17 مشاركًا.",
+      "كلٌّ منهم مدرّب معتمد لطريقة ويم هوف، أو معلّم يوغا، أو الاثنان معًا.",
+    ],
   },
   science: {
     metaTitle: "العلم",

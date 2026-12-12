@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
-import { LANG_TAG, LANGUAGE_NAME, LETTERS, LOCALES, type Locale } from "@/i18n/locales";
+import { LANG_TAG, LANGUAGE_NAME, LETTERS, LOCALES, isLive, type Locale } from "@/i18n/locales";
 import type { Messages } from "@/i18n";
 
 type Words = Pick<Messages, "nav" | "menu" | "language" | "place" | "foundation">;
@@ -103,17 +103,25 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
               <ul className="flex items-center gap-0 text-[12px] min-[360px]:gap-1 font-semibold tracking-[0.08em]">
                 {LOCALES.map((code) => (
                   <li key={code}>
-                    <a
-                      href={`/lang/${code}?to=${encodeURIComponent(pathname)}`}
-                      hrefLang={LANG_TAG[code]}
-                      title={LANGUAGE_NAME[code]}
-                      aria-current={code === locale ? "true" : undefined}
-                      rel="nofollow"
-                      className="flex h-8 min-w-8 items-center justify-center px-1.5 text-paper/70 transition-colors hover:text-paper aria-[current=true]:text-sun"
-                    >
-                      <span data-letter>{LETTERS[code]}</span>
-                      <span className="sr-only" lang={LANG_TAG[code]}> {LANGUAGE_NAME[code]}</span>
-                    </a>
+                    {isLive(code) ? (
+                      <a
+                        href={`/lang/${code}?to=${encodeURIComponent(pathname)}`}
+                        hrefLang={LANG_TAG[code]}
+                        title={LANGUAGE_NAME[code]}
+                        aria-current={code === locale ? "true" : undefined}
+                        rel="nofollow"
+                        className="flex h-8 min-w-8 items-center justify-center px-1.5 text-paper/70 transition-colors hover:text-paper aria-[current=true]:text-sun"
+                      >
+                        <span data-letter>{LETTERS[code]}</span>
+                        <span className="sr-only" lang={LANG_TAG[code]}> {LANGUAGE_NAME[code]}</span>
+                      </a>
+                    ) : (
+                      // not open yet: the letters are there, the language comes once the English is finished
+                      <span aria-disabled="true" title={`${LANGUAGE_NAME[code]} · soon`} className="flex h-8 min-w-8 cursor-default items-center justify-center px-1.5 text-paper/35">
+                        <span data-letter>{LETTERS[code]}</span>
+                        <span className="sr-only" lang={LANG_TAG[code]}> {LANGUAGE_NAME[code]}</span>
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

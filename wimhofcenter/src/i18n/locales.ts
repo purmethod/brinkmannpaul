@@ -5,6 +5,14 @@
 export const LOCALES = ["en", "de", "es", "fr", "nl", "pl", "ar", "ru"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
+/**
+ * The languages that are open. English first: the site is finished in English, then translated;
+ * until a language is opened here its letters stay at the top, but cannot be chosen yet.
+ */
+export const LIVE_LOCALES: readonly Locale[] = ["en"];
+export function isLive(locale: Locale): boolean {
+  return LIVE_LOCALES.includes(locale);
+}
 
 /** what the letters say */
 export const LETTERS: Record<Locale, string> = { en: "EN", de: "DE", es: "ES", fr: "FR", nl: "NL", pl: "PL", ar: "AR", ru: "RU" };

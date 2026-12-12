@@ -7,7 +7,7 @@ import { VICE_FILM } from "@/content/wim";
  * 2014, the film. Only what the sources say: the Radboud paper (PNAS 2014) for the training in
  * Poland; Scott Carney's publisher for his visit and his book; VICE's own channel for the film.
  */
-export type HouseSheet = "house" | "base" | "sceptic" | "study";
+export type HouseSheet = "house" | "base" | "sceptic" | "study" | "vice" | "peak";
 
 /**
  * Films made at the house: each is a "known from" hex that opens the film itself. More come in
@@ -36,6 +36,7 @@ export const snezkaWiki: Translated = {
 };
 
 export const houseSources: Partial<Record<HouseSheet, { label: string; href: string }[]>> = {
+  peak: [{ label: "Wikipedia: Śnieżka", href: "https://en.wikipedia.org/wiki/%C5%9Anie%C5%BCka" }],
   sceptic: [{ label: "Penguin Random House: What Doesn't Kill Us", href: "https://www.penguinrandomhouse.com/books/592234/what-doesnt-kill-us-by-scott-carney-foreword-by-wim-hof/" }],
   study: [{ label: "Kox et al., PNAS 2014", href: "https://doi.org/10.1073/pnas.1322174111" }],
 };
@@ -173,7 +174,10 @@ export const houseWords = {
   },
 } satisfies Record<string, Translated>;
 
-export const houseText: Record<HouseSheet, Translated[]> = {
+/** a paragraph: English first, the other languages once the site is finished (until then: English) */
+export type Para = Partial<Translated> & { en: string };
+
+export const houseText: Record<HouseSheet, Para[]> = {
   house: [
     {
       en: "A house at the foot of Śnieżka, in the Karkonosze mountains of Poland. Wim Hof's house, where it all began: winter after winter he brought people here, into the snow and the cold.",
@@ -195,6 +199,7 @@ export const houseText: Record<HouseSheet, Translated[]> = {
       ar: "واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: 17 مشاركًا وثلاثة مدرّبين، من الخميس إلى الأحد.",
       ru: "Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: 17 участников и три инструктора, с четверга по воскресенье.",
     },
+    { en: "This is the house from his book and from the films. Today it is becoming the Wim Hof Center." },
   ],
   base: [
     {
@@ -220,7 +225,7 @@ export const houseText: Record<HouseSheet, Translated[]> = {
   ],
   sceptic: [
     {
-      en: "In the winter of 2013 the American investigative journalist Scott Carney came to Wim's farmhouse in Poland. He came to expose him as a fraud.",
+      en: "In the winter of 2013 the American investigative journalist Scott Carney came to this house: Wim's farmhouse in Poland. He came to expose Wim as a fraud.",
       de: "Im Winter 2013 kam der amerikanische Investigativjournalist Scott Carney in Wims Bauernhaus in Polen. Er kam, um ihn als Betrüger zu entlarven.",
       es: "En el invierno de 2013, el periodista de investigación estadounidense Scott Carney llegó a la casa de campo de Wim en Polonia. Venía a desenmascararlo como un fraude.",
       fr: "À l'hiver 2013, le journaliste d'investigation américain Scott Carney est venu dans la ferme de Wim, en Pologne. Il venait le démasquer comme imposteur.",
@@ -261,5 +266,13 @@ export const houseText: Record<HouseSheet, Translated[]> = {
       ar: "ثم أعطاهم المركز الطبي لجامعة رادبود سمًّا بكتيريًا يسبّب عادةً الحمّى والقشعريرة. كانت أعراض المتدرّبين أقل، وكان لديهم قدر أكبر من ناقل مضاد للالتهاب: لقد أثّروا في استجابتهم المناعية بإرادتهم. وحتى ذلك الحين كان هذا يُعدّ مستحيلًا.",
       ru: "Затем Медицинский центр Университета Радбауд ввёл им бактериальный токсин, который обычно вызывает жар и озноб. У тренированных было меньше симптомов и больше противовоспалительного медиатора: они повлияли на свой иммунный ответ усилием воли. До тех пор это считалось невозможным.",
     },
+  ],
+  vice: [
+    { en: "In 2015 VICE came to Wim in Poland with a camera. Their film, The Superhuman World of Wim Hof, shows the training here, in these mountains and in this house: the breathing, the snow, the ice-cold water, the climb." },
+    { en: "Much of what you see in it is what a weekend here is made of. Watch it, and you know where you are coming to." },
+  ],
+  peak: [
+    { en: "Śnieżka is the highest mountain of the Karkonosze, on the border between Poland and the Czech Republic: 1,603 metres." },
+    { en: "Winter after winter Wim led his groups up it, bare-chested, through the snow. On a weekend at the house it is your mountain too." },
   ],
 };

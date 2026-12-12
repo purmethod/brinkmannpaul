@@ -245,14 +245,26 @@ async function shot(page, name) {
     const cells = pub.locator("main ul.comb > li.cell");
     assert((await cells.count()) >= 12, "the home page is a honeycomb of equal cells");
     const order = await Promise.all([0, 1, 2, 3].map((i) => cells.nth(i).locator("a").getAttribute("href")));
-    assert(order.join(" ") === "/wim /retreats /house /apply", "first About Wim Hof, then Apply for a place, About the house, Teach where it all began");
+    assert(order.join(" ") === "/wim /retreats /house /apply", "first About Wim Hof, then Choose your weekend, About the house, Teach where it all began");
     await pub.locator("main ul.comb > li.cell:not([data-open=\"wait\"])").first().waitFor();
     assert(true, "the cells open as they come into view");
+    {
+      // with motion: the pale comb behind grows too, hex by hex (this browser asks for reduced motion elsewhere)
+      const moving = await (await ctx({ reducedMotion: "no-preference" })).newPage();
+      await moving.goto(`${BASE}/`);
+      await moving.locator(".comb-frame[data-grow] .comb-field .pale.on").first().waitFor();
+      assert((await moving.locator(".comb-field .pale").count()) > 20, "the pale comb behind grows too, hex by hex");
+      await moving.context().close();
+    }
+    const home = (await pub.locator("main").innerText()).toLowerCase();
+    assert(!home.includes("€") && !(await pub.locator('main ul.comb a[href^="/retreats/"]').count()),
+      "the home page sells nothing: no price, no dates, only the wish to come");
+    assert((await pub.locator("main ul.comb a", { hasText: "Step into the magic waterfall" }).getAttribute("href")) === "/waterfall", "the magic waterfall has its page");
   }
-  await pub.locator("main ul.comb a", { hasText: "Apply for a place" }).click();
+  await pub.locator("main ul.comb a", { hasText: "Choose your weekend" }).first().click();
   await pub.waitForURL(`${BASE}/retreats`);
   await pub.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
-  assert(true, "Apply for a place leads straight to the weekend calendar");
+  assert(true, "Choose your weekend leads straight to the weekend calendar");
   await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 17 places"]`).first().waitFor();
   await pub.locator(`[data-weekend="${T7}"][aria-label$=", booked"]`).first().waitFor();
   await pub.locator(`a[data-weekend="${T3}"][aria-label$=", waitlist"]`).first().waitFor();
@@ -298,27 +310,13 @@ async function shot(page, name) {
     const de = await (await ctx()).newPage();
     watch(de);
     await de.goto(`${BASE}/retreats`);
-    assert((await de.locator('header nav a[hreflang] [data-letter]').allTextContents()).join("|") === "EN|DE|ES|FR|NL|PL|AR|RU", "the languages are letters at the top: EN DE ES FR NL PL AR RU");
-    await de.locator('header a[hreflang="de"]').click();
-    await de.locator("#weekends").getByRole("heading", { name: "Wähle dein Wochenende." }).waitFor();
-    assert((await de.locator("html").getAttribute("lang")) === "de" && de.url() === `${BASE}/retreats`, "DE: the same page in German, html lang=de");
-    const legendDe = (await de.locator('#weekends ul[aria-label] li').allTextContents()).map((t) => t.trim()).join("|");
-    assert(legendDe.startsWith("Frei|"), `the calendar speaks German too (${legendDe})`);
-    await de.locator('header a[hreflang="pl"]').click();
-    await de.locator("#weekends").getByRole("heading", { name: "Wybierz swój weekend." }).waitFor();
-    assert((await de.locator("html").getAttribute("lang")) === "pl", "PL: the same page in Polish");
-    await de.locator('header a[hreflang="ar"]').click();
-    await de.locator("#weekends").getByRole("heading", { name: "اختر عطلة نهاية أسبوعك." }).waitFor();
-    assert((await de.locator("html").getAttribute("lang")) === "ar" && (await de.locator("html").getAttribute("dir")) === "rtl",
-      "AR: the same page in Arabic, read right to left");
-    const legendAr = (await de.locator('#weekends ul[aria-label] li').allTextContents()).map((t) => t.trim()).join("|");
-    assert(legendAr.startsWith("متاح|"), `the calendar speaks Arabic too (${legendAr})`);
-    await de.locator('header a[hreflang="ru"]').click();
-    await de.locator("#weekends").getByRole("heading", { name: "Выберите свои выходные." }).waitFor();
-    assert((await de.locator("html").getAttribute("dir")) === "ltr", "RU: Russian, left to right again");
-    await de.locator('header a[hreflang="en"]').click();
+    assert((await de.locator('header nav [data-letter]').allTextContents()).join("|") === "EN|DE|ES|FR|NL|PL|AR|RU", "the languages are letters at the top: EN DE ES FR NL PL AR RU");
+    assert((await de.locator('header nav a[hreflang] [data-letter]').allTextContents()).join("|") === "EN", "English first: only EN can be chosen while the site is finished in English");
+    assert((await de.locator('header nav [aria-disabled="true"]').count()) === 7, "the other seven are there, but not links yet");
+    await de.context().addCookies([{ name: "lang", value: "de", url: BASE }]);
+    await de.goto(`${BASE}/lang/pl?to=/retreats`);
     await de.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
-    assert(true, "EN brings English back");
+    assert((await de.locator("html").getAttribute("lang")) === "en", "a language not open yet (an old cookie, a typed address) is read in English");
     await de.context().close();
   }
 
@@ -655,7 +653,23 @@ async function shot(page, name) {
   assert(/#sceptic$/.test(pub.url()), "a story hex opens its text, and the address says which");
   await pub.keyboard.press("Escape");
   await pub.locator("dialog#sceptic").waitFor({ state: "hidden" });
+  await pub.waitForFunction(() => !location.hash, null, { timeout: 5000 });
   assert(!/#/.test(pub.url()), "closing it takes the # away again");
+  await pub.locator('a[data-sheet="vice"]').click();
+  await pub.locator("dialog#vice[open]").waitFor();
+  assert(/youtube\.com/.test((await pub.locator("dialog#vice a", { hasText: "Watch the film" }).getAttribute("href")) ?? ""),
+    "the VICE hex opens its teaser first; the film is one choice further");
+  await pub.keyboard.press("Escape");
+  await pub.goto(`${BASE}/wim`);
+  assert(!(await pub.locator('main ul.comb a[href^="http"]').count()), "no hex on /wim leaves the site: each opens its story first");
+  await pub.locator('a[data-sheet="under-ice"]').click();
+  await pub.locator("dialog#under-ice[open]").waitFor();
+  assert(/wikipedia\.org/.test((await pub.locator("dialog#under-ice a", { hasText: "Read the original article" }).getAttribute("href")) ?? ""),
+    "the story of a record ends with the original article");
+  await pub.keyboard.press("Escape");
+  await pub.goto(`${BASE}/waterfall`);
+  await pub.getByRole("heading", { level: 1, name: "The magic waterfall" }).waitFor();
+  assert(true, "the magic waterfall has its own page");
 
   // ── 14. invitation: a yoga teacher with a code from Ines is in at once
   const invited = await ctx();

@@ -821,6 +821,133 @@ body {
   }
 }
 
+/* the comb grows: with JavaScript the comb stands on white, and its pale hexes come up one by one as
+   you scroll (CombOpen), each out of a neighbour. If that never runs, the page's own pale honeycomb
+   shows again after 3 s; with reduced motion it is simply there. */
+.comb-frame {
+  position: relative;
+}
+.comb-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+}
+.js .comb-frame {
+  background-color: var(--color-paper);
+}
+.js .comb-frame:not([data-grow]) {
+  animation: comb-bare 0s linear 3s forwards;
+}
+.comb-frame[data-grow] .comb-field {
+  display: block;
+}
+@keyframes comb-bare {
+  to {
+    background-color: transparent;
+  }
+}
+.pale {
+  position: absolute;
+  display: block;
+  background: #f1f6f7;
+  clip-path: polygon(26% 2%, 74% 2%, 98% 50%, 74% 98%, 26% 98%, 2% 50%);
+  opacity: 0;
+  transform: scale(0.35);
+  transition:
+    opacity 0.7s ease,
+    transform 0.95s cubic-bezier(0.2, 0.85, 0.3, 1.12);
+  transition-delay: var(--d, 0ms);
+}
+.pale.on {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .comb-frame {
+    background-color: transparent;
+    animation: none;
+  }
+  .comb-frame .comb-field {
+    display: none;
+  }
+}
+
+/* a picture, opened large out of its hex (Zoom): the hexagon unfolds into the whole picture */
+dialog.zoom {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: transparent;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  cursor: zoom-out;
+}
+dialog.zoom[open] {
+  display: flex;
+}
+dialog.zoom::backdrop {
+  background: rgb(0 30 38 / 0.9);
+  backdrop-filter: blur(6px);
+}
+dialog.zoom[open]::backdrop {
+  animation: sheet-veil 0.4s ease;
+}
+dialog.zoom[data-leaving]::backdrop {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.zoom-picture {
+  display: block;
+  max-width: min(94vw, 1600px);
+  max-height: calc(100dvh - 120px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  will-change: transform, clip-path;
+}
+.zoom-caption {
+  max-width: min(94vw, 900px);
+  padding-inline: 16px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.85);
+}
+dialog.zoom[data-leaving] .zoom-caption,
+dialog.zoom[data-leaving] .zoom-close {
+  opacity: 0;
+}
+.zoom-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  inset-inline-end: 12px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+  border: 2px solid rgb(255 255 255 / 0.7);
+  transition: opacity 0.2s;
+}
+.zoom-close:focus-visible {
+  outline: 2px solid var(--color-sun);
+  outline-offset: 3px;
+}
+html:has(dialog.zoom[open]) {
+  overflow: hidden;
+}
+
 /* the menu mark: one drawing, one 2px stroke; open, the three lines become an X */
 .menu-mark polygon {
   transition: fill 300ms var(--ease-calm);

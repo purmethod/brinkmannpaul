@@ -1,6 +1,6 @@
-import type { Messages } from "./en";
+import type { LocaleMessages } from "./en";
 
-export const nl: Messages = {
+export const nl: LocaleMessages = {
   skip: "Naar de inhoud",
   language: "Taal",
   description: "Eén huis aan de voet van de Śnieżka. Weekenden van donderdag tot zondag, 17 deelnemers, drie instructeurs.",
@@ -88,6 +88,29 @@ export const nl: Messages = {
     healing: { title: "Genezen" },
     body: { title: "Het lichaam" },
     heart: "Haar hart",
+  },
+  instructorsPage: {
+    metaDescription: "De instructeurs die de weekenden leiden in het Wim Hof Center, het huis waar de methode werd geboren.",
+    teachHere: "Hier lesgeven",
+    chosen: "In selectie",
+    none: "De eerste instructeurs van het huis worden gekozen.",
+    teaches: "Geeft les in",
+    from: "Uit",
+    teaching: "Ervaring",
+    years: "{n} jaar|{n} jaar",
+    led: "Geleid",
+    sessions: "{n} workshop of retreat|{n} workshops en retreats",
+    watch: "Bekijk de introductie",
+    weekendsWith: "Weekenden met {name}",
+    noWeekend: "Nog geen weekend gepland. Elk vol weekend wordt geleid door instructeurs van het huis.",
+    seeWeekends: "Bekijk de weekenden",
+    yoga: "Yoga",
+    days: "Donderdag tot zondag",
+    share: "Instructeur van het huis. Weekenden van donderdag tot zondag bij de Śnieżka, Polen.",
+    about: [
+      "Zij leiden de weekenden in het huis waar de methode werd geboren: drie instructeurs bij elke groep van 17.",
+      "Elk van hen is gecertificeerd Wim Hof Method-instructeur, yogadocent of beide.",
+    ],
   },
   science: {
     metaTitle: "Wetenschap",

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { LANG_COOKIE, isLocale } from "@/i18n/locales";
+import { LANG_COOKIE, isLive, isLocale } from "@/i18n/locales";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { code } = await params;
   const to = safePath(request.nextUrl.searchParams.get("to"));
   const response = NextResponse.redirect(new URL(to, request.nextUrl.origin), 303);
-  if (isLocale(code)) {
+  if (isLocale(code) && isLive(code)) {
     response.cookies.set(LANG_COOKIE, code, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: request.nextUrl.protocol === "https:" });
   }
   response.headers.set("Cache-Control", "no-store");

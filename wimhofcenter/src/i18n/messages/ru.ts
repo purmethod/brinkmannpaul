@@ -1,7 +1,7 @@
-import type { Messages } from "./en";
+import type { LocaleMessages } from "./en";
 
 /** The site's words in Russian. Plural forms are split by "|": one|few|many|other. */
-export const ru: Messages = {
+export const ru: LocaleMessages = {
   skip: "Перейти к содержанию",
   language: "Язык",
   description: "Один дом у подножия Снежки. Выходные с четверга по воскресенье, 17 участников, три инструктора.",
@@ -88,6 +88,29 @@ export const ru: Messages = {
     healing: { title: "Исцеление" },
     body: { title: "Тело" },
     heart: "Его сердце",
+  },
+  instructorsPage: {
+    metaDescription: "Инструкторы, которые ведут выходные в Wim Hof Center — доме, где родился метод.",
+    teachHere: "Преподавать здесь",
+    chosen: "Идёт отбор",
+    none: "Идёт отбор первых инструкторов дома.",
+    teaches: "Преподаёт",
+    from: "Откуда",
+    teaching: "Опыт",
+    years: "{n} год|{n} года|{n} лет|{n} года",
+    led: "Проведено",
+    sessions: "{n} семинар или ретрит|{n} семинара и ретрита|{n} семинаров и ретритов|{n} семинара и ретрита",
+    watch: "Смотреть видео",
+    weekendsWith: "Выходные, которые ведёт {name}",
+    noWeekend: "Пока нет запланированных выходных. Все полные выходные ведут инструкторы дома.",
+    seeWeekends: "Смотреть выходные",
+    yoga: "Йога",
+    days: "С четверга по воскресенье",
+    share: "Инструктор дома. Выходные с четверга по воскресенье у Снежки, Польша.",
+    about: [
+      "Они ведут выходные в доме, где родился метод: три инструктора на каждую группу из 17 человек.",
+      "Каждый из них — сертифицированный инструктор Wim Hof Method, преподаватель йоги или и то и другое.",
+    ],
   },
   science: {
     metaTitle: "Наука",
