@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const de: LocaleMessages = {
   skip: "Zum Inhalt",
   language: "Sprache",
-  description: "Ein Haus am Fuß der Schneekoppe. Wochenenden von Donnerstag bis Sonntag, 17 Teilnehmer, drei Instruktoren.",
+  description: "Ein Haus am Fuß der Schneekoppe. Wochenenden von Donnerstag bis Sonntag, 17 Plätze.",
   place: "Schneekoppe · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Wim Hof Stiftung",
@@ -108,7 +108,7 @@ export const de: LocaleMessages = {
     days: "Donnerstag bis Sonntag",
     share: "Instruktor des Hauses. Wochenenden von Donnerstag bis Sonntag an der Schneekoppe, Polen.",
     about: [
-      "Sie leiten die Wochenenden in dem Haus, in dem die Methode geboren wurde: drei Instruktoren mit jeder Gruppe von 17.",
+      "Sie leiten die Wochenenden in dem Haus, in dem die Methode geboren wurde.",
       "Jeder von ihnen ist zertifizierter Wim-Hof-Method-Instruktor, Yogalehrer oder beides.",
     ],
   },

@@ -5,7 +5,7 @@
 export const en = {
   skip: "Skip to content",
   language: "Language",
-  description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, 17 participants, three instructors.",
+  description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, 17 places.",
   place: "Śnieżka · Poland",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Wim Hof Foundation",
@@ -116,7 +116,7 @@ export const en = {
     days: "Thursday to Sunday",
     share: "Instructor of the house. Weekends from Thursday to Sunday at Śnieżka, Poland.",
     about: [
-      "They lead the weekends at the house where the method was born: three instructors with every group of 17.",
+      "They lead the weekends at the house where the method was born.",
       "Each is a certified Wim Hof Method instructor, a yoga teacher, or both.",
     ],
   },

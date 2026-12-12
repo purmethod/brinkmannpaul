@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const nl: LocaleMessages = {
   skip: "Naar de inhoud",
   language: "Taal",
-  description: "Eén huis aan de voet van de Śnieżka. Weekenden van donderdag tot zondag, 17 deelnemers, drie instructeurs.",
+  description: "Eén huis aan de voet van de Śnieżka. Weekenden van donderdag tot zondag, 17 plaatsen.",
   place: "Śnieżka · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Wim Hof Stichting",
@@ -108,7 +108,7 @@ export const nl: LocaleMessages = {
     days: "Donderdag tot zondag",
     share: "Instructeur van het huis. Weekenden van donderdag tot zondag bij de Śnieżka, Polen.",
     about: [
-      "Zij leiden de weekenden in het huis waar de methode werd geboren: drie instructeurs bij elke groep van 17.",
+      "Zij leiden de weekenden in het huis waar de methode werd geboren.",
       "Elk van hen is gecertificeerd Wim Hof Method-instructeur, yogadocent of beide.",
     ],
   },
