@@ -670,6 +670,7 @@ async function shot(page, name) {
   const reads = await pub.locator('dialog a.btn-ink[target="_blank"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   assert(reads.length >= 13 && new Set(reads).size === reads.length && !reads.some((h) => /wikipedia\.org/.test(h ?? "")),
     "every hex on /wim opens a different article, and none of them is Wikipedia");
+  assert(!(await pub.locator('main a[href*="wikipedia.org"]').count()), "and the sources under the page are the articles, not Wikipedia");
   await pub.keyboard.press("Escape");
   await pub.waitForFunction(() => !location.hash);
   await pub.locator('a[data-sheet="everest"]').click();

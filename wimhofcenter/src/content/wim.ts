@@ -17,18 +17,7 @@ export type LifeStep = {
 /** the VICE film, shot where it all began: on YouTube, from VICE's own channel */
 export const VICE_FILM = "https://www.youtube.com/watch?v=VaMjhwFE1Zw";
 
-/** Wim Hof on Wikipedia, in the visitor's language */
-export const wikipedia: Translated = {
-  en: "https://en.wikipedia.org/wiki/Wim_Hof",
-  de: "https://de.wikipedia.org/wiki/Wim_Hof",
-  es: "https://es.wikipedia.org/wiki/Wim_Hof",
-  fr: "https://fr.wikipedia.org/wiki/Wim_Hof",
-  nl: "https://nl.wikipedia.org/wiki/Wim_Hof",
-  pl: "https://pl.wikipedia.org/wiki/Wim_Hof",
-  ar: "https://ar.wikipedia.org/wiki/%D9%88%D9%8A%D9%85_%D9%87%D9%88%D9%81",
-  ru: "https://ru.wikipedia.org/wiki/Wim_Hof",
-};
-
+/** the line on the "born" hex */
 export const bornText: Translated = {
   en: "In Sittard, one of nine children.",
   de: "In Sittard, eines von neun Kindern.",
@@ -260,13 +249,6 @@ export const safetySheet: Translated[] = [
   },
 ];
 
-/** where the life above is written down, with the references behind it */
-export const lifeSources = [
-  { label: "Wikipedia (English)", url: "https://en.wikipedia.org/wiki/Wim_Hof" },
-  { label: "Wikipedia (Deutsch)", url: "https://de.wikipedia.org/wiki/Wim_Hof" },
-  { label: "Wikipedia (Nederlands)", url: "https://nl.wikipedia.org/wiki/Wim_Hof" },
-];
-
 /**
  * Photos of Wim with a free licence (Wikimedia Commons), shown with their credit. A photo appears
  * once its file is in /public/media/wim (src set); until then its hex is simply not there.
@@ -494,3 +476,18 @@ export const lifeSheets: Record<string, LifeSheet> = {
     more: { label: "See the book", href: "https://www.penguin.co.uk/books/440919/the-wim-hof-method-by-wim-hof/9781846046308", external: true },
   },
 };
+
+/** where the life above is told best: the pieces behind the hexes, under the page */
+export const lifeSources = [
+  SRC.guinness,
+  SRC.outside,
+  SRC.rollingStone,
+  SRC.goalcast,
+  SRC.himalaya,
+  SRC.runningBe,
+  SRC.nbc,
+  SRC.redBull,
+  SRC.radboud,
+  SRC.pnas,
+  SRC.vice,
+].map(({ label, href }) => ({ label, url: href }));
