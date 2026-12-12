@@ -91,14 +91,14 @@ export const life: LifeStep[] = [
     when: "2007",
     title: { en: "Barefoot on snow", de: "Barfuß im Schnee", es: "Descalzo en la nieve", fr: "Pieds nus sur la neige", nl: "Blootsvoets in de sneeuw", pl: "Boso po śniegu", ar: "حافيًا على الثلج", ru: "Босиком по снегу" },
     text: {
-      en: "A half marathon north of the Arctic Circle: 2:16:34.",
-      de: "21 km nördlich des Polarkreises: 2:16:34.",
-      es: "Media maratón al norte del círculo polar: 2:16:34.",
-      fr: "Un semi-marathon au nord du cercle polaire : 2:16:34.",
-      nl: "Een halve marathon boven de poolcirkel: 2:16:34.",
-      pl: "Półmaraton za kołem podbiegunowym: 2:16:34.",
-      ar: "نصف ماراثون شمال الدائرة القطبية: 2:16:34.",
-      ru: "Полумарафон за Полярным кругом: 2:16:34.",
+      en: "A half marathon in Finland at −20 °C and colder: 2:16:34.",
+      de: "21 km in Finnland, bei −20 °C und kälter: 2:16:34.",
+      es: "Media maratón en Finlandia, a −20 °C y menos: 2:16:34.",
+      fr: "Un semi-marathon en Finlande, par −20 °C et moins : 2:16:34.",
+      nl: "Een halve marathon in Finland, bij −20 °C en kouder: 2:16:34.",
+      pl: "Półmaraton w Finlandii, przy −20 °C i zimniej: 2:16:34.",
+      ar: "نصف ماراثون في فنلندا، في −20 °م وأبرد: 2:16:34.",
+      ru: "Полумарафон в Финляндии, при −20 °C и холоднее: 2:16:34.",
     },
   },
   {
@@ -106,14 +106,14 @@ export const life: LifeStep[] = [
     when: "2007",
     title: { en: "Everest in shorts", de: "Everest in Shorts", es: "El Everest en pantalón corto", fr: "L'Everest en short", nl: "Everest in korte broek", pl: "Everest w szortach", ar: "إيفرست بسروال قصير", ru: "Эверест в шортах" },
     text: {
-      en: "Up to 7,400 m. A foot injury turned him back.",
-      de: "Bis auf 7.400 m. Eine Fußverletzung zwang ihn umzukehren.",
-      es: "Hasta 7.400 m. Una lesión en el pie le hizo volver.",
-      fr: "Jusqu'à 7 400 m. Une blessure au pied l'a fait redescendre.",
-      nl: "Tot 7.400 m. Een voetblessure dwong hem terug.",
-      pl: "Do 7400 m. Uraz stopy zmusił go do odwrotu.",
-      ar: "حتى 7,400 م. أجبرته إصابة في القدم على العودة.",
-      ru: "До 7400 м. Травма стопы заставила повернуть назад.",
+      en: "Up to 7,400 m, without bottled oxygen.",
+      de: "Bis auf 7.400 m, ohne Flaschensauerstoff.",
+      es: "Hasta 7.400 m, sin oxígeno embotellado.",
+      fr: "Jusqu'à 7 400 m, sans oxygène en bouteille.",
+      nl: "Tot 7.400 m, zonder flessenzuurstof.",
+      pl: "Do 7400 m, bez tlenu z butli.",
+      ar: "حتى 7,400 م، دون أكسجين معبأ.",
+      ru: "До 7400 м, без баллонного кислорода.",
     },
   },
   {
@@ -340,9 +340,10 @@ export const wimPhotos: WimPhoto[] = [
 
 /**
  * Behind each hex of Wim's life: the story in a few lines (English first; translated once the site
- * is finished), and the best piece the web has on it to read or watch in full: Guinness World
- * Records, the Himalayan Database, Rolling Stone, Red Bull, Radboud's own report, VICE. Only what
- * those pages say (checked December 2026); where they differ, the text says so or says less.
+ * is finished), and the best piece the web has on it, a different one for every hex: Guinness World
+ * Records, Goalcast, Rolling Stone, Outside, the Himalayan Database, RunningBE, NBC News (AP),
+ * Red Bull, Radboud's own report, VICE. Only what those pages say (checked December 2026); where
+ * they differ, the text says so or says less.
  */
 export type LifeSheet = {
   paragraphs: string[];
@@ -352,16 +353,32 @@ export type LifeSheet = {
 
 const SRC = {
   guinness: { label: "Guinness World Records: Wim Hof, the Iceman", href: "https://www.guinnessworldrecords.com/records/hall-of-fame/wim-hof-the-iceman" },
-  guinnessGrief: {
-    label: "Guinness World Records (2024): how ice swimming helped Wim Hof heal",
-    href: "https://www.guinnessworldrecords.com/news/2024/2/how-ice-swimming-in-freezing-waters-helped-wim-hof-heal-after-wifes-suicide-763853",
+  week: { label: "The Week (2022): Wim Hof, the Iceman", href: "https://theweek.com/news/people/956472/who-is-wim-hof" },
+  goalcast: { label: "Goalcast (2024): the Iceman's heroic journey", href: "https://www.goalcast.com/wim-hof-iceman/" },
+  outside: {
+    label: "Outside (2020), Susan Casey: the highly effective madness of Wim Hof",
+    href: "https://www.outsideonline.com/outdoor-adventure/exploration-survival/wim-hof-method/",
   },
+  tatler: { label: "Tatler Asia (2026): Wim Hof and the body's inner pharmacy", href: "https://www.tatlerasia.com/power-purpose/leadership/wim-hof-ice-man" },
   rollingStone: {
     label: "Rolling Stone (2018): Wim Hof says he holds the key to a healthy life",
     href: "https://au.rollingstone.com/culture/culture-news/wim-hof-says-he-holds-the-key-to-a-healthy-life-but-will-anyone-listen-2226/",
   },
-  redBull: { label: "Red Bull (2015): this guy can sit in ice for two hours", href: "https://www.redbull.com/int-en/meet-the-record-holder-of-the-longest-icebath" },
+  guinnessGrief: {
+    label: "Guinness World Records (2024): how ice swimming helped Wim Hof heal",
+    href: "https://www.guinnessworldrecords.com/news/2024/2/how-ice-swimming-in-freezing-waters-helped-wim-hof-heal-after-wifes-suicide-763853",
+  },
+  howes: { label: "The School of Greatness: Wim Hof in his own words", href: "https://lewishowes.com/legacy/wim-hof-breathe/" },
+  guinnessHalf: {
+    label: "Guinness World Records (2024): his half marathon record is broken",
+    href: "https://www.guinnessworldrecords.com/news/commercial/2024/3/topless-man-braves-cold-to-run-fastest-barefoot-ice-half-marathon-in-snowy-mounta-767656",
+  },
   himalaya: { label: "Himalayan Database: Everest 2007, Dutch expedition", href: "https://himalayan-database.climbing-history.org/expedition/EVER07125/2007" },
+  runningBe: { label: "RunningBE (2010, in Dutch): a marathon almost naked at −20 °C", href: "https://running.be/marathon-in-zn-blootje-bij-20c/" },
+  daredevils: { label: "Firecracker Films for Channel 4: Daredevils, The Ice Man", href: "https://www.firecrackerfilms.com/tv-production/daredevils/" },
+  nbc: { label: "NBC News, The Associated Press (2008): Ice man plays it cool", href: "https://www.nbcnews.com/id/wbna22870215" },
+  redBull: { label: "Red Bull (2015): this guy can sit in ice for two hours", href: "https://www.redbull.com/int-en/meet-the-record-holder-of-the-longest-icebath" },
+  ferriss: { label: "Tim Ferriss (2015): The Iceman", href: "https://tim.blog/2015/09/07/the-iceman-wim-hof/" },
   radboud: {
     label: "Radboud University via ScienceDaily (2011): research on the Iceman",
     href: "https://www.sciencedaily.com/releases/2011/04/110422090203.htm",
@@ -369,10 +386,6 @@ const SRC = {
   pnas: { label: "Kox et al., PNAS 2014", href: "https://doi.org/10.1073/pnas.1322174111" },
   smithsonian: { label: "Smithsonian (2018): science explains how the Iceman resists extreme cold", href: "https://www.smithsonianmag.com/science-nature/science-explains-how-iceman-resists-extreme-cold-180969134/" },
   vice: { label: "VICE: Inside the Superhuman World of the Iceman", href: "https://www.vice.com/en/article/inside-the-superhuman-world-of-the-iceman" },
-  channel4: { label: "Channel 4, Daredevils: The Ice Man", href: "https://thetvdb.com/series/daredevils/episodes/1105841" },
-  wikiEn: { label: "Wikipedia (English)", href: "https://en.wikipedia.org/wiki/Wim_Hof" },
-  wikiDe: { label: "Wikipedia (Deutsch)", href: "https://de.wikipedia.org/wiki/Wim_Hof" },
-  wikiNl: { label: "Wikipedia (Nederlands)", href: "https://nl.wikipedia.org/wiki/Wim_Hof" },
 };
 const read = (where: string, href: string) => ({ label: `Read it at ${where}`, href, external: true });
 
@@ -383,12 +396,15 @@ export const lifeSheets: Record<string, LifeSheet> = {
       "He traces it all back to his method: cold, breathing and commitment. Since 2011 researchers have been putting it to the test, with results that are promising in some things and mixed in others.",
     ],
     more: read("Guinness World Records", SRC.guinness.href),
-    sources: [SRC.guinness, SRC.wikiEn],
+    sources: [SRC.guinness, SRC.week],
   },
   born: {
-    paragraphs: ["Wim Hof was born on 20 April 1959 in Sittard, in the south of the Netherlands, one of nine children."],
-    more: read("Guinness World Records", SRC.guinness.href),
-    sources: [SRC.guinness, SRC.wikiEn],
+    paragraphs: [
+      "Wim Hof was born on 20 April 1959 in Sittard, in the south of the Netherlands, one of nine children.",
+      "He very nearly did not make it. His twin brother André came first, and the doctors had not known a second child was on the way. On the way to the operating theatre, afraid of being cut open, his mother pushed Wim out just before the doors, and prayed: “Oh God, let this child live, I will make him a missionary.”",
+    ],
+    more: read("Goalcast", SRC.goalcast.href),
+    sources: [SRC.goalcast, SRC.outside, SRC.tatler],
   },
   seventeen: {
     paragraphs: [
@@ -396,7 +412,7 @@ export const lifeSheets: Record<string, LifeSheet> = {
       "It gave him a rush, he says, and his head went quiet. He came back the next day, and the day after: the cold never let go of him again.",
     ],
     more: read("Rolling Stone", SRC.rollingStone.href),
-    sources: [SRC.rollingStone, SRC.wikiEn],
+    sources: [SRC.rollingStone, SRC.week],
   },
   grief: {
     paragraphs: [
@@ -404,23 +420,23 @@ export const lifeSheets: Record<string, LifeSheet> = {
       "Relief, he says, came from the cold: from training in it, and from breathing, which helped him master his emotions and come back to himself.",
     ],
     more: read("Guinness World Records", SRC.guinnessGrief.href),
-    sources: [SRC.guinnessGrief, SRC.rollingStone],
+    sources: [SRC.guinnessGrief, SRC.tatler, SRC.week],
   },
   "under-ice": {
     paragraphs: [
-      "In 1999 he swam 50 metres under the ice, holding his breath, without fins or a diving suit. On 16 March 2000, near Kolari in Finland, he went further: 57.5 metres, a Guinness World Record.",
-      "The day before, swimming without goggles, the cold had blinded him under the ice, and a rescue diver had to bring him up. Today the record stands at 80.99 metres.",
+      "In 2000, on a lake in the far north of Finland, he went into the water under the ice, without goggles, to swim from one hole to the next. His corneas froze, he could no longer see, and he could not find the exit hole. A safety diver brought him out.",
+      "The next day he went back in and set the record: 57.5 metres under the ice, holding his breath, without fins or a diving suit. In all his years in the cold, Outside wrote, it was his only close call.",
     ],
-    more: read("Guinness World Records", SRC.guinness.href),
-    sources: [SRC.guinness, SRC.wikiNl, SRC.wikiEn],
+    more: read("Outside", SRC.outside.href),
+    sources: [SRC.outside, SRC.guinness, SRC.howes],
   },
   "half-marathon": {
     paragraphs: [
-      "On 26 January 2007, near Oulu in Finland, he ran a half marathon barefoot on ice and snow, in shorts, at twenty to thirty degrees below zero.",
-      "His time: 2 hours, 16 minutes and 34 seconds. A Guinness World Record; it has since been broken.",
+      "On 26 January 2007, near Oulu in Finland, he ran a half marathon barefoot on ice and snow, in shorts, at twenty to thirty degrees below zero. His time, 2 hours, 16 minutes and 34 seconds, became a Guinness World Record.",
+      "It held for years. In 2024 Josef Salek of Czechia broke it, in 1 hour, 50 minutes and 42 seconds, at Pec pod Sněžkou: in a valley near Śnieżka, the mountain above this house.",
     ],
-    more: read("Guinness World Records", SRC.guinness.href),
-    sources: [SRC.guinness, SRC.wikiNl],
+    more: read("Guinness World Records", SRC.guinnessHalf.href),
+    sources: [SRC.guinnessHalf, SRC.guinness],
   },
   everest: {
     paragraphs: [
@@ -428,31 +444,31 @@ export const lifeSheets: Record<string, LifeSheet> = {
       "On 18 May, at 7,400 metres, he turned back: his legs, he told the leader of the expedition, were starting to freeze. Back in Kathmandu he said he was completely satisfied.",
     ],
     more: read("the Himalayan Database", SRC.himalaya.href),
-    sources: [SRC.himalaya, SRC.wikiEn],
+    sources: [SRC.himalaya],
   },
   "arctic-marathon": {
     paragraphs: [
-      "In 2009, far north of the Arctic Circle in Finland, he ran a full marathon at close to minus twenty degrees, in nothing but shorts and sandals.",
-      "He finished in 5 hours and 25 minutes. Channel 4 filmed it for its series Daredevils: The Ice Man.",
+      "In March 2009, far north of the Arctic Circle in Finland, he ran a full marathon at down to twenty degrees below zero, in nothing but shorts and sandals: sandals, he said, so as not to slip in the snow. He had not trained for it, and he started on a sprained ankle.",
+      "Five kilometres from the end he had to walk. After a warm drink he went on, with his six-year-old son Noah beside him, and crossed the line after 5 hours and 25 minutes. Channel 4 followed him for its film Daredevils: The Ice Man.",
     ],
-    more: read("Wikipedia (Deutsch)", SRC.wikiDe.href),
-    sources: [SRC.wikiDe, SRC.channel4],
+    more: read("RunningBE (in Dutch)", SRC.runningBe.href),
+    sources: [SRC.runningBe, SRC.daredevils],
   },
   ice: {
     paragraphs: [
-      "Up to his neck in ice: in 2010 he stayed for 1 hour and 44 minutes, and he kept going.",
-      "Guinness World Records counts 15 times that he broke the record for full body contact with ice. His best, in 2013: 1 hour, 53 minutes and 2 seconds.",
+      "In January 2008 he stood on a street in Manhattan, in a clear container filled with ice, for an hour and 12 minutes: longer than his own record of 2004, an hour and eight.",
+      "And he kept going. Guinness World Records counts 15 times that he broke the record for full body contact with ice. His best, in 2013: 1 hour, 53 minutes and 2 seconds.",
     ],
-    more: read("Red Bull, in his own words", SRC.redBull.href),
-    sources: [SRC.guinness, SRC.redBull, SRC.wikiNl],
+    more: read("NBC News", SRC.nbc.href),
+    sources: [SRC.nbc, SRC.guinness],
   },
   namib: {
     paragraphs: [
-      "In September 2011 he ran through the Namib Desert without drinking on the way, and without training for it beforehand.",
-      "A physiologist measured him: he lost 5.2 litres of fluid, and his core temperature stayed at 37 °C. He calls it a marathon; Guinness World Records lists it as a half marathon.",
+      "In 2011, after the cold, he wanted to test the heat. He ran through the Namib Desert without drinking on the way, and without training for it, watched by the physiologist Thijs Eijsvogels.",
+      "He lost 5.2 litres of fluid, and his core temperature stayed at 37 °C. Afterwards he drank some water and a couple of beers, and was fine. He calls it a marathon; Guinness World Records lists it as a half marathon.",
     ],
     more: read("Red Bull, in his own words", SRC.redBull.href),
-    sources: [SRC.redBull, SRC.guinness, SRC.wikiDe],
+    sources: [SRC.redBull, SRC.ferriss, SRC.guinness],
   },
   lab: {
     paragraphs: [
