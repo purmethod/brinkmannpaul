@@ -73,15 +73,15 @@ const placesLeft = async (page, label) =>
   const errors = [];
   const watch = (page) => page.on("pageerror", (e) => errors.push(e.message));
 
-  // ── the way in: the home page has the third door
+  // ── the way in: a cell of the home page's honeycomb
   const visitor = await ctx();
   let page = await visitor.newPage();
   watch(page);
   await page.goto(BASE);
-  const hero = page.locator("section").first();
-  assert((await hero.locator("a.btn").allTextContents()).join("|") === "Apply for a Retreat|Apply as an Instructor|Support the Center",
-    "the home page offers Apply for a Retreat, Apply as an Instructor and Support the Center");
-  await hero.getByRole("link", { name: "Support the Center" }).click();
+  const doors = await page.locator("main ul.comb > li.cell a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  assert(doors[0] === "/apply" && doors[1] === "/retreats" && doors.includes("/build"),
+    "the home page's cells lead to teaching, to a weekend and to building the center");
+  await page.locator('main ul.comb a[href="/build"]').click();
   await page.waitForURL(`${BASE}/build`);
   assert(await page.getByRole("heading", { level: 1, name: "Build it with us." }).isVisible(), "Help build the center opens");
 

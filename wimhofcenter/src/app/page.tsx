@@ -1,156 +1,83 @@
-import Link from "next/link";
-import { Breath } from "@/components/breath";
-import { HeroReel } from "@/components/hero-reel";
-import { HouseFacts } from "@/components/house-facts";
-import { Picture } from "@/components/picture";
-import { Reveal } from "@/components/reveal";
-import { WeekendsSection } from "@/components/weekends-section";
-import { house, idea, site } from "@/content/site";
+import { Honeycomb, type Cell } from "@/components/honeycomb";
+import { look, placesTextIn } from "@/components/weekends";
+import { house, site } from "@/content/site";
+import { homeStudies, studies } from "@/content/science";
+import { fill } from "@/i18n";
+import { moneyIn, weekendIn } from "@/i18n/format";
+import { getMessages } from "@/i18n/server";
 import { todayIso } from "@/lib/format";
-import { getBeds, getPrice, getWeekends } from "@/lib/queries";
-import { placesFor } from "@/lib/db/rules";
+import { getPrice, getWeekends } from "@/lib/queries";
 
 export const revalidate = 60;
 
+/**
+ * The home page is a honeycomb: a calm field of hexagons, most of them empty. Here and there one
+ * holds one thing (or a picture), all the same size; new things are simply more hexes. They appear
+ * softly as you scroll, so the page is found out bit by bit.
+ */
 export default async function Home() {
   const today = todayIso();
-  const [weekends, beds, price] = await Promise.all([getWeekends(56), getBeds(), getPrice()]);
-  const places = placesFor(beds);
-  const clips = site.heroClips;
+  const [{ locale, t }, weekends, price] = await Promise.all([getMessages(), getWeekends(56), getPrice()]);
+  const h = t.home;
+
+  // the next weekends you can still apply for (or join the waitlist of)
+  const next = weekends.filter((w) => w.starts_on > today && (look(w) === "free" || look(w) === "waitlist")).slice(0, 3);
+  const published = studies.filter((s) => s.kind !== "ongoing" && s.kind !== "measurement").length;
+  const picked = homeStudies.map((slug) => studies.find((s) => s.slug === slug)).filter((s) => s !== undefined);
+
+  // pictures of the house, between the words, once there are any (house.rooms in content/site.ts)
+  const rooms = house.rooms.filter((r) => r.image);
+  const photo = (k: number): Cell[] =>
+    rooms[k] ? [{ key: `photo-${rooms[k].key}`, tone: "ice", image: rooms[k].image, label: rooms[k].alt, href: "/house" }] : [];
+
+  const cells: Cell[] = [
+    { key: "teach", tone: "sun", eyebrow: h.teach.eyebrow, title: h.teach.title, long: true, text: h.teach.text, href: "/apply" },
+    { key: "spot", tone: "deep", eyebrow: h.spot.eyebrow, title: h.spot.title, long: true, text: h.spot.text, href: "/retreats" },
+    { key: "house", tone: "glacier", eyebrow: t.place, title: h.house.title, long: true, text: h.house.text, href: "/house", image: house.heroImage },
+    { key: "wim", tone: "sea", eyebrow: h.wim.eyebrow, title: h.wim.title, text: h.wim.text, href: "/science", image: site.wimPhoto },
+    { key: "breath", tone: "deep", eyebrow: h.breath.eyebrow, title: h.breath.title, text: h.breath.text, href: "/science" },
+    { key: "cold", tone: "glacier", eyebrow: h.cold.eyebrow, title: h.cold.title, text: h.cold.text, href: "/science" },
+    { key: "commitment", tone: "sun", eyebrow: h.commitment.eyebrow, title: h.commitment.title, long: true, text: h.commitment.text, href: "/science" },
+    ...photo(0),
+    ...next.map<Cell>((w, i) => ({
+      key: `weekend-${w.starts_on}`,
+      tone: i % 2 ? "ice" : "cream",
+      eyebrow: fill(h.weekend.eyebrow, { year: w.starts_on.slice(0, 4) }),
+      title: weekendIn(w.starts_on, locale),
+      text: placesTextIn(w, t.weekends),
+      href: `/retreats/${w.slug}`,
+    })),
+    { key: "idea", tone: "cream", eyebrow: h.idea.eyebrow, title: h.idea.title, long: true, text: h.idea.text, href: "/retreats" },
+    { key: "price", tone: "ice", eyebrow: h.price.eyebrow, title: moneyIn(price, locale), text: h.price.text, href: "/retreats" },
+    ...photo(1),
+    { key: "group", tone: "deep", eyebrow: h.group.eyebrow, title: h.group.title, text: h.group.text, href: "/retreats" },
+    { key: "science", tone: "sun", eyebrow: h.science.eyebrow, title: fill(h.science.title, { n: published }), text: h.science.text, href: "/science" },
+    ...picked.map<Cell>((s, i) => ({
+      key: `study-${s.slug}`,
+      tone: i % 2 ? "glacier" : "cream",
+      eyebrow: `${s.year} · ${s.where}`,
+      title: s.head[locale],
+      long: true,
+      href: `/science#${s.slug}`,
+    })),
+    ...photo(2),
+    { key: "instructors", tone: "sea", eyebrow: h.instructors.eyebrow, title: h.instructors.title, long: true, text: h.instructors.text, href: "/instructors" },
+    { key: "build", tone: "sun", eyebrow: h.build.eyebrow, title: h.build.title, long: true, text: h.build.text, href: "/build" },
+    { key: "contact", tone: "deep", eyebrow: h.contact.eyebrow, title: h.contact.title, long: true, text: h.contact.text, href: "/contact" },
+    {
+      key: "foundation",
+      tone: "cream",
+      eyebrow: h.foundation.eyebrow,
+      title: <span className="foundation block text-[0.62em] leading-[1.35]">{site.foundation}</span>,
+      label: `${h.foundation.eyebrow} ${site.foundation}`,
+    },
+    { key: "account", tone: "ice", eyebrow: h.account.eyebrow, title: h.account.title, long: true, text: h.account.text, href: "/account" },
+  ];
 
   return (
     <>
-      {/* hero: short clips (the climb, the drum, the ice); without them the breathing circle in the fog */}
-      <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-ink text-paper">
-        {clips.length ? (
-          <HeroReel clips={clips} />
-        ) : (
-          <div aria-hidden="true" className="absolute inset-[-20%] -z-10">
-            <div className="fog h-full w-full" />
-          </div>
-        )}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-ink/45 via-transparent to-ink/80" />
-
-        {clips.length ? (
-          <div className="flex-1" />
-        ) : (
-          /* the circle takes the free space above the place and the buttons, and never runs into them */
-          <div className="flex flex-1 items-center justify-center pb-6 pt-28 md:pt-32">
-            <div className="w-[max(150px,min(72vw,520px,calc(100svh_-_460px)))] sm:w-[max(200px,min(64vw,520px,calc(100svh_-_360px)))]">
-              <Breath />
-            </div>
-          </div>
-        )}
-
-        <div className="wrap relative pb-[max(40px,env(safe-area-inset-bottom))] md:pb-16">
-          <h1 className="sr-only">{site.name} · {site.place} · {site.foundation}</h1>
-          <p aria-hidden="true" className="eyebrow rise mb-5 text-paper/70" style={{ ["--rise-delay" as string]: "0.4s" }}>
-            {site.place}
-          </p>
-          <div className="rise flex flex-col gap-3 sm:flex-row" style={{ ["--rise-delay" as string]: "0.6s" }}>
-            <Link href="#weekends" className="btn btn-light">Apply for a Retreat</Link>
-            <Link href="/apply" className="btn btn-light-line">Apply as an Instructor</Link>
-            <Link href="/build" className="btn btn-light-line">Support the Center</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* right under the hero: the calendar, then how to get a place */}
-      <WeekendsSection weekends={weekends} today={today} places={places} price={price} />
-
-      {/* the idea: participants first, then the instructors are told; at the place where the method was born */}
-      <section className="wrap pb-20 md:pb-28" aria-labelledby="idea-title">
-        <div className="hairline grid gap-8 pt-10 md:grid-cols-12 md:gap-10 md:pt-14">
-          <Reveal className="md:col-span-6">
-            <p className="eyebrow mb-6 text-mute">The idea</p>
-            <h2 id="idea-title" className="headline max-w-[13ch]">{idea.title}</h2>
-          </Reveal>
-          <Reveal delay={0.1} className="md:col-span-5 md:col-start-8 md:self-end">
-            <p className="text-[18px] leading-[1.6] text-mute">{idea.intro}</p>
-          </Reveal>
-        </div>
-        <div className="mt-10 grid gap-px overflow-hidden bg-line md:mt-14 md:grid-cols-2">
-          {idea.sides.map((side, i) => (
-            <Reveal key={side.title} delay={i * 0.08} className="bg-paper py-6 pr-6 md:px-8 md:py-8 md:first:pl-0">
-              <h3 className="title">{side.title}</h3>
-              <p className="mt-3 max-w-[40ch] text-[16px] leading-[1.6] text-mute">{side.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* the house: its picture once there is one, until then its facts */}
-      <section className="wrap pb-20 md:pb-28">
-        {house.heroImage ? (
-          <Link href="/house" className="group block">
-            <Reveal className="aspect-[4/5] overflow-hidden md:aspect-[16/8]">
-              <div className="h-full w-full transition-transform duration-[1600ms] ease-[var(--ease-calm)] group-hover:scale-[1.02]">
-                <Picture src={house.heroImage} alt={house.rooms[0].alt} />
-              </div>
-            </Reveal>
-            <div className="mt-6 flex items-baseline justify-between gap-6">
-              <h2 className="title">{house.title}</h2>
-              <span className="arrow-link text-[15px]">
-                Step inside <span aria-hidden="true">→</span>
-              </span>
-            </div>
-          </Link>
-        ) : (
-          <div className="hairline pt-10 md:pt-14">
-            <div className="grid gap-10 md:grid-cols-12">
-              <Reveal className="md:col-span-6">
-                <p className="eyebrow mb-8 text-mute">{site.place}</p>
-                <h2 className="headline">{house.title}</h2>
-              </Reveal>
-              <Reveal delay={0.1} className="md:col-span-5 md:col-start-8 md:self-end">
-                <p className="text-[18px] leading-[1.65] text-mute">{house.intro}</p>
-                <p className="mt-8">
-                  <Link href="/house" className="arrow-link text-[15px]">
-                    Step inside <span aria-hidden="true">→</span>
-                  </Link>
-                </p>
-              </Reveal>
-            </div>
-            <Reveal delay={0.15}>
-              <HouseFacts beds={beds} className="mt-12 border-t border-line md:mt-16" />
-            </Reveal>
-          </div>
-        )}
-      </section>
-
-      {/* support the center */}
-      <section className="wrap pb-20 md:pb-28">
-        <div className="hairline grid gap-10 pt-10 md:grid-cols-12 md:pt-14">
-          <Reveal className="md:col-span-6">
-            <p className="eyebrow mb-8 text-mute">Support the center</p>
-            <p className="headline max-w-[12ch]">Build the house with us.</p>
-          </Reveal>
-          <Reveal delay={0.1} className="md:col-span-5 md:col-start-8 md:self-end">
-            <p className="text-[18px] leading-[1.65] text-mute">
-              Bring an idea, support the build, or leave your name on the house: a wooden plaque at the entrance, on the door or
-              along the stairs.
-            </p>
-            <Link href="/build" className="btn btn-ink mt-10">Support the Center</Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* teach */}
-      <section className="bg-ink text-paper">
-        <div className="wrap py-20 md:py-28">
-          <Reveal>
-            <p className="eyebrow mb-10 text-paper/55">Instructors</p>
-          </Reveal>
-          <Reveal>
-            <p className="headline max-w-[18ch]">
-              Teach where the method was born. <span className="italic text-glacier">The house fills the weekend; you lead it.</span>
-            </p>
-          </Reveal>
-          <Reveal delay={0.15} className="mt-12">
-            <Link href="/apply" className="btn btn-light">Apply as an Instructor</Link>
-          </Reveal>
-        </div>
-      </section>
+      <h1 className="sr-only">{h.title}</h1>
+      <Honeycomb cells={cells} top="var(--head)" />
     </>
   );
 }

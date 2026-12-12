@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { WeekendCalendar } from "@/components/weekend-calendar";
+import { en } from "@/i18n/messages/en";
 import { WeekendPill, freeText } from "@/components/weekends";
 import { euros, formatRange, formatWeekend, todayIso } from "@/lib/format";
 import { getDb } from "@/lib/db";
@@ -33,7 +34,7 @@ export default async function AdminWeekendsPage() {
           held 24 hours for payment, then goes to the next person waiting. When a weekend is full, every instructor gets an
           e-mail, and the first to take it on leads it.
         </p>
-        <WeekendCalendar weekends={year} today={today} level={2} />
+        <WeekendCalendar weekends={year} today={today} level={2} words={en.weekends} />
       </section>
 
       <section>

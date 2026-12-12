@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { PayMode } from "@/lib/db/types";
 import type { WeekendView } from "@/lib/queries";
-import { euros, formatWeekend } from "@/lib/format";
+import { formatWeekend } from "@/lib/format";
+import { fill, MESSAGES, type Messages } from "@/i18n";
+import { moneyIn } from "@/i18n/format";
+import type { Locale } from "@/i18n/locales";
 
 /** What a visitor needs to know, nothing more: free, waitlist or booked (and, in waves, opens soon). */
 export type Look = "free" | "waitlist" | "booked" | "soon";
@@ -41,11 +44,12 @@ function innerStatus(w: WeekendView): { label: string; tone: "live" | "wait" | "
   }
 }
 
-export function WeekendPill({ weekend, inner = false }: { weekend: WeekendView; inner?: boolean }) {
+export function WeekendPill({ weekend, inner = false, words }: { weekend: WeekendView; inner?: boolean; words?: Messages["weekends"] }) {
   const s = inner ? innerStatus(weekend) : weekendStatus(weekend);
+  const l = look(weekend);
   return (
     <span className="pill" data-tone={s.tone}>
-      {s.label}
+      {words && !inner ? words[l] : s.label}
     </span>
   );
 }
@@ -69,6 +73,15 @@ export function placesText(w: WeekendView): string {
   if (l === "soon") return "Opens soon";
   if (l === "waitlist") return "Full · waitlist open";
   return `${w.places} places`;
+}
+
+/** placesText in the visitor's language */
+export function placesTextIn(w: WeekendView, t: Messages["weekends"]): string {
+  const l = look(w);
+  if (l === "booked") return t.booked;
+  if (l === "soon") return t.soon;
+  if (l === "waitlist") return t.fullWaitlist;
+  return fill(t.places, { n: w.places });
 }
 
 /** For the team: how many places are still free. */
@@ -118,25 +131,18 @@ export function WeekendRow({ weekend }: { weekend: WeekendView }) {
 }
 
 /** How to get a place, in three steps a child can follow. Step 2 says how paying works today. */
-export function placeSteps(priceCents: number, mode: PayMode = "timed") {
+export function placeSteps(priceCents: number, mode: PayMode = "timed", locale: Locale = "en") {
+  const t = MESSAGES[locale].steps;
+  const price = moneyIn(priceCents, locale);
   const pay = {
-    timed: {
-      title: "Pay within 24 hours",
-      text: `You get an e-mail with the link to pay ${euros(priceCents)}. Pay within 24 hours, and the place is yours. If not, it goes to the next person.`,
-    },
-    open: {
-      title: "Pay in your account",
-      text: `Right after applying, you pay ${euros(priceCents)} in your account, by card. Until you pay, the place is held for you.`,
-    },
-    soon: {
-      title: "Pay when payment opens",
-      text: `Payment opens soon. Then you get an e-mail with the link to pay ${euros(priceCents)}, and 24 hours to pay. Until then the place is yours.`,
-    },
+    timed: { title: t.timedTitle, text: fill(t.timedText, { price }) },
+    open: { title: t.openTitle, text: fill(t.openText, { price }) },
+    soon: { title: t.soonTitle, text: fill(t.soonText, { price }) },
   }[mode];
   return [
-    { n: "1", title: "Apply free", text: "Pick a weekend, Thursday to Sunday. Applying costs nothing." },
+    { n: "1", title: t.applyTitle, text: t.applyText },
     { n: "2", ...pay },
-    { n: "3", title: "Cannot come?", text: "There are no refunds. You move your place to another weekend." },
+    { n: "3", title: t.moveTitle, text: t.moveText },
   ];
 }
 
@@ -145,18 +151,20 @@ export function HowItWorks({
   mode = "timed",
   className = "",
   dark = false,
+  locale = "en",
 }: {
   price: number;
   mode?: PayMode;
   className?: string;
   dark?: boolean;
+  locale?: Locale;
 }) {
-  const steps = placeSteps(price, mode);
+  const steps = placeSteps(price, mode, locale);
   return (
     <ol className={`grid gap-px overflow-hidden rounded-[2px] ${dark ? "bg-white/15" : "bg-line"} md:grid-cols-3 ${className}`}>
       {steps.map((s) => (
         <li key={s.n} className={`${dark ? "bg-ink" : "bg-paper"} py-7 pr-6 md:px-7 md:first:pl-0`}>
-          <span className={`font-serif text-[2.4rem] leading-none ${dark ? "text-paper/55" : "text-mute"}`}>{s.n}</span>
+          <span className={`text-[2.4rem] font-bold leading-none ${dark ? "text-sun" : "text-sea"}`}>{s.n}</span>
           <h3 className="title mt-4">{s.title}</h3>
           <p className={`mt-3 max-w-[32ch] text-[15px] ${dark ? "text-paper/70" : "text-mute"}`}>{s.text}</p>
         </li>

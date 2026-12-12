@@ -235,15 +235,24 @@ async function shot(page, name) {
   }
   await shot(ins, "04-dashboard");
 
-  // ── 5. the weekends, right on the home page: calendar, states, the menu on the phone
+  // ── 5. the home page is a honeycomb: its first cells lead to teaching and to a weekend; the calendar, the states, the menu on the phone
   const anon = await ctx();
   const pub = await anon.newPage();
   watch(pub);
   await pub.goto(`${BASE}/`);
+  {
+    const cells = pub.locator("main ul.comb > li.cell");
+    assert((await cells.count()) >= 12, "the home page is a honeycomb of equal cells");
+    const first = await cells.nth(0).locator("a").getAttribute("href");
+    const second = await cells.nth(1).locator("a").getAttribute("href");
+    assert(first === "/apply" && second === "/retreats", "the first cell is Apply to teach, the second Apply for a spot");
+    await pub.locator("main ul.comb > li.cell:not([data-open=\"wait\"])").first().waitFor();
+    assert(true, "the cells open as they come into view");
+  }
+  await pub.locator("main ul.comb a", { hasText: "Apply for a spot" }).click();
+  await pub.waitForURL(`${BASE}/retreats`);
   await pub.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
-  await pub.locator('main a[href="#weekends"]', { hasText: "Apply for a Retreat" }).click();
-  await pub.waitForFunction(() => location.hash === "#weekends");
-  assert(true, "Apply for a Retreat leads straight to the weekend calendar on the home page");
+  assert(true, "Apply for a spot leads straight to the weekend calendar");
   await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 17 places"]`).first().waitFor();
   await pub.locator(`[data-weekend="${T7}"][aria-label$=", booked"]`).first().waitFor();
   await pub.locator(`a[data-weekend="${T3}"][aria-label$=", waitlist"]`).first().waitFor();
@@ -253,12 +262,12 @@ async function shot(page, name) {
   assert(!(await pub.getByText("Next weekends").count()) && !(await pub.getByText(/^Next ·/).count()), "no extra lists, no 'Next' line");
   await pub.getByRole("heading", { name: "How to get a place" }).waitFor();
   assert(true, "under the calendar: how to get a place, in three steps");
-  await shot(pub, "05-home-weekends");
+  await shot(pub, "05-retreats-weekends");
 
   const phone = await ctx(devices["iPhone 15 Pro"]);
   const ph = await phone.newPage();
   watch(ph);
-  await ph.goto(`${BASE}/`);
+  await ph.goto(`${BASE}/retreats`);
   {
     const now = day(0);
     const mon = (k) => { const d = new Date(Date.UTC(Number(now.slice(0, 4)), Number(now.slice(5, 7)) - 1 + k, 1)); return [MONTHS[d.getUTCMonth()], d.getUTCFullYear()]; };
@@ -283,6 +292,23 @@ async function shot(page, name) {
   await shot(ph, "06-menu-phone");
   await ph.getByRole("button", { name: "Close menu" }).click();
   assert(!(await ph.locator("#menu").isVisible()), "the X closes the menu again");
+
+  // ── 5b. the language: letters at the top, a cookie, the same page in German, and back
+  {
+    const de = await (await ctx()).newPage();
+    watch(de);
+    await de.goto(`${BASE}/retreats`);
+    assert((await de.locator('header nav a[hreflang] [data-letter]').allTextContents()).join("|") === "EN|DE|ES|FR|NL|PT", "the languages are letters at the top: EN DE ES FR NL PT");
+    await de.locator('header a[hreflang="de"]').click();
+    await de.locator("#weekends").getByRole("heading", { name: "Wähle dein Wochenende." }).waitFor();
+    assert((await de.locator("html").getAttribute("lang")) === "de" && de.url() === `${BASE}/retreats`, "DE: the same page in German, html lang=de");
+    const legendDe = (await de.locator('#weekends ul[aria-label] li').allTextContents()).map((t) => t.trim()).join("|");
+    assert(legendDe.startsWith("Frei|"), `the calendar speaks German too (${legendDe})`);
+    await de.locator('header a[hreflang="en"]').click();
+    await de.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
+    assert(true, "EN brings English back");
+    await de.context().close();
+  }
 
   // ── 6. participant A applies from the calendar: name and e-mail, nothing else
   const weekendUrl = `${BASE}/retreats/weekend-${T5}`;
