@@ -114,7 +114,7 @@ export const studies: Study[] = [
     url: "https://doi.org/10.1177/02692155261428705",
     head: {
       en: "Spinal cord injury: stronger breath, less pain",
-      de: "Querschnittlähmung: stärkerer Atem, weniger Schmerz",
+      de: "Querschnitt\u00adlähmung: stärkerer Atem, weniger Schmerz",
       es: "Lesión medular: respiración más fuerte, menos dolor",
       fr: "Lésion médullaire : souffle plus fort, moins de douleur",
       nl: "Dwarslaesie: sterkere adem, minder pijn",
@@ -218,7 +218,7 @@ export const studies: Study[] = [
       de: "Das körpereigene Cannabinoid-System im Gehirn",
       es: "El sistema cannabinoide propio del cerebro",
       fr: "Le système cannabinoïde propre au cerveau",
-      nl: "Het eigen cannabinoïdesysteem van de hersenen",
+      nl: "Het eigen cannabinoïde\u00adsysteem van de hersenen",
       pt: "O sistema canabinoide próprio do cérebro",
     },
     text: {
@@ -265,7 +265,7 @@ export const studies: Study[] = [
     url: "https://doi.org/10.3390/ijerph20186784",
     head: {
       en: "Spinal cord injury: a first try",
-      de: "Querschnittlähmung: ein erster Versuch",
+      de: "Querschnitt\u00adlähmung: ein erster Versuch",
       es: "Lesión medular: un primer intento",
       fr: "Lésion médullaire : un premier essai",
       nl: "Dwarslaesie: een eerste proef",
@@ -569,7 +569,7 @@ export const studies: Study[] = [
       de: "Kerntemperatur: gesunken und wieder gestiegen",
       es: "Temperatura central: baja y vuelve a subir",
       fr: "Température centrale : descend, puis remonte",
-      nl: "Kerntemperatuur: omlaag, en weer omhoog",
+      nl: "Kern\u00adtemperatuur: omlaag, en weer omhoog",
       pt: "Temperatura central: cai e volta a subir",
     },
     text: {

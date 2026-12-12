@@ -652,8 +652,10 @@ body {
   font-size: clamp(15px, calc(var(--w) * 0.098), 34px);
   line-height: 1.02;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  /* whole words, lines of even length: no word split by a hyphen */
+  hyphens: manual;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .hex-title.is-long {
   font-size: clamp(14px, calc(var(--w) * 0.082), 28px);
@@ -688,13 +690,18 @@ body {
 .cell-link:focus-visible {
   outline: none;
 }
-.cell-link:focus-visible .hex-ring,
-.cell-link:hover .hex-ring {
+.cell-link:focus-visible .hex-ring {
   opacity: 1;
 }
-.comb .cell[data-open="shown"] .cell-link:hover .hex {
-  transform: scale(1.025);
-  transition-delay: 0s;
+/* only where there is a pointer: on a phone a tapped hex would keep its ring */
+@media (hover: hover) {
+  .cell-link:hover .hex-ring {
+    opacity: 1;
+  }
+  .comb .cell[data-open="shown"] .cell-link:hover .hex {
+    transform: scale(1.025);
+    transition-delay: 0s;
+  }
 }
 
 /* the tones, after wimhofmethod.com */
@@ -750,5 +757,22 @@ body {
     transform: none !important;
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* the menu mark: one drawing, one 2px stroke; open, the three lines become an X */
+.menu-mark polygon {
+  transition: fill 300ms var(--ease-calm);
+}
+.menu-mark line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 300ms var(--ease-calm),
+    opacity 300ms var(--ease-calm);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-mark * {
+    transition: none;
   }
 }

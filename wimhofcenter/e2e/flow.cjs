@@ -149,9 +149,10 @@ async function shot(page, name) {
   await page.fill('input[name="profile_url"]', "instructors.example.com/ines");
   await page.click('button:has-text("Apply to teach")');
   await page.getByText("Application received.").waitFor();
-  await page.getByText("short group video call, once a month").first().waitFor();
+  await page.getByText("a video call in which you introduce yourself").first().waitFor();
   await shot(page, "01-apply-thanks");
-  const applied = (await waitMail((m) => m.rcpt.includes(NEW_INSTRUCTOR) && m.subject === "Your application to teach: Wim Hof Center", "the applicant gets an e-mail"))[0];
+  const applied = (await waitMail((m) => m.rcpt.includes(NEW_INSTRUCTOR) && m.subject === "We have your application · Wim Hof Center", "the applicant gets an e-mail: received, a video call comes next"))[0];
+  assert(/introduce yourself/.test(applied.body), "it says a video call comes next, to introduce yourself");
   assert(linkIn(applied.body), "with a link that signs in");
   const toAdmin = (await waitMail((m) => m.rcpt.includes("admin@example.com") && m.subject === "Instructor application: Ines Example", "the admin gets an e-mail about it"))[0];
   assert(toAdmin.body.includes("https://instructors.example.com/ines") && toAdmin.body.includes("%2Fadmin%2Fapplications%2F"), "with the profile link and the link to decide");
@@ -245,14 +246,14 @@ async function shot(page, name) {
     assert((await cells.count()) >= 12, "the home page is a honeycomb of equal cells");
     const first = await cells.nth(0).locator("a").getAttribute("href");
     const second = await cells.nth(1).locator("a").getAttribute("href");
-    assert(first === "/apply" && second === "/retreats", "the first cell is Apply to teach, the second Apply for a spot");
+    assert(first === "/apply" && second === "/retreats", "the first cell is Teach where it all began, the second Secure your place");
     await pub.locator("main ul.comb > li.cell:not([data-open=\"wait\"])").first().waitFor();
     assert(true, "the cells open as they come into view");
   }
-  await pub.locator("main ul.comb a", { hasText: "Apply for a spot" }).click();
+  await pub.locator("main ul.comb a", { hasText: "Secure your place" }).click();
   await pub.waitForURL(`${BASE}/retreats`);
   await pub.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
-  assert(true, "Apply for a spot leads straight to the weekend calendar");
+  assert(true, "Secure your place leads straight to the weekend calendar");
   await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 17 places"]`).first().waitFor();
   await pub.locator(`[data-weekend="${T7}"][aria-label$=", booked"]`).first().waitFor();
   await pub.locator(`a[data-weekend="${T3}"][aria-label$=", waitlist"]`).first().waitFor();

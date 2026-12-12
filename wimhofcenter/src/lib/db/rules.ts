@@ -156,6 +156,27 @@ export function updateMyDetails(db: Db, userId: string, fullName: string, phone:
 
 // ───────────── applications and invitations
 
+/** The e-mail and page text for someone who applied to teach, in their language ({name}, {time}). */
+export type ApplyWords = {
+  /** the language tag the call's time is written in, e.g. "de" */
+  tag: string;
+  subject: string;
+  hello: string;
+  received: string;
+  callSet: string;
+  callLater: string;
+  status: string;
+};
+export const APPLY_WORDS_EN: ApplyWords = {
+  tag: "en-GB",
+  subject: "We have your application · Wim Hof Center",
+  hello: "Hello {name},",
+  received: "we have received your application to teach at the Wim Hof Center. Thank you.",
+  callSet: "Next comes a video call in which you introduce yourself. The next one is on {time} (Polish time); the invitation with the link comes by e-mail.",
+  callLater: "Next comes a video call in which you introduce yourself. We write to you with the date and time.",
+  status: "You can see where it stands here:",
+};
+
 export type ApplicationInput = {
   full_name: string;
   email: string;
@@ -166,6 +187,8 @@ export type ApplicationInput = {
   profile_url?: string | null;
   /** from an instructor of the house: in at once */
   referral_code?: string | null;
+  /** the confirmation in the applicant's language (English without) */
+  words?: ApplyWords;
 };
 
 export type ApplyOutcome = "pending" | "approved" | "duplicate" | "member";
@@ -274,17 +297,19 @@ export function submitApplication(
     return { outcome: "approved", application, user, newUser };
   }
 
+  // the applicant hears at once: received, and next a video call to introduce themselves
+  const w = input.words ?? APPLY_WORDS_EN;
   queueMail(
     db,
     {
       to: email,
       topic: `applied:${application.id}`,
-      subject: "Your application to teach: Wim Hof Center",
+      subject: w.subject,
       body: [
-        hello(fullName),
-        "thank you for applying to teach at the Wim Hof Center.",
-        applicationNext(db, now),
-        "You can see where it stands here:",
+        w.hello.replace("{name}", fullName.split(/\s+/)[0] || fullName),
+        w.received,
+        applicationNext(db, now, w),
+        w.status,
         signInLink(db, user.id, now, "/me"),
       ].join("\n\n"),
     },
@@ -294,11 +319,14 @@ export function submitApplication(
 }
 
 /** What happens next with an application that waits: one or two sentences, for the mail and the page. */
-export function applicationNext(db: Db, now: string): string {
+export function applicationNext(db: Db, now: string, w: ApplyWords = APPLY_WORDS_EN): string {
   const call = nextCall(db, now);
-  return call
-    ? `We meet every new instructor in a short group video call. The next one is on ${houseTime(call.at)} (Polish time); the invitation with the link comes by e-mail.`
-    : "We meet every new instructor in a short group video call, once a month. We write to you with the date.";
+  if (!call) return w.callLater;
+  const time =
+    w.tag === "en-GB"
+      ? houseTime(call.at)
+      : new Intl.DateTimeFormat(w.tag, { timeZone: "Europe/Warsaw", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(call.at));
+  return w.callSet.replace("{time}", time);
 }
 
 // ───────────── the group video call with new instructors

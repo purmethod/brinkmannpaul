@@ -84,7 +84,10 @@ test("an application makes the account (no password), tells the admin and the ap
   assert.match(toAdmin.body, /Wim Hof Method instructor, yoga teacher/);
   assert.ok(toAdmin.body.includes(encodeURIComponent(`/admin/applications/${r.application!.id}`)));
   const toThem = db.mails.find((m) => m.to_email === "anna@example.com")!;
-  assert.match(toThem.body, /group video call, once a month/);
+  assert.equal(toThem.subject, "We have your application · Wim Hof Center");
+  assert.match(toThem.body, /^Hello Anna,/);
+  assert.match(toThem.body, /we have received your application to teach/);
+  assert.match(toThem.body, /a video call in which you introduce yourself\. We write to you with the date and time\./);
   assert.match(toThem.body, /\/in\?t=/);
   assert.equal(R.submitApplication(db, application(), { passwordHash: "h" }, NOW).outcome, "duplicate");
 });
@@ -92,7 +95,19 @@ test("an application makes the account (no password), tells the admin and the ap
 test("without a profile link, or as a yoga teacher only: the group video call comes first", () => {
   const db = R.emptyDb(NOW);
   const r = R.submitApplication(db, application({ whm_certified: false, yoga_teacher: true, profile_url: null }), { passwordHash: "h" }, NOW);
-  assert.match(db.mails.find((m) => m.topic === `applied:${r.application!.id}`)!.body, /group video call, once a month/);
+  assert.match(db.mails.find((m) => m.topic === `applied:${r.application!.id}`)!.body, /a video call in which you introduce yourself/);
+});
+
+test("the confirmation speaks the applicant's language, with the call's time in it", () => {
+  const db = R.emptyDb(NOW);
+  R.setupAdmin(db, { email: "paul@example.com", password: "h", full_name: "Paul" }, NOW);
+  const de = { tag: "de-DE", subject: "Wir haben deine Bewerbung · Wim Hof Center", hello: "Hallo {name},", received: "wir haben deine Bewerbung erhalten.", callSet: "Videocall am {time} (polnische Zeit).", callLater: "Wir teilen dir den Zeitpunkt mit.", status: "Hier:" };
+  const a = R.submitApplication(db, application({ words: de }), { passwordHash: "h" }, NOW).application!;
+  const first = db.mails.find((m) => m.topic === `applied:${a.id}`)!;
+  assert.equal(first.subject, de.subject);
+  assert.match(first.body, /^Hallo Anna,\n\nwir haben deine Bewerbung erhalten\.\n\nWir teilen dir den Zeitpunkt mit\.\n\nHier:\n\n[\s\S]*\/in\?t=/);
+  R.setCall(db, "2027-03-11T19:00", "https://meet.example.com/whc", NOW);
+  assert.equal(R.applicationNext(db, NOW, de), "Videocall am Donnerstag, 11. März um 19:00 (polnische Zeit).");
 });
 
 test("the house clock: a date-time field in Polish time is the right moment, summer and winter", () => {

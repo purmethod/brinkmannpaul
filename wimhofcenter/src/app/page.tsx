@@ -1,5 +1,5 @@
 import { Honeycomb, type Cell } from "@/components/honeycomb";
-import { look, placesTextIn } from "@/components/weekends";
+import { look } from "@/components/weekends";
 import { house, site } from "@/content/site";
 import { homeStudies, studies } from "@/content/science";
 import { fill } from "@/i18n";
@@ -30,48 +30,48 @@ export default async function Home() {
   const photo = (k: number): Cell[] =>
     rooms[k] ? [{ key: `photo-${rooms[k].key}`, tone: "ice", image: rooms[k].image, label: rooms[k].alt, href: "/house" }] : [];
 
+  // less is more: one short line a hex; what lies behind it is found by opening it
   const cells: Cell[] = [
-    { key: "teach", tone: "sun", eyebrow: h.teach.eyebrow, title: h.teach.title, long: true, text: h.teach.text, href: "/apply" },
-    { key: "spot", tone: "deep", eyebrow: h.spot.eyebrow, title: h.spot.title, long: true, text: h.spot.text, href: "/retreats" },
-    { key: "house", tone: "glacier", eyebrow: t.place, title: h.house.title, long: true, text: h.house.text, href: "/house", image: house.heroImage },
-    { key: "wim", tone: "sea", eyebrow: h.wim.eyebrow, title: h.wim.title, text: h.wim.text, href: "/science", image: site.wimPhoto },
-    { key: "breath", tone: "deep", eyebrow: h.breath.eyebrow, title: h.breath.title, text: h.breath.text, href: "/science" },
-    { key: "cold", tone: "glacier", eyebrow: h.cold.eyebrow, title: h.cold.title, text: h.cold.text, href: "/science" },
-    { key: "commitment", tone: "sun", eyebrow: h.commitment.eyebrow, title: h.commitment.title, long: true, text: h.commitment.text, href: "/science" },
+    { key: "teach", tone: "sun", title: h.teach, href: "/apply" },
+    { key: "spot", tone: "deep", title: h.spot, href: "/retreats" },
+    { key: "house", tone: "glacier", title: h.house, href: "/house", image: house.heroImage },
+    { key: "wim", tone: "sea", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
+    { key: "sleep", tone: "cream", title: h.sleep, href: "/retreats" },
+    { key: "breath", tone: "deep", title: h.breath, href: "/science" },
+    { key: "cold", tone: "glacier", title: h.cold, href: "/science" },
+    { key: "commitment", tone: "sun", title: h.commitment, href: "/science" },
     ...photo(0),
     ...next.map<Cell>((w, i) => ({
       key: `weekend-${w.starts_on}`,
       tone: i % 2 ? "ice" : "cream",
-      eyebrow: fill(h.weekend.eyebrow, { year: w.starts_on.slice(0, 4) }),
+      eyebrow: h.weekend,
       title: weekendIn(w.starts_on, locale),
-      text: placesTextIn(w, t.weekends),
       href: `/retreats/${w.slug}`,
     })),
-    { key: "idea", tone: "cream", eyebrow: h.idea.eyebrow, title: h.idea.title, long: true, text: h.idea.text, href: "/retreats" },
-    { key: "price", tone: "ice", eyebrow: h.price.eyebrow, title: moneyIn(price, locale), text: h.price.text, href: "/retreats" },
+    { key: "price", tone: "ice", eyebrow: h.price, title: moneyIn(price, locale), href: "/retreats" },
     ...photo(1),
-    { key: "group", tone: "deep", eyebrow: h.group.eyebrow, title: h.group.title, text: h.group.text, href: "/retreats" },
-    { key: "science", tone: "sun", eyebrow: h.science.eyebrow, title: fill(h.science.title, { n: published }), text: h.science.text, href: "/science" },
+    { key: "group", tone: "deep", title: h.group, href: "/retreats" },
+    { key: "science", tone: "sun", title: fill(h.science, { n: published }), href: "/science" },
     ...picked.map<Cell>((s, i) => ({
       key: `study-${s.slug}`,
       tone: i % 2 ? "glacier" : "cream",
-      eyebrow: `${s.year} · ${s.where}`,
+      eyebrow: s.year,
       title: s.head[locale],
       long: true,
       href: `/science#${s.slug}`,
     })),
     ...photo(2),
-    { key: "instructors", tone: "sea", eyebrow: h.instructors.eyebrow, title: h.instructors.title, long: true, text: h.instructors.text, href: "/instructors" },
-    { key: "build", tone: "sun", eyebrow: h.build.eyebrow, title: h.build.title, long: true, text: h.build.text, href: "/build" },
-    { key: "contact", tone: "deep", eyebrow: h.contact.eyebrow, title: h.contact.title, long: true, text: h.contact.text, href: "/contact" },
+    { key: "instructors", tone: "sea", title: h.instructors, href: "/instructors" },
+    { key: "build", tone: "sun", title: h.build, href: "/build" },
+    { key: "contact", tone: "deep", title: h.contact, href: "/contact" },
     {
       key: "foundation",
       tone: "cream",
-      eyebrow: h.foundation.eyebrow,
+      eyebrow: h.foundation,
       title: <span className="foundation block text-[0.62em] leading-[1.35]">{site.foundation}</span>,
-      label: `${h.foundation.eyebrow} ${site.foundation}`,
+      label: `${h.foundation} ${site.foundation}`,
     },
-    { key: "account", tone: "ice", eyebrow: h.account.eyebrow, title: h.account.title, long: true, text: h.account.text, href: "/account" },
+    { key: "account", tone: "ice", title: h.account, href: "/account" },
   ];
 
   return (

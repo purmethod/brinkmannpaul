@@ -39,7 +39,7 @@ export default async function SciencePage() {
 
   return (
     <>
-      <Honeycomb cells={cells} top="var(--head)" headingLevel="none" pattern="dense" />
+      <Honeycomb cells={cells} top="var(--head)" headingLevel="none" />
 
       <section className="bg-paper">
         <div className="wrap grid gap-10 py-16 md:grid-cols-12 md:py-24">

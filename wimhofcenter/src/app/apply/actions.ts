@@ -9,6 +9,7 @@ import { mailConfigured, sendOutboxSoon } from "@/lib/outbox";
 import { noPassword } from "@/lib/password";
 import { filledByBot } from "@/lib/honeypot";
 import { isRefusal, rescue } from "@/lib/rescue";
+import { getMessages } from "@/i18n/server";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -43,6 +44,9 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
     return fail("Too many attempts. Please try again in an hour.");
   }
 
+  // the confirmation e-mail and the page speak the applicant's language
+  const { t } = await getMessages();
+  const words = t.applyMail;
   const hash = viewer ? null : noPassword();
   let result;
   try {
@@ -56,13 +60,14 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
           yoga_teacher: Boolean(f.yoga),
           profile_url: f.profile_url || null,
           referral_code: f.referral_code || null,
+          words,
         },
         viewer ? { userId: viewer.id } : { passwordHash: hash! },
         now,
       );
       return {
         outcome: r.outcome,
-        next: r.application ? applicationNext(db, now) : "",
+        next: r.application ? applicationNext(db, now, words) : "",
         session: !viewer && r.newUser && r.user ? { secret: db.secret, user: { id: r.user.id, password: r.user.password } } : null,
       };
     });
