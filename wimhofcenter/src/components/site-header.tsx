@@ -107,27 +107,26 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
               aria-label={open ? t.menu.close : t.menu.open}
               onClick={() => setOpen(!open)}
             >
-              <span aria-hidden="true" className="relative block h-[35px] w-[40px]">
-                <svg viewBox="0 0 40 34.64" className="absolute inset-0 h-full w-full">
-                  <polygon points="10 1 30 1 39 17.32 30 33.64 10 33.64 1 17.32" fill={open ? "#faa61a" : "none"} stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-                {[0, 1, 2].map((n) => (
-                  <span
-                    key={n}
-                    className={`absolute left-[12px] block h-[1.5px] w-[16px] rounded-full bg-current transition-[transform,opacity] duration-300 ease-[var(--ease-calm)] ${
-                      n === 0 ? "top-[11.5px]" : n === 1 ? "top-[16.75px]" : "top-[22px]"
-                    } ${
-                      open
-                        ? n === 0
-                          ? "translate-y-[5.25px] rotate-45"
-                          : n === 1
-                            ? "scale-x-0 opacity-0"
-                            : "-translate-y-[5.25px] -rotate-45"
-                        : ""
-                    }`}
+              {/* one drawing, one stroke: 2px everywhere, on whole pixels, so every line is equally sharp */}
+              <svg aria-hidden="true" width="42" height="36" viewBox="0 0 42 36" fill="none" stroke="currentColor" strokeWidth="2" className="menu-mark block shrink-0">
+                <polygon
+                  points="11.19 1 30.81 1 40.63 18 30.81 35 11.19 35 1.37 18"
+                  fill={open ? "#faa61a" : "none"}
+                />
+                {[12, 18, 24].map((y, n) => (
+                  <line
+                    key={y}
+                    x1="13"
+                    x2="29"
+                    y1={y}
+                    y2={y}
+                    style={{
+                      transform: open ? (n === 0 ? "translateY(6px) rotate(45deg)" : n === 1 ? "scaleX(0)" : "translateY(-6px) rotate(-45deg)") : "none",
+                      opacity: open && n === 1 ? 0 : 1,
+                    }}
                   />
                 ))}
-              </span>
+              </svg>
             </button>
           </div>
         </div>
