@@ -20,7 +20,18 @@ export type Sheet = {
  * closing it (×, Esc, a tap beside it, back) returns to the honeycomb where the reader was.
  * Without JavaScript the texts are simply there below the honeycomb, and the hexes lead to them.
  */
-export function Sheets({ sheets, close, sourcesLabel }: { sheets: Sheet[]; close: string; sourcesLabel: string }) {
+export function Sheets({
+  sheets,
+  close,
+  sourcesLabel,
+  tones,
+}: {
+  sheets: Sheet[];
+  close: string;
+  sourcesLabel: string;
+  /** the colour of the hex that opens each text (sheetTones), over the sheet's own */
+  tones?: Record<string, Tone>;
+}) {
   return (
     <div className="sheets">
       {sheets.map((s) => (
@@ -33,7 +44,7 @@ export function Sheets({ sheets, close, sourcesLabel }: { sheets: Sheet[]; close
             </button>
             {s.eyebrow ? (
               <p className="sheet-eyebrow eyebrow">
-                <span className={`sheet-hex tone-${s.tone ?? "sun"}`} aria-hidden="true" />
+                <span className={`sheet-hex tone-${tones?.[s.id] ?? s.tone ?? "sun"}`} aria-hidden="true" />
                 {s.eyebrow}
               </p>
             ) : null}

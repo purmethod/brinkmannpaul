@@ -7,7 +7,6 @@ export type Tone = "sun" | "deep" | "sea" | "glacier" | "ice" | "cream" | "navy"
 
 export type Cell = {
   key: string;
-  tone: Tone;
   eyebrow?: ReactNode;
   /** without a title and with an image: the hex is the picture alone (say what it shows in `label`) */
   title?: ReactNode;
@@ -31,6 +30,73 @@ export type Cell = {
 };
 
 const DARK: Tone[] = ["deep", "sea", "navy"];
+
+/** the colours a cell can take */
+const PALETTE: Tone[] = ["sun", "sea", "glacier", "cream", "deep", "ice", "navy"];
+/** colours that look alike side by side: the two darkest blues, the two palest */
+const FAMILY: Record<Tone, string> = { sun: "sun", sea: "sea", glacier: "pale", ice: "pale", cream: "cream", deep: "dark", navy: "dark" };
+
+type Pattern = "calm" | "dense";
+
+/** where each cell sits, for every layout */
+function placesOf(count: number, pattern: Pattern) {
+  return LAYOUTS.map((n) => (pattern === "calm" ? Array.from({ length: count }, (_, i) => calmSlot(i, n)) : denseSlots(count, n)));
+}
+
+/** a seeded random number between 0 and 1: the same page always grows the same colours */
+function randomFrom(seed: string) {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * The colour of every cell, chosen by the comb itself, as at random, the way a comb fills: no cell
+ * the colour of a cell beside it (on any width), nor of the family of one (the two dark blues, the
+ * two pale ones), nor of the cell just before it; the colours used least are the likeliest next.
+ * A picture keeps its own look and is no neighbour by colour.
+ */
+export function combTones(cells: Pick<Cell, "key" | "image">[], pattern: Pattern = "calm"): Tone[] {
+  const places = placesOf(cells.length, pattern);
+  const random = randomFrom(cells.map((c) => c.key).join("|"));
+  const used = Object.fromEntries(PALETTE.map((t) => [t, 0])) as Record<Tone, number>;
+  const tones: Tone[] = [];
+  const seen = (i: number) => !cells[i].image;
+  cells.forEach((_, i) => {
+    const near = new Set<Tone>();
+    for (let j = 0; j < i; j++) {
+      if (!seen(j)) continue;
+      const touches = places.some((p) => {
+        const dc = Math.abs(p[i].c - p[j].c);
+        const dr = Math.abs(p[i].r - p[j].r);
+        return (dc === 1 && dr === 1) || (dc === 0 && dr === 2);
+      });
+      if (touches || j >= i - 2) near.add(tones[j]);
+    }
+    const families = new Set([...near].map((t) => FAMILY[t]));
+    let pool = PALETTE.filter((t) => !near.has(t) && !families.has(FAMILY[t]));
+    if (!pool.length) pool = PALETTE.filter((t) => !near.has(t));
+    if (!pool.length) pool = PALETTE;
+    const weights = pool.map((t) => 1 / (1 + used[t]) ** 2);
+    let r = random() * weights.reduce((a, b) => a + b, 0);
+    let k = 0;
+    while (k < pool.length - 1 && (r -= weights[k]) > 0) k++;
+    tones.push(pool[k]);
+    if (seen(i)) used[pool[k]]++;
+  });
+  return tones;
+}
+
+/** the colour of each text behind a hex: the colour of the hex that opens it */
+export function sheetTones(cells: Pick<Cell, "key" | "image" | "sheet">[], pattern: Pattern = "calm"): Record<string, Tone> {
+  const tones = combTones(cells, pattern);
+  return Object.fromEntries(cells.flatMap((c, i) => (c.sheet ? [[c.sheet, tones[i]]] : [])));
+}
 
 /** the colours of the empty cells that are tinted: a breath of honey, of glacier, of ice */
 const TINT: Record<TintTone, string> = {
@@ -59,9 +125,10 @@ export function Honeycomb({
   label?: string;
   /** "none" when the same things are told again below with their own headings */
   headingLevel?: 2 | 3 | "none";
-  pattern?: "calm" | "dense";
+  pattern?: Pattern;
 }) {
-  const places = LAYOUTS.map((n) => (pattern === "calm" ? cells.map((_, i) => calmSlot(i, n)) : denseSlots(cells.length, n)));
+  const places = placesOf(cells.length, pattern);
+  const tones = combTones(cells, pattern);
   const tints = LAYOUTS.map((n) => (pattern === "calm" ? calmTints(cells.length, n) : []));
   const tintCount = Math.max(0, ...tints.map((t) => t.length));
 
@@ -86,14 +153,15 @@ export function Honeycomb({
           });
           const H = cell.h1 ? "h1" : level;
           const photo = Boolean(cell.image) && !cell.title;
-          const ring = DARK.includes(cell.tone) || cell.image ? "#faa61a" : "#003846";
+          const tone = tones[i];
+          const ring = DARK.includes(tone) || cell.image ? "#faa61a" : "#003846";
           const body = (
             <>
               {photo ? (
                 <div className="hex hex-photo" role="img" aria-label={cell.label} style={{ backgroundImage: `url(${cell.image})` }} />
               ) : (
                 <div
-                  className={`hex tone-${cell.tone}`}
+                  className={`hex tone-${tone}`}
                   style={
                     cell.image
                       ? {

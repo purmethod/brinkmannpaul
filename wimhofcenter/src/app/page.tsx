@@ -19,41 +19,40 @@ export default async function Home() {
 
   // pictures of the house, between the words, once there are any (house.rooms in content/site.ts): each opens large
   const rooms = house.rooms.filter((r) => r.image);
-  const photo = (k: number): Cell[] => (rooms[k] ? [{ key: `photo-${rooms[k].key}`, tone: "ice", image: rooms[k].image, label: rooms[k].alt }] : []);
+  const photo = (k: number): Cell[] => (rooms[k] ? [{ key: `photo-${rooms[k].key}`, image: rooms[k].image, label: rooms[k].alt }] : []);
 
   // the page sells nothing: it makes you want to be there. One short line a hex; no dates, no prices
   // (those wait on the weekends). Wim first, top left; teaching below the house, at its lower left;
   // "choose your weekend" now and then in between.
-  const choose = (key: string, tone: Cell["tone"]): Cell => ({ key, tone, eyebrow: e.spot, title: h.spot, href: "/retreats" });
+  const choose = (key: string): Cell => ({ key, eyebrow: e.spot, title: h.spot, href: "/retreats" });
   const cells: Cell[] = [
-    { key: "wim", tone: "sun", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
-    choose("spot", "deep"),
-    { key: "house", tone: "glacier", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage },
-    { key: "teach", tone: "sea", eyebrow: e.teach, title: h.teach, href: "/apply" },
-    { key: "magic", tone: "cream", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
-    { key: "breath", tone: "deep", eyebrow: e.breath, title: h.breath, href: "/science" },
-    { key: "waterfall", tone: "sea", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall" },
-    { key: "cold", tone: "glacier", eyebrow: e.cold, title: h.cold, href: "/science" },
-    { key: "commitment", tone: "sun", eyebrow: e.commitment, title: h.commitment, href: "/science" },
+    { key: "wim", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
+    choose("spot"),
+    { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage },
+    { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
+    { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
+    { key: "breath", eyebrow: e.breath, title: h.breath, href: "/science" },
+    { key: "waterfall", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall" },
+    { key: "cold", eyebrow: e.cold, title: h.cold, href: "/science" },
+    { key: "commitment", eyebrow: e.commitment, title: h.commitment, href: "/science" },
     ...photo(0),
-    { key: "sleep", tone: "cream", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
-    { key: "peak", tone: "ice", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
-    { key: "group", tone: "deep", eyebrow: e.group, title: h.group, href: "/retreats" },
+    { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
+    { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
+    { key: "group", eyebrow: e.group, title: h.group, href: "/retreats" },
     ...photo(1),
-    { key: "science", tone: "sun", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
-    choose("spot-again", "glacier"),
-    { key: "instructors", tone: "sea", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
+    { key: "science", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
+    choose("spot-again"),
+    { key: "instructors", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
     ...photo(2),
-    { key: "build", tone: "sun", eyebrow: e.build, title: h.build, href: "/build" },
-    { key: "contact", tone: "deep", eyebrow: e.contact, title: h.contact, href: "/contact" },
+    { key: "build", eyebrow: e.build, title: h.build, href: "/build" },
+    { key: "contact", eyebrow: e.contact, title: h.contact, href: "/contact" },
     {
       key: "foundation",
-      tone: "cream",
       eyebrow: h.foundation,
       title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>,
       href: "/foundation",
     },
-    { key: "account", tone: "ice", eyebrow: e.account, title: h.account, href: "/account" },
+    { key: "account", eyebrow: e.account, title: h.account, href: "/account" },
   ];
 
   return (

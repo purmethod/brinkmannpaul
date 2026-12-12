@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
-import { Honeycomb, type Cell } from "@/components/honeycomb";
+import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { foundationMore, foundationSources, foundationText, fuggerTease, type FoundationKey } from "@/content/foundation";
 import { studies } from "@/content/science";
 import { fill } from "@/i18n";
@@ -24,14 +24,14 @@ export default async function FoundationPage() {
   const published = studies.filter((s) => s.kind !== "ongoing" && s.kind !== "measurement").length;
   const name = <span className="foundation">{t.foundation}</span>;
 
-  const heads: Record<FoundationKey, { tone: Cell["tone"]; eyebrow: string; title: ReactNode }> = {
-    about: { tone: "cream", eyebrow: t.home.foundation, title: name },
-    will: { tone: "deep", eyebrow: f.tease.will, title: f.will.title },
-    medicine: { tone: "glacier", eyebrow: f.tease.medicine, title: f.medicine.title },
-    healing: { tone: "sun", eyebrow: f.tease.healing, title: f.healing.title },
-    body: { tone: "sea", eyebrow: f.tease.body, title: f.body.title },
+  const heads: Record<FoundationKey, { eyebrow: string; title: ReactNode }> = {
+    about: { eyebrow: t.home.foundation, title: name },
+    will: { eyebrow: f.tease.will, title: f.will.title },
+    medicine: { eyebrow: f.tease.medicine, title: f.medicine.title },
+    healing: { eyebrow: f.tease.healing, title: f.healing.title },
+    body: { eyebrow: f.tease.body, title: f.body.title },
   };
-  const teaser = (key: FoundationKey): Cell => ({ key, tone: heads[key].tone, eyebrow: heads[key].eyebrow, title: heads[key].title, sheet: key });
+  const teaser = (key: FoundationKey): Cell => ({ key, eyebrow: heads[key].eyebrow, title: heads[key].title, sheet: key });
 
   const cells: Cell[] = [
     {
@@ -42,18 +42,17 @@ export default async function FoundationPage() {
     teaser("will"),
     teaser("medicine"),
     teaser("healing"),
-    { key: "fugger", tone: "navy", eyebrow: fuggerTease.eyebrow[locale], title: fuggerTease.title[locale], sheet: "will" },
+    { key: "fugger", eyebrow: fuggerTease.eyebrow[locale], title: fuggerTease.title[locale], sheet: "will" },
     teaser("body"),
-    { key: "heart", tone: "ice", eyebrow: f.heart, title: "Wim Hof Center", href: "/house" },
-    { key: "science", tone: "cream", eyebrow: e.science, title: fill(t.home.science, { n: published }, locale), href: "/science" },
-    { key: "sleep", tone: "deep", eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" },
+    { key: "heart", eyebrow: f.heart, title: "Wim Hof Center", href: "/house" },
+    { key: "science", eyebrow: e.science, title: fill(t.home.science, { n: published }, locale), href: "/science" },
+    { key: "sleep", eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" },
   ];
 
   const sheets: Sheet[] = (Object.keys(heads) as FoundationKey[]).map((key) => {
     const more = foundationMore[key];
     return {
       id: key,
-      tone: heads[key].tone,
       eyebrow: heads[key].eyebrow,
       title: heads[key].title,
       paragraphs: foundationText[key].map((p) => p[locale]),
@@ -65,7 +64,7 @@ export default async function FoundationPage() {
   return (
     <>
       <Honeycomb cells={cells} top="var(--head)" />
-      <Sheets sheets={sheets} close={t.sheet.close} sourcesLabel={t.sheet.sources} />
+      <Sheets tones={sheetTones(cells)} sheets={sheets} close={t.sheet.close} sourcesLabel={t.sheet.sources} />
     </>
   );
 }
