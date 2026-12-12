@@ -5,6 +5,8 @@ import type { PayMode } from "@/lib/db/types";
 import { useActionState } from "react";
 import { FormMessage, Honeypot, SubmitButton, type FormState, EmailInput } from "@/components/form-bits";
 import { heldText, waitText } from "@/lib/pay-text";
+import { fill } from "@/i18n";
+import type { Messages } from "@/i18n/messages/en";
 import { signUpForWeekend } from "./actions";
 
 /**
@@ -18,6 +20,7 @@ export function RegisterForm({
   full,
   mode,
   instead = null,
+  t,
 }: {
   thursday: string;
   /** the next weekend with a free place, for someone who would rather not wait */
@@ -27,17 +30,16 @@ export function RegisterForm({
   full: boolean;
   /** how a held place is paid today: not yet, in the account, or within 24 hours */
   mode: PayMode;
+  /** the words in the visitor's language, from the server */
+  t: Pick<Messages, "form" | "weekend" | "pay">;
 }) {
   const [state, action] = useActionState<FormState, FormData>(signUpForWeekend, null);
 
   if (state?.ok && state.message === "rescued") {
     return (
       <div role="status" aria-live="polite">
-        <p className="title">We have your application.</p>
-        <p className="mt-4 text-mute">
-          It is safe with us. Our system is catching its breath, so the e-mail about your place comes a little later, to{" "}
-          {state.fields?.email}.
-        </p>
+        <p className="title">{t.form.rescuedTitle}</p>
+        <p className="mt-4 text-mute">{fill(t.form.rescuedText, { email: state.fields?.email ?? "" })}</p>
       </div>
     );
   }
@@ -50,24 +52,24 @@ export function RegisterForm({
     return (
       <div role="status" aria-live="polite">
         <p className="title">
-          {already ? "You have already applied." : waitlisted ? "You are on the waitlist." : "Your place is held."}
+          {already ? t.form.already : waitlisted ? t.weekend.onWaitlist : t.weekend.placeHeld}
         </p>
         <p className="mt-4 text-mute">
           {already
-            ? "Your weekends are in your account."
+            ? t.form.alreadyText
             : waitlisted
-              ? `Number ${position} on the waitlist. ${waitText(mode)}`
+              ? `${fill(t.form.waitlistNumber, { n: position ?? "" })} ${waitText(mode, t.pay)}`
               : mode === "timed"
-                ? "We have sent you an e-mail with the link to pay. Pay within 24 hours, and the place is yours. If not, it goes to the next person."
-                : heldText(mode)}
+                ? t.form.timedHeld
+                : heldText(mode, t.pay)}
         </p>
         {waitlisted && instead ? (
           <Link href={instead.href} className="arrow-link mt-6 text-[15px]">
-            Rather a sure place? {instead.label} has places <span aria-hidden="true">→</span>
+            {fill(t.weekend.instead, { label: instead.label })} <span aria-hidden="true">→</span>
           </Link>
         ) : null}
         {signedIn ? (
-          <Link href="/me" className="btn btn-ink btn-sm mt-8">{waitlisted || already || mode === "soon" ? "Your weekends" : "Pay now"}</Link>
+          <Link href="/me" className="btn btn-ink btn-sm mt-8">{waitlisted || already || mode === "soon" ? t.weekend.yourWeekends : t.form.payNow}</Link>
         ) : null}
       </div>
     );
@@ -80,23 +82,23 @@ export function RegisterForm({
       <Honeypot />
       <input type="hidden" name="thursday" value={thursday} />
       <label className="field">
-        <span className="field-label">Name</span>
+        <span className="field-label">{t.form.name}</span>
         <input className="input" name="full_name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={v("full_name", defaultName)} />
       </label>
       {email ? (
         <div className="field">
-          <span className="field-label">E-mail</span>
+          <span className="field-label">{t.form.email}</span>
           <p className="input flex items-center text-mute">{email}</p>
         </div>
       ) : (
         <label className="field">
-          <span className="field-label">E-mail</span>
+          <span className="field-label">{t.form.email}</span>
           <EmailInput className="input" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={v("email")} />
         </label>
       )}
       <FormMessage state={state} />
       <div>
-        <SubmitButton pendingLabel="Sending…">{full ? "Join the waitlist" : "Apply free"}</SubmitButton>
+        <SubmitButton pendingLabel={t.form.sending}>{full ? t.weekend.joinWaitlist : t.weekend.applyFree}</SubmitButton>
       </div>
     </form>
   );

@@ -6,7 +6,7 @@ import { site } from "@/content/site";
  * logo in /public (site.logo), that image stands in for the Center's line.
  */
 export function Logo({ className = "", foundation = false }: { className?: string; foundation?: boolean }) {
-  const line = "block font-serif text-[22px] leading-[1.02] tracking-[-0.005em] md:text-[25px]";
+  const line = "block font-serif text-[19px] font-bold uppercase leading-[1.02] tracking-[0.02em] md:text-[22px]";
   const name = site.logo ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={site.logo} alt={site.name} className="h-6 w-auto md:h-7" />

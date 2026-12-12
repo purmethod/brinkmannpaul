@@ -1,0 +1,46 @@
+import { addDays, formatDay, formatWeekend } from "@/lib/format";
+import { LANG_TAG, type Locale } from "./locales";
+
+const utc = (day: string) => new Date(`${day}T00:00:00Z`);
+
+/** "8 – 11 April" in English, "8.–11. Apr." in German: Thursday to Sunday */
+export function weekendIn(thursday: string, locale: Locale, { year = false, long = false }: { year?: boolean; long?: boolean } = {}): string {
+  if (locale === "en") return formatWeekend(thursday, year);
+  const f = new Intl.DateTimeFormat(LANG_TAG[locale], {
+    day: "numeric",
+    month: long ? "long" : "short",
+    ...(year ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  });
+  return f.formatRange(utc(thursday), utc(addDays(thursday, 3)));
+}
+
+/** "8 April" / "8. April" */
+export function dayIn(day: string, locale: Locale): string {
+  if (locale === "en") return formatDay(day).replace(/ \d{4}$/, "");
+  return new Intl.DateTimeFormat(LANG_TAG[locale], { day: "numeric", month: "long", timeZone: "UTC" }).format(utc(day));
+}
+
+/** €1,490 / 1.490 € */
+export function moneyIn(cents: number, locale: Locale, currency = "EUR"): string {
+  const tag = locale === "en" ? "en-IE" : LANG_TAG[locale];
+  return new Intl.NumberFormat(tag, { style: "currency", currency, maximumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
+}
+
+/** month names and short weekday names for the calendar */
+export function monthNames(locale: Locale): string[] {
+  const f = new Intl.DateTimeFormat(LANG_TAG[locale], { month: "long", timeZone: "UTC" });
+  return Array.from({ length: 12 }, (_, m) => {
+    const name = f.format(new Date(Date.UTC(2026, m, 1)));
+    return name.charAt(0).toLocaleUpperCase(LANG_TAG[locale]) + name.slice(1);
+  });
+}
+
+export function weekdayNames(locale: Locale): string[] {
+  const f = new Intl.DateTimeFormat(LANG_TAG[locale], { weekday: "short", timeZone: "UTC" });
+  // 2026-01-05 is a Monday
+  return Array.from({ length: 7 }, (_, i) => {
+    const name = f.format(new Date(Date.UTC(2026, 0, 5 + i))).replace(/\.$/, "");
+    return (name.charAt(0).toLocaleUpperCase(LANG_TAG[locale]) + name.slice(1)).slice(0, 2);
+  });
+}

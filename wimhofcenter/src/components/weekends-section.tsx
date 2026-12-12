@@ -3,6 +3,8 @@ import { WeekendCalendar } from "@/components/weekend-calendar";
 import { HowItWorks } from "@/components/weekends";
 import { payMode } from "@/lib/db";
 import type { WeekendView } from "@/lib/queries";
+import { fill, MESSAGES } from "@/i18n";
+import type { Locale } from "@/i18n/locales";
 
 /** Where "Apply for a Retreat" leads: the calendar to pick a weekend, then how to get a place. Nothing else. */
 export function WeekendsSection({
@@ -11,6 +13,7 @@ export function WeekendsSection({
   places,
   price,
   heading = "h2",
+  locale = "en",
 }: {
   weekends: WeekendView[];
   today: string;
@@ -18,35 +21,38 @@ export function WeekendsSection({
   /** price of a place, in cents */
   price: number;
   heading?: "h1" | "h2";
+  locale?: Locale;
 }) {
   const H = heading;
+  const t = MESSAGES[locale].weekends;
+  const eyebrow = fill(t.eyebrow, { places });
   return (
     <section id="weekends" className="wrap scroll-mt-20 pb-16 pt-16 md:pb-24 md:pt-24" aria-labelledby="weekends-title">
       {heading === "h1" ? (
         // the top of the page: shown at once (CSS only), not after the scripts have loaded
         <div>
-          <p className="eyebrow rise mb-6 text-mute">Only {places} places a weekend</p>
+          <p className="eyebrow rise mb-6 text-mute">{eyebrow}</p>
           <H id="weekends-title" className="display rise" style={{ ["--rise-delay" as string]: "0.1s" }}>
-            Choose your weekend.
+            {t.title}
           </H>
         </div>
       ) : (
         <Reveal>
-          <p className="eyebrow mb-6 text-mute">Only {places} places a weekend</p>
+          <p className="eyebrow mb-6 text-mute">{eyebrow}</p>
           <H id="weekends-title" className="headline">
-            Choose your weekend.
+            {t.title}
           </H>
         </Reveal>
       )}
 
       <div className="mt-10 md:mt-14">
-        <WeekendCalendar weekends={weekends} today={today} level={heading === "h1" ? 2 : 3} />
+        <WeekendCalendar weekends={weekends} today={today} level={heading === "h1" ? 2 : 3} locale={locale} words={t} />
       </div>
 
       <div className="mt-14 md:mt-20">
-        <h3 className="title mb-2">How to get a place</h3>
+        <h3 className="title mb-2">{t.how}</h3>
         <Reveal delay={0.05}>
-          <HowItWorks price={price} mode={payMode()} className="mt-6" />
+          <HowItWorks price={price} mode={payMode()} className="mt-6" locale={locale} />
         </Reveal>
       </div>
     </section>

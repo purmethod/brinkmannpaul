@@ -3,55 +3,49 @@ import { getViewer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { houseTime, nextCall } from "@/lib/db/rules";
 import { ApplyForm } from "./apply-form";
+import { fill, type Messages } from "@/i18n";
+import { getMessages } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Apply as an instructor",
-  description:
-    "Teach where the Wim Hof Method was born. The house fills the weekend with participants; you lead it. Apply with your name and e-mail.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.apply.metaTitle, description: t.apply.metaDescription };
+}
 
-const steps = (callAt: string | null) => [
-  {
-    n: "1",
-    title: "Apply",
-    text: "Your name, your e-mail, and what you are: a certified Wim Hof Method instructor, a yoga teacher, or both.",
-  },
+const steps = (callAt: string | null, a: Messages["apply"]) => [
+  { n: "1", title: a.step1Title, text: a.step1Text },
   {
     n: "2",
-    title: "We confirm you",
-    text: `We meet every new instructor in a short group video call, ${callAt ? `next on ${houseTime(callAt)} (Polish time)` : "once a month"}. With an invitation code from an instructor of the house, you are in at once.`,
+    title: a.step2Title,
+    text: fill(a.step2Text, { when: callAt ? fill(a.step2Next, { time: houseTime(callAt) }) : a.step2Monthly }),
   },
-  {
-    n: "3",
-    title: "Lead a full weekend",
-    text: "Participants apply and pay for a weekend. When 17 have, every instructor of the house gets an e-mail. The first to take it on leads it.",
-  },
+  { n: "3", title: a.step3Title, text: a.step3Text },
 ];
 
 export default async function ApplyPage() {
-  const [viewer, db] = await Promise.all([getViewer(), getDb().catch(() => null)]);
+  const [viewer, db, { t }] = await Promise.all([getViewer(), getDb().catch(() => null), getMessages()]);
+  const a = t.apply;
   const call = db ? nextCall(db, new Date().toISOString()) : null;
   return (
     <>
       <section className="bg-ink text-paper">
         <div className="wrap pb-20 pt-32 md:pb-28 md:pt-44">
-          <p className="eyebrow rise mb-8 text-paper/55">Apply as an instructor</p>
+          <p className="eyebrow rise mb-8 text-sun">{a.eyebrow}</p>
           <h1 className="headline rise max-w-[16ch]" style={{ ["--rise-delay" as string]: "0.15s" }}>
-            Teach where the method was born.
+            {a.title}
           </h1>
           <p className="lede rise mt-8 max-w-[34ch] text-paper/75" style={{ ["--rise-delay" as string]: "0.3s" }}>
-            No more searching for participants. The house fills the weekend; you lead it.
+            {a.lede}
           </p>
-          <a href="#apply" className="btn btn-light rise mt-10" style={{ ["--rise-delay" as string]: "0.4s" }}>
-            Apply to teach <span aria-hidden="true">↓</span>
+          <a href="#apply" className="btn btn-sun rise mt-10" style={{ ["--rise-delay" as string]: "0.4s" }}>
+            {a.cta} <span aria-hidden="true">↓</span>
           </a>
         </div>
       </section>
       <section className="wrap grid gap-14 py-16 md:grid-cols-12 md:gap-10 md:py-24">
         <ol className="hairline md:col-span-5">
-          {steps(call?.at ?? null).map((s) => (
+          {steps(call?.at ?? null, a).map((s) => (
             <li key={s.n} className="grid grid-cols-12 gap-4 border-b border-line py-6">
-              <span className="col-span-2 font-serif text-[2rem] leading-none text-mute">{s.n}</span>
+              <span className="col-span-2 text-[2rem] font-bold leading-none text-sea">{s.n}</span>
               <div className="col-span-10">
                 <p className="text-[17px]">{s.title}</p>
                 <p className="mt-1 text-[15px] leading-[1.6] text-mute">{s.text}</p>
@@ -60,7 +54,7 @@ export default async function ApplyPage() {
           ))}
         </ol>
         <div id="apply" className="min-w-0 scroll-mt-24 md:col-span-6 md:col-start-7">
-          <ApplyForm account={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} />
+          <ApplyForm account={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} t={{ apply: t.apply, form: t.form }} />
         </div>
       </section>
     </>

@@ -1,0 +1,42 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { CALM, LAYOUTS, calmSlot, calmTints, denseSlots } from "../src/components/comb-layout.ts";
+
+const key = (c: number, r: number) => `${c}:${r}`;
+/** two hexes overlap when they are in the same column less than a hex apart, or in neighbouring columns less than half a hex apart */
+const overlap = (a: { c: number; r: number }, b: { c: number; r: number }) =>
+  (a.c === b.c && Math.abs(a.r - b.r) < 2) || (Math.abs(a.c - b.c) === 1 && Math.abs(a.r - b.r) < 1);
+
+test("honeycomb: every place is on the lattice, inside the screen, and no two cells share one", () => {
+  for (const n of LAYOUTS) {
+    const cells = Array.from({ length: 40 }, (_, i) => calmSlot(i, n));
+    const tints = calmTints(40, n);
+    for (const p of [...cells, ...tints]) assert.equal(((p.r % 2) + 2) % 2, p.c % 2, `layout ${n}: ${key(p.c, p.r)} is off the lattice`);
+    for (const p of cells) assert.ok(p.c >= 1 && p.c <= n && p.r >= 0, `layout ${n}: a cell with words at ${key(p.c, p.r)} must be whole`);
+    for (const p of tints) assert.ok(p.c >= 0 && p.c <= n + 1, `layout ${n}: a tint at ${key(p.c, p.r)} is off the screen`);
+    const all = [...cells, ...tints];
+    for (let i = 0; i < all.length; i++)
+      for (let j = i + 1; j < all.length; j++) assert.ok(!overlap(all[i], all[j]), `layout ${n}: ${key(all[i].c, all[i].r)} and ${key(all[j].c, all[j].r)} overlap`);
+    // the cells go down the page in order, block by block
+    for (let i = CALM[n].slots.length; i < cells.length; i++) assert.ok(cells[i].r > cells[i - CALM[n].slots.length].r);
+  }
+});
+
+test("honeycomb: the first cells, top left, then half a hex lower to the right", () => {
+  for (const n of LAYOUTS) {
+    const [a, b] = [calmSlot(0, n), calmSlot(1, n)];
+    assert.ok(b.c === a.c + 1 && b.r === a.r + 1, `layout ${n}: the second cell sits right of the first, half a hex lower`);
+  }
+});
+
+test("honeycomb dense: reading order, gaps now and then, never overlapping", () => {
+  for (const n of LAYOUTS) {
+    const cells = denseSlots(30, n);
+    assert.equal(cells.length, 30);
+    assert.deepEqual(cells[0], { c: 1, r: 1 });
+    for (let i = 0; i < cells.length; i++) {
+      assert.ok(cells[i].c >= 1 && cells[i].c <= n);
+      for (let j = i + 1; j < cells.length; j++) assert.ok(!overlap(cells[i], cells[j]));
+    }
+  }
+});

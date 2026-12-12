@@ -10,6 +10,7 @@ import { requireViewer } from "@/lib/auth";
 import { euros, formatWeekend, todayIso } from "@/lib/format";
 import { getDb, payMode, readDbNow } from "@/lib/db";
 import { heldText, waitText } from "@/lib/pay-text";
+import { en } from "@/i18n/messages/en";
 import { applicationNext, canPay, houseTime, nextCall, waitlistPosition } from "@/lib/db/rules";
 import { weekends } from "@/lib/db/views";
 import { recordPaid } from "@/lib/payments";
@@ -153,11 +154,11 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
             const next = off
               ? null
               : g.status === "waitlisted"
-                ? waitText(mode)
+                ? waitText(mode, en.pay)
                 : !settled
                   ? g.hold_until
                     ? `Held for you until ${houseTime(g.hold_until)} (Polish time). Pay by then, or it goes to the next person.`
-                    : heldText(mode)
+                    : heldText(mode, en.pay)
                   : `${lead ? `Led by ${lead.display_name}. ` : ""}Your place is safe: arrive on Thursday, leave on Sunday.`;
             const canMove = upcoming && !off && g.status === "confirmed" && settled;
             return (

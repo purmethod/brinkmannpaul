@@ -4,33 +4,21 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WeekendView } from "@/lib/queries";
 import { look, type Look } from "@/components/weekends";
-import { formatWeekend } from "@/lib/format";
-
-const WEEK = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+import { fill } from "@/i18n";
+import type { Messages } from "@/i18n/messages/en";
+import { monthNames, weekdayNames, weekendIn } from "@/i18n/format";
+import type { Locale } from "@/i18n/locales";
 
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 /** Monday 0 … Sunday 6 */
 const col = (d: string) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
 
 const TONE: Record<Look, string> = {
-  free: "bg-glacier/55 text-ink hover:bg-glacier",
-  waitlist: "bg-[#e6d38f] text-ink hover:bg-[#dcc66f]",
-  booked: "bg-[repeating-linear-gradient(135deg,rgb(10_10_10/0.2)_0_2px,transparent_2px_7px)] text-mute",
+  free: "bg-glacier/60 text-ink hover:bg-glacier",
+  waitlist: "bg-sun/45 text-ink hover:bg-sun/70",
+  booked: "bg-[repeating-linear-gradient(135deg,rgb(0_56_70/0.22)_0_2px,transparent_2px_7px)] text-mute",
   soon: "bg-ink/[0.06] text-mute",
 };
-
-const WORD: Record<Look, string> = { free: "free", waitlist: "waitlist", booked: "booked", soon: "opens soon" };
-
-/** "Jan 2027": a short "Jan 27" reads as a date */
-const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${month.y}`;
-
-/** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 17 places". */
-function label(w: WeekendView, day: string) {
-  const l = look(w);
-  const state = l === "free" ? `${w.places} places` : WORD[l];
-  return `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}: weekend ${formatWeekend(w.starts_on)}, ${state}`;
-}
 
 /**
  * The house month by month. Thursday to Sunday is a band, free, waitlist or booked: tap it to apply.
@@ -41,14 +29,31 @@ export function WeekendCalendar({
   today,
   months = 12,
   level = 3,
+  locale = "en",
+  words,
 }: {
   weekends: WeekendView[];
   today: string;
   months?: number;
+  locale?: Locale;
+  /** the calendar's words in the visitor's language, from the server: the client gets one language, not six */
+  words: Messages["weekends"];
   /** heading level of the month names: 2 right under the page's h1 */
   level?: 2 | 3;
 }) {
   const MonthTitle = level === 2 ? "h2" : "h3";
+  const t = words;
+  const MONTHS = monthNames(locale);
+  const WEEK = weekdayNames(locale);
+  const WORD: Record<Look, string> = { free: t.free, waitlist: t.waitlist, booked: t.booked, soon: t.soon };
+  /** "Jan 2027": a short "Jan 27" reads as a date */
+  const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${month.y}`;
+  /** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 17 places". */
+  const label = (w: WeekendView, day: string) => {
+    const l = look(w);
+    const state = l === "free" ? fill(t.places, { n: w.places }) : WORD[l].toLocaleLowerCase(locale);
+    return `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}: ${fill(t.weekendOf, { range: weekendIn(w.starts_on, locale) })}, ${state}`;
+  };
   const strip = useRef<HTMLDivElement>(null);
 
   const grid = useMemo(() => {
@@ -124,25 +129,25 @@ export function WeekendCalendar({
   return (
     <div className="min-w-0">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
-        <ul className="flex flex-wrap gap-x-6 gap-y-3 text-[14px] text-mute" aria-label="Legend">
-          <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-glacier/55" /> Free</li>
-          <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-[#e6d38f]" /> Waitlist</li>
+        <ul className="flex flex-wrap gap-x-6 gap-y-3 text-[14px] text-mute" aria-label={t.legend}>
+          <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-glacier/60" /> {t.free}</li>
+          <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-sun/45" /> {t.waitlist}</li>
           <li className="flex items-center gap-2">
-            <span className="h-3.5 w-5 rounded-[4px] bg-[repeating-linear-gradient(135deg,rgb(10_10_10/0.28)_0_2px,transparent_2px_6px)]" /> Booked
+            <span className="h-3.5 w-5 rounded-[4px] bg-[repeating-linear-gradient(135deg,rgb(0_56_70/0.3)_0_2px,transparent_2px_6px)]" /> {t.booked}
           </li>
           {weekends.some((w) => w.soon) ? (
-            <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-ink/[0.06]" /> Opens soon</li>
+            <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-ink/[0.06]" /> {t.soon}</li>
           ) : null}
         </ul>
         <div className="ml-auto flex gap-2">
           {prev ? (
             <button type="button" onClick={() => go(at - 1)} className="btn btn-line btn-sm">
-              <span aria-hidden="true">←</span> <span className="sr-only">Show </span>{short(prev)}
+              <span aria-hidden="true">←</span> <span className="sr-only">{t.show} </span>{short(prev)}
             </button>
           ) : null}
           {next ? (
             <button type="button" onClick={() => go(at + 1)} className="btn btn-line btn-sm">
-              <span className="sr-only">Show </span>{short(next)} <span aria-hidden="true">→</span>
+              <span className="sr-only">{t.show} </span>{short(next)} <span aria-hidden="true">→</span>
             </button>
           ) : null}
         </div>
@@ -158,7 +163,7 @@ export function WeekendCalendar({
             aria-label={`${MONTHS[month.m]} ${month.y}`}
             className="w-[min(100%,420px)] shrink-0 snap-start md:w-[calc((100%-40px)/2)] xl:w-[calc((100%-80px)/3)]"
           >
-            <MonthTitle className="mb-5 font-serif text-[1.6rem] leading-none">
+            <MonthTitle className="mb-5 text-[1.5rem] font-bold uppercase leading-none">
               {MONTHS[month.m]} <span className="text-mute">{month.y}</span>
             </MonthTitle>
             <div className="grid grid-cols-7 gap-y-1.5">
@@ -195,7 +200,7 @@ export function WeekendCalendar({
                 const first = inMonth && (band === "start" || day.endsWith("-01"));
                 if (l === "booked" || l === "soon") {
                   return (
-                    <span key={day} className={cls} data-weekend={weekend.starts_on} role={first ? "img" : undefined} aria-label={first ? label(weekend, day) : undefined} aria-hidden={first ? undefined : true} title={l === "soon" ? "Opens soon" : "Booked"}>
+                    <span key={day} className={cls} data-weekend={weekend.starts_on} role={first ? "img" : undefined} aria-label={first ? label(weekend, day) : undefined} aria-hidden={first ? undefined : true} title={l === "soon" ? t.soon : t.booked}>
                       {number}
                     </span>
                   );
@@ -209,7 +214,7 @@ export function WeekendCalendar({
                     data-weekend={weekend.starts_on}
                     aria-hidden={first ? undefined : true}
                     tabIndex={first ? undefined : -1}
-                    title={l === "free" ? `${weekend.places} places` : "Waitlist"}
+                    title={l === "free" ? fill(t.places, { n: weekend.places }) : t.waitlist}
                   >
                     {number}
                   </Link>
