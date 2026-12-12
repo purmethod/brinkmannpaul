@@ -660,13 +660,27 @@ async function shot(page, name) {
   assert(/youtube\.com/.test((await pub.locator("dialog#vice a", { hasText: "Watch the film" }).getAttribute("href")) ?? ""),
     "the VICE hex opens its teaser first; the film is one choice further");
   await pub.keyboard.press("Escape");
+  await pub.waitForFunction(() => !location.hash);
   await pub.goto(`${BASE}/wim`);
   assert(!(await pub.locator('main ul.comb a[href^="http"]').count()), "no hex on /wim leaves the site: each opens its story first");
   await pub.locator('a[data-sheet="under-ice"]').click();
   await pub.locator("dialog#under-ice[open]").waitFor();
-  assert(/wikipedia\.org/.test((await pub.locator("dialog#under-ice a", { hasText: "Read the original article" }).getAttribute("href")) ?? ""),
-    "the story of a record ends with the original article");
+  assert(/guinnessworldrecords\.com/.test((await pub.locator("dialog#under-ice a", { hasText: "Read it at Guinness World Records" }).getAttribute("href")) ?? ""),
+    "the story of a record ends with the best place to read it in full, not always the same encyclopedia");
   await pub.keyboard.press("Escape");
+  await pub.waitForFunction(() => !location.hash);
+  await pub.locator('a[data-sheet="everest"]').click();
+  await pub.locator("dialog#everest[open]").waitFor();
+  assert(/himalayan-database/.test((await pub.locator("dialog#everest a", { hasText: "Read it at" }).getAttribute("href")) ?? ""),
+    "Everest is read where the climb is recorded");
+  await pub.keyboard.press("Escape");
+  await pub.waitForFunction(() => !location.hash);
+  await pub.locator('a[data-sheet="film"]').click();
+  await pub.locator("dialog#film[open]").waitFor();
+  assert(/youtube\.com/.test((await pub.locator("dialog#film a", { hasText: "Watch the film" }).getAttribute("href")) ?? ""),
+    "the film on /wim opens its teaser first; YouTube is one choice further");
+  await pub.keyboard.press("Escape");
+  await pub.waitForFunction(() => !location.hash);
   await pub.goto(`${BASE}/waterfall`);
   await pub.getByRole("heading", { level: 1, name: "The magic waterfall" }).waitFor();
   assert(true, "the magic waterfall has its own page");
