@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * not against it; and its heart, the house at the foot of Śnieżka. In Paul's words, nothing added.
  */
 export default async function FoundationPage() {
-  const { t } = await getMessages();
+  const { locale, t } = await getMessages();
   const f = t.foundationPage;
   const e = t.home.tease;
   const published = studies.filter((s) => s.kind !== "ongoing" && s.kind !== "measurement").length;
@@ -32,7 +32,7 @@ export default async function FoundationPage() {
     { key: "healing", tone: "sun", eyebrow: f.tease.healing, title: f.healing.title, text: f.healing.text },
     { key: "body", tone: "sea", eyebrow: f.tease.body, title: f.body.title, text: f.body.text },
     { key: "heart", tone: "ice", eyebrow: f.heart, title: "Wim Hof Center", href: "/house" },
-    { key: "science", tone: "cream", eyebrow: e.science, title: fill(t.home.science, { n: published }), href: "/science" },
+    { key: "science", tone: "cream", eyebrow: e.science, title: fill(t.home.science, { n: published }, locale), href: "/science" },
     { key: "sleep", tone: "deep", eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" },
   ];
   return (

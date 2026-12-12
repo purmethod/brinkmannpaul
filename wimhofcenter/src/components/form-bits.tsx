@@ -37,10 +37,13 @@ export function FormMessage({ state }: { state: FormState }) {
   );
 }
 
-/** A field bots fill and people never see. The action drops a form that has it filled. */
+/**
+ * A field bots fill and people never see. The action drops a form that has it filled.
+ * Clipped to nothing where it stands (not pushed off the page: on a page read right to left that would widen it).
+ */
 export function Honeypot() {
   return (
-    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+    <div aria-hidden="true" className="sr-only">
       <label>
         Leave this empty
         <input

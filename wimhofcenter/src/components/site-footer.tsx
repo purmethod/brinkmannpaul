@@ -30,7 +30,7 @@ export function SiteFooter({ t }: { t: Messages }) {
         </div>
         <div className="flex flex-col gap-3 border-t border-white/15 py-8 text-[13px] text-paper/70 md:flex-row md:items-center md:justify-between">
           <p className="eyebrow">© <span className="foundation">{t.foundation}</span> · {t.place}</p>
-          <div className="flex gap-6 [&_a]:decoration-paper/40">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 [&_a]:decoration-paper/40">
             <Link href="/privacy" className="link">{t.footer.privacy}</Link>
             <Link href="/waiver" className="link">{t.footer.waiver}</Link>
             <Link href="/imprint" className="link">{t.footer.imprint}</Link>

@@ -1,5 +1,5 @@
 import { addDays, formatDay, formatWeekend } from "@/lib/format";
-import { LANG_TAG, type Locale } from "./locales";
+import { FORMAT_TAG as LANG_TAG, type Locale } from "./locales";
 
 const utc = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -36,8 +36,13 @@ export function monthNames(locale: Locale): string[] {
   });
 }
 
+/** where the first two letters of the short name are not what a calendar there shows */
+const DAYS: Partial<Record<Locale, string[]>> = { pl: ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"] };
+
 export function weekdayNames(locale: Locale): string[] {
-  const f = new Intl.DateTimeFormat(LANG_TAG[locale], { weekday: "short", timeZone: "UTC" });
+  if (DAYS[locale]) return DAYS[locale];
+  // Arabic calendars head their columns with one letter (ن ث ر …): its short names are the whole names
+  const f = new Intl.DateTimeFormat(LANG_TAG[locale], { weekday: locale === "ar" ? "narrow" : "short", timeZone: "UTC" });
   // 2026-01-05 is a Monday
   return Array.from({ length: 7 }, (_, i) => {
     const name = f.format(new Date(Date.UTC(2026, 0, 5 + i))).replace(/\.$/, "");

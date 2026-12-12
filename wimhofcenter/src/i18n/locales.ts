@@ -1,13 +1,13 @@
 /**
  * The languages of the site, chosen by letters at the top (no flags: a language is not a country).
- * The same six as wimhofmethod.com. English is the source; every other language falls back to it.
+ * English is the source; every other language falls back to it. Arabic reads right to left.
  */
-export const LOCALES = ["en", "de", "es", "fr", "nl", "pt"] as const;
+export const LOCALES = ["en", "de", "es", "fr", "nl", "pl", "ar", "ru"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
 /** what the letters say */
-export const LETTERS: Record<Locale, string> = { en: "EN", de: "DE", es: "ES", fr: "FR", nl: "NL", pt: "PT" };
+export const LETTERS: Record<Locale, string> = { en: "EN", de: "DE", es: "ES", fr: "FR", nl: "NL", pl: "PL", ar: "AR", ru: "RU" };
 /** each language named in itself, for screen readers and the tooltip */
 export const LANGUAGE_NAME: Record<Locale, string> = {
   en: "English",
@@ -15,10 +15,27 @@ export const LANGUAGE_NAME: Record<Locale, string> = {
   es: "Español",
   fr: "Français",
   nl: "Nederlands",
-  pt: "Português",
+  pl: "Polski",
+  ar: "العربية",
+  ru: "Русский",
 };
-/** the tag for <html lang> and for dates and numbers */
-export const LANG_TAG: Record<Locale, string> = { en: "en", de: "de", es: "es", fr: "fr", nl: "nl", pt: "pt-BR" };
+/** the tag for <html lang> */
+export const LANG_TAG: Record<Locale, string> = { en: "en", de: "de", es: "es", fr: "fr", nl: "nl", pl: "pl", ar: "ar", ru: "ru" };
+/** the tag for dates and numbers: Arabic with the digits of the records and the prices (0–9) */
+export const FORMAT_TAG: Record<Locale, string> = { ...LANG_TAG, ar: "ar-u-nu-latn" };
+/** which way the language reads */
+export const DIR: Record<Locale, "ltr" | "rtl"> = { en: "ltr", de: "ltr", es: "ltr", fr: "ltr", nl: "ltr", pl: "ltr", ar: "rtl", ru: "ltr" };
+/** the order of the plural forms in a message ("{n} place|{n} places"), as Intl.PluralRules names them */
+export const PLURAL_FORMS: Record<Locale, Intl.LDMLPluralRule[]> = {
+  en: ["one", "other"],
+  de: ["one", "other"],
+  es: ["one", "other"],
+  fr: ["one", "other"],
+  nl: ["one", "other"],
+  pl: ["one", "few", "many", "other"],
+  ar: ["zero", "one", "two", "few", "many", "other"],
+  ru: ["one", "few", "many", "other"],
+};
 
 export const LANG_COOKIE = "lang";
 

@@ -9,7 +9,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const viewer = await requireAdmin();
   const copy = staleSince();
   return (
-    <div className="wrap pb-28 pt-28 md:pt-36">
+    <div lang="en" dir="ltr" className="wrap pb-28 pt-28 md:pt-36">
       <div className="mb-6 flex items-center justify-between gap-6">
         <p className="eyebrow text-mute">The house · {viewer.email}</p>
         <form action="/auth/signout" method="post">

@@ -8,7 +8,7 @@ export default async function NotFound() {
       <p className="eyebrow mb-8 text-mute">404</p>
       <h1 className="headline max-w-[14ch]">{t.notFound.title}</h1>
       <Link href="/" className="arrow-link mt-12 self-start text-[15px]">
-        {t.notFound.back} <span aria-hidden="true">→</span>
+        {t.notFound.back} <span aria-hidden="true" className="flip-rtl">→</span>
       </Link>
     </section>
   );

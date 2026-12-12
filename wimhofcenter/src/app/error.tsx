@@ -9,7 +9,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     console.error(error);
   }, [error]);
   return (
-    <section className="wrap flex min-h-[80svh] flex-col justify-center pt-32">
+    <section lang="en" dir="ltr" className="wrap flex min-h-[80svh] flex-col justify-center pt-32">
       <p className="eyebrow mb-8 text-mute">A moment</p>
       <h1 className="headline max-w-[16ch]">This page did not load.</h1>
       <p className="mt-8 max-w-[44ch] text-mute">

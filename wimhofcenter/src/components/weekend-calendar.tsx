@@ -51,7 +51,7 @@ export function WeekendCalendar({
   /** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 17 places". */
   const label = (w: WeekendView, day: string) => {
     const l = look(w);
-    const state = l === "free" ? fill(t.places, { n: w.places }) : WORD[l].toLocaleLowerCase(locale);
+    const state = l === "free" ? fill(t.places, { n: w.places }, locale) : WORD[l].toLocaleLowerCase(locale);
     return `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}: ${fill(t.weekendOf, { range: weekendIn(w.starts_on, locale) })}, ${state}`;
   };
   const strip = useRef<HTMLDivElement>(null);
@@ -139,15 +139,15 @@ export function WeekendCalendar({
             <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-ink/[0.06]" /> {t.soon}</li>
           ) : null}
         </ul>
-        <div className="ml-auto flex gap-2">
+        <div className="ms-auto flex gap-2">
           {prev ? (
             <button type="button" onClick={() => go(at - 1)} className="btn btn-line btn-sm">
-              <span aria-hidden="true">←</span> <span className="sr-only">{t.show} </span>{short(prev)}
+              <span aria-hidden="true" className="flip-rtl">←</span> <span className="sr-only">{t.show} </span>{short(prev)}
             </button>
           ) : null}
           {next ? (
             <button type="button" onClick={() => go(at + 1)} className="btn btn-line btn-sm">
-              <span className="sr-only">{t.show} </span>{short(next)} <span aria-hidden="true">→</span>
+              <span className="sr-only">{t.show} </span>{short(next)} <span aria-hidden="true" className="flip-rtl">→</span>
             </button>
           ) : null}
         </div>
@@ -193,7 +193,7 @@ export function WeekendCalendar({
                     </span>
                   );
                 }
-                const shape = band === "start" ? "rounded-l-[8px]" : band === "end" ? "rounded-r-[8px]" : "";
+                const shape = band === "start" ? "rounded-s-[8px]" : band === "end" ? "rounded-e-[8px]" : "";
                 const l = look(weekend);
                 const cls = `meta flex h-11 items-center justify-center text-[13px] transition-colors ${shape} ${TONE[l]} ${other}`;
                 // the weekend is named once a month: on its first day in this month
@@ -214,7 +214,7 @@ export function WeekendCalendar({
                     data-weekend={weekend.starts_on}
                     aria-hidden={first ? undefined : true}
                     tabIndex={first ? undefined : -1}
-                    title={l === "free" ? fill(t.places, { n: weekend.places }) : t.waitlist}
+                    title={l === "free" ? fill(t.places, { n: weekend.places }, locale) : t.waitlist}
                   >
                     {number}
                   </Link>

@@ -65,7 +65,7 @@ export function RegisterForm({
         </p>
         {waitlisted && instead ? (
           <Link href={instead.href} className="arrow-link mt-6 text-[15px]">
-            {fill(t.weekend.instead, { label: instead.label })} <span aria-hidden="true">→</span>
+            {fill(t.weekend.instead, { label: instead.label })} <span aria-hidden="true" className="flip-rtl">→</span>
           </Link>
         ) : null}
         {signedIn ? (

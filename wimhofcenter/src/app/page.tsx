@@ -52,7 +52,7 @@ export default async function Home() {
     { key: "price", tone: "ice", eyebrow: h.price, title: moneyIn(price, locale), href: "/retreats" },
     ...photo(1),
     { key: "group", tone: "deep", eyebrow: e.group, title: h.group, href: "/retreats" },
-    { key: "science", tone: "sun", eyebrow: e.science, title: fill(h.science, { n: published }), href: "/science" },
+    { key: "science", tone: "sun", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
     ...picked.map<Cell>((s, i) => ({
       key: `study-${s.slug}`,
       tone: i % 2 ? "glacier" : "cream",

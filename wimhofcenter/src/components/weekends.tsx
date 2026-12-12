@@ -76,12 +76,12 @@ export function placesText(w: WeekendView): string {
 }
 
 /** placesText in the visitor's language */
-export function placesTextIn(w: WeekendView, t: Messages["weekends"]): string {
+export function placesTextIn(w: WeekendView, t: Messages["weekends"], locale?: Locale): string {
   const l = look(w);
   if (l === "booked") return t.booked;
   if (l === "soon") return t.soon;
   if (l === "waitlist") return t.fullWaitlist;
-  return fill(t.places, { n: w.places });
+  return fill(t.places, { n: w.places }, locale);
 }
 
 /** For the team: how many places are still free. */
@@ -108,10 +108,10 @@ export function WeekendRow({ weekend }: { weekend: WeekendView }) {
         </div>
         <span className="meta text-[13px] text-mute">{placesText(weekend)}</span>
       </div>
-      <div className="col-span-12 sm:col-span-3 sm:text-right">
+      <div className="col-span-12 sm:col-span-3 sm:text-end">
         {s.action ? (
           <span className="arrow-link text-[15px] group-hover:underline group-hover:underline-offset-4">
-            {s.action} <span aria-hidden="true">→</span>
+            {s.action} <span aria-hidden="true" className="flip-rtl">→</span>
           </span>
         ) : null}
       </div>
@@ -166,7 +166,7 @@ export function HowItWorks({
       {steps.map((s) => (
         <li
           key={s.n}
-          className={`${dark ? "border-white/15" : "border-line"} border-t py-7 pr-6 first:border-t-0 md:border-t-0 md:border-l md:px-7 md:first:border-l-0 md:first:pl-0`}
+          className={`${dark ? "border-white/15" : "border-line"} border-t py-7 pe-6 first:border-t-0 md:border-t-0 md:border-s md:px-7 md:first:border-s-0 md:first:ps-0`}
         >
           <span className={`text-[2.4rem] font-bold leading-none ${dark ? "text-sun" : "text-sea"}`}>{s.n}</span>
           <h3 className="title mt-4">{s.title}</h3>

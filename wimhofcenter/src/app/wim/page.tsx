@@ -72,7 +72,7 @@ export default async function WimPage() {
       <Honeycomb cells={cells} top="var(--head)" />
       <section className="wrap pb-20 pt-12 text-[14px] text-mute">
         <p>
-          <span className="eyebrow mr-3 text-ink">{w.sources}</span>
+          <span className="eyebrow me-3 text-ink">{w.sources}</span>
           {lifeSources.map((s, i) => (
             <span key={s.url}>
               {i ? " · " : ""}
@@ -84,7 +84,7 @@ export default async function WimPage() {
         </p>
         {photos.length ? (
           <p className="mt-3">
-            <span className="eyebrow mr-3 text-ink">{w.photos}</span>
+            <span className="eyebrow me-3 text-ink">{w.photos}</span>
             {photos.map((p, i) => (
               <span key={p.key}>
                 {i ? " · " : ""}

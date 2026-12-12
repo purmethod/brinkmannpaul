@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Cormorant_Garamond, Geist_Mono } from "next/font/google";
+import { Amiri, Barlow, Cormorant_Garamond, Fira_Sans, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { JsonLd } from "@/components/json-ld";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/env";
 import { getMessages } from "@/i18n/server";
-import { LANG_TAG } from "@/i18n/locales";
+import { DIR, LANG_TAG } from "@/i18n/locales";
 import "./globals.css";
 
 // close to the DIN of wimhofmethod.com: plain, upright, made for signs
@@ -22,9 +22,22 @@ const barlow = Barlow({
 const noble = Cormorant_Garamond({
   variable: "--font-cormorant",
   weight: "600",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   display: "swap",
 });
+// Barlow has no Cyrillic and no Arabic: these take over for those letters only (unicode-range),
+// so a page in English never loads them
+// Fira Sans: a sign-like grotesk as Barlow is, a touch narrower, so long Russian words still fit a hexagon
+const cyrillic = Fira_Sans({
+  variable: "--font-cyrillic",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["cyrillic"],
+  preload: false,
+  display: "swap",
+});
+const arabic = Noto_Sans_Arabic({ variable: "--font-arabic", subsets: ["arabic"], preload: false, display: "swap" });
+// the foundation's name in Arabic: a classical Naskh, as the Garamond is to Latin
+const arabicNoble = Amiri({ variable: "--font-amiri", weight: "700", subsets: ["arabic"], preload: false, display: "swap" });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,13 +64,18 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { locale, t } = await getMessages();
   return (
-    <html lang={LANG_TAG[locale]} suppressHydrationWarning className={`${barlow.variable} ${noble.variable} ${mono.variable} antialiased`}>
+    <html
+      lang={LANG_TAG[locale]}
+      dir={DIR[locale]}
+      suppressHydrationWarning
+      className={`${barlow.variable} ${noble.variable} ${mono.variable} ${cyrillic.variable} ${arabic.variable} ${arabicNoble.variable} antialiased`}
+    >
       <head>
         {/* reveals only hide content when JavaScript runs */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body className="flex min-h-svh flex-col bg-paper text-ink">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-sun focus:px-4 focus:py-2 focus:text-ink">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-sun focus:px-4 focus:py-2 focus:text-ink">
           {t.skip}
         </a>
         <SiteHeader locale={locale} t={{ nav: t.nav, menu: t.menu, language: t.language, place: t.place, foundation: t.foundation }} />
