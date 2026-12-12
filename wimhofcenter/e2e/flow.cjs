@@ -244,6 +244,16 @@ async function shot(page, name) {
   {
     const cells = pub.locator("main ul.comb > li.cell");
     assert((await cells.count()) >= 12, "the home page is a honeycomb of equal cells");
+    const sameBeside = async () =>
+      pub.evaluate(() => {
+        const hexes = [...document.querySelectorAll("ul.comb > li.cell:not(.cell-tint) .hex[class*='tone-']")].map((h) => {
+          const b = h.getBoundingClientRect();
+          return { tone: [...h.classList].find((c) => c.startsWith("tone-")), x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width };
+        });
+        return hexes.some((a, i) => hexes.some((b, j) => j > i && a.tone === b.tone && Math.hypot(a.x - b.x, a.y - b.y) < a.w * 1.05));
+      });
+    const tonesHere = await pub.locator("main ul.comb .hex[class*='tone-']").evaluateAll((h) => new Set(h.map((x) => [...x.classList].find((c) => c.startsWith("tone-")))).size);
+    assert(!(await sameBeside()) && tonesHere >= 5, "the colours are the comb's own, as at random: never the same two side by side");
     const order = await Promise.all([0, 1, 2, 3].map((i) => cells.nth(i).locator("a").getAttribute("href")));
     assert(order.join(" ") === "/wim /retreats /house /apply", "first About Wim Hof, then Choose your weekend, About the house, Teach where it all began");
     await pub.locator("main ul.comb > li.cell:not([data-open=\"wait\"])").first().waitFor();

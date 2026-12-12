@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Sheets } from "@/components/hex-sheet";
-import { Honeycomb, type Cell } from "@/components/honeycomb";
+import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { getMessages } from "@/i18n/server";
 import { teaches } from "@/lib/db/views";
 import { getInstructors } from "@/lib/queries";
@@ -11,8 +11,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
   return { title: t.home.instructors, description: t.instructorsPage.metaDescription };
 }
-
-const TONES: Cell["tone"][] = ["cream", "glacier", "ice", "sun"];
 
 /**
  * The instructors of the house, as a honeycomb: one hex for each (their photo if they have one),
@@ -26,9 +24,8 @@ export default async function InstructorsPage() {
   const instructors = await getInstructors();
 
   const people: Cell[] = instructors.length
-    ? instructors.map((i, n) => ({
+    ? instructors.map((i) => ({
         key: i.slug,
-        tone: TONES[n % TONES.length],
         eyebrow: i.country || e.instructors,
         title: i.display_name,
         long: i.display_name.length > 12,
@@ -36,24 +33,24 @@ export default async function InstructorsPage() {
         image: i.photo,
         href: `/instructors/${i.slug}`,
       }))
-    : [{ key: "none", tone: "cream", eyebrow: e.instructors, title: g.chosen, text: g.none, href: "/apply" }];
+    : [{ key: "none", eyebrow: e.instructors, title: g.chosen, text: g.none, href: "/apply" }];
 
   const cells: Cell[] = [
-    { key: "title", tone: "sea", eyebrow: e.instructors, title: h.instructors, h1: true, sheet: "about" },
+    { key: "title", eyebrow: e.instructors, title: h.instructors, h1: true, sheet: "about" },
     ...people.slice(0, 3),
-    { key: "teach", tone: "deep", eyebrow: e.teach, title: h.teach, href: "/apply" },
+    { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
     ...people.slice(3),
-    { key: "sleep", tone: "sun", eyebrow: e.sleep, title: h.sleep, href: "/retreats" },
-    { key: "spot", tone: "glacier", eyebrow: e.spot, title: h.spot, href: "/retreats" },
+    { key: "sleep", eyebrow: e.sleep, title: h.sleep, href: "/retreats" },
+    { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },
   ];
 
   return (
     <>
       <Honeycomb cells={cells} top="var(--head)" />
-      <Sheets
+      <Sheets tones={sheetTones(cells)}
         close={t.sheet.close}
         sourcesLabel={t.sheet.sources}
-        sheets={[{ id: "about", tone: "sea", eyebrow: e.instructors, title: h.instructors, paragraphs: g.about, more: { href: "/apply", label: g.teachHere } }]}
+        sheets={[{ id: "about", eyebrow: e.instructors, title: h.instructors, paragraphs: g.about, more: { href: "/apply", label: g.teachHere } }]}
       />
     </>
   );

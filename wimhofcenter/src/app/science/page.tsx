@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Honeycomb, type Cell, type Tone } from "@/components/honeycomb";
-import { KIND_LABEL, PUBMED_SEARCH, SCIENCE_SOURCE, studies, type StudyKind } from "@/content/science";
+import { Honeycomb, type Cell } from "@/components/honeycomb";
+import { KIND_LABEL, PUBMED_SEARCH, SCIENCE_SOURCE, studies } from "@/content/science";
 import { getMessages } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,27 +8,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.science.metaTitle, description: t.science.metaDescription };
 }
 
-const TONE: Record<StudyKind, Tone> = {
-  rct: "sun",
-  pilot: "glacier",
-  case: "ice",
-  analysis: "cream",
-  preprint: "cream",
-  abstract: "cream",
-  letter: "ice",
-  measurement: "glacier",
-  ongoing: "sea",
-};
-
 /** Every study as a hex, newest first; under the honeycomb, each one told in a few lines with its paper. */
 export default async function SciencePage() {
   const { locale, t } = await getMessages();
   const s = t.science;
   const cells: Cell[] = [
-    { key: "title", tone: "deep", eyebrow: s.eyebrow, title: s.title, long: true, h1: true },
+    { key: "title", eyebrow: s.eyebrow, title: s.title, long: true, h1: true },
     ...studies.map<Cell>((st) => ({
       key: st.slug,
-      tone: TONE[st.kind],
       eyebrow: st.year,
       title: st.head[locale],
       long: true,

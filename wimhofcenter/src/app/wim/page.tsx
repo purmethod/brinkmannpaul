@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
-import { Honeycomb, type Cell } from "@/components/honeycomb";
+import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { studies } from "@/content/science";
 import { bornText, life, lifeSheets, lifeSources, safety, safetySheet, wimPhotos } from "@/content/wim";
 import { getMessages } from "@/i18n/server";
@@ -26,63 +26,63 @@ export default async function WimPage() {
   const portrait = photos.find((p) => p.key === "portrait-2019")?.src ?? null;
   const photo = (key: string): Cell[] => {
     const p = photos.find((x) => x.key === key);
-    return p ? [{ key: `photo-${p.key}`, tone: "ice", image: p.src, label: p.alt[locale], credit: `${p.author}, ${p.license}` }] : [];
+    return p ? [{ key: `photo-${p.key}`, image: p.src, label: p.alt[locale], credit: `${p.author}, ${p.license}` }] : [];
   };
   let n = 0;
-  const sleep = (): Cell => ({ key: `sleep-${++n}`, tone: n % 2 ? "cream" : "sun", eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" });
+  const sleep = (): Cell => ({ key: `sleep-${++n}`, eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" });
   // every hex of his life opens its story first; from there, the original article, the film, the book
   const sheets: Sheet[] = [];
-  const told = (id: string, tone: Cell["tone"], eyebrow: Sheet["eyebrow"], title: Sheet["title"]) => {
+  const told = (id: string, eyebrow: Sheet["eyebrow"], title: Sheet["title"]) => {
     const s = lifeSheets[id];
-    if (s) sheets.push({ id, tone, eyebrow, title, paragraphs: s.paragraphs, more: s.more, sources: s.sources });
+    if (s) sheets.push({ id, eyebrow, title, paragraphs: s.paragraphs, more: s.more, sources: s.sources });
     return s ? id : undefined;
   };
-  const step = (key: string, tone: Cell["tone"]): Cell => {
+  const step = (key: string): Cell => {
     const s = life.find((x) => x.key === key)!;
     const when = typeof s.when === "string" ? s.when : s.when[locale];
-    return { key: s.key, tone, eyebrow: when, title: s.title[locale], text: s.text[locale], sheet: told(s.key, tone, when, s.title[locale]) };
+    return { key: s.key, eyebrow: when, title: s.title[locale], text: s.text[locale], sheet: told(s.key, when, s.title[locale]) };
   };
-  const study = (slug: string, tone: Cell["tone"]): Cell[] => {
+  const study = (slug: string): Cell[] => {
     const s = studies.find((x) => x.slug === slug);
-    return s ? [{ key: s.slug, tone, eyebrow: s.year, title: s.head[locale], long: true, href: `/science#${s.slug}` }] : [];
+    return s ? [{ key: s.slug, eyebrow: s.year, title: s.head[locale], long: true, href: `/science#${s.slug}` }] : [];
   };
 
   const cells: Cell[] = [
-    { key: "title", tone: "deep", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait, sheet: told("wim", "deep", w.eyebrow, "Wim Hof") },
-    { key: "born", tone: "cream", eyebrow: e.born, title: w.born, text: bornText[locale], long: true, sheet: told("born", "cream", e.born, w.born) },
-    step("seventeen", "glacier"),
-    step("grief", "sea"),
-    step("under-ice", "deep"),
+    { key: "title", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait, sheet: told("wim", w.eyebrow, "Wim Hof") },
+    { key: "born", eyebrow: e.born, title: w.born, text: bornText[locale], long: true, sheet: told("born", e.born, w.born) },
+    step("seventeen"),
+    step("grief"),
+    step("under-ice"),
     sleep(),
-    step("half-marathon", "ice"),
-    step("everest", "deep"),
+    step("half-marathon"),
+    step("everest"),
     ...photo("ice-2007"),
-    step("arctic-marathon", "glacier"),
-    step("ice", "sea"),
+    step("arctic-marathon"),
+    step("ice"),
     sleep(),
-    step("namib", "sun"),
-    step("lab", "deep"),
-    ...study(TESTED[0], "ice"),
-    ...study(TESTED[1], "cream"),
+    step("namib"),
+    step("lab"),
+    ...study(TESTED[0]),
+    ...study(TESTED[1]),
     sleep(),
-    step("film", "glacier"),
+    step("film"),
     ...photo("amsterdam-2015"),
-    step("book", "sea"),
-    { key: "breath", tone: "deep", eyebrow: e.breath, title: w.breath.title, text: w.breath.text, href: "/science" },
-    { key: "cold", tone: "glacier", eyebrow: e.cold, title: w.cold.title, text: w.cold.text, href: "/science" },
-    { key: "commitment", tone: "sun", eyebrow: e.commitment, title: w.commitment.title, text: w.commitment.text, href: "/retreats" },
-    { key: "safety", tone: "ice", eyebrow: e.safety, title: safety.title[locale], text: safety.text[locale], sheet: "safety" },
-    { key: "began", tone: "deep", eyebrow: e.began, title: w.began, long: true, href: "/house" },
-    { key: "spot", tone: "sun", eyebrow: e.spot, title: t.home.spot, long: true, href: "/retreats" },
+    step("book"),
+    { key: "breath", eyebrow: e.breath, title: w.breath.title, text: w.breath.text, href: "/science" },
+    { key: "cold", eyebrow: e.cold, title: w.cold.title, text: w.cold.text, href: "/science" },
+    { key: "commitment", eyebrow: e.commitment, title: w.commitment.title, text: w.commitment.text, href: "/retreats" },
+    { key: "safety", eyebrow: e.safety, title: safety.title[locale], text: safety.text[locale], sheet: "safety" },
+    { key: "began", eyebrow: e.began, title: w.began, long: true, href: "/house" },
+    { key: "spot", eyebrow: e.spot, title: t.home.spot, long: true, href: "/retreats" },
   ];
 
   return (
     <>
       <Honeycomb cells={cells} top="var(--head)" />
-      <Sheets
+      <Sheets tones={sheetTones(cells)}
         close={t.sheet.close}
         sourcesLabel={t.sheet.sources}
-        sheets={[...sheets, { id: "safety", tone: "ice", eyebrow: e.safety, title: safety.title[locale], paragraphs: safetySheet.map((p) => p[locale]) }]}
+        sheets={[...sheets, { id: "safety", eyebrow: e.safety, title: safety.title[locale], paragraphs: safetySheet.map((p) => p[locale]) }]}
       />
       <section className="wrap pb-20 pt-12 text-[14px] text-mute">
         <p>
