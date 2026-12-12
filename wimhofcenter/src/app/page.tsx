@@ -19,6 +19,7 @@ export default async function Home() {
   const today = todayIso();
   const [{ locale, t }, weekends, price] = await Promise.all([getMessages(), getWeekends(56), getPrice()]);
   const h = t.home;
+  const e = h.tease;
 
   // the next weekends you can still apply for (or join the waitlist of)
   const next = weekends.filter((w) => w.starts_on > today && (look(w) === "free" || look(w) === "waitlist")).slice(0, 3);
@@ -32,14 +33,14 @@ export default async function Home() {
 
   // less is more: one short line a hex; what lies behind it is found by opening it
   const cells: Cell[] = [
-    { key: "teach", tone: "sun", title: h.teach, href: "/apply" },
-    { key: "spot", tone: "deep", title: h.spot, href: "/retreats" },
-    { key: "house", tone: "glacier", title: h.house, href: "/house", image: house.heroImage },
+    { key: "teach", tone: "sun", eyebrow: e.teach, title: h.teach, href: "/apply" },
+    { key: "spot", tone: "deep", eyebrow: e.spot, title: h.spot, href: "/retreats" },
+    { key: "house", tone: "glacier", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage },
     { key: "wim", tone: "sea", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
-    { key: "sleep", tone: "cream", title: h.sleep, href: "/retreats" },
-    { key: "breath", tone: "deep", title: h.breath, href: "/science" },
-    { key: "cold", tone: "glacier", title: h.cold, href: "/science" },
-    { key: "commitment", tone: "sun", title: h.commitment, href: "/science" },
+    { key: "sleep", tone: "cream", eyebrow: e.sleep, title: h.sleep, href: "/retreats" },
+    { key: "breath", tone: "deep", eyebrow: e.breath, title: h.breath, href: "/science" },
+    { key: "cold", tone: "glacier", eyebrow: e.cold, title: h.cold, href: "/science" },
+    { key: "commitment", tone: "sun", eyebrow: e.commitment, title: h.commitment, href: "/science" },
     ...photo(0),
     ...next.map<Cell>((w, i) => ({
       key: `weekend-${w.starts_on}`,
@@ -50,8 +51,8 @@ export default async function Home() {
     })),
     { key: "price", tone: "ice", eyebrow: h.price, title: moneyIn(price, locale), href: "/retreats" },
     ...photo(1),
-    { key: "group", tone: "deep", title: h.group, href: "/retreats" },
-    { key: "science", tone: "sun", title: fill(h.science, { n: published }), href: "/science" },
+    { key: "group", tone: "deep", eyebrow: e.group, title: h.group, href: "/retreats" },
+    { key: "science", tone: "sun", eyebrow: e.science, title: fill(h.science, { n: published }), href: "/science" },
     ...picked.map<Cell>((s, i) => ({
       key: `study-${s.slug}`,
       tone: i % 2 ? "glacier" : "cream",
@@ -61,9 +62,9 @@ export default async function Home() {
       href: `/science#${s.slug}`,
     })),
     ...photo(2),
-    { key: "instructors", tone: "sea", title: h.instructors, href: "/instructors" },
-    { key: "build", tone: "sun", title: h.build, href: "/build" },
-    { key: "contact", tone: "deep", title: h.contact, href: "/contact" },
+    { key: "instructors", tone: "sea", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
+    { key: "build", tone: "sun", eyebrow: e.build, title: h.build, href: "/build" },
+    { key: "contact", tone: "deep", eyebrow: e.contact, title: h.contact, href: "/contact" },
     {
       key: "foundation",
       tone: "cream",
@@ -71,7 +72,7 @@ export default async function Home() {
       title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>,
       href: "/foundation",
     },
-    { key: "account", tone: "ice", title: h.account, href: "/account" },
+    { key: "account", tone: "ice", eyebrow: e.account, title: h.account, href: "/account" },
   ];
 
   return (
