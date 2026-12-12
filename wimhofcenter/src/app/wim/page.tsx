@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Sheets } from "@/components/hex-sheet";
+import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, type Cell } from "@/components/honeycomb";
 import { studies } from "@/content/science";
-import { bornText, life, lifeSources, safety, safetySheet, wikipedia, wimPhotos } from "@/content/wim";
+import { bornText, life, lifeSheets, lifeSources, safety, safetySheet, wimPhotos } from "@/content/wim";
 import { getMessages } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,24 +26,21 @@ export default async function WimPage() {
   const portrait = photos.find((p) => p.key === "portrait-2019")?.src ?? null;
   const photo = (key: string): Cell[] => {
     const p = photos.find((x) => x.key === key);
-    return p ? [{ key: `photo-${p.key}`, tone: "ice", image: p.src, label: p.alt[locale], href: p.source, external: true }] : [];
+    return p ? [{ key: `photo-${p.key}`, tone: "ice", image: p.src, label: p.alt[locale], credit: `${p.author}, ${p.license}` }] : [];
   };
   let n = 0;
   const sleep = (): Cell => ({ key: `sleep-${++n}`, tone: n % 2 ? "cream" : "sun", eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" });
-  // every hex opens something: the record on Wikipedia, the film, the book, the study
-  const wiki = wikipedia[locale];
+  // every hex of his life opens its story first; from there, the original article, the film, the book
+  const sheets: Sheet[] = [];
+  const told = (id: string, tone: Cell["tone"], eyebrow: Sheet["eyebrow"], title: Sheet["title"]) => {
+    const s = lifeSheets[id];
+    if (s) sheets.push({ id, tone, eyebrow, title, paragraphs: s.paragraphs, more: s.more, sources: s.sources });
+    return s ? id : undefined;
+  };
   const step = (key: string, tone: Cell["tone"]): Cell => {
     const s = life.find((x) => x.key === key)!;
-    const href = s.href ?? wiki;
-    return {
-      key: s.key,
-      tone,
-      eyebrow: typeof s.when === "string" ? s.when : s.when[locale],
-      title: s.title[locale],
-      text: s.text[locale],
-      href,
-      external: href.startsWith("http"),
-    };
+    const when = typeof s.when === "string" ? s.when : s.when[locale];
+    return { key: s.key, tone, eyebrow: when, title: s.title[locale], text: s.text[locale], sheet: told(s.key, tone, when, s.title[locale]) };
   };
   const study = (slug: string, tone: Cell["tone"]): Cell[] => {
     const s = studies.find((x) => x.slug === slug);
@@ -51,8 +48,8 @@ export default async function WimPage() {
   };
 
   const cells: Cell[] = [
-    { key: "title", tone: "deep", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait, href: wiki, external: true },
-    { key: "born", tone: "cream", eyebrow: e.born, title: w.born, text: bornText[locale], long: true, href: wiki, external: true },
+    { key: "title", tone: "deep", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait, sheet: told("wim", "deep", w.eyebrow, "Wim Hof") },
+    { key: "born", tone: "cream", eyebrow: e.born, title: w.born, text: bornText[locale], long: true, sheet: told("born", "cream", e.born, w.born) },
     step("seventeen", "glacier"),
     step("grief", "sea"),
     step("under-ice", "deep"),
@@ -85,7 +82,7 @@ export default async function WimPage() {
       <Sheets
         close={t.sheet.close}
         sourcesLabel={t.sheet.sources}
-        sheets={[{ id: "safety", tone: "ice", eyebrow: e.safety, title: safety.title[locale], paragraphs: safetySheet.map((p) => p[locale]) }]}
+        sheets={[...sheets, { id: "safety", tone: "ice", eyebrow: e.safety, title: safety.title[locale], paragraphs: safetySheet.map((p) => p[locale]) }]}
       />
       <section className="wrap pb-20 pt-12 text-[14px] text-mute">
         <p>

@@ -30,14 +30,14 @@ export default async function HousePage() {
     const p = photos[i];
     return p ? [{ key: `photo-${p.key}`, tone: "ice", image: p.src, label: p.alt[locale] }] : [];
   };
+  // a film opens its teaser first; from there, the film itself
   const films: Cell[] = houseFilms.map((f) => ({
     key: `film-${f.key}`,
     tone: "deep",
     eyebrow: w.known[locale],
     title: f.by,
     titleClass: "film-mark",
-    href: f.url,
-    external: true,
+    sheet: f.key,
   }));
 
   const cells: Cell[] = [
@@ -53,7 +53,8 @@ export default async function HousePage() {
     { key: "study", tone: "glacier", eyebrow: "2014", title: w.studyTitle[locale], long: true, sheet: "study" },
     { key: "sleep", tone: "cream", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     ...photo(2),
-    { key: "peak", tone: "ice", eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], long: true, href: snezkaWiki[locale], external: true },
+    { key: "peak", tone: "ice", eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], long: true, sheet: "peak" },
+    { key: "waterfall", tone: "sea", eyebrow: t.home.tease.waterfall, title: t.home.waterfall, long: true, href: "/waterfall" },
     {
       key: "foundation",
       tone: "cream",
@@ -72,11 +73,13 @@ export default async function HousePage() {
     base: { tone: "cream", eyebrow: w.baseEyebrow[locale], title: w.baseTitle[locale], more: { href: film.url, label: w.watch[locale], external: true } },
     sceptic: { tone: "navy", eyebrow: "2013", title: w.scepticTitle[locale] },
     study: { tone: "glacier", eyebrow: "2014", title: w.studyTitle[locale], more: { href: "/science#immune-response-2014", label: w.study[locale] } },
+    vice: { tone: "deep", eyebrow: `${film.by} · ${film.year}`, title: film.title, more: { href: film.url, label: w.watch[locale], external: true } },
+    peak: { tone: "ice", eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], more: { href: snezkaWiki.en, label: "Read the original article", external: true } },
   };
   const sheets: Sheet[] = (Object.keys(heads) as HouseSheet[]).map((id) => ({
     id,
     ...heads[id],
-    paragraphs: houseText[id].map((p) => p[locale]),
+    paragraphs: houseText[id].map((p) => p[locale] ?? p.en),
     sources: houseSources[id],
   }));
 

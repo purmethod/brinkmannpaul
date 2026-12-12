@@ -159,8 +159,9 @@ export function instructorWeekends(db: Db, instructorId: string, today: string) 
 }
 
 /** What an instructor teaches, as the public reads it: "Wim Hof Method · Yoga". */
-export function teaches(i: { cert_level: number; yoga_teacher: boolean }): string {
-  return [i.cert_level > 0 ? "Wim Hof Method" : null, i.yoga_teacher ? "Yoga" : null].filter(Boolean).join(" · ");
+export function teaches(i: { cert_level: number; yoga_teacher: boolean }, yoga = "Yoga"): string {
+  // the method keeps its name in every language; yoga is said in the visitor's
+  return [i.cert_level > 0 ? "Wim Hof Method" : null, i.yoga_teacher ? yoga : null].filter(Boolean).join(" · ");
 }
 
 /** A profile is ready for the website once it says something about the teaching. */

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Amiri, Barlow, Cormorant_Garamond, Fira_Sans, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
+import { Zoom } from "@/components/zoom";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { JsonLd } from "@/components/json-ld";
@@ -81,6 +82,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader locale={locale} t={{ nav: t.nav, menu: t.menu, language: t.language, place: t.place, foundation: t.foundation }} />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter t={t} />
+        <Zoom close={t.sheet.close} />
         <JsonLd
           data={{
             "@context": "https://schema.org",

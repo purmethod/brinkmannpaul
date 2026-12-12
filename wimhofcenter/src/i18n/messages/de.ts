@@ -1,6 +1,6 @@
-import type { Messages } from "./en";
+import type { LocaleMessages } from "./en";
 
-export const de: Messages = {
+export const de: LocaleMessages = {
   skip: "Zum Inhalt",
   language: "Sprache",
   description: "Ein Haus am Fuß der Schneekoppe. Wochenenden von Donnerstag bis Sonntag, 17 Teilnehmer, drei Instruktoren.",
@@ -88,6 +88,29 @@ export const de: Messages = {
     healing: { title: "Heilen" },
     body: { title: "Der Körper" },
     heart: "Ihr Herz",
+  },
+  instructorsPage: {
+    metaDescription: "Die Instruktoren, die die Wochenenden im Wim Hof Center leiten, dem Haus, in dem die Methode geboren wurde.",
+    teachHere: "Hier unterrichten",
+    chosen: "In Auswahl",
+    none: "Die ersten Instruktoren des Hauses werden gerade ausgewählt.",
+    teaches: "Unterrichtet",
+    from: "Aus",
+    teaching: "Erfahrung",
+    years: "{n} Jahr|{n} Jahre",
+    led: "Geleitet",
+    sessions: "{n} Workshop oder Retreat|{n} Workshops und Retreats",
+    watch: "Vorstellung ansehen",
+    weekendsWith: "Wochenenden mit {name}",
+    noWeekend: "Noch kein Wochenende geplant. Jedes volle Wochenende leiten Instruktoren des Hauses.",
+    seeWeekends: "Zu den Wochenenden",
+    yoga: "Yoga",
+    days: "Donnerstag bis Sonntag",
+    share: "Instruktor des Hauses. Wochenenden von Donnerstag bis Sonntag an der Schneekoppe, Polen.",
+    about: [
+      "Sie leiten die Wochenenden in dem Haus, in dem die Methode geboren wurde: drei Instruktoren mit jeder Gruppe von 17.",
+      "Jeder von ihnen ist zertifizierter Wim-Hof-Method-Instruktor, Yogalehrer oder beides.",
+    ],
   },
   science: {
     metaTitle: "Wissenschaft",

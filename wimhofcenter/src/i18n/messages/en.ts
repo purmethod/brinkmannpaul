@@ -33,8 +33,11 @@ export const en = {
   home: {
     title: "Wim Hof Center · Śnieżka, Poland · Wim Hof Foundation",
     teach: "Teach where it all began",
-    spot: "Apply for a place",
+    spot: "Choose your weekend",
     sleep: "Sleep in Wim's house",
+    magic: "Feel the magic of the house",
+    waterfall: "Step into the magic waterfall",
+    peak: "Climb Śnieżka",
     house: "About the house",
     wim: { eyebrow: "The Iceman", title: "About Wim Hof" },
     weekend: "Weekend",
@@ -60,13 +63,16 @@ export const en = {
       commitment: "The third pillar",
       group: "Small on purpose",
       science: "Measured",
-      instructors: "Your guides",
+      instructors: "Led by",
       build: "Be part of it",
       contact: "Questions?",
       account: "Already signed up?",
       born: "The beginning",
       began: "The house",
       safety: "Important",
+      magic: "Thursday to Sunday",
+      waterfall: "Ice-cold water",
+      peak: "Above the house",
     },
   },
   wim: {
@@ -90,6 +96,29 @@ export const en = {
     healing: { title: "Healing" },
     body: { title: "The body" },
     heart: "Its heart",
+  },
+  instructorsPage: {
+    metaDescription: "The instructors who lead the weekends at the Wim Hof Center, the house where the method was born.",
+    teachHere: "Teach here",
+    chosen: "Being chosen",
+    none: "The first instructors of the house are being chosen.",
+    teaches: "Teaches",
+    from: "From",
+    teaching: "Teaching",
+    years: "{n} year|{n} years",
+    led: "Led",
+    sessions: "{n} workshop or retreat|{n} workshops and retreats",
+    watch: "Watch the introduction",
+    weekendsWith: "Weekends with {name}",
+    noWeekend: "No weekend ahead yet. Every full weekend is led by instructors of the house.",
+    seeWeekends: "See the weekends",
+    yoga: "Yoga",
+    days: "Thursday to Sunday",
+    share: "Instructor of the house. Weekends from Thursday to Sunday at Śnieżka, Poland.",
+    about: [
+      "They lead the weekends at the house where the method was born: three instructors with every group of 17.",
+      "Each is a certified Wim Hof Method instructor, a yoga teacher, or both.",
+    ],
   },
   science: {
     metaTitle: "Science",
@@ -255,3 +284,12 @@ export const en = {
 };
 
 export type Messages = typeof en;
+
+/**
+ * Another language: what is translated so far. English is the source; a message not yet translated
+ * is read in English (see MESSAGES), so new English can go live before its translations.
+ */
+export type LocaleMessages = DeepPartial<Messages>;
+type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends string ? string : T[K] extends readonly unknown[] ? T[K] : DeepPartial<T[K]>;
+};

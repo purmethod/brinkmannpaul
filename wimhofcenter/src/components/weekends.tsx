@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { PayMode } from "@/lib/db/types";
 import type { WeekendView } from "@/lib/queries";
-import { formatWeekend } from "@/lib/format";
 import { fill, MESSAGES, type Messages } from "@/i18n";
-import { moneyIn } from "@/i18n/format";
+import { moneyIn, weekendIn } from "@/i18n/format";
 import type { Locale } from "@/i18n/locales";
 
 /** What a visitor needs to know, nothing more: free, waitlist or booked (and, in waves, opens soon). */
@@ -91,39 +90,38 @@ export function freeText(w: WeekendView): string {
   return `${w.left} ${w.left === 1 ? "place" : "places"} free`;
 }
 
-/** A weekend as one tappable row: dates, state, places, the next step. */
-export function WeekendRow({ weekend }: { weekend: WeekendView }) {
-  const s = weekendStatus(weekend);
-  const year = weekend.starts_on.slice(0, 4);
+/** A weekend as one tappable row, in the visitor's language: dates, state, places, the next step. */
+export function WeekendRow({ weekend, t, locale }: { weekend: WeekendView; t: Messages; locale: Locale }) {
+  const l = look(weekend);
+  const action = l === "free" ? t.weekend.applyFree : l === "waitlist" ? t.weekend.joinWaitlist : null;
+  const places = placesTextIn(weekend, t.weekends, locale);
   const body = (
     <>
       <div className="col-span-12 sm:col-span-4">
-        <p className="font-serif text-[1.75rem] leading-none md:text-[2rem]">{formatWeekend(weekend.starts_on)}</p>
-        <p className="meta mt-2 text-mute">Thu – Sun · {year}</p>
+        <p className="font-serif text-[1.75rem] leading-none md:text-[2rem]">{weekendIn(weekend.starts_on, locale)}</p>
+        <p className="meta mt-2 text-mute">{t.instructorsPage.days} · {weekend.starts_on.slice(0, 4)}</p>
       </div>
       <div className="col-span-12 flex flex-col gap-3 sm:col-span-5">
         <div className="flex flex-wrap items-center gap-3">
-          <WeekendPill weekend={weekend} />
-          {weekend.lead ? <span className="text-[14px] text-mute">with {weekend.lead.display_name}</span> : null}
+          <WeekendPill weekend={weekend} words={t.weekends} />
         </div>
-        <span className="meta text-[13px] text-mute">{placesText(weekend)}</span>
+        <span className="meta text-[13px] text-mute">{places}</span>
       </div>
       <div className="col-span-12 sm:col-span-3 sm:text-end">
-        {s.action ? (
+        {action ? (
           <span className="arrow-link text-[15px] group-hover:underline group-hover:underline-offset-4">
-            {s.action} <span aria-hidden="true" className="flip-rtl">→</span>
+            {action} <span aria-hidden="true" className="flip-rtl">→</span>
           </span>
         ) : null}
       </div>
     </>
   );
   const row = "grid grid-cols-12 items-center gap-x-4 gap-y-4 border-b border-line py-6 md:py-7";
-  if (!s.action) return <div className={`${row} opacity-55`}>{body}</div>;
+  if (!action) return <div className={`${row} opacity-55`}>{body}</div>;
   return (
     <Link
       href={`/retreats/${weekend.slug}`}
       className={`group ${row} transition-colors hover:bg-mist/50`}
-      aria-label={`${formatWeekend(weekend.starts_on, true)}, Thursday to Sunday: ${s.label}, ${placesText(weekend)}. ${s.action}.`}
     >
       {body}
     </Link>

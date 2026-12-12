@@ -1,6 +1,6 @@
-import type { Messages } from "./en";
+import type { LocaleMessages } from "./en";
 
-export const fr: Messages = {
+export const fr: LocaleMessages = {
   skip: "Aller au contenu",
   language: "Langue",
   description: "Une maison au pied du Śnieżka. Des week-ends du jeudi au dimanche, 17 participants, trois instructeurs.",
@@ -88,6 +88,29 @@ export const fr: Messages = {
     healing: { title: "Guérir" },
     body: { title: "Le corps" },
     heart: "Son cœur",
+  },
+  instructorsPage: {
+    metaDescription: "Les instructeurs qui guident les week-ends au Wim Hof Center, la maison où la méthode est née.",
+    teachHere: "Enseigner ici",
+    chosen: "En sélection",
+    none: "Les premiers instructeurs de la maison sont en cours de sélection.",
+    teaches: "Enseigne",
+    from: "Origine",
+    teaching: "Expérience",
+    years: "{n} an|{n} ans",
+    led: "A guidé",
+    sessions: "{n} atelier ou retraite|{n} ateliers et retraites",
+    watch: "Voir la présentation",
+    weekendsWith: "Week-ends avec {name}",
+    noWeekend: "Pas encore de week-end prévu. Chaque week-end complet est guidé par des instructeurs de la maison.",
+    seeWeekends: "Voir les week-ends",
+    yoga: "Yoga",
+    days: "Du jeudi au dimanche",
+    share: "Instructeur de la maison. Week-ends du jeudi au dimanche au pied du Śnieżka, Pologne.",
+    about: [
+      "Ils guident les week-ends dans la maison où la méthode est née : trois instructeurs pour chaque groupe de 17.",
+      "Chacun est instructeur certifié de la Wim Hof Method, professeur de yoga, ou les deux.",
+    ],
   },
   science: {
     metaTitle: "Science",

@@ -23,6 +23,8 @@ export type Cell = {
   image?: string | null;
   /** what the hex is called when its own words are not enough (for a picture alone: what it shows) */
   label?: string;
+  /** for a picture alone: who took it (and its licence), under the picture when it is opened large */
+  credit?: string;
   titleClass?: string;
   /** the page's own title: this cell's title is the h1 */
   h1?: boolean;
@@ -41,7 +43,9 @@ const TINT: Record<TintTone, string> = {
  * A field of hexagons, all the same size, edge to edge: a part of a hex shows at either edge of the
  * screen. The cells with words take their places in the field ("calm": here and there, with empty
  * cells around them; "dense": one after the other), so a new thing on the page is one more cell.
- * The empty cells are the pale honeycomb behind; now and then one is tinted, with no words.
+ * The empty cells are the pale honeycomb behind; now and then one is tinted, with no words. As you
+ * scroll, the comb grows hex by hex, the pale cells and the ones with words (CombOpen); a picture
+ * opens large out of its hex (Zoom).
  */
 export function Honeycomb({
   cells,
@@ -71,6 +75,8 @@ export function Honeycomb({
   const level = headingLevel === "none" ? "span" : headingLevel === 2 ? "h2" : "h3";
   return (
     <div className="comb-frame" data-comb="">
+      {/* the pale comb, grown hex by hex as you scroll (CombOpen) */}
+      <div className="comb-field" aria-hidden="true" />
       <ul className="comb" style={vars as CSSProperties} aria-label={label}>
         {cells.map((cell, i) => {
           const pos: Record<string, number> = {};
@@ -105,7 +111,7 @@ export function Honeycomb({
                   {cell.sheet ? <span className="hex-plus" aria-hidden="true" /> : null}
                 </div>
               )}
-              {cell.href || cell.sheet ? (
+              {cell.href || cell.sheet || photo ? (
                 <svg className="hex-ring" viewBox="0 0 100 86.6025" preserveAspectRatio="none" aria-hidden="true">
                   <polygon
                     points="27.5 4.33 72.5 4.33 95 43.3 72.5 82.27 27.5 82.27 5 43.3"
@@ -120,7 +126,19 @@ export function Honeycomb({
           );
           return (
             <li key={cell.key} className="cell" style={pos as CSSProperties}>
-              {cell.sheet ? (
+              {photo && !cell.sheet ? (
+                // a picture opens large, out of its hex (Zoom); without JavaScript, the picture itself
+                <a
+                  className="cell-link"
+                  href={cell.image!}
+                  data-zoom=""
+                  data-caption={[cell.label, cell.credit].filter(Boolean).join(" · ")}
+                  aria-haspopup="dialog"
+                  aria-label={cell.label}
+                >
+                  {body}
+                </a>
+              ) : cell.sheet ? (
                 <a className="cell-link" href={`#${cell.sheet}`} data-sheet={cell.sheet} aria-haspopup="dialog" aria-label={cell.label}>
                   {body}
                 </a>

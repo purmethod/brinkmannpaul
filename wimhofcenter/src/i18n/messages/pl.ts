@@ -1,7 +1,7 @@
-import type { Messages } from "./en";
+import type { LocaleMessages } from "./en";
 
 /** The site's words in Polish. Plural forms are split by "|": one|few|many|other. */
-export const pl: Messages = {
+export const pl: LocaleMessages = {
   skip: "Przejdź do treści",
   language: "Język",
   description: "Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, 17 uczestników, trzech instruktorów.",
@@ -88,6 +88,29 @@ export const pl: Messages = {
     healing: { title: "Leczenie" },
     body: { title: "Ciało" },
     heart: "Jej serce",
+  },
+  instructorsPage: {
+    metaDescription: "Instruktorzy, którzy prowadzą weekendy w Wim Hof Center, domu, w którym narodziła się metoda.",
+    teachHere: "Ucz tutaj",
+    chosen: "Trwa wybór",
+    none: "Trwa wybór pierwszych instruktorów domu.",
+    teaches: "Uczy",
+    from: "Skąd",
+    teaching: "Doświadczenie",
+    years: "{n} rok|{n} lata|{n} lat|{n} roku",
+    led: "Prowadzone",
+    sessions: "{n} warsztat lub retreat|{n} warsztaty i retreaty|{n} warsztatów i retreatów|{n} warsztatu lub retreatu",
+    watch: "Obejrzyj wideo",
+    weekendsWith: "Weekendy, które prowadzi {name}",
+    noWeekend: "Nie ma jeszcze zaplanowanego weekendu. Każdy pełny weekend prowadzą instruktorzy domu.",
+    seeWeekends: "Zobacz weekendy",
+    yoga: "Joga",
+    days: "Od czwartku do niedzieli",
+    share: "Instruktor domu. Weekendy od czwartku do niedzieli pod Śnieżką w Polsce.",
+    about: [
+      "Prowadzą weekendy w domu, w którym narodziła się metoda: trzech instruktorów z każdą grupą 17 osób.",
+      "Każdy z nich jest certyfikowanym instruktorem Wim Hof Method, nauczycielem jogi albo jednym i drugim.",
+    ],
   },
   science: {
     metaTitle: "Nauka",
