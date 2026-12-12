@@ -272,7 +272,8 @@ export const houseText: Record<HouseSheet, Para[]> = {
     { en: "Much of what you see in it is what a weekend here is made of. Watch it, and you know where you are coming to." },
   ],
   peak: [
-    { en: "Śnieżka is the highest mountain of the Karkonosze, on the border between Poland and the Czech Republic: 1,603 metres." },
+    { en: "Śnieżka rises 1,603 metres on the border between Poland and the Czech Republic: the highest peak of the Karkonosze and of all the Sudetes, and the highest mountain of the Czech Republic. The Czechs call it Sněžka, the Germans Schneekoppe." },
+    { en: "On its summit stand the Chapel of Saint Lawrence, built between about 1665 and 1681, and the disc-shaped observatory from 1974. Up there the year averages 1.4 °C, and snow falls on more than 180 days." },
     { en: "Winter after winter Wim led his groups up it, bare-chested, through the snow. On a weekend at the house it is your mountain too." },
   ],
 };
