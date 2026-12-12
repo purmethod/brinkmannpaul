@@ -648,6 +648,7 @@ async function shot(page, name) {
   assert((await (await ctx()).request.get(`${BASE}/files/data/db.json`)).status() === 404, "the house's data is never served as a file");
   await pub.goto(`${BASE}/house`);
   assert((await pub.locator(".hex-title", { hasText: /^17 places$/ }).count()) === 1, "the house page says 17 places (not beds)");
+  assert(!/\b(3|three) instructors\b/i.test(await pub.content()), "no count of instructors: the house shows its 17 places, not who else sleeps there");
   await pub.locator('a[data-sheet="sceptic"]').click();
   await pub.locator("dialog#sceptic[open]").waitFor();
   assert(/#sceptic$/.test(pub.url()), "a story hex opens its text, and the address says which");

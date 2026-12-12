@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const fr: LocaleMessages = {
   skip: "Aller au contenu",
   language: "Langue",
-  description: "Une maison au pied du Śnieżka. Des week-ends du jeudi au dimanche, 17 participants, trois instructeurs.",
+  description: "Une maison au pied du Śnieżka. Des week-ends du jeudi au dimanche, 17 places.",
   place: "Śnieżka · Pologne",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Fondation Wim Hof",
@@ -108,7 +108,7 @@ export const fr: LocaleMessages = {
     days: "Du jeudi au dimanche",
     share: "Instructeur de la maison. Week-ends du jeudi au dimanche au pied du Śnieżka, Pologne.",
     about: [
-      "Ils guident les week-ends dans la maison où la méthode est née : trois instructeurs pour chaque groupe de 17.",
+      "Ils guident les week-ends dans la maison où la méthode est née.",
       "Chacun est instructeur certifié de la Wim Hof Method, professeur de yoga, ou les deux.",
     ],
   },

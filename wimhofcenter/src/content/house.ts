@@ -2,7 +2,7 @@ import type { Translated } from "@/i18n/locales";
 import { VICE_FILM } from "@/content/wim";
 
 /**
- * The house, hex by hex: what it is (17 places, Thursday to Sunday, three instructors), and its
+ * The house, hex by hex: what it is (17 places, Thursday to Sunday, who leads it), and its
  * story in between: Wim's base winter after winter, the sceptic who came in 2013, the study of
  * 2014, the film. Only what the sources say: the Radboud paper (PNAS 2014) for the training in
  * Poland; Scott Carney's publisher for his visit and his book; VICE's own channel for the film.
@@ -103,14 +103,14 @@ export const houseWords = {
     ru: "Скептик",
   },
   team: {
-    en: "3 instructors",
-    de: "3 Instruktoren",
-    es: "3 instructores",
-    fr: "3 instructeurs",
-    nl: "3 instructeurs",
-    pl: "3 instruktorów",
-    ar: "3 مدرّبين",
-    ru: "3 инструктора",
+    en: "Instructors of the house",
+    de: "Instruktoren des Hauses",
+    es: "Instructores de la casa",
+    fr: "Instructeurs de la maison",
+    nl: "Instructeurs van het huis",
+    pl: "Instruktorzy domu",
+    ar: "مدرّبو البيت",
+    ru: "Инструкторы дома",
   },
   studyTitle: {
     en: "Trained in the snow",
@@ -190,14 +190,14 @@ export const houseText: Record<HouseSheet, Para[]> = {
       ru: "Дом у подножия Снежки, в Карконоше, в Польше. Дом Вима Хофа, где всё началось: зима за зимой он привозил сюда людей — в снег и в холод.",
     },
     {
-      en: "Today it is the Wim Hof Center, a house of the Wim Hof Foundation. One group at a time: 17 participants and three instructors, from Thursday to Sunday.",
-      de: "Heute ist es das Wim Hof Center, ein Haus der Wim Hof Stiftung. Immer nur eine Gruppe: 17 Teilnehmer und drei Instruktoren, von Donnerstag bis Sonntag.",
-      es: "Hoy es el Wim Hof Center, una casa de la Fundación Wim Hof. Un solo grupo cada vez: 17 participantes y tres instructores, de jueves a domingo.",
-      fr: "Aujourd'hui, c'est le Wim Hof Center, une maison de la Fondation Wim Hof. Un seul groupe à la fois : 17 participants et trois instructeurs, du jeudi au dimanche.",
-      nl: "Nu is het het Wim Hof Center, een huis van de Wim Hof Stichting. Telkens één groep: 17 deelnemers en drie instructeurs, van donderdag tot zondag.",
-      pl: "Dziś to Wim Hof Center, dom Fundacji Wima Hofa. Zawsze jedna grupa: 17 uczestników i trzech instruktorów, od czwartku do niedzieli.",
-      ar: "واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: 17 مشاركًا وثلاثة مدرّبين، من الخميس إلى الأحد.",
-      ru: "Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: 17 участников и три инструктора, с четверга по воскресенье.",
+      en: "Today it is the Wim Hof Center, a house of the Wim Hof Foundation. One group at a time: 17 participants, from Thursday to Sunday.",
+      de: "Heute ist es das Wim Hof Center, ein Haus der Wim Hof Stiftung. Immer nur eine Gruppe: 17 Teilnehmer, von Donnerstag bis Sonntag.",
+      es: "Hoy es el Wim Hof Center, una casa de la Fundación Wim Hof. Un solo grupo cada vez: 17 participantes, de jueves a domingo.",
+      fr: "Aujourd'hui, c'est le Wim Hof Center, une maison de la Fondation Wim Hof. Un seul groupe à la fois : 17 participants, du jeudi au dimanche.",
+      nl: "Nu is het het Wim Hof Center, een huis van de Wim Hof Stichting. Telkens één groep: 17 deelnemers, van donderdag tot zondag.",
+      pl: "Dziś to Wim Hof Center, dom Fundacji Wima Hofa. Zawsze jedna grupa: 17 uczestników, od czwartku do niedzieli.",
+      ar: "واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: 17 مشاركًا، من الخميس إلى الأحد.",
+      ru: "Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: 17 участников, с четверга по воскресенье.",
     },
     { en: "This is the house from his book and from the films. Today it is becoming the Wim Hof Center." },
   ],

@@ -4,7 +4,7 @@ import type { LocaleMessages } from "./en";
 export const pl: LocaleMessages = {
   skip: "Przejdź do treści",
   language: "Język",
-  description: "Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, 17 uczestników, trzech instruktorów.",
+  description: "Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, 17 miejsc.",
   place: "Śnieżka · Polska",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Fundacja Wima Hofa",
@@ -108,7 +108,7 @@ export const pl: LocaleMessages = {
     days: "Od czwartku do niedzieli",
     share: "Instruktor domu. Weekendy od czwartku do niedzieli pod Śnieżką w Polsce.",
     about: [
-      "Prowadzą weekendy w domu, w którym narodziła się metoda: trzech instruktorów z każdą grupą 17 osób.",
+      "Prowadzą weekendy w domu, w którym narodziła się metoda.",
       "Każdy z nich jest certyfikowanym instruktorem Wim Hof Method, nauczycielem jogi albo jednym i drugim.",
     ],
   },

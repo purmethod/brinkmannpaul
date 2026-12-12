@@ -16,8 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * About the house, as a honeycomb: first what it is (17 places, Thursday to Sunday, three
- * instructors, known from VICE), and in between its story, each part a hex that opens its text.
+ * About the house, as a honeycomb: first what it is (17 places, Thursday to Sunday, who leads
+ * it, known from VICE), and in between its story, each part a hex that opens its text.
  * Pictures of the house and stills from the films join as hexes once Paul has them (content/house.ts).
  */
 export default async function HousePage() {
