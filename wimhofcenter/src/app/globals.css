@@ -53,13 +53,14 @@ body {
   background-image: var(--comb-tile);
   /* the same field as the home page's honeycomb, the same size and in the same place (see .comb) */
   --bn: 2;
-  --be: 0.38;
-  --bw: calc(100vw / (2 * var(--be) - 0.25 + 0.75 * var(--bn)));
+  --bl: 0.3;
+  --br: 0.46;
+  --bw: calc(100vw / (var(--bl) + var(--br) - 0.25 + 0.75 * var(--bn)));
   background-size: calc(1.5 * var(--bw)) calc(var(--bw) * 0.8660254);
-  background-position: calc((var(--be) - 1) * var(--bw)) var(--head);
+  background-position: calc((var(--bl) - 1) * var(--bw)) var(--head);
   background-attachment: scroll;
 }
-@media (max-width: 359px) { body { --be: 0.27; } }
+@media (max-width: 359px) { body { --bl: 0.26; --br: 0.32; } }
 @media (min-width: 600px) { body { --bn: 3; } }
 @media (min-width: 800px) { body { --bn: 4; } }
 @media (min-width: 1080px) { body { --bn: 5; } }
@@ -561,18 +562,21 @@ body {
 
 /* ── The honeycomb ────────────────────────────────────────────────────────────────────────────────
    Flat-top hexagons in staggered columns, all the same size, edge to edge: no margin anywhere.
-   n whole columns (1…n) and, at either edge of the screen, a part of a hex (columns 0 and n+1):
-     w = width / (2e − ¼ + ¾n)      e = how much of the edge hexes shows (a share of w)
-     left = (column · ¾ + e − 1) · w      top = row · ½h  (odd columns sit half a hex lower)
+   n whole columns (1…n) and, at either edge of the screen, a part of a hex (columns 0 and n+1).
+   The two edges are not the same, like a comb in nature: a sliver on the left, about half a hex
+   on the right (l, r: how much of the edge hexes shows, a share of w; l ≥ ¼ keeps column 1 whole):
+     w = width / (l + r − ¼ + ¾n)
+     left = (column · ¾ + l − 1) · w      top = row · ½h  (odd columns sit half a hex lower)
    A cell's column and row come from the page, one pair per layout (comb-layout.ts); the empty cells
    are the page's own background (body): the same honeycomb, pale. As you scroll, the cells appear. */
 .comb {
   --n: 2; /* whole columns */
-  --e: 0.38; /* the part of the edge hexes that shows */
+  --l: 0.3; /* the part of the left edge hexes that shows */
+  --rt: 0.46; /* and of the right ones: the two sides differ */
   /* by the width of the screen, like the honeycomb behind every page (body): the cells sit on it */
-  --w: calc(100vw / (2 * var(--e) - 0.25 + 0.75 * var(--n)));
+  --w: calc(100vw / (var(--l) + var(--rt) - 0.25 + 0.75 * var(--n)));
   --h: calc(var(--w) * 0.8660254);
-  --x: calc((var(--e) - 1) * var(--w));
+  --x: calc((var(--l) - 1) * var(--w));
   --top: 0px;
   --half-rows: var(--rows2);
   position: relative;
@@ -592,7 +596,7 @@ body {
   height: var(--h);
 }
 @media (max-width: 359px) {
-  .comb { --e: 0.27; }
+  .comb { --l: 0.26; --rt: 0.32; }
 }
 @media (min-width: 600px) {
   .comb { --n: 3; --half-rows: var(--rows3); }

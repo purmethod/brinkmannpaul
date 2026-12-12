@@ -51,7 +51,7 @@ export const fr: Messages = {
     eyebrow: "The Iceman",
     title: "À propos de Wim Hof",
     born: "Né aux Pays-Bas en 1959",
-    breath: { title: "Souffle", text: "Une respiration consciente qui change la façon dont le corps fait face au stress." },
+    breath: { title: "Souffle", text: "Une respiration consciente qui change la réponse du corps au stress." },
     cold: { title: "Froid", text: "Pas à pas vers le froid, avec soin et avec un guide." },
     commitment: { title: "Engagement", text: "Patience et pratique. La méthode agit quand tu pratiques." },
     began: "Là où tout a commencé",
