@@ -5,6 +5,8 @@ export const fr: Messages = {
   language: "Langue",
   description: "Une maison au pied du Śnieżka. Des week-ends du jeudi au dimanche, 17 participants, trois instructeurs.",
   place: "Śnieżka · Pologne",
+  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
+  foundation: "Fondation Wim Hof",
   nav: {
     home: "Accueil",
     house: "La maison",
@@ -26,9 +28,9 @@ export const fr: Messages = {
     imprint: "Mentions légales",
   },
   home: {
-    title: "Wim Hof Center · Śnieżka, Pologne · Wim Hof Stiftung",
+    title: "Wim Hof Center · Śnieżka, Pologne · Fondation Wim Hof",
     teach: "Enseigne là où tout a commencé",
-    spot: "Réserve ta place",
+    spot: "Postule pour une place",
     sleep: "Dors dans la maison de Wim",
     house: "La maison",
     wim: { eyebrow: "The Iceman", title: "À propos de Wim Hof" },
@@ -55,6 +57,21 @@ export const fr: Messages = {
     cold: { title: "Froid", text: "Pas à pas vers le froid, avec soin et avec un guide." },
     commitment: { title: "Engagement", text: "Patience et pratique. La méthode agit quand tu pratiques." },
     began: "Là où tout a commencé",
+    sources: "Sources",
+    photos: "Photos",
+  },
+  foundationPage: {
+    metaDescription: "La Fondation Wim Hof garde la volonté de Wim Hof et la méthode qui la porte, pour toujours. Son cœur est le Wim Hof Center, au pied du Śnieżka, en Pologne.",
+    will: { title: "La volonté de Wim", text: "Personne ne peut la changer. Même dans 500 ans." },
+    medicine: { title: "Avec la médecine", text: "Pas contre elle. Chercher ensemble." },
+    healing: { title: "Guérir", text: "Pas seulement les symptômes." },
+    body: { title: "Le corps", text: "Ce qu'il peut par lui-même, mesuré." },
+    heart: "Son cœur",
+    text: [
+      "La Fondation Wim Hof garde ce que Wim Hof veut pour sa méthode : son intention et la méthode qui la porte, fixées pour toujours. Sa volonté est déposée dans la fondation, pour que personne ne puisse la changer, pas même dans 500 ans.",
+      "Son but est la recherche, avec la médecine et non contre elle : vraiment guérir les gens, pas seulement traiter les symptômes, et montrer, mesuré et publié, ce que la capacité du corps à guérir apporte aux soins médicaux.",
+      "Le cœur de la fondation est le Wim Hof Center, au pied du Śnieżka, dans les monts Karkonosze en Pologne.",
+    ],
   },
   science: {
     metaTitle: "Science",

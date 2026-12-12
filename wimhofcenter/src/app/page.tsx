@@ -68,8 +68,8 @@ export default async function Home() {
       key: "foundation",
       tone: "cream",
       eyebrow: h.foundation,
-      title: <span className="foundation block text-[0.62em] leading-[1.35]">{site.foundation}</span>,
-      label: `${h.foundation} ${site.foundation}`,
+      title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>,
+      href: "/foundation",
     },
     { key: "account", tone: "ice", title: h.account, href: "/account" },
   ];

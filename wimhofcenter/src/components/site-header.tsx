@@ -7,7 +7,7 @@ import { Logo } from "@/components/logo";
 import { LANGUAGE_NAME, LETTERS, LOCALES, type Locale } from "@/i18n/locales";
 import type { Messages } from "@/i18n";
 
-type Words = Pick<Messages, "nav" | "menu" | "language" | "place">;
+type Words = Pick<Messages, "nav" | "menu" | "language" | "place" | "foundation">;
 
 export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
   const pathname = usePathname();
@@ -81,7 +81,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
         <div className="border-b border-line bg-paper/95 backdrop-blur-md">
           <div className="wrap flex h-16 items-center justify-between md:h-[76px]">
             <Link href="/">
-              <Logo foundation />
+              <Logo foundation={t.foundation} />
             </Link>
             <nav aria-label="Main" className="hidden items-center gap-7 text-[15px] font-medium lg:flex">
               {NAV.map((item) => (

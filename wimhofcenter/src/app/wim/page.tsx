@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Honeycomb, type Cell } from "@/components/honeycomb";
-import { site } from "@/content/site";
 import { studies } from "@/content/science";
+import { bornText, life, lifeSources, safety, wimPhotos } from "@/content/wim";
 import { getMessages } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,33 +10,96 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** the studies that tested Wim himself, and the people he trained */
-const TESTED = ["case-study-2012", "immune-response-2014", "kilimanjaro-2014"];
+const TESTED = ["immune-response-2014", "kilimanjaro-2014"];
 
 /**
- * Wim Hof, the Iceman: a few hexes to find out about him, the method's three pillars, the studies
- * that put him to the test (each one leads to its paper), and the house where it all began.
- * Only what is known and shown: the studies are those on /science, in the same words.
+ * Wim Hof, the Iceman: his life hex by hex, the records, the studies that put him to the test, and
+ * again and again the house where it all began, to sleep in. Only what the sources agree on
+ * (content/wim.ts); the photos have a free licence and their credit below.
  */
 export default async function WimPage() {
   const { locale, t } = await getMessages();
   const w = t.wim;
-  const tested = TESTED.map((slug) => studies.find((s) => s.slug === slug)).filter((s) => s !== undefined);
+  const photos = wimPhotos.filter((p) => p.src);
+  const portrait = photos.find((p) => p.key === "portrait-2019")?.src ?? null;
+  const photo = (key: string): Cell[] => {
+    const p = photos.find((x) => x.key === key);
+    return p ? [{ key: `photo-${p.key}`, tone: "ice", image: p.src, label: p.alt[locale] }] : [];
+  };
+  let n = 0;
+  const sleep = (): Cell => ({ key: `sleep-${++n}`, tone: n % 2 ? "cream" : "sun", title: t.home.sleep, long: true, href: "/retreats" });
+  const step = (key: string, tone: Cell["tone"]): Cell => {
+    const s = life.find((x) => x.key === key)!;
+    return { key: s.key, tone, eyebrow: typeof s.when === "string" ? s.when : s.when[locale], title: s.title[locale], text: s.text[locale], href: s.href };
+  };
+  const study = (slug: string, tone: Cell["tone"]): Cell[] => {
+    const s = studies.find((x) => x.slug === slug);
+    return s ? [{ key: s.slug, tone, eyebrow: s.year, title: s.head[locale], long: true, href: `/science#${s.slug}` }] : [];
+  };
+
   const cells: Cell[] = [
-    { key: "title", tone: "deep", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: site.wimPhoto },
-    { key: "born", tone: "cream", title: w.born, long: true },
-    { key: "breath", tone: "sea", title: w.breath.title, text: w.breath.text },
+    { key: "title", tone: "deep", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait },
+    { key: "born", tone: "cream", title: w.born, text: bornText[locale], long: true },
+    step("seventeen", "glacier"),
+    step("grief", "sea"),
+    step("under-ice", "deep"),
+    sleep(),
+    step("half-marathon", "ice"),
+    step("everest", "deep"),
+    ...photo("ice-2007"),
+    step("arctic-marathon", "glacier"),
+    step("ice", "sea"),
+    sleep(),
+    step("namib", "sun"),
+    step("lab", "deep"),
+    ...study(TESTED[0], "ice"),
+    ...study(TESTED[1], "cream"),
+    sleep(),
+    step("film", "glacier"),
+    ...photo("amsterdam-2015"),
+    step("book", "sea"),
+    { key: "breath", tone: "deep", title: w.breath.title, text: w.breath.text },
     { key: "cold", tone: "glacier", title: w.cold.title, text: w.cold.text },
     { key: "commitment", tone: "sun", title: w.commitment.title, text: w.commitment.text },
-    ...tested.map<Cell>((s, i) => ({
-      key: s.slug,
-      tone: i % 2 ? "ice" : "cream",
-      eyebrow: s.year,
-      title: s.head[locale],
-      long: true,
-      href: `/science#${s.slug}`,
-    })),
+    { key: "safety", tone: "ice", title: safety.title[locale], text: safety.text[locale] },
     { key: "began", tone: "deep", title: w.began, long: true, href: "/house" },
     { key: "spot", tone: "sun", title: t.home.spot, long: true, href: "/retreats" },
   ];
-  return <Honeycomb cells={cells} top="var(--head)" />;
+
+  return (
+    <>
+      <Honeycomb cells={cells} top="var(--head)" />
+      <section className="wrap pb-20 pt-12 text-[14px] text-mute">
+        <p>
+          <span className="eyebrow mr-3 text-ink">{w.sources}</span>
+          {lifeSources.map((s, i) => (
+            <span key={s.url}>
+              {i ? " · " : ""}
+              <a className="link" href={s.url} target="_blank" rel="noopener noreferrer">
+                {s.label}
+              </a>
+            </span>
+          ))}
+        </p>
+        {photos.length ? (
+          <p className="mt-3">
+            <span className="eyebrow mr-3 text-ink">{w.photos}</span>
+            {photos.map((p, i) => (
+              <span key={p.key}>
+                {i ? " · " : ""}
+                <a className="link" href={p.source} target="_blank" rel="noopener noreferrer">
+                  {p.author}
+                </a>
+                {", "}
+                <a className="link" href={p.licenseUrl} target="_blank" rel="noopener noreferrer license">
+                  {p.license}
+                </a>
+                {", cropped"}
+              </span>
+            ))}
+          </p>
+        ) : null}
+      </section>
+    </>
+  );
 }

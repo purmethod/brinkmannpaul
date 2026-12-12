@@ -5,6 +5,8 @@ export const nl: Messages = {
   language: "Taal",
   description: "Eén huis aan de voet van de Śnieżka. Weekenden van donderdag tot zondag, 17 deelnemers, drie instructeurs.",
   place: "Śnieżka · Polen",
+  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
+  foundation: "Wim Hof Stichting",
   nav: {
     home: "Home",
     house: "Het huis",
@@ -26,9 +28,9 @@ export const nl: Messages = {
     imprint: "Colofon",
   },
   home: {
-    title: "Wim Hof Center · Śnieżka, Polen · Wim Hof Stiftung",
+    title: "Wim Hof Center · Śnieżka, Polen · Wim Hof Stichting",
     teach: "Geef les waar het allemaal begon",
-    spot: "Verzeker je plek",
+    spot: "Meld je aan voor een plek",
     sleep: "Slaap in het huis van Wim",
     house: "Over het huis",
     wim: { eyebrow: "The Iceman", title: "Over Wim Hof" },
@@ -55,6 +57,21 @@ export const nl: Messages = {
     cold: { title: "Kou", text: "Stap voor stap de kou in, met zorg en met begeleiding." },
     commitment: { title: "Toewijding", text: "Geduld en oefening. De methode werkt als jij het doet." },
     began: "Waar het allemaal begon",
+    sources: "Bronnen",
+    photos: "Foto's",
+  },
+  foundationPage: {
+    metaDescription: "De Wim Hof Stichting bewaart de wil van Wim Hof en de methode erachter, voorgoed. Haar hart is het Wim Hof Center aan de voet van de Śnieżka in Polen.",
+    will: { title: "Wims wil", text: "Niemand kan hem veranderen. Ook niet over 500 jaar." },
+    medicine: { title: "Met de geneeskunde", text: "Niet ertegen. Samen onderzoeken." },
+    healing: { title: "Genezen", text: "Niet alleen symptomen." },
+    body: { title: "Het lichaam", text: "Wat het zelf kan, gemeten." },
+    heart: "Haar hart",
+    text: [
+      "De Wim Hof Stichting bewaart wat Wim Hof voor zijn methode wil: zijn bedoeling en de methode erachter, voorgoed vastgelegd. Zijn wil ligt vast in de stichting, zodat niemand hem kan veranderen, ook niet over 500 jaar.",
+      "Haar doel is onderzoek, samen met de geneeskunde, niet ertegen: mensen echt genezen, niet alleen symptomen behandelen, en gemeten en gepubliceerd laten zien wat het zelfherstellend vermogen van het lichaam aan medische zorg toevoegt.",
+      "Het hart van de stichting is het Wim Hof Center, aan de voet van de Śnieżka, in het Reuzengebergte in Polen.",
+    ],
   },
   science: {
     metaTitle: "Wetenschap",

@@ -5,6 +5,8 @@ export const es: Messages = {
   language: "Idioma",
   description: "Una casa al pie del Śnieżka. Fines de semana de jueves a domingo, 17 participantes, tres instructores.",
   place: "Śnieżka · Polonia",
+  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
+  foundation: "Fundación Wim Hof",
   nav: {
     home: "Inicio",
     house: "La casa",
@@ -26,9 +28,9 @@ export const es: Messages = {
     imprint: "Aviso legal",
   },
   home: {
-    title: "Wim Hof Center · Śnieżka, Polonia · Wim Hof Stiftung",
+    title: "Wim Hof Center · Śnieżka, Polonia · Fundación Wim Hof",
     teach: "Enseña donde todo empezó",
-    spot: "Asegura tu plaza",
+    spot: "Solicita una plaza",
     sleep: "Duerme en la casa de Wim",
     house: "Sobre la casa",
     wim: { eyebrow: "The Iceman", title: "Sobre Wim Hof" },
@@ -55,6 +57,21 @@ export const es: Messages = {
     cold: { title: "Frío", text: "Paso a paso hacia el frío, con cuidado y con un guía." },
     commitment: { title: "Compromiso", text: "Paciencia y práctica. El método funciona cuando tú lo haces." },
     began: "Donde todo empezó",
+    sources: "Fuentes",
+    photos: "Fotos",
+  },
+  foundationPage: {
+    metaDescription: "La Fundación Wim Hof guarda la voluntad de Wim Hof y el método que la sostiene, para siempre. Su corazón es el Wim Hof Center, al pie del Śnieżka, en Polonia.",
+    will: { title: "La voluntad de Wim", text: "Nadie puede cambiarla. Ni en 500 años." },
+    medicine: { title: "Con la medicina", text: "No contra ella. Investigar juntos." },
+    healing: { title: "Sanar", text: "No solo tratar síntomas." },
+    body: { title: "El cuerpo", text: "Lo que puede por sí mismo, medido." },
+    heart: "Su corazón",
+    text: [
+      "La Fundación Wim Hof guarda lo que Wim Hof quiere para su método: su intención y el método que la sostiene, fijados para siempre. Su voluntad está depositada en la fundación, de modo que nadie pueda cambiarla, ni siquiera dentro de 500 años.",
+      "Su objetivo es investigar junto con la medicina, no contra ella: sanar de verdad a las personas, no solo tratar los síntomas, y mostrar, medido y publicado, lo que la capacidad del cuerpo para curarse aporta al tratamiento médico.",
+      "El corazón de la fundación es el Wim Hof Center, al pie del Śnieżka, en los montes Karkonosze de Polonia.",
+    ],
   },
   science: {
     metaTitle: "Ciencia",

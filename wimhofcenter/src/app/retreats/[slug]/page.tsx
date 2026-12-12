@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { en } from "@/i18n/messages/en";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/retreats/[slug]">
   return {
     title,
     description,
-    openGraph: { siteName: `${site.name} · ${site.foundation}`, type: "website", title: `${title} · ${site.name}`, description: share },
+    openGraph: { siteName: `${site.name} · ${en.foundation}`, type: "website", title: `${title} · ${site.name}`, description: share },
     twitter: { card: "summary_large_image", title: `${title} · ${site.name}`, description: share },
   };
 }

@@ -4,7 +4,7 @@
  */
 export const site = {
   name: "Wim Hof Center",
-  /** The foundation the house belongs to: set above the name in the header, named in the footer and the imprint. */
+  /** The foundation's legal name, for the imprint and the waiver. On the pages it is named in the visitor's language (messages: foundation). */
   foundation: "Wim Hof Stiftung",
   place: "Śnieżka · Poland",
   /**

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { en } from "@/i18n/messages/en";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/instructors/[slug
   return {
     title: instructor.display_name,
     description: instructor.headline ?? share,
-    openGraph: { siteName: `${site.name} · ${site.foundation}`, type: "profile", title: `${instructor.display_name} · ${site.name}`, description: share },
+    openGraph: { siteName: `${site.name} · ${en.foundation}`, type: "profile", title: `${instructor.display_name} · ${site.name}`, description: share },
     twitter: { card: "summary_large_image", title: `${instructor.display_name} · ${site.name}`, description: share },
   };
 }

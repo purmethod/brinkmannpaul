@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { site } from "@/content/site";
 import type { Messages } from "@/i18n";
 
 export function SiteFooter({ t }: { t: Messages }) {
@@ -10,11 +9,11 @@ export function SiteFooter({ t }: { t: Messages }) {
       <div className="wrap">
         <div className="grid gap-12 py-14 md:grid-cols-12 md:py-20">
           <div className="md:col-span-6">
-            <Logo foundation />
+            <Logo foundation={t.foundation} />
             <p className="mt-5 max-w-sm text-[15px] text-paper/70">{t.description}</p>
             <p className="mt-3 max-w-sm text-[15px] text-paper/70">
               {before}
-              <span className="foundation text-[0.82em] text-paper">{site.foundation}</span>
+              <Link href="/foundation" className="link foundation text-[0.82em] text-paper">{t.foundation}</Link>
               {after}
             </p>
           </div>
@@ -30,7 +29,7 @@ export function SiteFooter({ t }: { t: Messages }) {
           </nav>
         </div>
         <div className="flex flex-col gap-3 border-t border-white/15 py-8 text-[13px] text-paper/70 md:flex-row md:items-center md:justify-between">
-          <p className="eyebrow">© <span className="foundation">{site.foundation}</span> · {t.place}</p>
+          <p className="eyebrow">© <span className="foundation">{t.foundation}</span> · {t.place}</p>
           <div className="flex gap-6 [&_a]:decoration-paper/40">
             <Link href="/privacy" className="link">{t.footer.privacy}</Link>
             <Link href="/waiver" className="link">{t.footer.waiver}</Link>

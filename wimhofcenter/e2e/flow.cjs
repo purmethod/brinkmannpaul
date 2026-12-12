@@ -246,14 +246,14 @@ async function shot(page, name) {
     assert((await cells.count()) >= 12, "the home page is a honeycomb of equal cells");
     const first = await cells.nth(0).locator("a").getAttribute("href");
     const second = await cells.nth(1).locator("a").getAttribute("href");
-    assert(first === "/apply" && second === "/retreats", "the first cell is Teach where it all began, the second Secure your place");
+    assert(first === "/apply" && second === "/retreats", "the first cell is Teach where it all began, the second Apply for a place");
     await pub.locator("main ul.comb > li.cell:not([data-open=\"wait\"])").first().waitFor();
     assert(true, "the cells open as they come into view");
   }
-  await pub.locator("main ul.comb a", { hasText: "Secure your place" }).click();
+  await pub.locator("main ul.comb a", { hasText: "Apply for a place" }).click();
   await pub.waitForURL(`${BASE}/retreats`);
   await pub.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
-  assert(true, "Secure your place leads straight to the weekend calendar");
+  assert(true, "Apply for a place leads straight to the weekend calendar");
   await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 17 places"]`).first().waitFor();
   await pub.locator(`[data-weekend="${T7}"][aria-label$=", booked"]`).first().waitFor();
   await pub.locator(`a[data-weekend="${T3}"][aria-label$=", waitlist"]`).first().waitFor();
