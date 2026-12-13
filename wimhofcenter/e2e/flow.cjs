@@ -697,6 +697,12 @@ async function shot(page, name) {
   await msg.getByRole("button", { name: "Mark answered" }).click();
   await admin.locator("article", { hasText: "Can I bring my sister" }).locator(".pill", { hasText: "Answered" }).waitFor();
   assert(true, "the admin marks it answered");
+  {
+    const ad = admin.locator("article", { hasText: "My address really is like this." });
+    await ad.getByRole("button", { name: "Delete the message from Dora Example" }).click();
+    await ad.waitFor({ state: "detached" });
+    assert((await admin.locator("article", { hasText: "Can I bring my sister" }).count()) === 1, "one tap deletes a message for good; the others stay");
+  }
 
   // ── 12. access rules in the app
   await b.p.goto(`${BASE}/admin`);

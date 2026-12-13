@@ -429,6 +429,14 @@ export async function markMessage(formData: FormData) {
   refresh();
 }
 
+export async function deleteMessage(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await run((db) => rules.deleteMessage(db, id));
+  refresh();
+}
+
 export async function markIdea(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
