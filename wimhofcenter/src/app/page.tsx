@@ -1,7 +1,9 @@
 import { picture } from "@/content/pictures";
-import { Honeycomb, type Cell } from "@/components/honeycomb";
+import { Sheets, type Sheet } from "@/components/hex-sheet";
+import { BETWEEN_SHEET, Honeycomb, type Between, type BetweenTint, type Cell } from "@/components/honeycomb";
 import { house, site } from "@/content/site";
 import { studies } from "@/content/science";
+import { SYMPTOMS, say, symptomShown, symptomText } from "@/content/symptoms";
 import { fill } from "@/i18n";
 import { getMessages } from "@/i18n/server";
 
@@ -59,10 +61,31 @@ export default async function Home() {
     { key: "account", eyebrow: e.account, title: h.account, href: "/account" },
   ];
 
+  // between the cells, faintly coloured: what someone may feel, as a question; each opens what research found
+  // (a preview: only where WHC_SYMPTOMS=1, until Paul approves)
+  const TINTS: BetweenTint[] = ["sun", "glacier", "sea"];
+  const between: Between[] = symptomShown()
+    ? SYMPTOMS.map((id, j) => ({ key: id, title: say(symptomText[id].question, locale), sheet: `ask-${id}`, tint: TINTS[j % TINTS.length] }))
+    : [];
+  const sheets: Sheet[] = between.map((b) => {
+    const s = symptomText[b.key as (typeof SYMPTOMS)[number]];
+    return {
+      id: b.sheet,
+      eyebrow: say(s.eyebrow, locale),
+      title: say(s.question, locale),
+      paragraphs: s.paragraphs.map((p) => say(p, locale)),
+      sources: s.sources,
+      more: { href: "/retreats", label: h.spot },
+    };
+  });
+
   return (
     <>
       <h1 className="sr-only">{h.title}</h1>
-      <Honeycomb cells={cells} top="var(--head)" />
+      <Honeycomb cells={cells} between={between} top="var(--head)" />
+      {sheets.length ? (
+        <Sheets tones={Object.fromEntries(between.map((b) => [b.sheet, BETWEEN_SHEET[b.tint]]))} sheets={sheets} close={t.sheet.close} sourcesLabel={t.sheet.sources} />
+      ) : null}
     </>
   );
 }
