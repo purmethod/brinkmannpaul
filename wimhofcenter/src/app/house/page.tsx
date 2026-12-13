@@ -19,17 +19,17 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * About the house, as a honeycomb: first what it is (17 places, Thursday to Sunday, who leads
  * it, known from VICE), and in between its story, each part a hex that opens its text.
- * Pictures of the house and stills from the films join as hexes once Paul has them (content/house.ts).
+ * Paul's pictures of the house sit between them, one after every two or three hexes that open (content/house.ts).
  */
 export default async function HousePage() {
   const { locale, t } = await getMessages();
   const h = t.home;
   const e = h.tease;
   const beds = await getBeds();
-  const photos = housePhotos.filter((p) => p.src);
-  const photo = (i: number): Cell[] => {
-    const p = photos[i];
-    return p ? [{ key: `photo-${p.key}`, image: p.src, label: p.alt[locale] }] : [];
+  // a picture of the house by its name: the hex shows the small one, it opens large as a hexagon
+  const photo = (key: string): Cell[] => {
+    const p = housePhotos.find((x) => x.key === key);
+    return p ? [{ key: `photo-${p.key}`, image: p.hex, full: p.src, focus: p.focus, label: p.alt[locale], credit: p.credit }] : [];
   };
   // a film opens its teaser first; from there, the film itself
   // known from VICE: its own mark, and its name for those who hear the page
@@ -44,21 +44,24 @@ export default async function HousePage() {
   const cells: Cell[] = [
     { key: "title", eyebrow: e.house, title: h.house, h1: true, sheet: "house", image: house.heroImage },
     ...films,
+    ...photo("lane"),
     { key: "places", eyebrow: e.group, title: fill(t.weekends.places, { n: placesFor(beds) }, locale), href: "/retreats" },
     { key: "base", eyebrow: w.baseEyebrow[locale], title: w.baseTitle[locale], sheet: "base" },
-    ...photo(0),
+    ...photo("garden"),
     { key: "days", eyebrow: w.daysEyebrow[locale], title: w.daysTitle[locale], long: true, href: "/retreats" },
     { key: "sceptic", eyebrow: "2013", title: w.scepticTitle[locale], sheet: "sceptic" },
-    ...photo(1),
+    ...photo("room"),
     { key: "team", eyebrow: e.instructors, title: w.team[locale], href: "/instructors" },
     { key: "study", eyebrow: "2014", title: w.studyTitle[locale], long: true, sheet: "study" },
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
-    ...photo(2),
+    ...photo("sun"),
     { key: "peak", eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], long: true, sheet: "peak" },
+    ...photo("carving"),
     { key: "waterfall", eyebrow: t.home.tease.waterfall, title: t.home.waterfall, long: true, href: "/waterfall" },
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
-    ...photos.slice(3).flatMap((_, i) => photo(i + 3)),
+    ...photo("ice"),
     { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },
+    ...photo("profile"),
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
   ];
 
