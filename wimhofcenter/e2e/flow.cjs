@@ -152,6 +152,16 @@ async function shot(page, name) {
   await page.getByText("Tick what you are.").first().waitFor();
   assert(true, "neither ticked: it asks what you are");
 
+  // certified or retired, never both; yoga teacher goes with either
+  const ticked = () => page.evaluate(() => ["whm_certified", "whm_retired", "yoga_teacher"].map((n) => document.querySelector(`input[name="${n}"]`).checked));
+  await page.check('input[name="whm_certified"]');
+  await page.check('input[name="yoga_teacher"]');
+  await page.check('input[name="whm_retired"]');
+  assert(JSON.stringify(await ticked()) === "[false,true,true]", "ticking retired clears certified; yoga teacher stays");
+  await page.check('input[name="whm_certified"]');
+  assert(JSON.stringify(await ticked()) === "[true,false,true]", "ticking certified clears retired");
+  await page.uncheck('input[name="yoga_teacher"]');
+
   // ── 2. a certified instructor with a profile link: received; the house meets every new instructor in a video call
   await page.check('input[name="whm_certified"]');
   await page.getByText("Add your profile link").click();
