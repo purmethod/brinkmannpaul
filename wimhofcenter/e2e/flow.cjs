@@ -706,6 +706,17 @@ async function shot(page, name) {
     "the film on /wim opens its teaser first; YouTube is one choice further");
   await pub.keyboard.press("Escape");
   await pub.waitForFunction(() => !location.hash);
+  // known from: Joe Rogan, Rolling Stone, Netflix, BBC One, each opens its teaser, and from there where it ran
+  assert((await pub.locator('a[data-sheet^="known-"]').count()) === 4, "/wim shows four more names Wim is known from");
+  assert((await pub.locator('a[data-sheet^="known-"] svg.press-mark').count()) === 3, "Netflix, BBC and Rolling Stone with their own marks; Joe Rogan by name");
+  for (const [k, host] of [["rogan", "open.spotify.com"], ["rolling-stone", "www.rollingstone.com"], ["netflix", "www.netflix.com"], ["bbc", "www.bbc.co.uk"]]) {
+    await pub.locator(`a[data-sheet="known-${k}"]`).click();
+    await pub.locator(`dialog#known-${k}[open]`).waitFor();
+    const href = (await pub.locator(`dialog#known-${k} a.btn-ink`).getAttribute("href")) ?? "";
+    assert(new URL(href).host === host, `known from ${k}: the teaser leads to where it ran (${host}), as known-from has to say where`);
+    await pub.keyboard.press("Escape");
+    await pub.waitForFunction(() => !location.hash);
+  }
   await pub.goto(`${BASE}/waterfall`);
   await pub.getByRole("heading", { level: 1, name: "The magic waterfall" }).waitFor();
   assert(!(await pub.locator('main a[href*="wikipedia.org"]').count()), "the magic waterfall has its own page, and its sources are not Wikipedia");
