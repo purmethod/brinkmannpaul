@@ -47,7 +47,7 @@ export default async function Home() {
     ...photo("sun"),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
-    ...photo("snow"),
+    ...photo("gaze"),
     { key: "group", eyebrow: e.group, title: h.group, href: "/retreats" },
     { key: "science", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
     ...photo("ice"),

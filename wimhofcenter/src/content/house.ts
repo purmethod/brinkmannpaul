@@ -35,7 +35,7 @@ export const housePhotos: HousePhoto[] = [
   shot("profile", "50% 42%"),
   // shown on the home page only
   shot("hat", "50% 45%"),
-  shot("snow", "50% 40%"),
+  shot("gaze", "50% 35%"),
 ];
 
 /**

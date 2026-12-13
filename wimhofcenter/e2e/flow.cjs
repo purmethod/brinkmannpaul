@@ -288,7 +288,7 @@ async function shot(page, name) {
       // Paul's pictures scattered over the comb: never two in a row, never inside the four pillars
       const kinds = await cells.evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : l.querySelector("a")?.getAttribute("href") ?? "")));
       const shots = await pub.locator('main ul.comb a[data-zoom][href^="/media/house/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
-      assert(shots.join(" ") === "hat sun snow ice carving", "five pictures of the house, scattered over the home page");
+      assert(shots.join(" ") === "hat sun gaze ice carving", "five pictures of the house, scattered over the home page");
       assert(!kinds.some((k, i) => k === "photo" && kinds[i + 1] === "photo"), "never two pictures in a row");
       const breath = kinds.indexOf("/science");
       assert(kinds.slice(breath, breath + 4).every((k) => k !== "photo"), "the four pillars stay one piece, no picture between them");
