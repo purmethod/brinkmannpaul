@@ -18,7 +18,7 @@ export const houseFilms: { key: string; by: string; year: number; title: string;
 ];
 
 /**
- * Pictures of the house, Paul's own, in winter: each a picture hex, on /house and on the home page,
+ * Pictures of the house, Paul's own, in winter: each a picture hex, on /house and on the home page (see content/pictures.ts),
  * placed between the hexes that open (see the pages, which pick them by name). No words with them: the picture alone. `src` opens large, `hex` is
  * the small one the hex shows; `focus` is the part of the picture the hexagon keeps (CSS
  * background-position). Made from the originals turned upright and without their metadata (no place, no camera).

@@ -1,3 +1,4 @@
+import { picture } from "@/content/pictures";
 import type { Metadata } from "next";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
@@ -30,6 +31,8 @@ export default async function WimPage() {
     const p = photos.find((x) => x.key === key);
     return p ? [{ key: `photo-${p.key}`, image: p.src, label: p.alt[locale], credit: `${p.author}, ${p.license}` }] : [];
   };
+  // Paul's pictures of Wim, between the steps of his life
+  const shot = (key: string): Cell[] => picture(key, locale);
   let n = 0;
   const sleep = (): Cell => ({ key: `sleep-${++n}`, eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" });
   // every hex of his life opens its story first; from there, the original article, the film, the book
@@ -53,19 +56,23 @@ export default async function WimPage() {
     { key: "title", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait, sheet: told("wim", w.eyebrow, "Wim Hof") },
     { key: "born", eyebrow: e.born, title: w.born, text: bornText[locale], long: true, sheet: told("born", e.born, w.born) },
     step("seventeen"),
+    ...shot("pose"),
     step("grief"),
     step("under-ice"),
     sleep(),
     step("half-marathon"),
     step("everest"),
+    ...shot("frost"),
     ...photo("ice-2007"),
     step("arctic-marathon"),
     step("ice"),
+    ...shot("block"),
     sleep(),
     step("namib"),
     step("lab"),
     ...study(TESTED[0]),
     ...study(TESTED[1]),
+    ...shot("summit"),
     sleep(),
     step("film"),
     ...photo("amsterdam-2015"),

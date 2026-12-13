@@ -289,6 +289,8 @@ async function shot(page, name) {
       const kinds = await cells.evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : l.querySelector("a")?.getAttribute("href") ?? "")));
       const shots = await pub.locator('main ul.comb a[data-zoom][href^="/media/house/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
       assert(shots.join(" ") === "lane sun gaze ice carving", "five pictures of the house, scattered over the home page");
+      const wims = await pub.locator('main ul.comb a[data-zoom][href^="/media/wim/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/wim\/|\.jpg$/g, "")));
+      assert(wims.join(" ") === "lotus summit", "and two of Wim");
       assert(!kinds.some((k, i) => k === "photo" && kinds[i + 1] === "photo"), "never two pictures in a row");
       const breath = kinds.indexOf("/science");
       assert(kinds.slice(breath, breath + 4).every((k) => k !== "photo"), "the four pillars stay one piece, no picture between them");
@@ -741,6 +743,21 @@ async function shot(page, name) {
     await pub.locator("dialog.zoom").waitFor({ state: "hidden" });
     const exif = await (await (await ctx()).request.get(`${BASE}/media/house/lane.jpg`)).body();
     assert(!exif.includes("Exif") && !exif.includes("GPS"), "the pictures carry no metadata: no place, no camera");
+  }
+  {
+    // Paul's pictures of Wim, a few on every page that is a comb, each between hexes that open
+    const want = { "/house": "summit", "/wim": "pose frost block summit", "/science": "lotus", "/instructors": "pose", "/foundation": "frost" };
+    for (const [path, names] of Object.entries(want)) {
+      await pub.goto(`${BASE}${path}`);
+      const got = await pub.locator('ul.comb a[data-zoom][href^="/media/wim/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/wim\/|\.jpg$/g, "")));
+      const kinds = await pub.locator("ul.comb li.cell").evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : "hex")));
+      assert(got.join(" ") === names && !kinds.some((k, i) => k === "photo" && kinds[i + 1] === "photo"), `${path}: Wim (${names}), never two pictures in a row`);
+    }
+    const frost = pub.locator('a[data-zoom][href="/media/wim/frost.jpg"]');
+    assert((await frost.getAttribute("aria-label")) === "A picture of Wim Hof" && /frost-hex\.jpg/.test(await frost.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "named for those who cannot see it; the hex shows the small one");
+    const body = await (await (await ctx()).request.get(`${BASE}/media/wim/frost.jpg`)).body();
+    assert(!body.includes("Exif") && !body.includes("GPS"), "the pictures of Wim carry no metadata either");
+    await pub.goto(`${BASE}/house`);
   }
   await pub.locator('a[data-sheet="sceptic"]').click();
   await pub.locator("dialog#sceptic[open]").waitFor();
