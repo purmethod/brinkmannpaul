@@ -477,6 +477,77 @@ export const lifeSheets: Record<string, LifeSheet> = {
   },
 };
 
+/**
+ * Known from: the big names that told his story, each a hex with the medium's own mark (where it has a
+ * free one) that opens a teaser, and from there what that medium itself made: "known from" has to say
+ * where (OLG Hamburg, 15 U 108/22). Checked December 2026 on those pages: Netflix lists the episode,
+ * BBC its programme, Spotify the episode of The Joe Rogan Experience, Rolling Stone its piece (the
+ * original, on rollingstone.com, by Erik Hedegaard, 3 November 2017).
+ */
+export type KnownFrom = {
+  key: string;
+  /** the medium, as PressTitle knows it: its mark where there is one */
+  by: string;
+  /** when, as the sheet's eyebrow */
+  when: string;
+  title: string;
+  paragraphs: string[];
+  more: { label: string; href: string; external: true };
+  /** the hex it sits after (where that hex is not on the page: before the pillars) */
+  after: string;
+};
+
+export const knownFrom: KnownFrom[] = [
+  {
+    key: "rogan",
+    by: "Joe Rogan",
+    when: "The Joe Rogan Experience · 2015",
+    title: "Episode #712",
+    paragraphs: [
+      "In October 2015 Joe Rogan had Wim on his podcast, one of the biggest in the world.",
+      "Rogan did the breathing with him, right there in the studio.",
+    ],
+    more: { label: "Listen on Spotify", href: "https://open.spotify.com/episode/6TYjIjddUrlBLO4xgabW6u", external: true },
+    after: "film",
+  },
+  {
+    key: "rolling-stone",
+    by: "Rolling Stone",
+    when: "Rolling Stone · 2017",
+    title: "The key to a healthy life",
+    paragraphs: [
+      "In 2017 Rolling Stone sent Erik Hedegaard to write about him: a man with world records, a global cultural phenomenon, and still he wants more. He wants to change the world.",
+      "The question in the headline: Wim Hof says he holds the key to a healthy life, but will anyone listen?",
+    ],
+    more: { label: "Read it at Rolling Stone", href: "https://www.rollingstone.com/culture/culture-features/wim-hof-says-he-holds-the-key-to-a-healthy-life-but-will-anyone-listen-196647/", external: true },
+    after: "photo-amsterdam-2015",
+  },
+  {
+    key: "netflix",
+    by: "Netflix",
+    when: "Netflix · 2020",
+    title: "The Goop Lab: Cold Comfort",
+    paragraphs: [
+      "In 2020 Netflix gave him a whole episode of The Goop Lab with Gwyneth Paltrow.",
+      "Her team learns his breathing, does yoga in the snow, and in the end jumps into a freezing Lake Tahoe.",
+    ],
+    more: { label: "Watch on Netflix", href: "https://www.netflix.com/title/80244690", external: true },
+    after: "book",
+  },
+  {
+    key: "bbc",
+    by: "BBC One",
+    when: "BBC One · 2022",
+    title: "Freeze the Fear with Wim Hof",
+    paragraphs: [
+      "In 2022 BBC One gave him a series of his own.",
+      "Eight celebrities, trained by the Iceman: epic adventures, freezing temperatures, and the question whether they can face their fears.",
+    ],
+    more: { label: "See it at the BBC", href: "https://www.bbc.co.uk/programmes/p0bwtn6q", external: true },
+    after: "known-netflix",
+  },
+];
+
 /** where the life above is told best: the pieces behind the hexes, under the page */
 export const lifeSources = [
   SRC.guinness,
@@ -490,4 +561,7 @@ export const lifeSources = [
   SRC.radboud,
   SRC.pnas,
   SRC.vice,
-].map(({ label, href }) => ({ label, url: href }));
+  ...knownFrom.map((k) => ({ label: `${k.when}: ${k.title}`, href: k.more.href })),
+]
+  .filter((s, i, all) => all.findIndex((x) => x.href === s.href) === i)
+  .map(({ label, href }) => ({ label, url: href }));

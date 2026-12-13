@@ -1150,3 +1150,7 @@ dialog.sheet[open]::backdrop {
   height: auto;
   margin-inline: auto;
 }
+.hex-title .press-mark-wide {
+  width: calc(var(--w) * 0.66);
+  max-width: 266px;
+}

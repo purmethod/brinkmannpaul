@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { studies } from "@/content/science";
-import { bornText, life, lifeSheets, lifeSources, safety, safetySheet, wimPhotos } from "@/content/wim";
+import { PressTitle } from "@/components/press-marks";
+import { houseWords } from "@/content/house";
+import { bornText, knownFrom, life, lifeSheets, lifeSources, safety, safetySheet, wimPhotos } from "@/content/wim";
 import { getMessages } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,7 +49,7 @@ export default async function WimPage() {
     return s ? [{ key: s.slug, eyebrow: s.year, title: s.head[locale], long: true, href: `/science#${s.slug}` }] : [];
   };
 
-  const cells: Cell[] = [
+  const story: Cell[] = [
     { key: "title", eyebrow: w.eyebrow, title: w.title, long: true, h1: true, image: portrait, sheet: told("wim", w.eyebrow, "Wim Hof") },
     { key: "born", eyebrow: e.born, title: w.born, text: bornText[locale], long: true, sheet: told("born", e.born, w.born) },
     step("seventeen"),
@@ -68,6 +70,17 @@ export default async function WimPage() {
     step("film"),
     ...photo("amsterdam-2015"),
     step("book"),
+  ];
+  // known from: each big name after the part of his life it belongs to, its own mark, a teaser first
+  for (const k of knownFrom) {
+    const at = story.findIndex((c) => c.key === k.after);
+    const cell: Cell = { key: `known-${k.key}`, eyebrow: houseWords.known[locale], title: <PressTitle by={k.by} />, titleClass: "film-mark", sheet: `known-${k.key}` };
+    story.splice(at < 0 ? story.length : at + 1, 0, cell);
+    sheets.push({ id: `known-${k.key}`, eyebrow: k.when, title: k.title, paragraphs: k.paragraphs, more: k.more });
+  }
+
+  const cells: Cell[] = [
+    ...story,
     { key: "breath", eyebrow: e.breath, title: w.breath.title, text: w.breath.text, href: "/science" },
     { key: "cold", eyebrow: e.cold, title: w.cold.title, text: w.cold.text, href: "/science" },
     { key: "commitment", eyebrow: e.commitment, title: w.commitment.title, text: w.commitment.text, href: "/retreats" },
