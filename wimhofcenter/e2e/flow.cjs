@@ -746,6 +746,11 @@ async function shot(page, name) {
   assert(true, "the code shows as used in Ines' dashboard");
   await pub.goto(`${BASE}/instructors`);
   assert(!(await pub.getByText("Lio Invited").count()), "without a profile text, Lio is not on the instructors page yet");
+  assert(!/being chosen/i.test(await pub.locator("main").innerText()), "no 'being chosen': the page shows the instructors themselves");
+  {
+    const persons = await pub.locator('ul.comb a[href^="/instructors/"], ul.comb a[data-sheet="soon"]').count();
+    assert(persons >= 3, "each instructor is a hex of their own that opens their profile; places for them until there are three");
+  }
   await page.goto(`${BASE}/dashboard`);
   await page.getByText("Your profile is not on the website yet.").waitFor();
   await page.getByRole("link", { name: "Complete your profile" }).click();

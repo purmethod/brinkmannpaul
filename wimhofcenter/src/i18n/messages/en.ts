@@ -103,8 +103,12 @@ export const en = {
   instructorsPage: {
     metaDescription: "The instructors who lead the weekends at the Wim Hof Center, the house where the method was born.",
     teachHere: "Teach here",
-    chosen: "Being chosen",
-    none: "The first instructors of the house are being chosen.",
+    soonEyebrow: "Instructor of the house",
+    soon: "Profile soon",
+    soonText: [
+      "Every weekend is led by instructors of the house: Wim Hof Method instructors, certified or retired.",
+      "Each of them gets a hex of their own here: a photo, where they come from, and a few lines about how they teach. Open it, and you see their profile and their weekends.",
+    ],
     teaches: "Teaches",
     from: "From",
     teaching: "Teaching",

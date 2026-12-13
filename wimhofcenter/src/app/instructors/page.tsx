@@ -12,9 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.home.instructors, description: t.instructorsPage.metaDescription };
 }
 
+/** Until three instructors have a profile, places for them: each opens what will stand there. */
+const PLACES = 3;
+const SOON_IMAGE = "/media/instructor-soon.svg";
+
 /**
- * The instructors of the house, as a honeycomb: one hex for each (their photo if they have one),
- * and between them the way to teach here, and to come.
+ * The instructors of the house, as a honeycomb: one hex for each, that opens their profile (their
+ * photo if they have one), and between them the way to teach here, and to come.
  */
 export default async function InstructorsPage() {
   const { t } = await getMessages();
@@ -23,17 +27,24 @@ export default async function InstructorsPage() {
   const g = t.instructorsPage;
   const instructors = await getInstructors();
 
-  const people: Cell[] = instructors.length
-    ? instructors.map((i) => ({
-        key: i.slug,
-        eyebrow: i.country || e.instructors,
-        title: i.display_name,
-        long: i.display_name.length > 12,
-        text: teaches(i, g.yoga),
-        image: i.photo,
-        href: `/instructors/${i.slug}`,
-      }))
-    : [{ key: "none", eyebrow: e.instructors, title: g.chosen, text: g.none, href: "/apply" }];
+  const people: Cell[] = [
+    ...instructors.map((i) => ({
+      key: i.slug,
+      eyebrow: i.country || g.soonEyebrow,
+      title: i.display_name,
+      long: i.display_name.length > 12,
+      text: teaches(i, g.yoga),
+      image: i.photo,
+      href: `/instructors/${i.slug}`,
+    })),
+    ...Array.from({ length: Math.max(0, PLACES - instructors.length) }, (_, n) => ({
+      key: `soon-${n + 1}`,
+      eyebrow: g.soonEyebrow,
+      title: g.soon,
+      image: SOON_IMAGE,
+      sheet: "soon",
+    })),
+  ];
 
   const cells: Cell[] = [
     { key: "title", eyebrow: e.instructors, title: h.instructors, h1: true, sheet: "about" },
@@ -50,7 +61,10 @@ export default async function InstructorsPage() {
       <Sheets tones={sheetTones(cells)}
         close={t.sheet.close}
         sourcesLabel={t.sheet.sources}
-        sheets={[{ id: "about", eyebrow: e.instructors, title: h.instructors, paragraphs: g.about, more: { href: "/apply", label: g.teachHere } }]}
+        sheets={[
+          { id: "about", eyebrow: e.instructors, title: h.instructors, paragraphs: g.about, more: { href: "/apply", label: g.teachHere } },
+          { id: "soon", eyebrow: g.soonEyebrow, title: g.soon, paragraphs: g.soonText, more: { href: "/apply", label: h.teach } },
+        ]}
       />
     </>
   );

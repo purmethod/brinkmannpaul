@@ -95,8 +95,12 @@ export const nl: LocaleMessages = {
   instructorsPage: {
     metaDescription: "De instructeurs die de weekenden leiden in het Wim Hof Center, het huis waar de methode werd geboren.",
     teachHere: "Hier lesgeven",
-    chosen: "In selectie",
-    none: "De eerste instructeurs van het huis worden gekozen.",
+    soonEyebrow: "Instructeur van het huis",
+    soon: "Profiel volgt",
+    soonText: [
+      "Elk weekend wordt geleid door instructeurs van het huis: instructeurs van de Wim Hof Methode, gecertificeerd of voormalig.",
+      "Ieder van hen krijgt hier een eigen zeshoek: een foto, waar ze vandaan komen en een paar regels over hoe ze lesgeven. Open hem en je ziet hun profiel en hun weekenden.",
+    ],
     teaches: "Geeft les in",
     from: "Uit",
     teaching: "Ervaring",
