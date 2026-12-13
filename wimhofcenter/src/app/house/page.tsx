@@ -19,7 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * About the house, as a honeycomb: first what it is (17 places, Thursday to Sunday, who leads
  * it, known from VICE), and in between its story, each part a hex that opens its text.
- * Paul's pictures of the house sit between them, one after every two or three hexes that open (content/house.ts).
+ * Paul's pictures of the house sit between them, one after every two or three hexes that open (content/house.ts):
+ * first the details (the carved faces, the wooden sun, the ice), then the room, the building itself last.
  */
 export default async function HousePage() {
   const { locale, t } = await getMessages();
@@ -44,24 +45,24 @@ export default async function HousePage() {
   const cells: Cell[] = [
     { key: "title", eyebrow: e.house, title: h.house, h1: true, sheet: "house", image: house.heroImage },
     ...films,
-    ...photo("lane"),
+    ...photo("profile"),
     { key: "places", eyebrow: e.group, title: fill(t.weekends.places, { n: placesFor(beds) }, locale), href: "/retreats" },
     { key: "base", eyebrow: w.baseEyebrow[locale], title: w.baseTitle[locale], sheet: "base" },
-    ...photo("garden"),
+    ...photo("sun"),
     { key: "days", eyebrow: w.daysEyebrow[locale], title: w.daysTitle[locale], long: true, href: "/retreats" },
     { key: "sceptic", eyebrow: "2013", title: w.scepticTitle[locale], sheet: "sceptic" },
-    ...photo("room"),
+    ...photo("carving"),
     { key: "team", eyebrow: e.instructors, title: w.team[locale], href: "/instructors" },
     { key: "study", eyebrow: "2014", title: w.studyTitle[locale], long: true, sheet: "study" },
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
-    ...photo("sun"),
+    ...photo("ice"),
     { key: "peak", eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], long: true, sheet: "peak" },
-    ...photo("carving"),
+    ...photo("room"),
     { key: "waterfall", eyebrow: t.home.tease.waterfall, title: t.home.waterfall, long: true, href: "/waterfall" },
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
-    ...photo("ice"),
+    ...photo("garden"),
     { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },
-    ...photo("profile"),
+    ...photo("lane"),
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
   ];
 

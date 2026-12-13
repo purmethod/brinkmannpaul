@@ -700,6 +700,8 @@ async function shot(page, name) {
     assert((await shots.count()) === 7, "seven pictures of the house in the comb");
     const keys = await pub.locator("ul.comb li.cell").evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : "hex")));
     assert(!keys.some((k, i) => k === "photo" && keys[i + 1] === "photo"), "never two pictures in a row: each sits between hexes that open");
+    const order = await shots.evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
+    assert(order.join(" ") === "profile sun carving ice room garden lane", "the details first (wood, sun, ice), the building itself last");
     const room = pub.locator('a[data-zoom][href="/media/house/room.jpg"]');
     assert(/room-hex\.jpg/.test(await room.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "the hex shows the small picture, the link opens the large one");
     await room.scrollIntoViewIfNeeded();
