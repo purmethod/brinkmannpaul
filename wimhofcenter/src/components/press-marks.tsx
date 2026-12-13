@@ -13,3 +13,17 @@ export function ViceMark({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * The title of a "known from" hex: the outlet's own mark where we have it (VICE), its name for
+ * screen readers; otherwise just the name.
+ */
+export function PressTitle({ by }: { by: string }) {
+  if (by !== "VICE") return <>{by}</>;
+  return (
+    <>
+      <ViceMark className="press-mark" />
+      <span className="sr-only">{by}</span>
+    </>
+  );
+}

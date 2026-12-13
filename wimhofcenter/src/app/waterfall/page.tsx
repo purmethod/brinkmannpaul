@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
+import { PressTitle } from "@/components/press-marks";
 import { houseFilms, houseWords } from "@/content/house";
 import { waterfallPhotos, waterfallSources, waterfallText, type WaterfallSheet } from "@/content/waterfall";
 import { getMessages } from "@/i18n/server";
@@ -27,7 +28,7 @@ export default async function WaterfallPage() {
     { key: "title", eyebrow: text("waterfall").eyebrow, title: text("waterfall").title, long: true, h1: true, sheet: "waterfall" },
     ...photo(0),
     { key: "falls", eyebrow: text("falls").eyebrow, title: text("falls").title, sheet: "falls" },
-    { key: "film", eyebrow: houseWords.known.en, title: film.by, titleClass: "film-mark", sheet: "vice" },
+    { key: "film", eyebrow: houseWords.known.en, title: <PressTitle by={film.by} />, titleClass: "film-mark", sheet: "vice" },
     ...photo(1),
     { key: "cold", eyebrow: text("cold").eyebrow, title: text("cold").title, sheet: "cold" },
     { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },

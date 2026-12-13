@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
-import { ViceMark } from "@/components/press-marks";
+import { PressTitle } from "@/components/press-marks";
 import { CARNEY_ICEMAN, houseFilms, housePhotos, houseSources, houseText, houseWords as w, type HouseSheet } from "@/content/house";
 import { house } from "@/content/site";
 import { fill } from "@/i18n";
@@ -36,15 +36,7 @@ export default async function HousePage() {
   const films: Cell[] = houseFilms.map((f) => ({
     key: `film-${f.key}`,
     eyebrow: w.known[locale],
-    title:
-      f.key === "vice" ? (
-        <>
-          <ViceMark className="press-mark" />
-          <span className="sr-only">{f.by}</span>
-        </>
-      ) : (
-        f.by
-      ),
+    title: <PressTitle by={f.by} />,
     titleClass: "film-mark",
     sheet: f.key,
   }));

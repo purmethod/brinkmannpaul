@@ -709,6 +709,7 @@ async function shot(page, name) {
   await pub.goto(`${BASE}/waterfall`);
   await pub.getByRole("heading", { level: 1, name: "The magic waterfall" }).waitFor();
   assert(!(await pub.locator('main a[href*="wikipedia.org"]').count()), "the magic waterfall has its own page, and its sources are not Wikipedia");
+  assert((await pub.locator('a[data-sheet="vice"] svg.press-mark').count()) === 1, "known from VICE shows VICE's own mark here too, as on /house");
   await pub.goto(`${BASE}/`);
   assert((await pub.locator('ul.comb a[href="/microbiome"]', { hasText: "The fourth pillar" }).count()) === 1, "the comb grows: a fourth pillar on the home page");
   await pub.goto(`${BASE}/microbiome`);
