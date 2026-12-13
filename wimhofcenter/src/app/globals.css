@@ -905,14 +905,19 @@ dialog.zoom[data-leaving]::backdrop {
   opacity: 0;
   transition: opacity 0.35s ease;
 }
+/* the picture opened large: a hexagon, as large as the screen allows, in the hex's own proportions
+   (height = 0.866 × width) and cut as the hex is, so it grows out of its hex by a move and a scale alone */
 .zoom-picture {
   display: block;
-  max-width: min(94vw, 1600px);
-  max-height: calc(100dvh - 120px);
-  width: auto;
+  width: min(96vw, calc((100dvh - 150px) / 0.8660254), 1500px);
+  aspect-ratio: 1 / 0.8660254;
   height: auto;
-  object-fit: contain;
-  will-change: transform, clip-path;
+  object-fit: cover;
+  background-color: var(--color-ice);
+  background-size: cover;
+  background-position: center;
+  clip-path: polygon(26% 2%, 74% 2%, 98% 50%, 74% 98%, 26% 98%, 2% 50%);
+  will-change: transform;
 }
 .zoom-caption {
   max-width: min(94vw, 900px);

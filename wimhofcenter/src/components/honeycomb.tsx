@@ -20,6 +20,10 @@ export type Cell = {
   sheet?: string;
   /** a picture filling the hex (cover); with words, they sit on a dark veil */
   image?: string | null;
+  /** for a picture alone: the larger picture it opens (otherwise `image` itself) */
+  full?: string;
+  /** for a picture alone: the part the hexagon keeps, as a CSS position ("50% 40%"); the centre otherwise */
+  focus?: string;
   /** what the hex is called when its own words are not enough (for a picture alone: what it shows) */
   label?: string;
   /** for a picture alone: who took it (and its licence), under the picture when it is opened large */
@@ -177,7 +181,12 @@ export function Honeycomb({
           const body = (
             <>
               {photo ? (
-                <div className="hex hex-photo" role="img" aria-label={cell.label} style={{ backgroundImage: `url(${cell.image})` }} />
+                <div
+                  className="hex hex-photo"
+                  role="img"
+                  aria-label={cell.label}
+                  style={{ backgroundImage: `url(${cell.image})`, backgroundPosition: cell.focus }}
+                />
               ) : (
                 <div
                   className={`hex tone-${tone}`}
@@ -214,11 +223,12 @@ export function Honeycomb({
           return (
             <li key={cell.key} className="cell" style={pos as CSSProperties}>
               {photo && !cell.sheet ? (
-                // a picture opens large, out of its hex (Zoom); without JavaScript, the picture itself
+                // a picture opens large, a hexagon grown out of its hex (Zoom); without JavaScript, the picture itself
                 <a
                   className="cell-link"
-                  href={cell.image!}
+                  href={cell.full ?? cell.image!}
                   data-zoom=""
+                  data-focus={cell.focus}
                   data-caption={[cell.label, cell.credit].filter(Boolean).join(" · ")}
                   aria-haspopup="dialog"
                   aria-label={cell.label}

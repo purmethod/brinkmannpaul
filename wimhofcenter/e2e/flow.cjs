@@ -694,6 +694,27 @@ async function shot(page, name) {
   await pub.goto(`${BASE}/house`);
   assert((await pub.locator(".hex-title", { hasText: /^17 places$/ }).count()) === 1, "the house page says 17 places (not beds)");
   assert(!/\b(3|three) instructors\b/i.test(await pub.content()), "no count of instructors: the house shows its 17 places, not who else sleeps there");
+  {
+    // Paul's pictures of the house, between the hexes that open; one opens large, a hexagon all the way
+    const shots = pub.locator('ul.comb a[data-zoom][href^="/media/house/"]');
+    assert((await shots.count()) === 7, "seven pictures of the house in the comb");
+    const keys = await pub.locator("ul.comb li.cell").evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : "hex")));
+    assert(!keys.some((k, i) => k === "photo" && keys[i + 1] === "photo"), "never two pictures in a row: each sits between hexes that open");
+    const room = pub.locator('a[data-zoom][href="/media/house/room.jpg"]');
+    assert(/room-hex\.jpg/.test(await room.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "the hex shows the small picture, the link opens the large one");
+    await room.scrollIntoViewIfNeeded();
+    await room.click();
+    await pub.locator("dialog.zoom[open]").waitFor();
+    await pub.waitForFunction(() => { const i = document.querySelector(".zoom-picture"); return i.complete && i.naturalWidth > 0 && !i.getAnimations().length; });
+    const big = await pub.locator(".zoom-picture").evaluate((e) => ({ src: e.getAttribute("src"), w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, clip: getComputedStyle(e).clipPath, done: e.complete && e.naturalWidth > 0 }));
+    assert(new URL(big.src, BASE).pathname === "/media/house/room.jpg" && big.done, "it opens the large picture");
+    assert(Math.abs(big.h / big.w - 0.866) < 0.01 && /^polygon\(26% 2%, 74% 2%, 98% 50%/.test(big.clip), "opened large it is still a hexagon, cut as the hex is");
+    assert(/long tables/.test(await pub.locator(".zoom-caption").innerText()), "with what it shows written under it");
+    await pub.keyboard.press("Escape");
+    await pub.locator("dialog.zoom").waitFor({ state: "hidden" });
+    const exif = await (await (await ctx()).request.get(`${BASE}/media/house/lane.jpg`)).body();
+    assert(!exif.includes("Exif") && !exif.includes("GPS"), "the pictures carry no metadata: no place, no camera");
+  }
   await pub.locator('a[data-sheet="sceptic"]').click();
   await pub.locator("dialog#sceptic[open]").waitFor();
   assert(/#sceptic$/.test(pub.url()), "a story hex opens its text, and the address says which");

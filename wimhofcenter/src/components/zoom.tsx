@@ -2,15 +2,11 @@
 
 import { useEffect, useRef } from "react";
 
-/** the hexagon of a hex (as in .hex), as shares of its box */
-const HEX = [[0.26, 0.02], [0.74, 0.02], [0.98, 0.5], [0.74, 0.98], [0.26, 0.98], [0.02, 0.5]] as const;
-/** the whole picture, with as many corners, each where the hexagon's corner goes */
-const WHOLE = "polygon(0% 0%, 100% 0%, 100% 50%, 100% 100%, 0% 100%, 0% 50%)";
-
 /**
- * A picture in a hex opens large: the hexagon unfolds out of its place into the whole picture, and
- * folds back into it when closed (a tap anywhere, ×, Esc, back). One for the whole site; every link
- * with data-zoom opens in it. Without JavaScript the link is simply the picture.
+ * A picture in a hex opens large as a hexagon: the hex grows out of its place to fill the screen, the
+ * picture cut to the same hexagon all the way, and shrinks back into its place when closed (a tap
+ * anywhere, ×, Esc, back). One for the whole site; every link with data-zoom opens in it. While the large
+ * picture loads, the hex's own small one stands in. Without JavaScript the link is simply the picture.
  */
 export function Zoom({ close }: { close: string }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -23,28 +19,21 @@ export function Zoom({ close }: { close: string }) {
     let busy = false;
     const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // the picture as it stood in its hex: cropped to cover the hex, then cut to the hexagon
+    // the large hexagon moved and shrunk onto the hex it came from: the same shape, so only a move and a scale
     const folded = () => {
-      if (!from || !img.naturalWidth) return null;
+      if (!from) return null;
       const hex = from.getBoundingClientRect();
       const f = img.getBoundingClientRect();
-      if (!f.width || !hex.width) return null;
-      const k = Math.max(hex.width / img.naturalWidth, hex.height / img.naturalHeight) / (f.width / img.naturalWidth);
-      const rw = hex.width / k;
-      const rh = hex.height / k;
-      const left = (f.width - rw) / 2;
-      const top = (f.height - rh) / 2;
-      const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
-      const clip = `polygon(${HEX.map(([x, y]) => `${pct(left + x * rw, f.width)} ${pct(top + y * rh, f.height)}`).join(", ")})`;
+      if (!f.width || !f.height || !hex.width) return null;
       const dx = hex.left + hex.width / 2 - (f.left + f.width / 2);
       const dy = hex.top + hex.height / 2 - (f.top + f.height / 2);
-      return { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${k.toFixed(4)})`, clipPath: clip };
+      return { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${(hex.width / f.width).toFixed(4)}, ${(hex.height / f.height).toFixed(4)})` };
     };
 
     const unfold = () => {
       const start = folded();
       if (!start || still()) return;
-      img.animate([start, { transform: "none", clipPath: WHOLE }], { duration: 560, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+      img.animate([start, { transform: "none" }], { duration: 560, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
     };
 
     const shut = (back: boolean) => {
@@ -62,7 +51,7 @@ export function Zoom({ close }: { close: string }) {
       const end = folded();
       d.setAttribute("data-leaving", "");
       if (!end || still()) return done();
-      img.animate([{ transform: "none", clipPath: WHOLE }, end], { duration: 420, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" }).finished.then(
+      img.animate([{ transform: "none" }, end], { duration: 420, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" }).finished.then(
         () => {
           img.getAnimations().forEach((a) => a.cancel());
           done();
@@ -84,12 +73,13 @@ export function Zoom({ close }: { close: string }) {
       from = a;
       cap.textContent = a.dataset.caption || a.getAttribute("aria-label") || "";
       img.alt = a.getAttribute("aria-label") ?? "";
-      img.onload = null;
+      // the part of the picture the hexagon keeps, as in the hex; the hex's small picture shows until the large one is in
+      img.style.objectPosition = img.style.backgroundPosition = a.dataset.focus ?? "";
+      img.style.backgroundImage = a.querySelector<HTMLElement>(".hex-photo")?.style.backgroundImage ?? "";
       img.src = a.href;
       d.showModal();
       history.pushState({ ...(history.state ?? {}), zoom: true }, "");
-      if (img.complete && img.naturalWidth) unfold();
-      else img.onload = unfold;
+      unfold();
     };
     const onCancel = (e: Event) => {
       e.preventDefault();
