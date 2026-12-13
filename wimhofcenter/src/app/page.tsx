@@ -28,7 +28,8 @@ export default async function Home() {
   const choose = (key: string): Cell => ({ key, eyebrow: e.spot, title: h.spot, href: "/retreats" });
   const cells: Cell[] = [
     { key: "wim", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
-    choose("spot"),
+    // Paul: the first "choose your weekend" takes the house's colour, and the house its
+    { ...choose("spot"), swap: "house" },
     { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage },
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
     ...photo("lane"),

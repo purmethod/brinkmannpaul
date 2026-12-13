@@ -35,6 +35,8 @@ export type Cell = {
   join?: boolean;
   /** a colour of its own, instead of the one the comb would choose; the cells around keep clear of it */
   tone?: Tone;
+  /** the key of another cell: the two trade the colours the comb chose for them, all else stays */
+  swap?: string;
 };
 
 const DARK: Tone[] = ["deep", "sea", "navy"];
@@ -70,7 +72,7 @@ function randomFrom(seed: string) {
  * two pale ones), nor of the cell just before it; the colours used least are the likeliest next.
  * A picture keeps its own look and is no neighbour by colour.
  */
-export function combTones(cells: Pick<Cell, "key" | "image" | "join" | "tone">[], pattern: Pattern = "calm"): Tone[] {
+export function combTones(cells: Pick<Cell, "key" | "image" | "join" | "tone" | "swap">[], pattern: Pattern = "calm"): Tone[] {
   const places = placesOf(cells, pattern);
   const random = randomFrom(cells.map((c) => c.key).join("|"));
   const used = Object.fromEntries(PALETTE.map((t) => [t, 0])) as Record<Tone, number>;
@@ -110,11 +112,15 @@ export function combTones(cells: Pick<Cell, "key" | "image" | "join" | "tone">[]
     tones.push(pool[k]);
     if (seen(i)) used[pool[k]]++;
   });
+  cells.forEach((cell, i) => {
+    const j = cell.swap ? cells.findIndex((c) => c.key === cell.swap) : -1;
+    if (j >= 0) [tones[i], tones[j]] = [tones[j], tones[i]];
+  });
   return tones;
 }
 
 /** the colour of each text behind a hex: the colour of the hex that opens it */
-export function sheetTones(cells: Pick<Cell, "key" | "image" | "sheet" | "join" | "tone">[], pattern: Pattern = "calm"): Record<string, Tone> {
+export function sheetTones(cells: Pick<Cell, "key" | "image" | "sheet" | "join" | "tone" | "swap">[], pattern: Pattern = "calm"): Record<string, Tone> {
   const tones = combTones(cells, pattern);
   return Object.fromEntries(cells.flatMap((c, i) => (c.sheet ? [[c.sheet, tones[i]]] : [])));
 }
