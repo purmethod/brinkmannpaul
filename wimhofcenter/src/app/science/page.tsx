@@ -1,3 +1,4 @@
+import { picture } from "@/content/pictures";
 import type { Metadata } from "next";
 import { Honeycomb, type Cell } from "@/components/honeycomb";
 import { KIND_LABEL, PUBMED_SEARCH, SCIENCE_SOURCE, studies } from "@/content/science";
@@ -14,14 +15,18 @@ export default async function SciencePage() {
   const s = t.science;
   const cells: Cell[] = [
     { key: "title", eyebrow: s.eyebrow, title: s.title, long: true, h1: true },
-    ...studies.map<Cell>((st) => ({
-      key: st.slug,
-      eyebrow: st.year,
-      title: st.head[locale],
-      long: true,
-      text: st.who.split(",")[0],
-      href: `#${st.slug}`,
-    })),
+    ...studies.flatMap<Cell>((st, i) => [
+      {
+        key: st.slug,
+        eyebrow: st.year,
+        title: st.head[locale],
+        long: true,
+        text: st.who.split(",")[0],
+        href: `#${st.slug}`,
+      },
+      // Paul's picture of Wim on the ice, once, a little way into the studies
+      ...(i === 2 ? picture("lotus", locale) : []),
+    ]),
   ];
 
   return (

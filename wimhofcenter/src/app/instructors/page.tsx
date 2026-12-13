@@ -1,3 +1,4 @@
+import { picture } from "@/content/pictures";
 import type { Metadata } from "next";
 import { Sheets } from "@/components/hex-sheet";
 import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
@@ -21,7 +22,7 @@ const SOON_IMAGE = "/media/instructor-soon.svg";
  * photo if they have one), and between them the way to teach here, and to come.
  */
 export default async function InstructorsPage() {
-  const { t } = await getMessages();
+  const { locale, t } = await getMessages();
   const h = t.home;
   const e = h.tease;
   const g = t.instructorsPage;
@@ -50,6 +51,7 @@ export default async function InstructorsPage() {
     { key: "title", eyebrow: e.instructors, title: h.instructors, h1: true, sheet: "about" },
     ...people.slice(0, 3),
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
+    ...picture("pose", locale),
     ...people.slice(3),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, href: "/retreats" },
     { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },

@@ -1,3 +1,4 @@
+import { picture } from "@/content/pictures";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
@@ -46,6 +47,7 @@ export default async function FoundationPage() {
     { key: "fugger", eyebrow: fuggerTease.eyebrow[locale], title: fuggerTease.title[locale], sheet: "will" },
     teaser("body"),
     { key: "heart", eyebrow: f.heart, title: "Wim Hof Center", href: "/house" },
+    ...picture("frost", locale),
     { key: "science", eyebrow: e.science, title: fill(t.home.science, { n: published }, locale), href: "/science" },
     { key: "sleep", eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" },
   ];

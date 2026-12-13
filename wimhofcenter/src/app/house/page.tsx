@@ -1,8 +1,9 @@
+import { picture } from "@/content/pictures";
 import type { Metadata } from "next";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { PressTitle } from "@/components/press-marks";
-import { CARNEY_ICEMAN, houseFilms, housePhotos, houseSources, houseText, houseWords as w, type HouseSheet } from "@/content/house";
+import { CARNEY_ICEMAN, houseFilms, houseSources, houseText, houseWords as w, type HouseSheet } from "@/content/house";
 import { house } from "@/content/site";
 import { fill } from "@/i18n";
 import { getMessages } from "@/i18n/server";
@@ -28,10 +29,7 @@ export default async function HousePage() {
   const e = h.tease;
   const beds = await getBeds();
   // a picture of the house by its name: the hex shows the small one, it opens large as a hexagon; no words with it
-  const photo = (key: string): Cell[] => {
-    const p = housePhotos.find((x) => x.key === key);
-    return p ? [{ key: `photo-${p.key}`, image: p.hex, full: p.src, focus: p.focus, label: w.picture[locale] }] : [];
-  };
+  const photo = (key: string): Cell[] => picture(key, locale);
   // a film opens its teaser first; from there, the film itself
   // known from VICE: its own mark, and its name for those who hear the page
   const films: Cell[] = houseFilms.map((f) => ({
@@ -53,6 +51,7 @@ export default async function HousePage() {
     { key: "sceptic", eyebrow: "2013", title: w.scepticTitle[locale], sheet: "sceptic" },
     ...photo("carving"),
     { key: "team", eyebrow: e.instructors, title: w.team[locale], href: "/instructors" },
+    ...photo("summit"),
     { key: "study", eyebrow: "2014", title: w.studyTitle[locale], long: true, sheet: "study" },
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     ...photo("ice"),

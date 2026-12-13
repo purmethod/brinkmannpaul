@@ -1,5 +1,5 @@
+import { picture } from "@/content/pictures";
 import { Honeycomb, type Cell } from "@/components/honeycomb";
-import { housePhotos, houseWords } from "@/content/house";
 import { house, site } from "@/content/site";
 import { studies } from "@/content/science";
 import { fill } from "@/i18n";
@@ -20,10 +20,7 @@ export default async function Home() {
 
   // Paul's pictures of the house, scattered between the words: the hex shows the small one, it opens large as a
   // hexagon; no words with it, only a name for those who cannot see it
-  const photo = (key: string): Cell[] => {
-    const p = housePhotos.find((x) => x.key === key);
-    return p ? [{ key: `photo-${p.key}`, image: p.hex, full: p.src, focus: p.focus, label: houseWords.picture[locale] }] : [];
-  };
+  const photo = (key: string): Cell[] => picture(key, locale);
 
   // the page sells nothing: it makes you want to be there. One short line a hex; no dates, no prices
   // (those wait on the weekends). Wim first, top left; teaching below the house, at its lower left;
@@ -36,6 +33,7 @@ export default async function Home() {
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
     ...photo("lane"),
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
+    ...photo("lotus"),
     // the foundation by its name alone, right after the magic of the house
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
     // the four pillars, one after the other, as one piece of comb; breath in the waterfall's sun
@@ -49,6 +47,7 @@ export default async function Home() {
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
     ...photo("gaze"),
     { key: "group", eyebrow: e.group, title: h.group, href: "/retreats" },
+    ...photo("summit"),
     { key: "science", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
     ...photo("ice"),
     choose("spot-again"),
