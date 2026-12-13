@@ -1,4 +1,5 @@
 import { Honeycomb, type Cell } from "@/components/honeycomb";
+import { housePhotos, houseWords } from "@/content/house";
 import { house, site } from "@/content/site";
 import { studies } from "@/content/science";
 import { fill } from "@/i18n";
@@ -17,9 +18,12 @@ export default async function Home() {
   const e = h.tease;
   const published = studies.filter((s) => s.kind !== "ongoing" && s.kind !== "measurement").length;
 
-  // pictures of the house, between the words, once there are any (house.rooms in content/site.ts): each opens large
-  const rooms = house.rooms.filter((r) => r.image);
-  const photo = (k: number): Cell[] => (rooms[k] ? [{ key: `photo-${rooms[k].key}`, image: rooms[k].image, label: rooms[k].alt }] : []);
+  // Paul's pictures of the house, scattered between the words: the hex shows the small one, it opens large as a
+  // hexagon; no words with it, only a name for those who cannot see it
+  const photo = (key: string): Cell[] => {
+    const p = housePhotos.find((x) => x.key === key);
+    return p ? [{ key: `photo-${p.key}`, image: p.hex, full: p.src, focus: p.focus, label: houseWords.picture[locale] }] : [];
+  };
 
   // the page sells nothing: it makes you want to be there. One short line a hex; no dates, no prices
   // (those wait on the weekends). Wim first, top left; teaching below the house, at its lower left;
@@ -30,6 +34,7 @@ export default async function Home() {
     choose("spot"),
     { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage },
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
+    ...photo("hat"),
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
     // the foundation by its name alone, right after the magic of the house
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
@@ -39,15 +44,16 @@ export default async function Home() {
     { key: "commitment", eyebrow: e.commitment, title: h.commitment, href: "/science", join: true },
     { key: "microbiome", eyebrow: e.microbiome, title: h.microbiome, href: "/microbiome", join: true },
     { key: "waterfall", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall", tone: "sun" },
-    ...photo(0),
+    ...photo("sun"),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
+    ...photo("snow"),
     { key: "group", eyebrow: e.group, title: h.group, href: "/retreats" },
-    ...photo(1),
     { key: "science", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
+    ...photo("ice"),
     choose("spot-again"),
     { key: "instructors", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
-    ...photo(2),
+    ...photo("carving"),
     { key: "build", eyebrow: e.build, title: h.build, href: "/build" },
     { key: "contact", eyebrow: e.contact, title: h.contact, href: "/contact" },
     { key: "account", eyebrow: e.account, title: h.account, href: "/account" },
