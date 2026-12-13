@@ -308,6 +308,16 @@ const SCHEMA = [
   "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS invited_to timestamptz",
   // every Wim Hof Method instructor may teach here: certified, or retired
   "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS whm_retired boolean NOT NULL DEFAULT false",
+  // once: a place costs €1,400, not €1,490 (Paul, 13 Dec 2026), the house and every weekend ahead, as the
+  // admin's price form would do; a price the admin sets later stays, as the mark below keeps this from running again
+  `DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM whc.meta WHERE key = 'price:140000') THEN
+      UPDATE whc.house SET price_cents = 140000, updated_at = now() WHERE price_cents = 149000;
+      UPDATE whc.retreats SET price_cents = 140000, updated_at = now()
+        WHERE price_cents = 149000 AND status = 'approved' AND starts_on > current_date;
+      INSERT INTO whc.meta (key, value) VALUES ('price:140000', now()::text);
+    END IF;
+  END $$`,
 ].join(";\n");
 
 /** The fingerprint of SCHEMA, kept in whc.meta once it has run. */

@@ -21,7 +21,7 @@ export function dayIn(day: string, locale: Locale): string {
   return new Intl.DateTimeFormat(LANG_TAG[locale], { day: "numeric", month: "long", timeZone: "UTC" }).format(utc(day));
 }
 
-/** €1,490 / 1.490 € */
+/** €1,400 / 1.400 € */
 export function moneyIn(cents: number, locale: Locale, currency = "EUR"): string {
   const tag = locale === "en" ? "en-IE" : LANG_TAG[locale];
   return new Intl.NumberFormat(tag, { style: "currency", currency, maximumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);

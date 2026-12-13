@@ -353,7 +353,7 @@ async function shot(page, name) {
   await pub.getByRole("heading", { name: "Apply free" }).waitFor();
   await pub.getByText("Nothing to pay now.").first().waitFor();
   assert((await pub.locator("#join form input:not([type=hidden]):not([name=\"whc_hp\"])").count()) === 2, "applying asks for two things: name and e-mail");
-  assert((await pub.locator("dd", { hasText: "€1,490" }).count()) === 1, "the weekend says what a place costs: €1,490");
+  assert((await pub.locator("dd", { hasText: "€1,400" }).count()) === 1, "the weekend says what a place costs: €1,400");
 
   const a = await signUp(PART_A, "Anna Example");
   await a.p.getByText("Your place is held.").first().waitFor();
@@ -363,7 +363,7 @@ async function shot(page, name) {
   )[0];
   assert(holdMail.body.includes("Pay within 24 hours, by ") && holdMail.body.includes("(Polish time)") && linkIn(holdMail.body),
     "the mail says until when, in Polish time, with a link that signs in");
-  await a.p.getByRole("button", { name: "Pay €1,490" }).first().waitFor();
+  await a.p.getByRole("button", { name: "Pay €1,400" }).first().waitFor();
   assert(true, "signed in right away: the weekend page offers to pay at once");
   assert((await pub.getByRole("button", { name: "Share this weekend" }).count()) === 1 && (await a.p.getByRole("button", { name: "Bring someone along" }).count()) === 1,
     "the weekend can be shared; once signed up, to bring someone along");
@@ -465,7 +465,7 @@ async function shot(page, name) {
 
   // ── 9. A pays through Stripe: health and waiver are confirmed here, at paying
   await a.p.goto(`${BASE}/me`);
-  const payA = a.p.getByRole("button", { name: "Pay €1,490" });
+  const payA = a.p.getByRole("button", { name: "Pay €1,400" });
   await payA.click();
   assert(await a.p.locator('input[name="health"]:invalid').count(), "paying needs the health statement and the waiver first");
   await a.p.check('input[name="health"]');
@@ -478,8 +478,8 @@ async function shot(page, name) {
   const session = (await (await fetch(`${MOCK}/sessions`)).json()).find((s) => s.id === sessionId);
   const [held] = await sql("SELECT hold_until FROM whc.registrations WHERE email = $1 AND status = 'confirmed'", [PART_A]);
   const expires = Number(session.params["expires_at"]) * 1000;
-  assert(session.params["line_items[0][price_data][unit_amount]"] === "149000" && session.params["metadata[kind]"] === "weekend",
-    "the checkout asks Stripe for €1,490, for this weekend place");
+  assert(session.params["line_items[0][price_data][unit_amount]"] === "140000" && session.params["metadata[kind]"] === "weekend",
+    "the checkout asks Stripe for €1,400, for this weekend place");
   assert(expires > Date.now() + 30 * 60000 && expires <= new Date(held.hold_until).getTime() + 1000,
     "the payment page closes when the hold ends, not later");
   await fetch(`${MOCK}/pay/${sessionId}`, { method: "POST" });
@@ -497,7 +497,7 @@ async function shot(page, name) {
   await others[0].p.locator(".pill", { hasText: /^Cancelled$/ }).first().waitFor();
   await waitMail((m) => m.rcpt.includes(PART_B) && /^A place is free for you/.test(m.subject), "one cancels → B moves up and gets an e-mail");
   await b.p.goto(`${BASE}/me`);
-  await b.p.getByRole("button", { name: "Pay €1,490" }).waitFor();
+  await b.p.getByRole("button", { name: "Pay €1,400" }).waitFor();
   await b.p.getByText("Held for you until").first().waitFor();
   assert(true, "B can pay the place now, held for 24 hours");
 

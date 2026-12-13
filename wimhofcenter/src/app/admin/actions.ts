@@ -87,7 +87,7 @@ export async function releaseLead(formData: FormData) {
 export async function setPrice(_: FormState, formData: FormData): Promise<FormState> {
   await requireAdmin();
   const raw = String(formData.get("price") ?? "").trim().replace(",", ".");
-  if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) return { error: "Enter the price of a place in euros, for example 1490." };
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(raw)) return { error: "Enter the price of a place in euros, for example 1400." };
   const cents = Math.round(Number(raw) * 100);
   try {
     await transact((db, now) => rules.setPrice(db, cents, now));
