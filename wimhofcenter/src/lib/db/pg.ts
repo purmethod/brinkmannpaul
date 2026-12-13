@@ -318,6 +318,23 @@ const SCHEMA = [
       INSERT INTO whc.meta (key, value) VALUES ('price:140000', now()::text);
     END IF;
   END $$`,
+  // once: Christmas (24–27 Dec 2026) and New Year (31 Dec – 3 Jan) are booked (Paul, 13 Dec 2026), as the
+  // admin's block form would do it: only a weekend nobody has signed up for (a weekend with people on it
+  // stays as it is, for the admin to decide); a house set up later has no such weekends to close
+  `DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM whc.meta WHERE key = 'booked:holidays-2026') THEN
+      INSERT INTO whc.blocks (id, starts_on, ends_on, note, created_by, created_at, seq)
+        SELECT gen_random_uuid(), w.s, w.e, w.note, NULL, now(), COALESCE((SELECT max(seq) FROM whc.blocks), 0) + w.n
+        FROM (VALUES (1, DATE '2026-12-24', DATE '2026-12-27', 'Christmas'), (2, DATE '2026-12-31', DATE '2027-01-03', 'New Year'))
+          AS w (n, s, e, note)
+        WHERE EXISTS (SELECT 1 FROM whc.house)
+          AND NOT EXISTS (SELECT 1 FROM whc.blocks b WHERE b.starts_on <= w.e AND b.ends_on >= w.s)
+          AND NOT EXISTS (
+            SELECT 1 FROM whc.retreats r JOIN whc.registrations g ON g.retreat_id = r.id
+            WHERE r.status = 'approved' AND g.status <> 'cancelled' AND r.starts_on <= w.e AND r.ends_on >= w.s);
+      INSERT INTO whc.meta (key, value) VALUES ('booked:holidays-2026', now()::text);
+    END IF;
+  END $$`,
 ].join(";\n");
 
 /** The fingerprint of SCHEMA, kept in whc.meta once it has run. */
