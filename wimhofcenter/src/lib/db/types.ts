@@ -269,7 +269,7 @@ export type Db = {
 
 export const DEFAULT_BEDS = 20;
 /** A place for one weekend, in cents. */
-export const DEFAULT_PRICE_CENTS = 149_000;
+export const DEFAULT_PRICE_CENTS = 140_000;
 /** How long an unpaid place is held for its person. */
 export const HOLD_HOURS = 24;
 /** Instructors in the house each weekend: the lead and two more. Their beds are not for sign-up. */

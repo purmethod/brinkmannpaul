@@ -63,9 +63,10 @@ test("the first admin is set up once", () => {
 
 // ───────────── applications
 
-test("applying asks two questions: Wim Hof Method instructor, yoga teacher; at least one", () => {
+test("applying asks which: a certified or a retired Wim Hof Method instructor; a yoga teacher only is not enough", () => {
   const db = R.emptyDb(NOW);
   assert.throws(() => R.submitApplication(db, application({ whm_certified: false, yoga_teacher: false }), { passwordHash: "h" }, NOW), /Tick what you are/);
+  assert.throws(() => R.submitApplication(db, application({ whm_certified: false, yoga_teacher: true }), { passwordHash: "h" }, NOW), /certified or retired/);
   assert.throws(() => R.submitApplication(db, application({ profile_url: "my profile" }), { passwordHash: "h" }, NOW), /https/);
   assert.throws(() => R.submitApplication(db, application({ referral_code: "WH-0000-0000" }), { passwordHash: "h" }, NOW), /not valid/);
   assert.equal(db.applications.length, 0);
@@ -75,13 +76,13 @@ test("applying asks two questions: Wim Hof Method instructor, yoga teacher; at l
 test("an application makes the account (no password), tells the admin and the applicant; a second one is a duplicate", () => {
   const db = R.emptyDb(NOW);
   R.setupAdmin(db, { email: "paul@example.com", password: "h", full_name: "Paul" }, NOW);
-  const r = R.submitApplication(db, application({ yoga_teacher: true }), { passwordHash: "h" }, NOW);
+  const r = R.submitApplication(db, application({ whm_certified: false, whm_retired: true }), { passwordHash: "h" }, NOW);
   assert.equal(r.outcome, "pending");
   assert.equal(r.newUser, true);
   assert.equal(r.user!.email, "anna@example.com");
   const toAdmin = db.mails.find((m) => m.to_email === "paul@example.com")!;
   assert.equal(toAdmin.subject, "Instructor application: Anna Nowak");
-  assert.match(toAdmin.body, /Wim Hof Method instructor, yoga teacher/);
+  assert.match(toAdmin.body, /Retired Wim Hof Method instructor/);
   assert.ok(toAdmin.body.includes(encodeURIComponent(`/admin/applications/${r.application!.id}`)));
   const toThem = db.mails.find((m) => m.to_email === "anna@example.com")!;
   assert.equal(toThem.subject, "We have your application · Wim Hof Center");
@@ -92,9 +93,9 @@ test("an application makes the account (no password), tells the admin and the ap
   assert.equal(R.submitApplication(db, application(), { passwordHash: "h" }, NOW).outcome, "duplicate");
 });
 
-test("without a profile link, or as a yoga teacher only: the group video call comes first", () => {
+test("without a profile link, or as a retired instructor: the group video call comes first", () => {
   const db = R.emptyDb(NOW);
-  const r = R.submitApplication(db, application({ whm_certified: false, yoga_teacher: true, profile_url: null }), { passwordHash: "h" }, NOW);
+  const r = R.submitApplication(db, application({ whm_certified: false, whm_retired: true, profile_url: null }), { passwordHash: "h" }, NOW);
   assert.match(db.mails.find((m) => m.topic === `applied:${r.application!.id}`)!.body, /a video call in which you introduce yourself/);
 });
 
@@ -178,12 +179,12 @@ test("approval: instructor with a public slug, three invitations and a welcome m
   assert.equal(R.userById(db, ids[0])!.role, "instructor");
   assert.match(db.mails.find((m) => m.to_email === "i0@example.com" && m.topic.startsWith("welcome:"))!.body, /\/in\?t=.*next=%2Fdashboard%2Fprofile/);
 
-  const invited = R.submitApplication(db, application({ email: "new@example.com", whm_certified: false, yoga_teacher: true, referral_code: codes[0].code.toLowerCase() }), { passwordHash: "h" }, NOW);
+  const invited = R.submitApplication(db, application({ email: "new@example.com", whm_certified: false, whm_retired: true, referral_code: codes[0].code.toLowerCase() }), { passwordHash: "h" }, NOW);
   assert.equal(invited.outcome, "approved");
   assert.equal(codes[0].used_by_application, invited.application!.id);
   const ines = R.instructorOf(db, invited.user!.id)!;
   assert.equal(ines.status, "approved");
-  assert.equal(ines.yoga_teacher, true);
+  assert.equal(invited.application!.whm_retired, true);
   assert.equal(invited.application!.reviewed_by, ids[0], "approved by the instructor who invited");
   assert.equal(db.mails.find((m) => m.topic === `application:${invited.application!.id}`)!.subject, "New instructor, invited: Anna Nowak");
   assert.throws(() => R.submitApplication(db, application({ email: "other@example.com", referral_code: codes[0].code }), { passwordHash: "h" }, NOW), /not valid/);
@@ -259,7 +260,7 @@ test("17 places, each held 24 hours to pay; then the waitlist; the last place te
   assert.equal(out[0].registration.hold_until, "2027-03-02T10:00:00.000Z");
   assert.equal(out[17].registration.hold_until, null);
   const r = out[0].retreat;
-  assert.equal(r.price_cents, 149000);
+  assert.equal(r.price_cents, 140000);
   assert.ok(r.full_at);
   const full = db.mails.filter((m) => m.topic === `full:${r.id}`);
   assert.deepEqual(full.map((m) => m.to_email).sort(), ["i0@example.com", "i1@example.com", "paul@example.com"]);
@@ -268,7 +269,7 @@ test("17 places, each held 24 hours to pay; then the waitlist; the last place te
   assert.doesNotMatch(full[0].body, /price/);
   const held = db.mails.find((m) => m.to_email === "guest0@example.com")!;
   assert.match(held.subject, /^Pay within 24 hours: your place 8–11 April/);
-  assert.match(held.body, /Your place is €1,490\. Pay within 24 hours, by Tuesday 2 March, 11:00 \(Polish time\)/);
+  assert.match(held.body, /Your place is €1,400\. Pay within 24 hours, by Tuesday 2 March, 11:00 \(Polish time\)/);
   assert.match(held.body, /\{site\}\/in\?t=/);
   assert.match(held.body, /not refunded/);
   assert.equal(db.mails.filter((m) => m.topic.startsWith("signup:")).length, 19);
@@ -306,9 +307,9 @@ test("a place at no price: nothing to pay, nothing held", () => {
   assert.equal(R.canPay(db, out[0].registration, TODAY), false);
 });
 
-test("the price: €1,490 at first; the admin changes it for every weekend ahead", () => {
+test("the price: €1,400 at first; the admin changes it for every weekend ahead", () => {
   const { db } = house();
-  assert.equal(db.settings.price_cents, 149000);
+  assert.equal(db.settings.price_cents, 140000);
   const r = fill(db, 1)[0].retreat;
   R.setPrice(db, 99000, NOW);
   assert.equal(r.price_cents, 99000);
