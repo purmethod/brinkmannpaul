@@ -95,8 +95,12 @@ export const es: LocaleMessages = {
   instructorsPage: {
     metaDescription: "Los instructores que guían los fines de semana en el Wim Hof Center, la casa donde nació el método.",
     teachHere: "Enseña aquí",
-    chosen: "En selección",
-    none: "Se están eligiendo los primeros instructores de la casa.",
+    soonEyebrow: "Instructor de la casa",
+    soon: "Perfil pronto",
+    soonText: [
+      "Cada fin de semana lo guían instructores de la casa: instructores del Método Wim Hof, certificados o retirados.",
+      "Cada uno tiene aquí su propio hexágono: una foto, de dónde viene y unas líneas sobre cómo enseña. Ábrelo y verás su perfil y sus fines de semana.",
+    ],
     teaches: "Enseña",
     from: "De",
     teaching: "Experiencia",
