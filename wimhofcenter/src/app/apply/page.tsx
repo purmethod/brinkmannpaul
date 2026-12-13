@@ -35,9 +35,6 @@ export default async function ApplyPage({ searchParams }: PageProps<"/apply">) {
           <h1 className="headline rise max-w-[16ch]" style={{ ["--rise-delay" as string]: "0.15s" }}>
             {a.title}
           </h1>
-          <p className="lede rise mt-8 max-w-[34ch] text-mute" style={{ ["--rise-delay" as string]: "0.3s" }}>
-            {a.lede}
-          </p>
           <a href="#apply" className="btn btn-sun rise mt-10" style={{ ["--rise-delay" as string]: "0.4s" }}>
             {a.cta} <span aria-hidden="true">↓</span>
           </a>

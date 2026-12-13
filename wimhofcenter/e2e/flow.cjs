@@ -131,19 +131,25 @@ async function shot(page, name) {
     page.on("dialog", (d) => d.accept());
   };
 
-  // ── 1. apply to teach: name, e-mail, two questions; at least one must be ticked
+  // ── 1. apply to teach: name, e-mail, three questions; at least one must be ticked
   const applicant = await ctx({ ...devices["iPhone 15 Pro"] });
   let page = await applicant.newPage();
   watch(page);
   await page.goto(`${BASE}/apply`);
-  assert((await page.locator("#apply form input:visible:not([name=\"whc_hp\"])").count()) === 4, "the form shows four things: name, e-mail, two ticks");
-  assert((await page.locator('input[name="whm_retired"]').count()) === 1 && !(await page.locator('input[name="yoga_teacher"]').count()),
-    "every Wim Hof Method instructor may teach here, certified or retired; no yoga teachers");
-  assert(!/yoga|invitation code/i.test(await page.locator("main").innerText()), "no yoga, and no invitation code to wonder about");
+  assert((await page.locator("#apply form input:visible:not([name=\"whc_hp\"])").count()) === 5, "the form shows five things: name, e-mail, three ticks");
+  assert((await page.locator('input[name="whm_retired"]').count()) === 1 && (await page.locator('input[name="yoga_teacher"]').count()) === 1,
+    "Wim Hof Method instructors, certified or retired, and yoga teachers may apply");
+  const applyText = await page.locator("main").innerText();
+  assert(!/No more searching|invitation code/i.test(applyText), "no lede under the title, and no invitation code to wonder about");
+  assert(/every instructor of the house gets an e-mail\. The first to say yes leads the weekend/.test(applyText), "step 3: at 17, every instructor gets an e-mail; the first to say yes leads");
+  const note = page.locator("#apply form .notice", { hasText: "Yoga teacher?" });
+  assert((await note.count()) === 1 && /never lead a weekend alone/.test(await note.innerText()), "the note: a yoga teacher never leads alone, always with a Wim Hof Method instructor");
+  const [noteY, buttonY] = await Promise.all([note.boundingBox(), page.locator('button:has-text("Apply to teach")').boundingBox()]);
+  assert(noteY.y < buttonY.y, "the note sits before the button");
   await page.fill('input[name="full_name"]', "Ines Example");
   await page.fill('input[name="email"]', NEW_INSTRUCTOR);
   await page.click('button:has-text("Apply to teach")');
-  await page.getByText("Tick one: certified, or retired").first().waitFor();
+  await page.getByText("Tick what you are.").first().waitFor();
   assert(true, "neither ticked: it asks what you are");
 
   // ── 2. a certified instructor with a profile link: received; the house meets every new instructor in a video call
@@ -787,6 +793,27 @@ async function shot(page, name) {
   await pub.goto(`${BASE}/instructors`);
   await pub.getByText("Lio Invited").first().waitFor();
   assert(true, "the dashboard asks for it; with a few lines Lio is on the instructors page");
+
+  // ── 14b. a yoga teacher with an invitation: never leads, joins the team of a weekend a Wim Hof Method instructor leads
+  const yogaCtx = await ctx({ ...devices["iPhone 15 Pro"] });
+  const yoga = await yogaCtx.newPage();
+  watch(yoga);
+  await yoga.goto(`${BASE}/apply?code=${codes[1]}`);
+  await yoga.fill('input[name="full_name"]', "Yara Yoga");
+  await yoga.fill('input[name="email"]', `yara.${stamp}@example.com`);
+  await yoga.check('input[name="yoga_teacher"]');
+  await yoga.click('button:has-text("Apply to teach")');
+  await yoga.getByText("Welcome to the house.").waitFor();
+  await yoga.goto(`${BASE}/dashboard`);
+  await yoga.getByRole("heading", { name: "Weekends to join" }).waitFor();
+  assert(!(await yoga.getByRole("heading", { name: "Weekends to lead" }).count()), "a yoga teacher is offered weekends to join, never to lead");
+  const toJoin = yoga.locator("section", { hasText: "Weekends to join" }).locator("article", { hasText: formatWeekend(T5) });
+  assert(/led by Ines Example/.test(await toJoin.innerText()), "the weekend Ines leads shows, with her name");
+  await shot(yoga, "14b-dashboard-to-join");
+  await toJoin.getByRole("button", { name: /^Join the team/ }).click();
+  await yoga.waitForURL(new RegExp(`/dashboard\\?joined=${T5}#mine$`));
+  await yoga.getByText(`You are in the team of ${formatWeekend(T5)}.`).waitFor();
+  assert(true, "one click: Yara teaches in Ines' team");
 
   // ── 15a. a sign-in link from the admin, to send from the admin's own mail
   await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_B)}`);

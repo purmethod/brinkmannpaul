@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CopyCode } from "./copy-code";
 import { siteUrl } from "@/lib/env";
-import { LeadForm } from "./lead-form";
+import { JoinForm, LeadForm } from "./lead-form";
 import { leaveWeekend } from "./actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
@@ -9,7 +9,7 @@ import { PlacesMeter, WeekendPill, freeText } from "@/components/weekends";
 import { requireInstructor } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { formatWeekend, todayIso } from "@/lib/format";
-import { instructorOf, userById } from "@/lib/db/rules";
+import { instructorOf, leadsWeekends, userById } from "@/lib/db/rules";
 import { mailConfigured } from "@/lib/outbox";
 import { hasPassword } from "@/lib/password";
 import { instructorWeekends, profileReady } from "@/lib/db/views";
@@ -24,15 +24,18 @@ function When({ starts_on }: { starts_on: string }) {
   );
 }
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ led?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ led?: string; joined?: string }> }) {
   const viewer = await requireInstructor();
-  const { led } = await searchParams;
+  const { led, joined } = await searchParams;
   const db = await getDb();
   const today = todayIso();
-  const { toLead, mine } = instructorWeekends(db, viewer.id, today);
+  const { toLead, toJoin, mine } = instructorWeekends(db, viewer.id, today);
   const ledNow = led ? mine.find((w) => w.starts_on === led && w.role === "lead") : undefined;
+  const joinedNow = joined ? mine.find((w) => w.starts_on === joined && w.role !== "lead") : undefined;
   const codes = db.codes.filter((c) => c.instructor_id === viewer.id).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
   const me = instructorOf(db, viewer.id);
+  // a yoga teacher joins a weekend a Wim Hof Method instructor leads; the admin may lead too
+  const lead = viewer.role === "admin" || !me || leadsWeekends(me);
   const needsPassword = !hasPassword(userById(db, viewer.id)?.password) && !mailConfigured();
 
   return (
@@ -53,39 +56,74 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <Link href="/dashboard/profile#password" className="link">set a password</Link>.
           </div>
         ) : null}
-        <section aria-labelledby="to-lead">
-          <h1 id="to-lead" className="headline">Weekends to lead</h1>
-          <p className="mt-4 max-w-[52ch] text-[15px] text-mute">
-            These weekends are full and need an instructor. The first to take one on leads it. You get an e-mail
-            whenever a weekend fills.
-          </p>
-          <div className="hairline mt-8">
-            {toLead.length === 0 ? (
-              <p className="py-10 text-mute">No full weekend is waiting for an instructor right now.</p>
-            ) : (
-              toLead.map((w) => (
-                <article key={w.slug} className="grid gap-6 border-b border-line py-8 md:grid-cols-12">
-                  <div className="md:col-span-5">
-                    <When starts_on={w.starts_on} />
-                    <div className="mt-4 flex flex-wrap items-center gap-3">
-                      <PlacesMeter weekend={w} />
-                      <span className="meta text-[13px] text-mute">{w.taken} participants{w.waitlist ? ` · ${w.waitlist} waiting` : ""}</span>
+        {lead ? (
+          <section aria-labelledby="to-lead">
+            <h1 id="to-lead" className="headline">Weekends to lead</h1>
+            <p className="mt-4 max-w-[52ch] text-[15px] text-mute">
+              These weekends are full and need an instructor. The first to take one on leads it. You get an e-mail
+              whenever a weekend fills.
+            </p>
+            <div className="hairline mt-8">
+              {toLead.length === 0 ? (
+                <p className="py-10 text-mute">No full weekend is waiting for an instructor right now.</p>
+              ) : (
+                toLead.map((w) => (
+                  <article key={w.slug} className="grid gap-6 border-b border-line py-8 md:grid-cols-12">
+                    <div className="md:col-span-5">
+                      <When starts_on={w.starts_on} />
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        <PlacesMeter weekend={w} />
+                        <span className="meta text-[13px] text-mute">{w.taken} participants{w.waitlist ? ` · ${w.waitlist} waiting` : ""}</span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="md:col-span-7">
-                    <LeadForm retreatId={w.retreat_id!} label={formatWeekend(w.starts_on, true)} />
-                  </div>
-                </article>
-              ))
-            )}
-          </div>
-        </section>
+                    <div className="md:col-span-7">
+                      <LeadForm retreatId={w.retreat_id!} label={formatWeekend(w.starts_on, true)} />
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+          </section>
+        ) : null}
+        {lead ? null : (
+          <section aria-labelledby="to-join">
+            <h1 id="to-join" className="headline">Weekends to join</h1>
+            <p className="mt-4 max-w-[52ch] text-[15px] text-mute">
+              A Wim Hof Method instructor leads every weekend; you teach in the team, never alone. Once one has taken a full
+              weekend on, it shows here, and you get an e-mail.
+            </p>
+            <div className="hairline mt-8">
+              {toJoin.length === 0 ? (
+                <p className="py-10 text-mute">No weekend has room in its team right now.</p>
+              ) : (
+                toJoin.map((w) => (
+                  <article key={w.slug} className="grid gap-6 border-b border-line py-8 md:grid-cols-12">
+                    <div className="md:col-span-5">
+                      <When starts_on={w.starts_on} />
+                      <p className="meta mt-4 text-[13px] text-mute">
+                        {w.taken} participants{w.lead ? ` · led by ${w.lead.display_name}` : ""}
+                      </p>
+                    </div>
+                    <div className="md:col-span-7">
+                      <JoinForm retreatId={w.retreat_id!} label={formatWeekend(w.starts_on, true)} />
+                    </div>
+                  </article>
+                ))
+              )}
+            </div>
+          </section>
+        )}
 
         <section aria-labelledby="mine">
           <h2 id="mine" className="title scroll-mt-28">Your weekends</h2>
           {ledNow ? (
             <div className="notice mt-6" role="status">
               You lead {formatWeekend(ledNow.starts_on)}.
+            </div>
+          ) : null}
+          {joinedNow ? (
+            <div className="notice mt-6" role="status">
+              You are in the team of {formatWeekend(joinedNow.starts_on)}.
             </div>
           ) : null}
           <div className="hairline mt-6">
