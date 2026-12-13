@@ -29,6 +29,8 @@ export type Cell = {
   h1?: boolean;
   /** sits against the cell before it: cells that join form one piece of comb (the four pillars) */
   join?: boolean;
+  /** a colour of its own, instead of the one the comb would choose; the cells around keep clear of it */
+  tone?: Tone;
 };
 
 const DARK: Tone[] = ["deep", "sea", "navy"];
@@ -64,22 +66,34 @@ function randomFrom(seed: string) {
  * two pale ones), nor of the cell just before it; the colours used least are the likeliest next.
  * A picture keeps its own look and is no neighbour by colour.
  */
-export function combTones(cells: Pick<Cell, "key" | "image" | "join">[], pattern: Pattern = "calm"): Tone[] {
+export function combTones(cells: Pick<Cell, "key" | "image" | "join" | "tone">[], pattern: Pattern = "calm"): Tone[] {
   const places = placesOf(cells, pattern);
   const random = randomFrom(cells.map((c) => c.key).join("|"));
   const used = Object.fromEntries(PALETTE.map((t) => [t, 0])) as Record<Tone, number>;
   const tones: Tone[] = [];
   const seen = (i: number) => !cells[i].image;
-  cells.forEach((_, i) => {
+  const beside = (i: number, j: number) =>
+    places.some((p) => {
+      const dc = Math.abs(p[i].c - p[j].c);
+      const dr = Math.abs(p[i].r - p[j].r);
+      return (dc === 1 && dr === 1) || (dc === 0 && dr === 2);
+    });
+  cells.forEach((cell, i) => {
+    if (cell.tone) {
+      // its own colour: the cells before it chose around it already
+      tones.push(cell.tone);
+      if (seen(i)) used[cell.tone]++;
+      return;
+    }
     const near = new Set<Tone>();
     for (let j = 0; j < i; j++) {
       if (!seen(j)) continue;
-      const touches = places.some((p) => {
-        const dc = Math.abs(p[i].c - p[j].c);
-        const dr = Math.abs(p[i].r - p[j].r);
-        return (dc === 1 && dr === 1) || (dc === 0 && dr === 2);
-      });
-      if (touches || j >= i - 2) near.add(tones[j]);
+      if (beside(i, j) || j >= i - 2) near.add(tones[j]);
+    }
+    // a cell further on with a colour of its own is kept clear of too
+    for (let j = i + 1; j < cells.length; j++) {
+      const own = cells[j].tone;
+      if (own && seen(j) && (beside(i, j) || j <= i + 2)) near.add(own);
     }
     const families = new Set([...near].map((t) => FAMILY[t]));
     let pool = PALETTE.filter((t) => !near.has(t) && !families.has(FAMILY[t]));
@@ -96,7 +110,7 @@ export function combTones(cells: Pick<Cell, "key" | "image" | "join">[], pattern
 }
 
 /** the colour of each text behind a hex: the colour of the hex that opens it */
-export function sheetTones(cells: Pick<Cell, "key" | "image" | "sheet" | "join">[], pattern: Pattern = "calm"): Record<string, Tone> {
+export function sheetTones(cells: Pick<Cell, "key" | "image" | "sheet" | "join" | "tone">[], pattern: Pattern = "calm"): Record<string, Tone> {
   const tones = combTones(cells, pattern);
   return Object.fromEntries(cells.flatMap((c, i) => (c.sheet ? [[c.sheet, tones[i]]] : [])));
 }

@@ -55,8 +55,10 @@ test("honeycomb groups: the four pillars sit edge to edge, apart from the rest, 
         for (let j = i + 1; j < all.length; j++) assert.ok(!overlap(all[i], all[j]), `layout ${n}, group at ${at}: ${key(all[i].c, all[i].r)} and ${key(all[j].c, all[j].r)} overlap`);
       const group = cells.slice(at, at + 4);
       for (let m = 1; m < 4; m++) assert.ok(touches(group[m], group[m - 1]), `layout ${n}: pillar ${m + 1} touches pillar ${m}`);
-      assert.ok(touches(group[0], group[2]) && touches(group[1], group[3]), `layout ${n}: 3 under 1, 4 under 2`);
-      assert.ok(group[1].c === group[0].c + 1 && group[3].c === group[2].c + 1, `layout ${n}: 1 and 3 on the left, 2 and 4 on the right`);
+      assert.ok(group[1].c === group[0].c + 1 && group[1].r === group[0].r + 1, `layout ${n}: 2 to the right of 1, half a hex lower`);
+      assert.ok(group[2].c === group[1].c && group[2].r === group[1].r + 2, `layout ${n}: 3 under 2`);
+      assert.ok(group[3].c === group[0].c && group[3].r === group[2].r + 1, `layout ${n}: 4 to the left of 3, half a hex lower`);
+      assert.ok(!touches(group[0], group[2]) && !touches(group[0], group[3]) && !touches(group[1], group[3]), `layout ${n}: a snake, not a block`);
       cells.forEach((p, i) => {
         if (i >= at && i < at + 4) return;
         assert.ok(!group.some((g) => touches(g, p)), `layout ${n}: cell ${i} at ${key(p.c, p.r)} touches the group`);
