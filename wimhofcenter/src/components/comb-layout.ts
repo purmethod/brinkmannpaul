@@ -100,10 +100,29 @@ export const touches = (a: Place, b: Place) => {
 };
 
 /**
- * The calm places, with groups: a cell that joins the one before it sits against it, and a group
- * runs down two columns edge to edge (1, then half a hex lower beside it, then under 1, then under 2:
- * the four pillars as one piece of comb). A group stands on its own, touching no other cell, and the
- * cells after it take the next calm places that leave it so.
+ * The places of a group, from its first cell: beside it half a hex lower, then under that, then back
+ * beside it half a hex lower, and so on: a snake down two columns, each cell against the one before,
+ * with air between (the four pillars: 1, 2 to its right, 3 under 2, 4 to the left under 3).
+ */
+function snake(head: Place, size: number): Place[] {
+  const out = [head];
+  let { c, r } = head;
+  let right = true;
+  for (let k = 1; k < size; k++) {
+    if (k % 2) {
+      c += right ? 1 : -1;
+      r += 1;
+      right = !right;
+    } else r += 2;
+    out.push({ c, r });
+  }
+  return out;
+}
+
+/**
+ * The calm places, with groups: a cell that joins the one before it sits against it, the group a
+ * snake down two columns (see snake), always starting on the left. A group stands on its own,
+ * touching no other cell, and the cells after it take the next calm places that leave it so.
  */
 export function calmPlaces(joins: readonly boolean[], n: Layout): Place[] {
   const out: Place[] = [];
@@ -116,7 +135,7 @@ export function calmPlaces(joins: readonly boolean[], n: Layout): Place[] {
       // the first of a group always on the left: at the right edge, it moves one column in
       const slot = calmSlot(k, n);
       const head = size > 1 && slot.c === n ? { c: n - 1, r: slot.r + 1 } : slot;
-      const group = Array.from({ length: size }, (_, m) => ({ c: head.c + (m % 2), r: head.r + m }));
+      const group = snake(head, size);
       const free = group.every((p) => !out.some((q) => overlaps(p, q)) && !grouped.some((q) => touches(p, q)));
       const apart = size === 1 || group.every((p) => !out.some((q) => touches(p, q)));
       if (free && apart) {
