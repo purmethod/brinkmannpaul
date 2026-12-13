@@ -229,6 +229,7 @@ export function submitApplication(
   if (!input.whm_certified && !input.whm_retired && !input.yoga_teacher) {
     throw new RuleError("Tick what you are: Wim Hof Method instructor, certified or retired, or yoga teacher.", "neither");
   }
+  if (input.whm_certified && input.whm_retired) throw new RuleError("Certified or retired: tick one of the two.", "both");
   if (profileUrl && (!URL_RE.test(profileUrl) || profileUrl.length > 300)) throw new RuleError("The link starts with https://");
   const codeRow = code
     ? db.codes.find((c) => c.code === code && !c.used_by_application && isApprovedInstructor(db, c.instructor_id)) ?? null

@@ -66,6 +66,7 @@ test("the first admin is set up once", () => {
 test("applying asks what you are: a Wim Hof Method instructor, certified or retired, or a yoga teacher", () => {
   const db = R.emptyDb(NOW);
   assert.throws(() => R.submitApplication(db, application({ whm_certified: false, yoga_teacher: false }), { passwordHash: "h" }, NOW), /Tick what you are/);
+  assert.throws(() => R.submitApplication(db, application({ whm_certified: true, whm_retired: true }), { passwordHash: "h" }, NOW), /tick one of the two/);
   assert.throws(() => R.submitApplication(db, application({ profile_url: "my profile" }), { passwordHash: "h" }, NOW), /https/);
   assert.throws(() => R.submitApplication(db, application({ referral_code: "WH-0000-0000" }), { passwordHash: "h" }, NOW), /not valid/);
   assert.equal(db.applications.length, 0);

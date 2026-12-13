@@ -40,6 +40,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
   if (f.full_name.length < 2 || f.full_name.length > 120) return fail("Please enter your full name.");
   if (!EMAIL.test(f.email) || f.email.length > 200) return fail("Please enter a valid e-mail address.");
   if (!f.whm && !f.retired && !f.yoga) return fail("Tick what you are.");
+  if (f.whm && f.retired) return fail("Certified or retired: tick one of the two.");
   if (f.profile_url && !/^https?:\/\//i.test(f.profile_url)) f.profile_url = `https://${f.profile_url}`;
   if (!hasStore()) return fail("Applications open soon.");
   if (!(await allowRequest(`apply:${f.email}`, 5, 60)) || !(await allowRequest(`apply-ip:${await clientIp()}`, 30, 60))) {

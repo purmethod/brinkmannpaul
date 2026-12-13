@@ -1,16 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, type ChangeEvent } from "react";
 import { FormMessage, Honeypot, SubmitButton, EmailInput } from "@/components/form-bits";
 import { submitApplication, type ApplyState } from "./actions";
 import type { Messages } from "@/i18n/messages/en";
+
+/** Certified or retired, never both: ticking one clears the other. Yoga teacher goes with either. */
+const onlyOne = (other: string) => (e: ChangeEvent<HTMLInputElement>) => {
+  const box = e.currentTarget.form?.elements.namedItem(other);
+  if (e.currentTarget.checked && box instanceof HTMLInputElement) box.checked = false;
+};
 
 /**
  * Apply to teach: name, e-mail, Wim Hof Method instructor (certified or retired) or yoga teacher. A link to the
  * profile is optional, folded away. The invitation code shows only to those who came with an
  * invitation link (/apply?code=…): nobody else needs to wonder what it is.
  */
+
 export function ApplyForm({
   account,
   defaultName,
@@ -95,11 +102,11 @@ export function ApplyForm({
       <fieldset className="flex flex-col gap-4">
         <legend className="field-label mb-4">{a.youAre}</legend>
         <label className="check">
-          <input type="checkbox" name="whm_certified" defaultChecked={state ? v("whm") === "1" : false} />
+          <input type="checkbox" name="whm_certified" defaultChecked={state ? v("whm") === "1" : false} onChange={onlyOne("whm_retired")} />
           <span>{a.whm}</span>
         </label>
         <label className="check">
-          <input type="checkbox" name="whm_retired" defaultChecked={state ? v("retired") === "1" : false} />
+          <input type="checkbox" name="whm_retired" defaultChecked={state ? v("retired") === "1" : false} onChange={onlyOne("whm_certified")} />
           <span>{a.retired}</span>
         </label>
         <label className="check">
