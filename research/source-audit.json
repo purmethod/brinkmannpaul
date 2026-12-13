@@ -285,7 +285,8 @@
         6,
         25,
         75,
-        95
+        95,
+        176
       ],
       "review": "Indoor microbiota and attention. ENVIRONAGE observational subsample, 176 eligible dust samples, 172 cognitive assessments, 171 parent questionnaires. Mean dust sampling 43.4 days. Separate models for fungal Shannon diversity per IQR and load per doubling. Adjusted Big/Little Circle response time −3.2% (95% CI −6.0 to −0.3) per IQR. Parent-rated borderline or abnormal hyperactivity odds ratios 0.49 (0.25–0.91) for diversity and 1.67 (1.15–2.53) for fungal load, table 3. No absolute risk inference. Predictors have different scales and sample sizes. Multiple comparisons, residual confounding, single sampling period and parent ratings limit interpretation. No causal pathway or cleaning advice inferred."
     },
@@ -302,9 +303,11 @@
         12,
         76,
         88,
-        95
+        95,
+        31,
+        26
       ],
-      "review": "Fine particles and cognition. Two classes from one school randomised to intervention order, double-blind crossover. Bedroom and classroom true vs sham filtration, two 76-day periods separated by 88 days. Of 105 pupils, 70 selected for cognitive testing and 57 in primary analysis. Estimated time-weighted personal PM2.5 18.19 vs 35.13 µg/m³. Adjusted difference in gains in standardized total 0.20 (95% CI 0.03 to 0.36), Chinese 0.22 (0.07 to 0.36), maths 0.17 (−0.06 to 0.40). Secondary WCST composite for executive function +1.68 (0.60 to 2.76). Maternal education imbalance addressed by weighting. Models include participant random intercepts, age, sex, BMI, household income, maternal education, secondhand smoke, temperature and humidity. Two clusters, multiple outcomes and one high-exposure area. Cannot isolate school from bedroom, show lasting brain changes or recommend a particular device."
+      "review": "Fine particles and cognition. Two classes from one school randomised to intervention order, double-blind crossover. Bedroom and classroom true vs sham filtration, two 76-day periods separated by 88 days. Of 105 pupils, 70 selected for cognitive testing and 57 in primary analysis (31 class A and 26 class B from the sex counts in Table 1, classes identified by first condition in the results). Estimated time-weighted personal PM2.5 18.19 vs 35.13 µg/m³. Adjusted difference in gains in standardized total 0.20 (95% CI 0.03 to 0.36), Chinese 0.22 (0.07 to 0.36), maths 0.17 (−0.06 to 0.40). Secondary WCST composite for executive function +1.68 (0.60 to 2.76). Maternal education imbalance addressed by weighting. Models include participant random intercepts, age, sex, BMI, household income, maternal education, secondhand smoke, temperature and humidity. Two clusters, multiple outcomes and one high-exposure area. Cannot isolate school from bedroom, show lasting brain changes or recommend a particular device."
     }
   ],
   "rotation": {
