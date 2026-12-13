@@ -137,15 +137,18 @@ async function shot(page, name) {
   watch(page);
   await page.goto(`${BASE}/apply`);
   assert((await page.locator("#apply form input:visible:not([name=\"whc_hp\"])").count()) === 4, "the form shows four things: name, e-mail, two ticks");
+  assert((await page.locator('input[name="whm_retired"]').count()) === 1 && !(await page.locator('input[name="yoga_teacher"]').count()),
+    "every Wim Hof Method instructor may teach here, certified or retired; no yoga teachers");
+  assert(!/yoga|invitation code/i.test(await page.locator("main").innerText()), "no yoga, and no invitation code to wonder about");
   await page.fill('input[name="full_name"]', "Ines Example");
   await page.fill('input[name="email"]', NEW_INSTRUCTOR);
   await page.click('button:has-text("Apply to teach")');
-  await page.getByText("Tick at least one").first().waitFor();
+  await page.getByText("Tick one: certified, or retired").first().waitFor();
   assert(true, "neither ticked: it asks what you are");
 
   // ── 2. a certified instructor with a profile link: received; the house meets every new instructor in a video call
   await page.check('input[name="whm_certified"]');
-  await page.getByText("Add your profile link or an invitation code").click();
+  await page.getByText("Add your profile link").click();
   await page.fill('input[name="profile_url"]', "instructors.example.com/ines");
   await page.click('button:has-text("Apply to teach")');
   await page.getByText("Application received.").waitFor();
@@ -722,21 +725,20 @@ async function shot(page, name) {
   await pub.keyboard.press("Escape");
   await pub.waitForFunction(() => !location.hash);
 
-  // ── 14. invitation: a yoga teacher with a code from Ines is in at once
+  // ── 14. invitation: a retired instructor with Ines' invitation link is in at once
   const invited = await ctx();
   page = await invited.newPage();
   watch(page);
-  await page.goto(`${BASE}/apply`);
+  await page.goto(`${BASE}/apply?code=${codes[0].toLowerCase()}`);
+  assert((await page.locator('input[name="referral_code"]').inputValue()) === codes[0], "the invitation link brings its code along");
   await page.fill('input[name="full_name"]', "Lio Invited");
   await page.fill('input[name="email"]', `lio.${stamp}@example.com`);
-  await page.check('input[name="yoga_teacher"]');
-  await page.getByText("Add your profile link or an invitation code").click();
-  await page.fill('input[name="referral_code"]', codes[0].toLowerCase());
+  await page.check('input[name="whm_retired"]');
   await page.click('button:has-text("Apply to teach")');
   await page.getByText("Welcome to the house.").waitFor();
   await page.getByRole("link", { name: "Your profile" }).click();
   await page.waitForURL(/\/dashboard\/profile$/);
-  assert(true, "a yoga teacher with an invitation is in at once, straight to the profile");
+  assert(true, "a retired instructor with an invitation is in at once, straight to the profile");
   await waitMail((m) => m.rcpt.includes("admin@example.com") && m.subject === "New instructor, invited: Lio Invited", "the admin hears of it");
   await ins.goto(`${BASE}/dashboard`);
   await ins.getByText("Used").first().waitFor();
@@ -746,13 +748,12 @@ async function shot(page, name) {
   await page.goto(`${BASE}/dashboard`);
   await page.getByText("Your profile is not on the website yet.").waitFor();
   await page.getByRole("link", { name: "Complete your profile" }).click();
-  await page.fill('textarea[name="bio"]', "Lio teaches yoga by the sea in Valencia, slow and with the breath.");
+  await page.fill('textarea[name="bio"]', "Lio taught the method for years by the sea in Valencia, slow and with the breath.");
   await page.click('button:has-text("Save profile")');
   await page.getByText("Saved. Your profile is live.").waitFor();
   await pub.goto(`${BASE}/instructors`);
   await pub.getByText("Lio Invited").first().waitFor();
-  await pub.getByText("Yoga", { exact: true }).first().waitFor();
-  assert(true, "the dashboard asks for it; with a few lines Lio is on the instructors page, as a yoga teacher");
+  assert(true, "the dashboard asks for it; with a few lines Lio is on the instructors page");
 
   // ── 15a. a sign-in link from the admin, to send from the admin's own mail
   await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_B)}`);

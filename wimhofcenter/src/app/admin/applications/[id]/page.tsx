@@ -4,7 +4,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { StatusPill } from "@/components/status-pill";
 import { formatDateTime } from "@/lib/format";
 import { getDb } from "@/lib/db";
-import { callInvitation, houseTime, instructorOf, mailByHand, MAX_TRIES, nextCall } from "@/lib/db/rules";
+import { applicantIs, callInvitation, houseTime, instructorOf, mailByHand, MAX_TRIES, nextCall } from "@/lib/db/rules";
 import { fileUrl } from "@/lib/db/views";
 import { siteUrl } from "@/lib/env";
 import { mailtoOf } from "@/lib/mailto";
@@ -43,7 +43,7 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
   const welcome = db.mails.find((m) => m.topic === `welcome:${a.id}`);
   const welcomeByHand =
     welcome && !welcome.sent_at && (!ready || welcome.tries >= MAX_TRIES) ? mailByHand(db, welcome.id, new Date().toISOString()) : null;
-  const what = [a.whm_certified ? "Certified Wim Hof Method instructor" : null, a.yoga_teacher ? "Yoga teacher" : null].filter(Boolean).join(" · ");
+  const what = applicantIs(a).replaceAll(", ", " · ");
 
   const facts: (readonly [string, React.ReactNode])[] = [
     ["E-mail", <a key="e" className="link" href={`mailto:${a.email}`}>{a.email}</a>],

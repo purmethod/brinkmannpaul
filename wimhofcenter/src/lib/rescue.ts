@@ -89,7 +89,7 @@ export async function enterRescued(): Promise<{ entered: number; waiting: number
                 full_name: f.full_name,
                 email: f.email,
                 whm_certified: f.whm === "1",
-                yoga_teacher: f.yoga === "1",
+                whm_retired: f.retired === "1",
                 profile_url: f.profile_url || null,
                 referral_code: f.referral_code || null,
               },

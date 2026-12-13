@@ -20,7 +20,7 @@ export default async function ApplicationsPage() {
         <Link key={a.id} href={`/admin/applications/${a.id}`} className="grid grid-cols-12 items-baseline gap-3 border-b border-line py-5 hover:bg-ink/[0.02]">
           <span className="col-span-12 font-serif text-[1.5rem] leading-tight sm:col-span-4">{a.full_name}</span>
           <span className="meta col-span-6 sm:col-span-2">
-            {[a.whm_certified ? "WHM" : null, a.yoga_teacher ? "Yoga" : null].filter(Boolean).join(" · ")}
+            {[a.whm_certified ? "WHM" : null, a.whm_retired ? "WHM, retired" : null, a.yoga_teacher ? "Yoga" : null].filter(Boolean).join(" · ")}
             {a.referral_code ? " · invited" : ""}
           </span>
           <span className="col-span-6 text-[15px] text-mute sm:col-span-2">{a.profile_url ? "Profile link" : a.country || "No link"}</span>

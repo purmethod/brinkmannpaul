@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CopyCode } from "./copy-code";
+import { siteUrl } from "@/lib/env";
 import { LeadForm } from "./lead-form";
 import { leaveWeekend } from "./actions";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -150,13 +151,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <aside className="lg:col-span-4">
         <h2 className="title mb-3">Your invitations</h2>
         <p className="mb-8 text-[15px] text-mute">
-          Three codes to pass on to instructors you trust. With one, they are in at once, without waiting for the house.
+          Three invitation links to pass on to instructors you trust. With one, they are in at once, without waiting for the house.
         </p>
         <ul className="hairline">
           {codes.map((c) => (
             <li key={c.code} className="flex items-center justify-between gap-4 border-b border-line py-4">
               <span className={`meta text-[15px] ${c.used_at ? "text-mute line-through" : ""}`}>{c.code}</span>
-              {c.used_at ? <span className="pill" data-tone="off">Used</span> : <CopyCode code={c.code} />}
+              {c.used_at ? <span className="pill" data-tone="off">Used</span> : <CopyCode text={`${siteUrl()}/apply?code=${c.code}`} />}
             </li>
           ))}
         </ul>
