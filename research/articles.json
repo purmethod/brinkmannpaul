@@ -3128,6 +3128,453 @@
           ]
         }
       }
+    },
+    {
+      "slug": "do-we-talk-more-in-open-plan-offices",
+      "published": "2026-12-13",
+      "modified": "2026-12-13",
+      "doi": "10.1098/rstb.2017.0239",
+      "cite_authors": "Bernstein & Turban (2018)",
+      "cite_title": "The impact of the ‘open’ workspace on human collaboration.",
+      "cite_journal": "Philosophical Transactions of the Royal Society B, 373(1753), 20170239.",
+      "text": {
+        "en": {
+          "title": "Do we talk more in open-plan offices?",
+          "dek": "In two companies, people spent about 70% less time talking face to face after the partitions came down. They sent more emails.",
+          "intro": "You can see the person you want to talk to. You could walk over. Instead, you write an email. When I draw a floor plan, I can measure the distance between two desks. How do I measure what it takes to start a conversation when everyone else can listen?",
+          "sections": [
+            [
+              "Two offices before and after the move",
+              "Bernstein and Turban followed 52 employees at one company and 100 at another. Both companies replaced cubicles with open workstations. People kept assigned seats. Wearable sensors detected when participants faced one another and took turns speaking, without recording what they said. The researchers also counted emails. At the first company they observed 15 working days before the move and another 15 afterwards. At the second they observed eight weeks on either side of the change."
+            ],
+            [
+              "Where the conversations went",
+              "At the first company, recorded face-to-face time fell from about 5.8 to 1.7 hours per person per working day, a drop of 72%. Participants sent 56% more emails to one another. At the second company, the researchers analysed 1,830 pairs of colleagues. Depending on the model, time spent talking in person fell by 67% to 71%. The decline persisted after accounting for walking distance between desks, team, role and gender. Walking distance showed no significant link to email volume."
+            ],
+            [
+              "Architectural interpretation",
+              "In the second office, neighbouring seats were still about two metres apart. I wonder how many people could hear what was said across those two metres. I would draw a small recess beside the route to the kitchen, deep enough for two people to step out of earshot. Then I would watch where people actually stop to talk."
+            ],
+            [
+              "Limits and conclusion",
+              "Neither company randomly assigned people to different layouts or followed a comparable group that stayed put. Other changes during the move could have mattered. The sensors measured time together. They could tell us little about the value of a conversation or why someone chose email. I would test the same layout with and without acoustic screening and ask both people how freely they felt able to speak."
+            ]
+          ]
+        },
+        "de": {
+          "title": "Reden wir im Großraumbüro mehr miteinander?",
+          "dek": "In zwei Firmen sank die direkte Gesprächszeit nach dem Abbau der Trennwände um rund 70 %. Die Beschäftigten schrieben mehr E-Mails.",
+          "intro": "Du siehst den Kollegen, dem du etwas sagen möchtest. Du könntest kurz zu ihm gehen. Und dann schreibst du ihm doch eine E-Mail. Im Grundriss kann ich den Abstand zwischen zwei Schreibtischen messen. Wie messe ich die Überwindung, die es kostet, ein Gespräch anzufangen, wenn alle mithören können?",
+          "sections": [
+            [
+              "Zwei Büros vor und nach dem Umzug",
+              "Bernstein und Turban begleiteten 52 Beschäftigte eines Unternehmens und 100 eines zweiten. Beide Firmen ersetzten abgetrennte Arbeitsplätze durch offene Büroflächen. Die Plätze blieben fest zugewiesen. Tragbare Sensoren erfassten, wann zwei Personen einander zugewandt waren und abwechselnd sprachen. Der Inhalt blieb privat. Das Team zählte außerdem die E-Mails. In der ersten Firma umfasste die Messung jeweils 15 Arbeitstage vor und nach dem Umzug, in der zweiten jeweils acht Wochen."
+            ],
+            [
+              "Wohin sich der Austausch verlagerte",
+              "In der ersten Firma sank die erfasste Gesprächszeit pro Person und Arbeitstag von rund 5,8 auf 1,7 Stunden. Das entspricht einem Rückgang um 72 %. Die Teilnehmenden schickten einander 56 % mehr E-Mails. In der zweiten Firma untersuchte das Team 1.830 Kollegenpaare. Je nach Modell ging die direkte Gesprächszeit um 67 bis 71 % zurück. Der Rückgang blieb auch dann bestehen, wenn das Modell die Weglänge zwischen den Tischen, Teamzugehörigkeit, Tätigkeit und Geschlecht berücksichtigte. Für die Weglänge und die Zahl der E-Mails fand sich kein signifikanter Zusammenhang."
+            ],
+            [
+              "Einordnung für die Architektur",
+              "Im zweiten Büro lagen benachbarte Plätze vor und nach dem Umbau etwa zwei Meter auseinander. Mich interessiert, wie viele Menschen mithören können, was über diese zwei Meter hinweg gesagt wird. Auf dem Weg zur Küche würde ich eine Nische einzeichnen, tief genug, dass zwei Menschen dort ungestört sprechen können. Dann würde ich beobachten, wo sie tatsächlich stehen bleiben."
+            ],
+            [
+              "Grenzen und Fazit",
+              "Es gab weder eine zufällige Zuteilung zu verschiedenen Grundrissen noch eine vergleichbare Gruppe, die im alten Büro blieb. Auch andere Veränderungen beim Umzug könnten eine Rolle gespielt haben. Die Gesprächsdauer verrät wenig über die Qualität des Austauschs oder den Grund für eine E-Mail. Ich würde denselben Grundriss mit und ohne akustische Abschirmung testen und beide Gesprächspartner fragen, wie frei sie sprechen konnten."
+            ]
+          ]
+        },
+        "fr": {
+          "title": "Se parle-t-on davantage dans un bureau ouvert ?",
+          "dek": "Dans deux entreprises, le temps de conversation directe a diminué d’environ 70 % après le retrait des cloisons. Les courriels ont augmenté.",
+          "intro": "Tu vois la personne à qui tu veux parler. Tu pourrais te lever et la rejoindre. Tu lui écris un courriel. Sur un plan, je peux mesurer la distance entre deux bureaux. Comment mesurer l’effort que demande une conversation quand tout le monde peut l’entendre ?",
+          "sections": [
+            [
+              "Deux bureaux avant et après le déménagement",
+              "Bernstein et Turban ont suivi 52 salariés dans une entreprise et 100 dans une autre. Dans les deux cas, les postes cloisonnés ont laissé place à des espaces ouverts où chacun gardait une place attitrée. Des capteurs portés par les participants détectaient les moments où ils se faisaient face et parlaient à tour de rôle, sans enregistrer le contenu des échanges. Les chercheurs ont aussi compté les courriels. Chaque période d’observation, avant puis après le déménagement, a duré 15 jours ouvrés dans la première entreprise et huit semaines dans la seconde."
+            ],
+            [
+              "Où sont passées les conversations ?",
+              "Dans la première entreprise, le temps de conversation en face à face est passé d’environ 5,8 à 1,7 heure par personne et par jour de travail, soit une baisse de 72 %. Les participants se sont envoyé 56 % de courriels en plus. Dans la seconde entreprise, les chercheurs ont étudié 1 830 paires de collègues. Selon le modèle, le temps de conversation a diminué de 67 à 71 %. La baisse persistait après prise en compte du trajet entre les postes, de l’équipe, de la fonction et du genre. La distance à parcourir n’avait pas de lien significatif avec le nombre de courriels."
+            ],
+            [
+              "Interprétation architecturale",
+              "Dans la seconde entreprise, deux places voisines restaient distantes d’environ deux mètres. Je me demande combien de personnes peuvent entendre ce qui se dit sur ces deux mètres. Sur le chemin de la cuisine, je dessinerais une alcôve assez profonde pour que deux personnes puissent s’y parler à l’abri des oreilles indiscrètes. Puis j’observerais où elles s’arrêtent réellement."
+            ],
+            [
+              "Limites et conclusion",
+              "Aucune entreprise n’a réparti ses salariés au hasard entre différents aménagements ni suivi de groupe comparable resté dans les anciens bureaux. D’autres changements ont pu intervenir lors du déménagement. La durée des échanges renseigne peu sur leur qualité ou sur les raisons de préférer un courriel. Je testerais le même plan avec et sans écran acoustique et demanderais aux deux personnes si elles ont pu parler librement."
+            ]
+          ]
+        },
+        "es": {
+          "title": "¿Hablamos más en una oficina abierta?",
+          "dek": "En dos empresas, el tiempo de conversación cara a cara cayó cerca del 70 % al retirar las mamparas. Aumentaron los correos.",
+          "intro": "Ves a la persona con la que quieres hablar. Podrías acercarte a su mesa. Le escribes un correo. En un plano puedo medir la distancia entre dos escritorios. ¿Cómo mido lo que cuesta iniciar una conversación cuando todos pueden oírla?",
+          "sections": [
+            [
+              "Dos oficinas antes y después de la mudanza",
+              "Bernstein y Turban siguieron a 52 empleados de una empresa y a 100 de otra. Ambas sustituyeron los cubículos por espacios abiertos con puestos fijos. Los sensores que llevaban los participantes detectaban cuándo se miraban de frente y se turnaban al hablar, sin grabar lo que decían. Los investigadores también contaron los correos. En la primera empresa observaron 15 días laborables antes de la mudanza y otros 15 después. En la segunda, cada periodo duró ocho semanas."
+            ],
+            [
+              "¿Adónde fueron las conversaciones?",
+              "En la primera empresa, el tiempo de conversación cara a cara pasó de unas 5,8 a 1,7 horas por persona y jornada laboral, un descenso del 72 %. Los participantes se enviaron un 56 % más de correos. En la segunda empresa se analizaron 1.830 parejas de compañeros. Según el modelo, el tiempo de conversación presencial se redujo entre un 67 y un 71 %. El descenso se mantuvo al tener en cuenta la distancia a pie entre los puestos, el equipo, la función y el género. La distancia a pie no mostró una relación significativa con el número de correos."
+            ],
+            [
+              "Interpretación arquitectónica",
+              "En la segunda oficina seguía habiendo unos dos metros entre puestos contiguos. Me pregunto cuántas personas pueden oír lo que se dice en esos dos metros. En el camino a la cocina dibujaría un rincón lo bastante profundo para que dos personas pudieran conversar en privado. Después observaría dónde se detienen de verdad."
+            ],
+            [
+              "Límites y conclusión",
+              "Ninguna empresa distribuyó al personal al azar entre distintos espacios ni siguió a un grupo comparable que se quedara en la oficina anterior. Otros cambios durante la mudanza pudieron influir. La duración de una conversación dice poco sobre su calidad o sobre el motivo para elegir el correo. Probaría la misma distribución con y sin protección acústica y preguntaría a ambos interlocutores con qué libertad pudieron hablar."
+            ]
+          ]
+        },
+        "ar": {
+          "title": "هل نتحدث مع زملائنا أكثر في المكاتب المفتوحة؟",
+          "dek": "في شركتين، انخفض الوقت الذي أمضاه الموظفون في الحديث وجهاً لوجه بنحو 70٪ بعد إزالة الحواجز، وزاد تبادل الرسائل الإلكترونية.",
+          "intro": "ترى زميلك الذي تود أن تقول له شيئاً. يمكنك أن تذهب إليه بخطوات قليلة. تكتب له رسالة إلكترونية. أستطيع على المخطط أن أقيس المسافة بين مكتبين. فكيف أقيس ما يتطلبه بدء الحديث من جرأة حين يستطيع الجميع سماعه؟",
+          "sections": [
+            [
+              "مكتبان قبل الانتقال وبعده",
+              "تابع برنشتاين وتوربان 52 موظفاً في شركة و100 في أخرى. انتقلت الشركتان من مكاتب تفصل بينها حواجز إلى مساحات مفتوحة، واحتفظ كل موظف بمقعد مخصص له. رصدت أجهزة استشعار ارتداها المشاركون الأوقات التي تقابلوا فيها وتناوبوا الحديث من دون تسجيل مضمونه. وأحصى الباحثان الرسائل الإلكترونية أيضاً. شملت المراقبة في الشركة الأولى 15 يوم عمل قبل الانتقال و15 يوماً بعده، وفي الثانية ثمانية أسابيع في كل فترة."
+            ],
+            [
+              "أين ذهبت الأحاديث؟",
+              "في الشركة الأولى، انخفض متوسط وقت الحديث المباشر لكل موظف في يوم العمل من نحو 5.8 ساعات إلى 1.7 ساعة، أي بنسبة 72٪. وزاد عدد الرسائل الإلكترونية التي تبادلها المشاركون بنسبة 56٪. وفي الشركة الثانية درس الباحثان 1830 ثنائياً من الزملاء. وتراوح الانخفاض في مدة الحديث المباشر بين 67٪ و71٪ بحسب النموذج الإحصائي. وظل الانخفاض قائماً بعد مراعاة مسافة المشي بين المكاتب والفريق والدور الوظيفي والجنس. ولم تظهر علاقة ذات دلالة إحصائية بين مسافة المشي وعدد الرسائل الإلكترونية."
+            ],
+            [
+              "التفسير المعماري",
+              "في المكتب الثاني، بقيت المسافة بين كل مقعدين متجاورين نحو مترين. أتساءل كم شخصاً يستطيع سماع ما يدور في هذين المترين. في الطريق إلى المطبخ، أرسم على المخطط تجويفاً في الجدار يتسع لشخصين ويمنحهما قدراً من الخصوصية. ثم أراقب أين يتوقف الناس فعلاً للحديث."
+            ],
+            [
+              "الحدود والخلاصة",
+              "لم توزّع أي من الشركتين الموظفين عشوائياً على تصاميم مختلفة، ولم يتابع الباحثان مجموعة مماثلة بقيت في المكتب القديم. ربما أسهمت تغييرات أخرى رافقت الانتقال في النتيجة. ولا تخبرنا مدة الحديث بالكثير عن قيمته أو عن سبب اختيار البريد الإلكتروني. أود أن أختبر المخطط نفسه بوجود حاجز صوتي وبغيابه، وأسأل الطرفين عن مدى شعورهما بحرية الكلام."
+            ]
+          ]
+        },
+        "ru": {
+          "title": "Больше ли мы разговариваем в открытом офисе?",
+          "dek": "После демонтажа перегородок в двух компаниях время личного общения сократилось примерно на 70 %. Электронных писем стало больше.",
+          "intro": "Ты видишь коллегу, которому хочешь что-то сказать. Можно встать и подойти к нему. Ты пишешь ему письмо. На плане я могу измерить расстояние между двумя столами. А как измерить усилие, которое нужно, чтобы начать разговор, когда его могут услышать все?",
+          "sections": [
+            [
+              "Два офиса до и после переезда",
+              "Бернстайн и Тёрбан наблюдали за 52 сотрудниками одной компании и 100 сотрудниками другой. В обеих компаниях рабочие места с перегородками сменились открытой планировкой. У каждого осталось закреплённое место. Датчики на одежде отмечали, когда люди поворачивались друг к другу и говорили по очереди. Содержание бесед не записывали. Исследователи также подсчитали электронные письма. В первой компании наблюдение длилось по 15 рабочих дней до и после переезда, во второй — по восемь недель."
+            ],
+            [
+              "Куда переместилось общение",
+              "В первой компании время личного общения на одного человека за рабочий день сократилось примерно с 5,8 до 1,7 часа, то есть на 72 %. Участники стали отправлять друг другу на 56 % больше писем. Во второй компании исследователи изучили 1830 пар коллег. В зависимости от модели время личного общения сократилось на 67–71 %. Разница сохранялась при учёте длины пути между столами, принадлежности к одной команде, должности и пола. Статистически значимой связи между длиной пути и количеством писем не обнаружили."
+            ],
+            [
+              "Архитектурная интерпретация",
+              "Во втором офисе расстояние между соседними местами осталось прежним, около двух метров. Мне интересно, сколько человек могут услышать то, о чём говорят на этих двух метрах. По пути на кухню я бы спроектировал нишу, достаточно глубокую, чтобы двое могли поговорить наедине. А потом понаблюдал бы, где люди на самом деле останавливаются поговорить."
+            ],
+            [
+              "Ограничения и вывод",
+              "Ни в одной компании сотрудников не распределяли случайным образом по офисам с разной планировкой. Не было и сопоставимой группы, которая осталась в старом офисе. На результат могли повлиять другие перемены при переезде. Длительность разговора мало говорит о его ценности и о причинах выбора электронной почты. Я бы сравнил одну и ту же планировку с акустическим экраном и без него и спросил обоих собеседников, насколько свободно они могли говорить."
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "slug": "what-can-house-dust-tell-us-about-childrens-attention",
+      "published": "2026-12-13",
+      "modified": "2026-12-13",
+      "doi": "10.1186/s40168-022-01406-9",
+      "cite_authors": "Dockx et al. (2023)",
+      "cite_title": "Association of indoor dust microbiota with cognitive function and behavior in preschool-aged children.",
+      "cite_journal": "Microbiome, 11, 1.",
+      "text": {
+        "en": {
+          "title": "How does house dust relate to a child’s attention?",
+          "dek": "In a Belgian study, fungal diversity and fungal load in living room dust showed opposite associations with parents’ ratings of hyperactivity.",
+          "intro": "A child draws a road with a finger in the dust on a shelf. I usually think about how that shelf fits into the room. What interests me here is what has settled on it since the last time someone wiped it clean.",
+          "sections": [
+            [
+              "Six weeks in a living room",
+              "Dockx and colleagues collected dust for an average of 43.4 days. Dust samples from 176 homes met the study criteria. They measured how much fungal material it contained and how many different fungi were present, taking into account how evenly they were represented. In the Belgian birth cohort, 172 children aged 4 to 6 completed cognitive testing. Parents completed 171 behavioural questionnaires. The analyses accounted for factors including age, sex, maternal education, urbanisation and sampling time."
+            ],
+            [
+              "Two measures, two directions",
+              "For an increase in fungal diversity from the 25th to the 75th percentile on the Shannon index, response time on a task measuring attention and motor speed was 3.2% shorter on average (95% confidence interval for the reduction in time, 0.3% to 6.0%). On the parental hyperactivity scale, the odds of a borderline or elevated score were lower for that same difference in diversity (odds ratio 0.49, 95% confidence interval 0.25 to 0.91). For a doubling of fungal load, the odds were higher (1.67, 1.15 to 2.53). The figures cannot predict the probability for an individual child. The proportion of correct answers on a visual memory task showed no significant association with the dust measures."
+            ],
+            [
+              "Architectural interpretation",
+              "In a floor plan, a window is a line in a wall. In daily life it connects a room to a courtyard, a garden or a busy road. I would compare similar homes facing different sides of the same block and track what enters through the windows across the seasons."
+            ],
+            [
+              "Limits and conclusion",
+              "The study observed families without changing their homes. Dust collection and testing took place at different times. Family routines and the many comparisons could have influenced the findings. The questionnaire cannot diagnose a disorder. These results offer no reason to encourage mould growth or to change how often a home is cleaned."
+            ]
+          ]
+        },
+        "de": {
+          "title": "Was verrät Hausstaub über die Aufmerksamkeit eines Kindes?",
+          "dek": "Pilzvielfalt und Pilzmenge im Wohnzimmerstaub hingen in einer belgischen Studie auf gegensätzliche Weise mit den Hyperaktivitätswerten der Kinder zusammen.",
+          "intro": "Ein Kind zieht mit dem Finger eine Straße durch den Staub auf einem Regal. Normalerweise überlege ich, wo dieses Regal im Raum stehen soll. Hier interessiert mich, was sich darauf abgesetzt hat, seit jemand das letzte Mal darübergewischt hat.",
+          "sections": [
+            [
+              "Sechs Wochen im Wohnzimmer",
+              "Dockx und ihr Team sammelten im Schnitt 43,4 Tage lang Staub. Die Proben aus 176 Haushalten erfüllten die Studienkriterien. Die Forschenden bestimmten die Pilzmenge und untersuchten, wie viele verschiedene Pilze vorkamen und wie gleichmäßig sie vertreten waren. In der belgischen Geburtskohorte absolvierten 172 Kinder zwischen 4 und 6 Jahren kognitive Tests. Die Eltern füllten 171 Verhaltensfragebögen aus. Die Analysen berücksichtigten unter anderem Alter, Geschlecht, Bildung der Mutter, Urbanisierungsgrad und Sammeldauer."
+            ],
+            [
+              "Zwei Maße, zwei Richtungen",
+              "Die Kinder sollten auf einem Bildschirm den größeren oder kleineren Kreis antippen. Bei höherer Pilzvielfalt war ihre Reaktionszeit in diesem Aufmerksamkeitstest im Mittel 3,2 % kürzer (95%-Konfidenzintervall der Verkürzung 0,3 bis 6,0 %). Die Angabe bezieht sich auf den Abstand zwischen dem 25. und dem 75. Perzentil des Shannon-Index. Dieser Index beschreibt die Vielfalt der Pilze. Bei diesem Unterschied lagen die von den Eltern angegebenen Hyperaktivitätswerte seltener im Grenzbereich oder darüber (Odds Ratio 0,49, 95%-Konfidenzintervall 0,25 bis 0,91). Bei doppelter Pilzmenge war das häufiger der Fall (1,67, Intervall 1,15 bis 2,53). Daraus lässt sich keine individuelle Wahrscheinlichkeit ablesen. Bei der Trefferquote in einem visuellen Gedächtnistest fanden sich keine signifikanten Zusammenhänge mit den Staubmesswerten."
+            ],
+            [
+              "Einordnung für die Architektur",
+              "Im Grundriss ist das Fenster ein Strich in der Wand. Im Alltag verbindet es das Wohnzimmer mit einem Innenhof, einem Garten oder einer viel befahrenen Straße. Ich würde ähnliche Wohnungen auf der Hof- und der Straßenseite desselben Blocks vergleichen und über die Jahreszeiten messen, was durch die Fenster hereinkommt."
+            ],
+            [
+              "Grenzen und Fazit",
+              "Die Forschenden beobachteten Familien, ohne ihre Wohnungen zu verändern. Staubsammlung und Tests fanden zeitversetzt statt. Gewohnheiten der Familien und die vielen statistischen Vergleiche könnten die Ergebnisse beeinflusst haben. Der Fragebogen liefert keine Diagnose. Aus der Studie lässt sich weder ableiten, dass Schimmel erwünscht wäre, noch wie oft man putzen sollte."
+            ]
+          ]
+        },
+        "fr": {
+          "title": "Que révèle la poussière d’une maison sur l’attention d’un enfant ?",
+          "dek": "Dans une étude belge, diversité et quantité de champignons dans la poussière du salon étaient liées en sens opposés aux scores d’hyperactivité.",
+          "intro": "Un enfant trace du doigt une route dans la poussière d’une étagère. D’habitude, je réfléchis à la place de cette étagère dans la pièce. Ici, je me demande ce qui s’y est déposé depuis le dernier coup de chiffon.",
+          "sections": [
+            [
+              "Six semaines dans le salon",
+              "Dockx et son équipe ont recueilli la poussière pendant 43,4 jours en moyenne. Ils ont mesuré la quantité de champignons ainsi que leur diversité, qui tient compte du nombre de types présents et de l’équilibre entre leurs abondances. Dans cette cohorte de naissance belge, 172 enfants de 4 à 6 ans ont passé des tests cognitifs. Les parents ont rempli 171 questionnaires sur le comportement. Les analyses ont notamment pris en compte l’âge, le sexe, le niveau d’études de la mère, le degré d’urbanisation et la durée de collecte. Les échantillons de 176 foyers répondaient aux critères de l’étude."
+            ],
+            [
+              "Deux mesures, deux directions",
+              "Pour une hausse de la diversité fongique correspondant à l’écart entre les 25e et 75e percentiles de l’indice de Shannon, le temps de réponse à une tâche d’attention et de rapidité motrice était en moyenne plus court de 3,2 % (intervalle de confiance à 95 % de la réduction de 0,3 à 6,0 %). Pour le même écart, les parents signalaient moins souvent un score limite ou élevé sur l’échelle d’hyperactivité (rapport de cotes de 0,49, intervalle à 95 % de 0,25 à 0,91). Pour une quantité de champignons deux fois plus élevée, la tendance s’inversait (1,67, de 1,15 à 2,53). Ces rapports ne donnent pas la probabilité individuelle. La proportion de bonnes réponses à un test de mémoire visuelle ne présentait pas de lien significatif avec les mesures effectuées sur la poussière."
+            ],
+            [
+              "Interprétation architecturale",
+              "Sur un plan, une fenêtre se résume à quelques traits dans un mur. Au quotidien, elle relie le salon à une cour, à un jardin ou à une rue très passante. Je comparerais des logements semblables d’un même îlot, côté rue et côté cour, pour mesurer ce qui entre par les fenêtres au fil des saisons."
+            ],
+            [
+              "Limites et conclusion",
+              "Les chercheurs ont observé les familles sans modifier leur logement. La collecte et les tests ont eu lieu à des moments différents. Les habitudes familiales et la multiplicité des comparaisons ont pu peser sur les résultats. Le questionnaire ne fournit aucun diagnostic. Rien ici ne justifie de favoriser les moisissures ni de modifier la fréquence du ménage."
+            ]
+          ]
+        },
+        "es": {
+          "title": "¿Qué revela el polvo de casa sobre la atención de un niño?",
+          "dek": "En un estudio belga, la diversidad y la cantidad de hongos en el polvo del salón mostraron relaciones opuestas con la hiperactividad.",
+          "intro": "Un niño dibuja una carretera con el dedo en el polvo de una estantería. Suelo pensar en qué lugar de la habitación pondría esa estantería. Aquí me pregunto qué se ha depositado en ella desde la última vez que alguien pasó un paño.",
+          "sections": [
+            [
+              "Seis semanas en el salón",
+              "Dockx y su equipo recogieron polvo durante una media de 43,4 días. Midieron la cantidad de hongos y su diversidad, que tiene en cuenta cuántos tipos hay y cómo se reparte su abundancia. En esta cohorte de nacimiento belga, 172 niños de 4 a 6 años realizaron pruebas cognitivas. Los padres completaron 171 cuestionarios de conducta. El análisis tuvo en cuenta, entre otros factores, la edad, el sexo, el nivel educativo de la madre, el grado de urbanización y el tiempo de recogida. Las muestras de 176 hogares cumplieron los criterios del estudio."
+            ],
+            [
+              "Dos medidas, dos direcciones",
+              "Una mayor diversidad de hongos, equivalente a la distancia entre los percentiles 25 y 75 del índice de Shannon, se asoció con un tiempo de respuesta un 3,2 % menor en una tarea de atención y rapidez motora (intervalo de confianza del 95 % para la reducción del 0,3 al 6,0 %). Para esa diferencia de diversidad, los padres indicaron con menor frecuencia puntuaciones limítrofes o elevadas en la escala de hiperactividad (razón de momios de 0,49, intervalo del 95 % de 0,25 a 0,91). Con el doble de carga fúngica ocurrió lo contrario (1,67, de 1,15 a 2,53). Estas cifras no expresan la probabilidad individual. El porcentaje de aciertos en una tarea de memoria visual no mostró una asociación significativa con los indicadores del polvo."
+            ],
+            [
+              "Interpretación arquitectónica",
+              "En un plano, una ventana son unas líneas en un muro. En la vida diaria conecta el salón con un patio, un jardín o una calle con mucho tráfico. Compararía viviendas similares de una misma manzana, unas orientadas al patio y otras a la calle, y mediría qué entra por las ventanas a lo largo del año."
+            ],
+            [
+              "Límites y conclusión",
+              "El equipo observó a las familias sin modificar sus viviendas. La recogida de polvo y las pruebas se hicieron en momentos distintos. Los hábitos familiares y el gran número de comparaciones pudieron influir en los resultados. El cuestionario no permite establecer un diagnóstico. El estudio tampoco da motivos para favorecer el moho ni para cambiar la frecuencia de limpieza."
+            ]
+          ]
+        },
+        "ar": {
+          "title": "ماذا يكشف غبار المنزل عن انتباه الطفل؟",
+          "dek": "في دراسة بلجيكية، ارتبط تنوع الفطريات في غبار غرفة الجلوس وكميتها باتجاهين متعاكسين مع درجات فرط النشاط التي أبلغ عنها الأهل.",
+          "intro": "يرسم طفل بإصبعه طريقاً في الغبار على أحد الرفوف. عادة ما أفكر في المكان المناسب لهذا الرف في الغرفة. أما هنا فيشغلني ما تراكم عليه منذ آخر مرة مسحه فيها أحد.",
+          "sections": [
+            [
+              "ستة أسابيع في غرفة الجلوس",
+              "جمع فريق دوكس الغبار على مدى 43.4 يوماً في المتوسط. وقاس كمية الفطريات وتنوعها، وهو مقياس يراعي عدد الأنواع المختلفة ومدى توازن نسبها. ضمن دراسة بلجيكية تتابع الأطفال منذ الولادة، أجرى 172 طفلاً تتراوح أعمارهم بين 4 و6 سنوات اختبارات معرفية. وأكمل الأهل 171 استبياناً عن السلوك. وراعت التحليلات عوامل منها العمر والجنس ومستوى تعليم الأم ودرجة التحضر ومدة جمع الغبار. استوفت عينات من 176 منزلاً معايير الدراسة."
+            ],
+            [
+              "مقياسان واتجاهان مختلفان",
+              "ارتبط ارتفاع تنوع الفطريات على مؤشر شانون بمقدار الفارق بين المئينين 25 و75 بقصر زمن الاستجابة في مهمة لقياس الانتباه والسرعة الحركية بنحو 3.2٪ في المتوسط، وتراوح فاصل الثقة بنسبة 95٪ لهذا الانخفاض بين 0.3٪ و6.0٪. ومع هذا الفارق في التنوع قلّت أرجحية تسجيل درجة حدّية أو مرتفعة على مقياس فرط النشاط بحسب الأهل. وبلغت نسبة الأرجحية 0.49 بفاصل ثقة 95٪ من 0.25 إلى 0.91. وعند مضاعفة كمية الفطريات ارتفعت نسبة الأرجحية إلى 1.67 بفاصل من 1.15 إلى 2.53. لا تحدد هذه النسب احتمال ظهور النتيجة لدى طفل بعينه. ولم يظهر ارتباط ذو دلالة إحصائية بين مؤشرات الغبار ونسبة الإجابات الصحيحة في اختبار للذاكرة البصرية."
+            ],
+            [
+              "التفسير المعماري",
+              "النافذة على المخطط بضعة خطوط في جدار. وفي الحياة اليومية تصل غرفة الجلوس بفناء أو حديقة أو شارع مزدحم. أود أن أقارن بين شقق متشابهة في المبنى نفسه، يطل بعضها على الفناء وبعضها على الشارع، وأقيس ما يدخل من النوافذ مع تعاقب الفصول."
+            ],
+            [
+              "الحدود والخلاصة",
+              "راقب الباحثون الأسر من دون تغيير مساكنها. وجمعوا الغبار وأجروا الاختبارات في أوقات مختلفة. وربما أثرت عادات الأسر وكثرة المقارنات الإحصائية في النتائج. لا يكفي الاستبيان للتشخيص، ولا تقدم الدراسة ما يبرر تشجيع نمو العفن أو تغيير عدد مرات تنظيف المنزل."
+            ]
+          ]
+        },
+        "ru": {
+          "title": "Что домашняя пыль может рассказать о внимании ребёнка?",
+          "dek": "В бельгийском исследовании разнообразие и количество грибов в пыли из гостиной показали противоположные связи с оценками гиперактивности детей по анкетам родителей.",
+          "intro": "Ребёнок пальцем рисует дорогу в пыли на полке. Обычно я думаю о том, куда в комнате повесить эту полку. А здесь мне интересно, что на ней осело с тех пор, как её в последний раз протёрли.",
+          "sections": [
+            [
+              "Шесть недель в гостиной",
+              "Доккс и её коллеги собирали пыль в среднем 43,4 дня. Они измеряли количество грибов и их разнообразие с учётом числа разных групп и равномерности их распределения. В бельгийском исследовании, где за детьми наблюдают с рождения, 172 ребёнка в возрасте от 4 до 6 лет прошли когнитивные тесты. Родители заполнили 171 анкету о поведении. В анализе учли в том числе возраст, пол, образование матери, степень урбанизации и продолжительность сбора пыли. Образцы пыли из 176 домов соответствовали критериям исследования."
+            ],
+            [
+              "Два показателя, два направления",
+              "При увеличении разнообразия грибов по индексу Шеннона на величину разницы между 25-м и 75-м процентилями время реакции в задании на внимание и скорость движений было в среднем на 3,2 % короче (95%-й доверительный интервал для сокращения времени от 0,3 до 6,0 %). При такой разнице в разнообразии родители реже отмечали пограничные или повышенные баллы по шкале гиперактивности (отношение шансов 0,49, 95%-й доверительный интервал от 0,25 до 0,91). При вдвое большем количестве грибов связь была обратной (1,67, от 1,15 до 2,53). По этим данным нельзя определить вероятность для отдельного ребёнка. Доля правильных ответов в задании на зрительную память не показала значимой связи с измеренными характеристиками пыли."
+            ],
+            [
+              "Архитектурная интерпретация",
+              "На плане окно выглядит как несколько линий в стене. В жизни оно связывает гостиную с двором, садом или оживлённой улицей. Я бы сравнил похожие квартиры в одном квартале с окнами во двор и на улицу и измерил, что попадает в комнаты через окна в разное время года."
+            ],
+            [
+              "Ограничения и вывод",
+              "Исследователи наблюдали за семьями, ничего не меняя в квартирах. Сбор пыли и тесты проходили в разное время. На результаты могли повлиять семейные привычки и большое число статистических сравнений. По анкете нельзя поставить диагноз. Исследование не даёт оснований поощрять рост плесени или менять частоту уборки."
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "slug": "can-cleaner-air-help-children-learn",
+      "published": "2026-12-13",
+      "modified": "2026-12-13",
+      "doi": "10.1016/j.xinn.2026.101304",
+      "cite_authors": "Wang et al. (2026)",
+      "cite_title": "Cognitive benefits of air purification among schoolchildren: A randomized, double-blind, crossover trial.",
+      "cite_journal": "The Innovation, 7(5), 101304.",
+      "text": {
+        "en": {
+          "title": "Can cleaner air help children learn?",
+          "dek": "With air filters in classrooms and bedrooms, children made greater gains in Chinese and overall. The difference in maths alone was inconclusive.",
+          "intro": "Where does a classroom end? On my plan, it ends at the door. For a child who spends the day at a desk and the night in a bedroom, the air in both rooms matters. A team in China tested what happens when you change both at once.",
+          "sections": [
+            [
+              "Two classrooms and the bedrooms at home",
+              "Wang and colleagues studied two classes at one primary school in Mengzhou, Henan. By random draw, one started with working particle filters and the other with identical-looking devices without the filters. After 76 days and an 88-day break, the groups switched for another 76 days. The same conditions applied in each child’s bedroom. Of 70 children selected for cognitive testing, 57 aged 10 to 12 were included in the main analysis. In this double-blind trial, 31 of those children started with filtration and 26 without it."
+            ],
+            [
+              "What changed with filtration",
+              "Estimated daily exposure to fine particles up to 2.5 micrometres in diameter averaged 18.19 micrograms per cubic metre with filtration and 35.13 without. After adjustment, the gain in the combined Chinese and maths score was 0.20 standard deviations greater with filtration (95% confidence interval 0.03 to 0.36). For Chinese the difference was 0.22 (0.07 to 0.36). For maths it was 0.17 (−0.06 to 0.40), a range that includes zero. Children also improved more on a measure of executive function derived from a card-sorting task."
+            ],
+            [
+              "Architectural interpretation",
+              "Imagine a school has enough money to upgrade the air in every classroom. How much of the gain could it expect from that change alone? The study leaves precisely that question open. I would compare filtration at school, at home and in both places, alongside a control group. I would also measure noise at the desk and beside the bed."
+            ],
+            [
+              "Limits and conclusion",
+              "Each child experienced both conditions, a strength of the design. Yet the order of treatment was randomised across just two classes. Differences between classes or school terms are hard to disentangle. This was one school in a region with high air pollution. The results tell us little about schools with cleaner air or how long the gains last."
+            ]
+          ]
+        },
+        "de": {
+          "title": "Können Kinder bei sauberer Luft besser lernen?",
+          "dek": "Mit Luftfiltern in Klassenzimmern und Schlafzimmern verbesserten sich Kinder in Chinesisch und in der Gesamtwertung stärker. Für Mathematik allein blieb das Ergebnis offen.",
+          "intro": "Wo hört ein Klassenzimmer auf? Auf meinem Grundriss an der Tür. Ein Kind verbringt den Tag am Schultisch und die Nacht im Schlafzimmer. Es atmet die Luft beider Räume. Ein Team in China hat untersucht, was passiert, wenn man die Luft in beiden Räumen gleichzeitig filtert.",
+          "sections": [
+            [
+              "Zwei Klassen und die Schlafzimmer zu Hause",
+              "Das Team um Wang untersuchte zwei Klassen einer Grundschule in Mengzhou in der Provinz Henan. Das Los entschied, welche Klasse mit wirksamen Partikelfiltern begann und welche mit äußerlich identischen Geräten ohne Filter. Die erste Phase dauerte 76 Tage. Nach 88 Tagen Pause tauschten die Gruppen für weitere 76 Tage die Rollen. Für die Schlafzimmer galt dieselbe Zuordnung. Von 70 für die kognitiven Tests ausgewählten Kindern gingen 57 im Alter von 10 bis 12 Jahren in die Hauptanalyse ein. Von diesen Kindern begannen 31 mit Filter und 26 ohne. Die Studie war doppelblind."
+            ],
+            [
+              "Was sich mit dem Filter änderte",
+              "Die geschätzte tägliche Belastung mit Feinstaub von höchstens 2,5 Mikrometern Durchmesser lag mit Filter im Mittel bei 18,19 Mikrogramm pro Kubikmeter, ohne Filter bei 35,13. Im Gesamtergebnis aus Chinesisch und Mathematik war der Zuwachs nach statistischer Anpassung mit Filter um 0,20 Standardabweichungen größer (95%-Konfidenzintervall 0,03 bis 0,36). In Chinesisch betrug der Unterschied 0,22 (0,07 bis 0,36), in Mathematik 0,17 (−0,06 bis 0,40). Das letzte Intervall schließt die Null ein. Auch bei einem Maß für exekutive Funktionen aus einem Kartensortiertest legten die Kinder mit Filter stärker zu."
+            ],
+            [
+              "Einordnung für die Architektur",
+              "Angenommen, eine Schule hat das Geld, die Luft in jedem Klassenzimmer zu verbessern. Wie viel des gemessenen Vorteils könnte sie damit allein erreichen? Genau diese Frage bleibt offen. Ich würde vier Gruppen vergleichen. Drei davon bekämen Filter in der Schule, zu Hause oder an beiden Orten. Die vierte bekäme baugleiche Geräte ohne Filter. Dabei würde ich auch messen, wie laut es am Schultisch und am Kopfende des Bettes ist."
+            ],
+            [
+              "Grenzen und Fazit",
+              "Jedes Kind erlebte beide Bedingungen. Das ist eine Stärke der Studie. Die Reihenfolge wurde allerdings für nur zwei Klassen ausgelost. Unterschiede zwischen Klassen und Schulhalbjahren lassen sich so schwer auseinanderhalten. Die Schule liegt in einer Region mit hoher Luftverschmutzung. Wie lange die Vorteile anhalten und was sie für Schulen mit geringerer Feinstaubbelastung bedeuten, bleibt offen."
+            ]
+          ]
+        },
+        "fr": {
+          "title": "Un air plus propre aide-t-il les enfants à apprendre ?",
+          "dek": "Avec des filtres en classe et à la maison, les enfants ont davantage progressé en chinois et au total. En maths, le résultat reste incertain.",
+          "intro": "Où s’arrête une salle de classe ? Sur mon plan, à la porte. Un enfant passe la journée à son pupitre et la nuit dans sa chambre. Il respire l’air de ces deux pièces. En Chine, une équipe a étudié ce qui se passe lorsqu’on filtre l’air des deux à la fois.",
+          "sections": [
+            [
+              "Deux classes et les chambres des enfants",
+              "Wang et ses collègues ont étudié deux classes d’une même école primaire à Mengzhou, dans le Henan. Un tirage au sort a déterminé laquelle commencerait avec des filtres à particules et laquelle avec des appareils d’apparence identique dépourvus de filtre. Après 76 jours et une pause de 88 jours, les groupes ont inversé les conditions pour 76 jours supplémentaires. Les chambres suivaient le même protocole. Sur les 70 enfants sélectionnés pour les tests cognitifs, 57 âgés de 10 à 12 ans ont été retenus pour l’analyse principale. Dans cet essai en double aveugle, 31 de ces enfants ont commencé avec filtration et 26 sans."
+            ],
+            [
+              "Ce qui a changé avec la filtration",
+              "L’exposition quotidienne estimée aux particules fines d’un diamètre maximal de 2,5 micromètres était en moyenne de 18,19 microgrammes par mètre cube avec filtration et de 35,13 sans filtration. Après ajustement, la progression du score combiné de chinois et de mathématiques était supérieure de 0,20 écart-type avec filtration (intervalle de confiance à 95 % de 0,03 à 0,36). L’écart était de 0,22 en chinois (de 0,07 à 0,36) et de 0,17 en mathématiques (de −0,06 à 0,40). Ce dernier intervalle inclut zéro. Un indicateur des fonctions exécutives issu d’un test de tri de cartes s’est aussi davantage amélioré."
+            ],
+            [
+              "Interprétation architecturale",
+              "Imaginons qu’une école ait les moyens d’améliorer l’air dans toutes ses classes. Quelle part du bénéfice obtiendrait-elle avec cette seule mesure ? La question reste entière. Je comparerais quatre groupes, avec filtration à l’école, à la maison, aux deux endroits ou avec des appareils sans filtre. Je mesurerais aussi le bruit au pupitre et à la tête du lit."
+            ],
+            [
+              "Limites et conclusion",
+              "Chaque enfant a connu les deux conditions, un point fort de l’étude. Mais l’ordre des interventions a été tiré au sort pour deux classes seulement. Il est difficile de distinguer les différences entre classes de celles entre périodes scolaires. L’essai a porté sur une école dans une région très polluée. La durée des effets et leur ampleur dans des écoles où l’air est plus propre restent inconnues."
+            ]
+          ]
+        },
+        "es": {
+          "title": "¿Ayuda un aire más limpio a aprender mejor?",
+          "dek": "Con filtros en aulas y dormitorios, los niños mejoraron más en lengua china y en la puntuación total. En matemáticas, el resultado fue incierto.",
+          "intro": "¿Dónde termina un aula? En mi plano, en la puerta. Un niño pasa el día en su pupitre y la noche en su dormitorio. Respira el aire de ambas habitaciones. En China, un equipo estudió qué sucede cuando se filtra el aire de las dos a la vez.",
+          "sections": [
+            [
+              "Dos clases y los dormitorios de los niños",
+              "Wang y su equipo estudiaron dos clases de una escuela primaria de Mengzhou, en Henan. El azar decidió cuál empezaría con filtros de partículas y cuál con aparatos de aspecto idéntico sin filtros. Tras 76 días y una pausa de 88 días, los grupos intercambiaron las condiciones durante otros 76 días. En los dormitorios se siguió la misma asignación. De los 70 niños seleccionados para las pruebas cognitivas, 57 de entre 10 y 12 años entraron en el análisis principal. En este ensayo doble ciego, 31 de esos niños empezaron con filtración y 26 sin ella."
+            ],
+            [
+              "Qué cambió con la filtración",
+              "La exposición diaria estimada a partículas finas de hasta 2,5 micrómetros de diámetro fue de 18,19 microgramos por metro cúbico de media con filtración y de 35,13 sin ella. Tras el ajuste estadístico, la mejora en la puntuación conjunta de lengua china y matemáticas fue 0,20 desviaciones estándar mayor con filtración (intervalo de confianza del 95 % de 0,03 a 0,36). En lengua china, la diferencia fue de 0,22 (de 0,07 a 0,36) y en matemáticas de 0,17 (de −0,06 a 0,40). Este último intervalo incluye el cero. También mejoró más un indicador de las funciones ejecutivas obtenido en una prueba de clasificación de cartas."
+            ],
+            [
+              "Interpretación arquitectónica",
+              "Imaginemos que una escuela tiene dinero para mejorar el aire de todas sus aulas. ¿Qué parte del beneficio obtendría solo con esa medida? El estudio deja abierta esta pregunta. Compararía cuatro grupos, con filtros en la escuela, en casa, en ambos lugares o con aparatos sin filtro. También mediría el ruido en el pupitre y en la cabecera de la cama."
+            ],
+            [
+              "Límites y conclusión",
+              "Cada niño pasó por ambas condiciones, una fortaleza del diseño. Sin embargo, la asignación aleatoria del orden de las intervenciones se hizo en solo dos clases. Es difícil separar las diferencias entre clases de las diferencias entre periodos escolares. El ensayo se realizó en una escuela de una región muy contaminada. Se desconoce cuánto duran los beneficios y qué ocurriría en escuelas con aire más limpio."
+            ]
+          ]
+        },
+        "ar": {
+          "title": "هل يساعد الهواء الأنقى الأطفال على التعلم؟",
+          "dek": "مع تنقية الهواء في الفصول وغرف النوم تحسنت درجات الأطفال أكثر في الصينية وفي المجموع الكلي. وبقيت نتيجة الرياضيات وحدها غير حاسمة.",
+          "intro": "أين ينتهي الفصل الدراسي؟ على مخططي ينتهي عند الباب. يقضي الطفل النهار على مقعده في المدرسة والليل في غرفة نومه. وهو يتنفس هواء المكانين. درس فريق في الصين ما يحدث عند تنقية الهواء فيهما معاً.",
+          "sections": [
+            [
+              "صفّان دراسيان وغرف نوم الأطفال",
+              "درس وانغ وزملاؤه صفّين في مدرسة ابتدائية واحدة في مدينة منغتشو بمقاطعة خنان. حُدّد بالقرعة أي الصفين يبدأ بأجهزة مزودة بمرشحات للجسيمات وأيهما يبدأ بأجهزة مماثلة في الشكل تخلو من المرشحات. وبعد 76 يوماً وفترة فاصلة من 88 يوماً، تبادل الصفان الأجهزة لمدة 76 يوماً أخرى. وطُبق الترتيب نفسه في غرف نوم الأطفال. اختير 70 طفلاً للاختبارات المعرفية وشمل التحليل الرئيسي 57 طفلاً بين 10 و12 سنة. وفي هذه التجربة مزدوجة التعمية بدأ 31 من هؤلاء الأطفال بأجهزة مزودة بمرشحات و26 بأجهزة من دون مرشحات."
+            ],
+            [
+              "ما الذي تغيّر مع تنقية الهواء؟",
+              "بلغ متوسط التعرض اليومي المقدّر للجسيمات الدقيقة التي لا يتجاوز قطرها 2.5 ميكرومتر نحو 18.19 ميكروغراماً للمتر المكعب مع الترشيح و35.13 من دونه. بعد الضبط الإحصائي، كان التحسن في مجموع درجات اللغة الصينية والرياضيات أكبر مع الترشيح بمقدار 0.20 من الانحراف المعياري، بفاصل ثقة 95٪ من 0.03 إلى 0.36. وبلغ الفارق في الصينية 0.22 بفاصل من 0.07 إلى 0.36، وفي الرياضيات 0.17 بفاصل من سالب 0.06 إلى 0.40. يشمل الفاصل الأخير الصفر. وظهر تحسن أكبر أيضاً في مؤشر للوظائف التنفيذية مستمد من اختبار لفرز البطاقات."
+            ],
+            [
+              "التفسير المعماري",
+              "لنفترض أن مدرسة تملك المال لتحسين الهواء في جميع فصولها. كم من الفائدة التي رصدتها الدراسة يمكن أن تحققه المدرسة بهذه الخطوة وحدها؟ يظل السؤال مفتوحاً. أود أن أقارن بين أربع مجموعات تستخدم المرشحات في المدرسة وحدها أو في المنزل وحده أو في المكانين معاً أو تستخدم أجهزة بلا مرشحات. وأقيس أيضاً مستوى الضجيج عند مقعد الطفل وعند رأس السرير."
+            ],
+            [
+              "الحدود والخلاصة",
+              "من نقاط قوة الدراسة أن كل طفل جرّب الحالتين. لكن القرعة حدّدت ترتيب التدخل لصفّين فقط، مما يصعّب الفصل بين اختلافات الصفوف واختلافات الفترات الدراسية. جرت التجربة في مدرسة واحدة بمنطقة مرتفعة التلوث. ويبقى مجهولاً إلى متى تدوم الفائدة وما الذي قد يتغير في مدارس هواؤها أنقى."
+            ]
+          ]
+        },
+        "ru": {
+          "title": "Помогает ли чистый воздух детям учиться?",
+          "dek": "При фильтрации воздуха в классе и спальне дети больше прибавили по китайскому языку и в сумме баллов. По математике результат остался неопределённым.",
+          "intro": "Где заканчивается классная комната? На моём плане у двери. День ребёнок проводит за партой, а ночь в своей спальне. Он дышит воздухом обеих комнат. Исследователи в Китае решили выяснить, что произойдёт, если фильтровать воздух сразу в двух местах.",
+          "sections": [
+            [
+              "Два класса и детские спальни",
+              "Ван и коллеги изучили два класса одной начальной школы города Мэнчжоу в провинции Хэнань. Жребий определил, какой класс начнёт с приборов с фильтрами для улавливания частиц, а какой с внешне одинаковых приборов без фильтров. Через 76 дней сделали перерыв на 88 дней, затем поменяли условия ещё на 76 дней. В спальнях детей действовал тот же порядок. Из 70 детей, отобранных для когнитивных тестов, в основной анализ вошли 57 в возрасте от 10 до 12 лет. В этом двойном слепом исследовании 31 ребёнок из этой группы начал с фильтрации, а 26 детей начали без неё."
+            ],
+            [
+              "Что изменилось при фильтрации",
+              "Расчётная среднесуточная концентрация мелких частиц диаметром до 2,5 микрометра в воздухе, которым дышали дети, составила 18,19 микрограмма на кубический метр с фильтрацией и 35,13 без неё. После статистической корректировки прирост суммарного балла по китайскому языку и математике оказался на 0,20 стандартного отклонения больше при фильтрации (95%-й доверительный интервал от 0,03 до 0,36). По китайскому языку разница составила 0,22 (от 0,07 до 0,36), по математике 0,17 (от −0,06 до 0,40). Последний интервал включает ноль. Сильнее улучшился и показатель исполнительных функций, рассчитанный по результатам теста на сортировку карточек."
+            ],
+            [
+              "Архитектурная интерпретация",
+              "Представим, что у школы есть деньги на улучшение качества воздуха во всех классах. Какую часть наблюдаемого эффекта она получит только за счёт этого? Вопрос остаётся открытым. Я бы сравнил четыре группы с фильтрами только в школе, только дома, в обоих местах и с приборами без фильтров. Заодно измерил бы уровень шума за партой и у изголовья кровати."
+            ],
+            [
+              "Ограничения и вывод",
+              "Каждый ребёнок побывал в обоих условиях. Это сильная сторона исследования. Однако порядок вмешательства определяли случайным образом всего для двух классов. Трудно отделить различия между классами от различий между учебными периодами. В исследовании участвовала одна школа в регионе с высоким загрязнением воздуха. Неизвестно, как долго сохраняется эффект и каким он будет в школах с более чистым воздухом."
+            ]
+          ]
+        }
+      }
     }
   ]
 }

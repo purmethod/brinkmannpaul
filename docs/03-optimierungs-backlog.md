@@ -1,5 +1,11 @@
 # 03 — Optimierungs-Backlog
 
+## #317 · Neuroarchitektur 022–024
+
+- Drei Originalstudien zu Gesprächen im Großraumbüro, Pilzen im Hausstaub und Luftfiltern in Schule und Schlafzimmer. Die Beiträge erscheinen mit Datum 13.12.2026 in allen sechs Sprachen. Keine Änderung an den Texten von 001–021.
+- Alle bisherigen DOI und Titel mit den deutschen Live-Artikeln abgeglichen. Quellenregister in `research/source-audit.json` mit drei neuen Volltextprüfungen, Themenfolge und zwei ungenutzten Kandidaten ergänzt.
+- Journal, Startseiten und Sitemap generiert. Abnahme, unabhängiger Review und Live-Kontrolle im zugehörigen Pull Request.
+
 ## #221 · Sprachen oben, Kontakt unten
 
 Status: entsprechend Pauls zusätzlicher Anweisung umgesetzt; unabhängiger Review vor Veröffentlichung.
