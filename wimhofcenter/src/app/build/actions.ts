@@ -114,7 +114,7 @@ export async function reservePlace(_: FormState, formData: FormData): Promise<Fo
     return fail(messageOf(error));
   }
   if (hold.outcome === "unknown") return fail("Please choose where your plaque goes.");
-  if (hold.outcome === "full" || !hold.plaque) return fail(`${hold.label ?? "This spot"} is complete. Please choose another place.`);
+  if (hold.outcome === "full" || !hold.plaque) return fail("This spot is complete. Please choose another place.");
   const plaque = hold.plaque;
 
   let url: string;

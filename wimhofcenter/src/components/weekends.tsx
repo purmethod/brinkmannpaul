@@ -51,12 +51,23 @@ function innerStatus(w: WeekendView): { label: string; tone: "live" | "wait" | "
   }
 }
 
-export function WeekendPill({ weekend, inner = false, words }: { weekend: WeekendView; inner?: boolean; words?: Messages["weekends"] }) {
+export function WeekendPill({
+  weekend,
+  inner = false,
+  words,
+  innerWords,
+}: {
+  weekend: WeekendView;
+  inner?: boolean;
+  words?: Messages["weekends"];
+  innerWords?: Messages["dashboard"]["inner"];
+}) {
   const s = inner ? innerStatus(weekend) : weekendStatus(weekend);
   const l = look(weekend);
+  const state = weekend.state === "open" || weekend.state === "full" || weekend.state === "led" || weekend.state === "booked" ? weekend.state : "cancelled";
   return (
     <span className="pill" data-tone={s.tone}>
-      {words && !inner ? words[shown(l)] : s.label}
+      {inner ? (innerWords ? innerWords[state] : s.label) : words ? words[shown(l)] : s.label}
     </span>
   );
 }
@@ -95,6 +106,14 @@ export function freeText(w: WeekendView): string {
   if (l === "full") return "Full";
   if (l !== "free") return placesText(w);
   return `${w.left} ${w.left === 1 ? "place" : "places"} free`;
+}
+
+/** freeText in the instructor's language */
+export function freeTextIn(w: WeekendView, t: Messages, locale: Locale): string {
+  const l = look(w);
+  if (l === "full") return t.dashboard.full;
+  if (l !== "free") return placesTextIn(w, t.weekends, locale);
+  return fill(t.dashboard.free, { n: w.left }, locale);
 }
 
 /** A weekend as one tappable row, in the visitor's language: dates, state, places, the next step. */

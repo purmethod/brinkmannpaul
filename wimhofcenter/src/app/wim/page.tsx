@@ -39,7 +39,7 @@ export default async function WimPage() {
   const sheets: Sheet[] = [];
   const told = (id: string, eyebrow: Sheet["eyebrow"], title: Sheet["title"]) => {
     const s = lifeSheets[id];
-    if (s) sheets.push({ id, eyebrow, title, paragraphs: s.paragraphs, more: s.more, sources: s.sources });
+    if (s) sheets.push({ id, eyebrow, title, paragraphs: s.paragraphs.map((p) => p[locale]), more: s.more && { ...s.more, label: s.more.label[locale] }, sources: s.sources });
     return s ? id : undefined;
   };
   const step = (key: string): Cell => {
@@ -83,7 +83,7 @@ export default async function WimPage() {
     const at = story.findIndex((c) => c.key === k.after);
     const cell: Cell = { key: `known-${k.key}`, eyebrow: houseWords.known[locale], title: <PressTitle by={k.by} />, titleClass: "film-mark", sheet: `known-${k.key}` };
     story.splice(at < 0 ? story.length : at + 1, 0, cell);
-    sheets.push({ id: `known-${k.key}`, eyebrow: k.when, title: k.title, paragraphs: k.paragraphs, more: k.more });
+    sheets.push({ id: `known-${k.key}`, eyebrow: k.when, title: typeof k.title === "string" ? k.title : k.title[locale], paragraphs: k.paragraphs.map((p) => p[locale]), more: { ...k.more, label: k.more.label[locale] } });
   }
 
   const cells: Cell[] = [
@@ -130,7 +130,7 @@ export default async function WimPage() {
                 <a className="link" href={p.licenseUrl} target="_blank" rel="noopener noreferrer license">
                   {p.license}
                 </a>
-                {", cropped"}
+                {t.wimPage.cropped}
               </span>
             ))}
           </p>

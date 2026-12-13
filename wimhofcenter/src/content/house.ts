@@ -197,10 +197,7 @@ export const houseWords = {
   },
 } satisfies Record<string, Translated>;
 
-/** a paragraph: English first, the other languages once the site is finished (until then: English) */
-export type Para = Partial<Translated> & { en: string };
-
-export const houseText: Record<HouseSheet, Para[]> = {
+export const houseText: Record<HouseSheet, Translated[]> = {
   house: [
     {
       en: "A house at the foot of Śnieżka, in the Karkonosze mountains of Poland. Wim Hof's house, where it all began: winter after winter he brought people here, into the snow and the cold.",
@@ -222,7 +219,16 @@ export const houseText: Record<HouseSheet, Para[]> = {
       ar: "واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: 17 مشاركًا، من الخميس إلى الأحد.",
       ru: "Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: 17 участников, с четверга по воскресенье.",
     },
-    { en: "This is the house from his book and from the films. Today it is becoming the Wim Hof Center." },
+    {
+      en: "This is the house from his book and from the films. Today it is becoming the Wim Hof Center.",
+      de: "Das ist das Haus aus seinem Buch und aus den Filmen. Heute wird es zum Wim Hof Center.",
+      es: "Es la casa de su libro y de las películas. Hoy se está convirtiendo en el Wim Hof Center.",
+      fr: "C'est la maison de son livre et des films. Aujourd'hui, elle devient le Wim Hof Center.",
+      nl: "Dit is het huis uit zijn boek en uit de films. Nu wordt het het Wim Hof Center.",
+      pl: "To dom z jego książki i z filmów. Dziś staje się Wim Hof Center.",
+      ar: "هذا هو البيت الذي في كتابه وفي الأفلام. واليوم يصبح Wim Hof Center.",
+      ru: "Это дом из его книги и из фильмов. Сегодня он становится Wim Hof Center.",
+    },
   ],
   base: [
     {
@@ -291,12 +297,57 @@ export const houseText: Record<HouseSheet, Para[]> = {
     },
   ],
   vice: [
-    { en: "In 2015 VICE came to Wim in Poland with a camera. Their film, The Superhuman World of Wim Hof, shows the training here, in these mountains and in this house: the breathing, the snow, the ice-cold water, the climb." },
-    { en: "Much of what you see in it is what a weekend here is made of. Watch it, and you know where you are coming to." },
+    {
+      en: "In 2015 VICE came to Wim in Poland with a camera. Their film, The Superhuman World of Wim Hof, shows the training here, in these mountains and in this house: the breathing, the snow, the ice-cold water, the climb.",
+      de: "2015 kam VICE mit einer Kamera zu Wim nach Polen. Ihr Film, The Superhuman World of Wim Hof, zeigt das Training hier, in diesen Bergen und in diesem Haus: das Atmen, den Schnee, das eiskalte Wasser, den Aufstieg.",
+      es: "En 2015 VICE fue a ver a Wim a Polonia con una cámara. Su película, The Superhuman World of Wim Hof, muestra el entrenamiento aquí, en estas montañas y en esta casa: la respiración, la nieve, el agua helada, la subida.",
+      fr: "En 2015, VICE est venu voir Wim en Pologne avec une caméra. Leur film, The Superhuman World of Wim Hof, montre l'entraînement ici, dans ces montagnes et dans cette maison : la respiration, la neige, l'eau glacée, l'ascension.",
+      nl: "In 2015 kwam VICE met een camera naar Wim in Polen. Hun film, The Superhuman World of Wim Hof, laat de training hier zien, in deze bergen en in dit huis: de ademhaling, de sneeuw, het ijskoude water, de klim.",
+      pl: "W 2015 roku VICE przyjechało z kamerą do Wima w Polsce. Ich film, The Superhuman World of Wim Hof, pokazuje trening tutaj, w tych górach i w tym domu: oddech, śnieg, lodowatą wodę, wspinaczkę.",
+      ar: "في عام 2015 جاءت VICE إلى ويم في بولندا ومعها كاميرا. ويُظهر فيلمها The Superhuman World of Wim Hof التدريب هنا، في هذه الجبال وفي هذا البيت: التنفس، والثلج، والماء المتجمّد، والصعود.",
+      ru: "В 2015 году VICE приехал к Виму в Польшу с камерой. Их фильм The Superhuman World of Wim Hof показывает тренировки здесь, в этих горах и в этом доме: дыхание, снег, ледяную воду, восхождение.",
+    },
+    {
+      en: "Much of what you see in it is what a weekend here is made of. Watch it, and you know where you are coming to.",
+      de: "Vieles von dem, was du darin siehst, ist das, woraus ein Wochenende hier besteht. Schau ihn dir an, und du weißt, wohin du kommst.",
+      es: "Mucho de lo que ves en ella es de lo que está hecho un fin de semana aquí. Mírala y sabrás adónde vienes.",
+      fr: "Une grande partie de ce que tu y vois, c'est ce dont est fait un week-end ici. Regarde-le, et tu sauras où tu viens.",
+      nl: "Veel van wat je erin ziet, is waar een weekend hier uit bestaat. Kijk hem, en je weet waar je naartoe komt.",
+      pl: "Wiele z tego, co w nim widać, składa się na weekend tutaj. Obejrzyj go, a będziesz wiedzieć, dokąd przyjeżdżasz.",
+      ar: "كثير مما تراه فيه هو ما تتكوّن منه عطلة نهاية الأسبوع هنا. شاهده، وستعرف إلى أين أنت قادم.",
+      ru: "Многое из того, что вы в нём видите, — это и есть выходные здесь. Посмотрите его, и вы будете знать, куда едете.",
+    },
   ],
   peak: [
-    { en: "Scott Carney came to the house as a sceptic and wrote about his week for Playboy. On the last day Wim took him and three others up Śnieżka: bare-chested, through 60 centimetres of fresh snow, at −4 °C at the foot and −13 °C higher up. A skier stopped to take pictures; the ski patrol came on a snowmobile to see if they were all right." },
-    { en: "More than seven hours later, ninety metres below the summit, the wind rose and every step was harder than the last. Twenty minutes later he stood on top. Then the surprise: in the warmth of the observatory he began to shake. He had never been so cold, he wrote." },
-    { en: "The mountain: 1,603 metres, the highest of the Karkonosze and of all the Sudetes, on the border with the Czech Republic. Fog some 300 days a year, winds of up to 234 km/h, a chapel consecrated in 1681, and an observatory of three discs whose engineer was inspired by flying saucers. On a weekend at the house it is your mountain too." },
+    {
+      en: "Scott Carney came to the house as a sceptic and wrote about his week for Playboy. On the last day Wim took him and three others up Śnieżka: bare-chested, through 60 centimetres of fresh snow, at −4 °C at the foot and −13 °C higher up. A skier stopped to take pictures; the ski patrol came on a snowmobile to see if they were all right.",
+      de: "Scott Carney kam als Skeptiker ins Haus und schrieb für den Playboy über seine Woche. Am letzten Tag nahm Wim ihn und drei andere mit auf die Schneekoppe: mit nacktem Oberkörper, durch 60 Zentimeter Neuschnee, bei −4 °C am Fuß und −13 °C weiter oben. Ein Skifahrer hielt an, um Fotos zu machen; die Bergwacht kam mit dem Schneemobil, um nachzusehen, ob alles in Ordnung war.",
+      es: "Scott Carney llegó a la casa como escéptico y escribió sobre su semana para Playboy. El último día, Wim lo llevó a él y a otros tres a lo alto del Śnieżka: con el torso desnudo, por 60 centímetros de nieve fresca, a −4 °C al pie y −13 °C más arriba. Un esquiador se paró a hacer fotos; la patrulla de esquí llegó en moto de nieve para ver si estaban bien.",
+      fr: "Scott Carney est venu à la maison en sceptique et a raconté sa semaine pour Playboy. Le dernier jour, Wim l'a emmené avec trois autres au sommet du Śnieżka : torse nu, dans 60 centimètres de neige fraîche, par −4 °C au pied et −13 °C plus haut. Un skieur s'est arrêté pour prendre des photos ; la patrouille de ski est venue en motoneige voir si tout allait bien.",
+      nl: "Scott Carney kwam als scepticus naar het huis en schreef voor Playboy over zijn week. Op de laatste dag nam Wim hem en drie anderen mee de Śnieżka op: met ontbloot bovenlijf, door 60 centimeter verse sneeuw, bij −4 °C aan de voet en −13 °C hogerop. Een skiër stopte om foto's te maken; de pistedienst kwam met een sneeuwscooter kijken of alles goed ging.",
+      pl: "Scott Carney przyjechał do domu jako sceptyk i opisał swój tydzień dla Playboya. Ostatniego dnia Wim zabrał go i trzy inne osoby na Śnieżkę: z nagim torsem, przez 60 centymetrów świeżego śniegu, przy −4 °C u podnóża i −13 °C wyżej. Narciarz zatrzymał się, żeby robić zdjęcia; ratownicy przyjechali skuterem śnieżnym sprawdzić, czy wszystko w porządku.",
+      ar: "جاء سكوت كارني إلى البيت متشكّكًا، وكتب عن أسبوعه لمجلة Playboy. وفي اليوم الأخير أخذه ويم مع ثلاثة آخرين إلى قمة سنيجكا: عراة الصدور، عبر 60 سنتيمترًا من الثلج الطازج، في −4 °م عند السفح و−13 °م في الأعلى. توقّف متزلّج ليلتقط الصور، وجاءت دورية التزلّج على زلّاجة آلية لتتأكد أنهم بخير.",
+      ru: "Скотт Карни приехал в дом скептиком и написал о своей неделе для Playboy. В последний день Вим повёл его и ещё троих на Снежку: с голым торсом, по 60 сантиметрам свежего снега, при −4 °C у подножия и −13 °C выше. Лыжник остановился, чтобы сфотографировать их; горный патруль приехал на снегоходе проверить, всё ли в порядке.",
+    },
+    {
+      en: "More than seven hours later, ninety metres below the summit, the wind rose and every step was harder than the last. Twenty minutes later he stood on top. Then the surprise: in the warmth of the observatory he began to shake. He had never been so cold, he wrote.",
+      de: "Mehr als sieben Stunden später, neunzig Meter unter dem Gipfel, frischte der Wind auf, und jeder Schritt war schwerer als der davor. Zwanzig Minuten später stand er oben. Dann die Überraschung: In der Wärme des Observatoriums begann er zu zittern. So kalt sei ihm noch nie gewesen, schrieb er.",
+      es: "Más de siete horas después, a noventa metros de la cima, se levantó el viento y cada paso costaba más que el anterior. Veinte minutos más tarde estaba arriba. Entonces, la sorpresa: al calor del observatorio empezó a temblar. Nunca había tenido tanto frío, escribió.",
+      fr: "Plus de sept heures plus tard, à quatre-vingt-dix mètres du sommet, le vent s'est levé et chaque pas était plus dur que le précédent. Vingt minutes après, il était en haut. Puis la surprise : dans la chaleur de l'observatoire, il s'est mis à trembler. Il n'avait jamais eu aussi froid, a-t-il écrit.",
+      nl: "Meer dan zeven uur later, negentig meter onder de top, stak de wind op en was elke stap zwaarder dan de vorige. Twintig minuten later stond hij boven. Toen de verrassing: in de warmte van het observatorium begon hij te rillen. Hij had het nog nooit zo koud gehad, schreef hij.",
+      pl: "Ponad siedem godzin później, dziewięćdziesiąt metrów pod szczytem, zerwał się wiatr i każdy krok był trudniejszy od poprzedniego. Dwadzieścia minut później stał na górze. Potem niespodzianka: w cieple obserwatorium zaczął się trząść. Nigdy nie było mu tak zimno, napisał.",
+      ar: "وبعد أكثر من سبع ساعات، على بُعد تسعين مترًا تحت القمة، اشتدّت الريح وصارت كل خطوة أصعب من سابقتها. وبعد عشرين دقيقة وقف على القمة. ثم جاءت المفاجأة: في دفء المرصد بدأ يرتجف. كتب أنه لم يشعر بالبرد هكذا قط.",
+      ru: "Больше семи часов спустя, в девяноста метрах ниже вершины, поднялся ветер, и каждый шаг давался тяжелее предыдущего. Через двадцать минут он стоял наверху. А затем неожиданность: в тепле обсерватории его начало трясти. Так холодно ему ещё никогда не было, написал он.",
+    },
+    {
+      en: "The mountain: 1,603 metres, the highest of the Karkonosze and of all the Sudetes, on the border with the Czech Republic. Fog some 300 days a year, winds of up to 234 km/h, a chapel consecrated in 1681, and an observatory of three discs whose engineer was inspired by flying saucers. On a weekend at the house it is your mountain too.",
+      de: "Der Berg: 1.603 Meter, der höchste des Riesengebirges und der ganzen Sudeten, an der Grenze zu Tschechien. Nebel an rund 300 Tagen im Jahr, Wind bis 234 km/h, eine Kapelle, geweiht 1681, und ein Observatorium aus drei Scheiben, dessen Ingenieur sich von fliegenden Untertassen inspirieren ließ. An einem Wochenende im Haus ist es auch dein Berg.",
+      es: "La montaña: 1.603 metros, la más alta de los Karkonosze y de todos los Sudetes, en la frontera con la República Checa. Niebla unos 300 días al año, vientos de hasta 234 km/h, una capilla consagrada en 1681 y un observatorio de tres discos cuyo ingeniero se inspiró en los platillos volantes. En un fin de semana en la casa, también es tu montaña.",
+      fr: "La montagne : 1 603 mètres, la plus haute des Karkonosze et de tous les Sudètes, à la frontière tchèque. Du brouillard quelque 300 jours par an, des vents jusqu'à 234 km/h, une chapelle consacrée en 1681, et un observatoire de trois disques dont l'ingénieur s'est inspiré des soucoupes volantes. Le temps d'un week-end à la maison, c'est aussi ta montagne.",
+      nl: "De berg: 1.603 meter, de hoogste van het Reuzengebergte en van de hele Sudeten, op de grens met Tsjechië. Mist op zo'n 300 dagen per jaar, wind tot 234 km/u, een kapel die in 1681 werd ingewijd, en een observatorium van drie schijven waarvan de ingenieur zich liet inspireren door vliegende schotels. Tijdens een weekend in het huis is het ook jouw berg.",
+      pl: "Góra: 1603 metry, najwyższa w Karkonoszach i w całych Sudetach, na granicy z Czechami. Mgła przez około 300 dni w roku, wiatr do 234 km/h, kaplica konsekrowana w 1681 roku i obserwatorium z trzech dysków, którego inżynier inspirował się latającymi spodkami. Podczas weekendu w domu to także twoja góra.",
+      ar: "الجبل: 1603 أمتار، أعلى قمم كاركونوشه والسوديت كلها، على الحدود مع التشيك. ضباب في نحو 300 يوم من السنة، ورياح تصل إلى 234 كم/س، وكنيسة صغيرة كُرّست عام 1681، ومرصد من ثلاثة أقراص استلهم مهندسه الأطباق الطائرة. وفي عطلة نهاية أسبوع في البيت، يصبح جبلك أنت أيضًا.",
+      ru: "Гора: 1603 метра, высшая точка Карконоше и всех Судет, на границе с Чехией. Туман около 300 дней в году, ветер до 234 км/ч, часовня, освящённая в 1681 году, и обсерватория из трёх дисков, инженер которой вдохновлялся летающими тарелками. На выходных в доме это и ваша гора.",
+    },
   ],
 };

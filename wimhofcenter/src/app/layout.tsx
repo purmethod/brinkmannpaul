@@ -8,6 +8,7 @@ import { site } from "@/content/site";
 import { siteUrl } from "@/lib/env";
 import { getMessages } from "@/i18n/server";
 import { DIR, LANG_TAG } from "@/i18n/locales";
+import { WordsProvider } from "@/i18n/words";
 import "./globals.css";
 
 // close to the DIN of wimhofmethod.com: plain, upright, made for signs
@@ -79,23 +80,25 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-sun focus:px-4 focus:py-2 focus:text-ink">
           {t.skip}
         </a>
-        <SiteHeader locale={locale} t={{ nav: t.nav, menu: t.menu, language: t.language, place: t.place, foundation: t.foundation }} />
-        <main id="main" className="flex-1">{children}</main>
-        <SiteFooter t={t} />
-        <Zoom close={t.sheet.close} />
-        <JsonLd
-          data={{
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            name: site.name,
-            url: siteUrl(),
-            logo: `${siteUrl()}/apple-icon.png`,
-            email: site.contactEmail,
-            description: site.description,
-            address: { "@type": "PostalAddress", addressCountry: "PL" },
-            parentOrganization: { "@type": "Organization", name: t.foundation, legalName: site.foundation },
-          }}
-        />
+        <WordsProvider words={{ ui: t.ui, said: locale === "en" ? undefined : t.said }}>
+          <SiteHeader locale={locale} t={{ nav: t.nav, menu: t.menu, language: t.language, place: t.place, foundation: t.foundation }} />
+          <main id="main" className="flex-1">{children}</main>
+          <SiteFooter t={t} />
+          <Zoom close={t.sheet.close} />
+          <JsonLd
+            data={{
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: site.name,
+              url: siteUrl(),
+              logo: `${siteUrl()}/apple-icon.png`,
+              email: site.contactEmail,
+              description: site.description,
+              address: { "@type": "PostalAddress", addressCountry: "PL" },
+              parentOrganization: { "@type": "Organization", name: t.foundation, legalName: site.foundation },
+            }}
+          />
+        </WordsProvider>
       </body>
     </html>
   );

@@ -49,3 +49,14 @@ export function weekdayNames(locale: Locale): string[] {
     return (name.charAt(0).toLocaleUpperCase(LANG_TAG[locale]) + name.slice(1)).slice(0, 2);
   });
 }
+
+const WARSAW_EN = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+/** "Friday 11 December, 14:10" / "Freitag, 11. Dezember um 14:10": a moment on the house's clock (Poland) */
+export function timeIn(iso: string, locale: Locale): string {
+  if (locale === "en") {
+    const p = Object.fromEntries(WARSAW_EN.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+    return `${p.weekday} ${p.day} ${p.month}, ${p.hour}:${p.minute}`;
+  }
+  return new Intl.DateTimeFormat(LANG_TAG[locale], { timeZone: "Europe/Warsaw", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+}

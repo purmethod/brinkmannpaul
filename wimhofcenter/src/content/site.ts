@@ -58,17 +58,3 @@ export const pillars = [
   { n: "03", title: "Commitment", text: "Patience and practice. The method works when you do." },
   { n: "04", title: "Microbiome", text: "The life in your gut: it talks to your brain, and food changes it within a day." },
 ];
-
-/**
- * Health: what participants confirm before they join.
- * Source: wimhofmethod.com (FAQ and safety warnings). Review with the house's own medical advice.
- */
-export const contraindications = [
-  "Pregnancy",
-  "Epilepsy",
-  "Cardiovascular disease, such as coronary heart disease, heart failure or a history of stroke",
-  "High blood pressure treated with medication",
-  "Kidney failure",
-  "Cold urticaria",
-  "Raynaud's syndrome (type II)",
-];

@@ -1,3 +1,4 @@
+import { fit } from "./fit";
 import { Reveal } from "@/components/reveal";
 import { WeekendCalendar } from "@/components/weekend-calendar";
 import { HowItWorks } from "@/components/weekends";
@@ -29,16 +30,16 @@ export function WeekendsSection({
     <section id="weekends" className="wrap scroll-mt-20 pb-16 pt-16 md:pb-24 md:pt-24" aria-labelledby="weekends-title">
       {heading === "h1" ? (
         // the top of the page: shown at once (CSS only), not after the scripts have loaded
-        <div>
+        <div className="room">
           <p className="eyebrow rise mb-6 text-mute">{eyebrow}</p>
-          <H id="weekends-title" className="display rise" style={{ ["--rise-delay" as string]: "0.1s" }}>
+          <H id="weekends-title" className="display fit rise" style={fit(t.title, { ["--rise-delay" as string]: "0.1s" })}>
             {t.title}
           </H>
         </div>
       ) : (
-        <Reveal>
+        <Reveal className="room">
           <p className="eyebrow mb-6 text-mute">{eyebrow}</p>
-          <H id="weekends-title" className="headline">
+          <H id="weekends-title" className="headline fit" style={fit(t.title)}>
             {t.title}
           </H>
         </Reveal>

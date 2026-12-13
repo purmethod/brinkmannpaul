@@ -4,10 +4,11 @@ import { useFormStatus } from "react-dom";
 import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { HONEYPOT } from "@/lib/honeypot";
 import { emailSuggestion } from "@/lib/email-typo";
+import { useWords } from "@/i18n/words";
 
 export function SubmitButton({
   children,
-  pendingLabel = "One moment…",
+  pendingLabel,
   className = "btn btn-ink",
   name,
   value,
@@ -19,20 +20,23 @@ export function SubmitButton({
   value?: string;
 }) {
   const { pending } = useFormStatus();
+  const words = useWords();
   return (
     <button type="submit" className={className} disabled={pending} aria-disabled={pending} name={name} value={value}>
-      {pending ? pendingLabel : children}
+      {pending ? (pendingLabel ?? words.moment) : children}
     </button>
   );
 }
 
 export type FormState = { ok?: boolean; error?: string; message?: string; fields?: Record<string, string> } | null;
 
+/** What the server said, in the visitor's language. */
 export function FormMessage({ state }: { state: FormState }) {
+  const { say } = useWords();
   if (!state?.error && !state?.message) return null;
   return (
     <p role={state.error ? "alert" : "status"} className={state.error ? "field-error" : "field-hint"}>
-      {state.error ?? state.message}
+      {say(state.error ?? state.message ?? "")}
     </p>
   );
 }
@@ -70,6 +74,7 @@ export function EmailInput(props: InputHTMLAttributes<HTMLInputElement>) {
   const ref = useRef<HTMLInputElement>(null);
   const held = useRef<string | null>(null);
   const [hint, setHint] = useState<{ address: string; held: boolean } | null>(null);
+  const words = useWords();
 
   useEffect(() => {
     const input = ref.current;
@@ -106,7 +111,7 @@ export function EmailInput(props: InputHTMLAttributes<HTMLInputElement>) {
       <span aria-live="polite" className="block">
         {hint ? (
           <span className="mt-2 block text-[15px] leading-snug">
-            Did you mean{" "}
+            {words.didYouMean}{" "}
             <button
               type="button"
               className="link font-medium"
@@ -117,7 +122,7 @@ export function EmailInput(props: InputHTMLAttributes<HTMLInputElement>) {
             >
               {hint.address}
             </button>
-            ?{hint.held ? <span className="text-mute"> If yours is right, just send again.</span> : null}
+            ?{hint.held ? <span className="text-mute"> {words.sendAgain}</span> : null}
           </span>
         ) : null}
       </span>

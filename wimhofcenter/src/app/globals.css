@@ -137,21 +137,33 @@ body {
   }
 
   .display {
+    --fs: clamp(3rem, 11vw, 8.5rem);
     font-family: var(--font-serif);
     font-weight: 700;
-    font-size: clamp(3rem, 11vw, 8.5rem);
+    font-size: var(--fs);
+    overflow-wrap: break-word;
     line-height: 0.92;
     letter-spacing: -0.01em;
     text-transform: uppercase;
   }
 
   .headline {
+    --fs: clamp(2.2rem, 6vw, 4.75rem);
     font-family: var(--font-serif);
     font-weight: 700;
-    font-size: clamp(2.2rem, 6vw, 4.75rem);
+    font-size: var(--fs);
+    overflow-wrap: break-word;
     line-height: 0.98;
     letter-spacing: -0.005em;
     text-transform: uppercase;
+  }
+
+  /* a big heading whose longest word (--fit, in em, from fit()) must fit its .room */
+  .room {
+    container-type: inline-size;
+  }
+  .fit {
+    font-size: min(var(--fs), calc(100cqi / var(--fit, 1)));
   }
 
   .title {

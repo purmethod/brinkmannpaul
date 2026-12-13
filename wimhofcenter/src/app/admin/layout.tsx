@@ -3,6 +3,8 @@ import { SubNav } from "@/components/sub-nav";
 import { requireAdmin } from "@/lib/auth";
 import { staleSince } from "@/lib/db";
 import { SetupView, setupOpen } from "./setup";
+import { WordsProvider } from "@/i18n/words";
+import { uiEn } from "@/i18n/ui-en";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
@@ -11,7 +13,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   if (await setupOpen()) return <SetupView />;
   const viewer = await requireAdmin();
   const copy = staleSince();
+  // the admin is in English, its forms too
   return (
+    <WordsProvider words={{ ui: uiEn }}>
     <div lang="en" dir="ltr" className="wrap pb-28 pt-28 md:pt-36">
       <div className="mb-6 flex items-center justify-between gap-6">
         <p className="eyebrow text-mute">The house · {viewer.email}</p>
@@ -42,5 +46,6 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       ) : null}
       <div className="pt-12 md:pt-16">{children}</div>
     </div>
+    </WordsProvider>
   );
 }

@@ -77,7 +77,7 @@ export default async function HousePage() {
   const sheets: Sheet[] = (Object.keys(heads) as HouseSheet[]).map((id) => ({
     id,
     ...heads[id],
-    paragraphs: houseText[id].map((p) => p[locale] ?? p.en),
+    paragraphs: houseText[id].map((p) => p[locale]),
     sources: houseSources[id],
   }));
 

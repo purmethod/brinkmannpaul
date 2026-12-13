@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useWords } from "@/i18n/words";
 
 /** Copies an invitation: the link to /apply with its code. */
 export function CopyCode({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
+  const words = useWords();
   return (
     <button
       type="button"
@@ -15,7 +17,7 @@ export function CopyCode({ text }: { text: string }) {
         setTimeout(() => setCopied(false), 1600);
       }}
     >
-      {copied ? "Copied" : "Copy link"}
+      {copied ? words.copied : words.copyLink}
     </button>
   );
 }

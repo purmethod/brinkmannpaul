@@ -4,22 +4,22 @@ import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { microbiomeText, type MicrobiomeSheet } from "@/content/microbiome";
 import { getMessages } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Microbiome, the fourth pillar",
-  description: "The method is a honeycomb, so it can grow. Its fourth pillar is the life in your gut: the first brain, the mother's gift, mood, and food that changes it within a day.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.microbiomePage.metaTitle, description: t.microbiomePage.metaDescription };
+}
 
 /**
  * The fourth pillar, as a honeycomb: each hex opens what research found, with its papers. Between
  * them the other three pillars, so the comb shows all four, and the way to the weekends.
  */
 export default async function MicrobiomePage() {
-  const { t } = await getMessages();
+  const { locale, t } = await getMessages();
   const h = t.home;
   const e = h.tease;
   const hex = (id: MicrobiomeSheet, extra: Partial<Cell> = {}): Cell => {
     const s = microbiomeText[id];
-    return { key: id, eyebrow: s.eyebrow, title: s.title, long: s.long, sheet: id, ...extra };
+    return { key: id, eyebrow: s.eyebrow[locale], title: s.title[locale], long: s.long, sheet: id, ...extra };
   };
 
   const cells: Cell[] = [
@@ -42,8 +42,8 @@ export default async function MicrobiomePage() {
 
   const sheets: Sheet[] = (Object.keys(microbiomeText) as MicrobiomeSheet[]).map((id) => {
     const { eyebrow, title, paragraphs, sources } = microbiomeText[id];
-    const more = id === "pillar" ? { href: "/retreats", label: h.spot } : { href: sources[0].href, label: "Read the study", external: true };
-    return { id, eyebrow, title, paragraphs, sources, more };
+    const more = id === "pillar" ? { href: "/retreats", label: h.spot } : { href: sources[0].href, label: t.microbiomePage.study, external: true };
+    return { id, eyebrow: eyebrow[locale], title: title[locale], paragraphs: paragraphs.map((p) => p[locale]), sources, more };
   });
 
   return (

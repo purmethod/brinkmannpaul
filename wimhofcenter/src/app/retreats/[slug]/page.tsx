@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import { en } from "@/i18n/messages/en";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
-import { CannotCome, WeekendPill, placeSteps, placesText, placesTextIn } from "@/components/weekends";
+import { CannotCome, WeekendPill, placeSteps, placesTextIn } from "@/components/weekends";
 import { heldText } from "@/lib/pay-text";
 import { getViewer } from "@/lib/auth";
 import { getDb, payMode } from "@/lib/db";
-import { canPay, daysBetween, houseTime, nextFreeWeekend, weekendSlug } from "@/lib/db/rules";
+import { canPay, daysBetween, nextFreeWeekend, weekendSlug } from "@/lib/db/rules";
 import { stripeReady } from "@/lib/stripe";
 import { PayForm } from "@/components/pay-form";
-import { euros, formatWeekend, todayIso } from "@/lib/format";
+import { formatWeekend, todayIso } from "@/lib/format";
 import { getWeekend } from "@/lib/queries";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/env";
@@ -22,20 +21,22 @@ import { AccountStep } from "./account-step";
 import { hasPassword } from "@/lib/password";
 import { fill } from "@/i18n";
 import { getMessages } from "@/i18n/server";
-import { dayIn, moneyIn, weekendIn } from "@/i18n/format";
+import { dayIn, moneyIn, timeIn, weekendIn } from "@/i18n/format";
 
 export async function generateMetadata({ params }: PageProps<"/retreats/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const w = await getWeekend(slug);
-  if (!w) return { title: "Retreat" };
-  const title = `Weekend ${formatWeekend(w.starts_on, true)}`;
-  const description = `Weekend retreat at the Wim Hof Center, Thursday to Sunday, ${formatWeekend(w.starts_on, true)}. ${placesText(w)}. ${euros(w.price_cents, w.currency)} a place; applying is free.`;
+  const { locale, t } = await getMessages();
+  if (!w) return { title: t.nav.retreats };
+  const date = weekendIn(w.starts_on, locale, { year: true });
+  const title = fill(t.share.weekend, { date });
+  const description = fill(t.share.metaDescription, { date, places: placesTextIn(w, t.weekends, locale), price: moneyIn(w.price_cents, locale, w.currency) });
   // a shared link reads as this weekend, not as the house in general
-  const share = `Thursday to Sunday at Śnieżka, Poland. Only ${w.places} places; applying is free.`;
+  const share = fill(t.share.metaShare, { n: String(w.places) });
   return {
     title,
     description,
-    openGraph: { siteName: `${site.name} · ${en.foundation}`, type: "website", title: `${title} · ${site.name}`, description: share },
+    openGraph: { siteName: `${site.name} · ${t.foundation}`, type: "website", title: `${title} · ${site.name}`, description: share },
     twitter: { card: "summary_large_image", title: `${title} · ${site.name}`, description: share },
   };
 }
@@ -114,8 +115,8 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
           {!begun && w.state !== "booked" && w.state !== "cancelled" ? (
             <ShareButton
               url={url}
-              title={`Weekend ${formatWeekend(w.starts_on, true)} · ${site.name}`}
-              text={`Weekend retreat at the ${site.name}, ${formatWeekend(w.starts_on, true)}: Thursday to Sunday at Śnieżka, Poland.`}
+              title={fill(t.share.title, { date: weekendIn(w.starts_on, locale, { year: true }), site: site.name })}
+              text={fill(t.share.text, { date: weekendIn(w.starts_on, locale, { year: true }), site: site.name })}
               label={registration ? tw.bring : tw.share}
             />
           ) : null}
@@ -178,7 +179,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                     ? t.pay.wait
                     : settled
                       ? tw.seeYou
-                      : `${tw.placeHeld} ${registration.hold_until ? fill(tw.payBy, { time: houseTime(registration.hold_until) }) : heldText(payMode(), t.pay)}`}
+                      : `${tw.placeHeld} ${registration.hold_until ? fill(tw.payBy, { time: timeIn(registration.hold_until, locale) }) : heldText(payMode(), t.pay)}`}
                 </p>
                 {waiting && instead ? (
                   <Link href={instead.href} className="arrow-link mt-4 text-[15px]">
@@ -192,6 +193,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                       registrationId={registration.id}
                       confirmed={registration.health_confirmed && registration.waiver_accepted}
                       label={fill(tw.pay, { price: moneyIn(w.price_cents, locale, w.currency) })}
+                      words={t.health}
                     />
                   ) : null}
                   <Link href="/me" className="btn btn-line btn-sm">{tw.yourWeekends}</Link>
