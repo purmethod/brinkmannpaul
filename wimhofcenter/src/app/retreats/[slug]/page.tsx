@@ -18,6 +18,8 @@ import { siteUrl } from "@/lib/env";
 import { JsonLd } from "@/components/json-ld";
 import { ShareButton } from "@/components/share-button";
 import { RegisterForm } from "./register-form";
+import { AccountStep } from "./account-step";
+import { hasPassword } from "@/lib/password";
 import { fill } from "@/i18n";
 import { getMessages } from "@/i18n/server";
 import { dayIn, moneyIn, weekendIn } from "@/i18n/format";
@@ -57,6 +59,8 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
   const free = (full && canSignUp && !registration) || (waiting && !begun) ? nextFreeWeekend(db, w.starts_on, today) : null;
   const instead = free ? { href: `/retreats/${weekendSlug(free)}`, label: weekendIn(free, locale) } : null;
   const settled = registration?.paid_status === "paid" || registration?.paid_status === "waived";
+  // signed up with name and e-mail alone: the next step is a password, and with it the account
+  const ownPassword = viewer ? hasPassword(db.users.find((u) => u.id === viewer.id)?.password) : true;
 
   const facts = [
     { label: tw.arrival, value: fill(tw.thursday, { date: dayIn(w.starts_on, locale) }) },
@@ -167,22 +171,21 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
             {registration ? (
               <div className="notice" role="status">
                 <p className="text-[1.5rem] font-bold leading-tight">
-                  {registration.status !== "confirmed" ? tw.onWaitlist : settled ? tw.placeSafe : tw.placeHeld}
+                  {registration.status !== "confirmed" ? tw.onWaitlist : settled ? tw.placeSafe : t.form.registered}
                 </p>
                 <p className="mt-3 text-mute">
                   {registration.status !== "confirmed"
                     ? `${fill(tw.number, { n: position ?? "" })} ${waitText(payMode(), t.pay)}`
                     : settled
                       ? tw.seeYou
-                      : registration.hold_until
-                        ? fill(tw.payBy, { time: houseTime(registration.hold_until) })
-                        : heldText(payMode(), t.pay)}
+                      : `${tw.placeHeld} ${registration.hold_until ? fill(tw.payBy, { time: houseTime(registration.hold_until) }) : heldText(payMode(), t.pay)}`}
                 </p>
                 {waiting && instead ? (
                   <Link href={instead.href} className="arrow-link mt-4 text-[15px]">
                     {fill(tw.instead, { label: instead.label })} <span aria-hidden="true" className="flip-rtl">→</span>
                   </Link>
                 ) : null}
+                {viewer ? <AccountStep email={viewer.email} hasPassword={ownPassword} t={t.form} /> : null}
                 <div className="mt-6 flex flex-col items-start gap-5">
                   {canPay(db, registration, today) && stripeReady() ? (
                     <PayForm

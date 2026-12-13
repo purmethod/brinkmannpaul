@@ -356,7 +356,11 @@ async function shot(page, name) {
   assert((await pub.locator("dd", { hasText: "€1,400" }).count()) === 1, "the weekend says what a place costs: €1,400");
 
   const a = await signUp(PART_A, "Anna Example");
+  await a.p.getByText("You are registered for the weekend.").first().waitFor();
   await a.p.getByText("Your place is held.").first().waitFor();
+  await a.p.locator("#join").getByRole("heading", { name: "Create your account" }).waitFor();
+  assert(!(await a.p.locator('#join input[name="current"]').count()) && (await a.p.locator('#join input[name="next"][autocomplete="new-password"]').count()) === 1,
+    "right after applying: the confirmation, then the next step, a password to make the account (no current one asked)");
   await shot(a.p, "07-applied-phone");
   const holdMail = (
     await waitMail((m) => m.rcpt.includes(PART_A) && m.subject === `Pay within 24 hours: your place ${short(T5)}`, "A gets the e-mail: pay within 24 hours")
@@ -371,6 +375,8 @@ async function shot(page, name) {
   await a.p.waitForURL(/\/me$/);
   await a.p.locator(".pill", { hasText: "To pay" }).first().waitFor();
   await a.p.getByText("Held for you until").first().waitFor();
+  await a.p.getByRole("heading", { name: "A password, for any device" }).waitFor();
+  assert(true, "who skips the step finds it again in Your weekends");
   assert(true, "a new address is signed in on this device and sees the held place in Your weekends");
   assert((await a.p.getByRole("button", { name: "Bring someone along" }).count()) >= 1, "Your weekends: bring someone along, from here too");
   const icsHref = await a.p.getByRole("link", { name: "Add to calendar" }).first().getAttribute("href");
@@ -826,13 +832,13 @@ async function shot(page, name) {
   const carla = `carla.${stamp}@example.com`;
   const c1 = await signUp(carla, "Carla Example", { from: `${BASE}/retreats/weekend-${T11}` });
   await c1.p.getByText(/Your place is held|Payment opens soon|on the waitlist/i).first().waitFor();
-  await c1.p.goto(`${BASE}/me`);
-  await c1.p.getByRole("heading", { name: "A password, for any device" }).waitFor();
-  assert(!(await c1.p.locator('input[name="current"]').count()), "no current password asked of an account made with name and e-mail");
-  await c1.p.fill('input[name="next"]', "carla-own-password");
-  await c1.p.getByRole("button", { name: "Set password" }).click();
-  await c1.p.getByText("Your password is set").first().waitFor();
+  await c1.p.locator('#join input[name="next"]').fill("carla-own-password");
+  await c1.p.locator("#join").getByRole("button", { name: "Create account" }).click();
+  await c1.p.getByText("Your account is ready.").waitFor();
+  assert(true, "she makes her account right there, under the confirmation");
   await c1.p.reload();
+  assert(!(await c1.p.locator("#join").getByRole("heading", { name: "Create your account" }).count()), "once it has a password, the step is gone");
+  await c1.p.goto(`${BASE}/me`);
   await c1.p.locator('input[name="current"]').waitFor();
   const c2 = await signIn(await ctx(), carla, "carla-own-password", "/me");
   assert(/\/me$/.test(c2.url()), "with it she signs in on another device; the next change asks for it");

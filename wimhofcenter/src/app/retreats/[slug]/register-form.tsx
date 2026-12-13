@@ -52,16 +52,14 @@ export function RegisterForm({
     return (
       <div role="status" aria-live="polite">
         <p className="title">
-          {already ? t.form.already : waitlisted ? t.weekend.onWaitlist : t.weekend.placeHeld}
+          {already ? t.form.already : waitlisted ? t.weekend.onWaitlist : t.form.registered}
         </p>
         <p className="mt-4 text-mute">
           {already
             ? t.form.alreadyText
             : waitlisted
               ? `${fill(t.form.waitlistNumber, { n: position ?? "" })} ${waitText(mode, t.pay)}`
-              : mode === "timed"
-                ? t.form.timedHeld
-                : heldText(mode, t.pay)}
+              : `${t.weekend.placeHeld} ${mode === "timed" ? t.form.timedHeld : heldText(mode, t.pay)}`}
         </p>
         {waitlisted && instead ? (
           <Link href={instead.href} className="arrow-link mt-6 text-[15px]">
