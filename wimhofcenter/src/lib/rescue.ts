@@ -92,6 +92,7 @@ export async function enterRescued(): Promise<{ entered: number; waiting: number
                 whm_retired: f.retired === "1",
                 yoga_teacher: f.yoga === "1",
                 profile_url: f.profile_url || null,
+                instagram: f.instagram || null,
                 referral_code: f.referral_code || null,
               },
               { passwordHash: noPassword() },

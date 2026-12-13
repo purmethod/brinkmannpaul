@@ -235,6 +235,7 @@ export const fr: LocaleMessages = {
     retired: "Oui, je suis ancien instructeur de la méthode Wim Hof",
     yoga: "Oui, je suis professeur de yoga",
     yogaNote: "Professeur de yoga ? Tu ne guides jamais un week-end seul, mais avec un instructeur de la méthode Wim Hof : il y en a toujours un dans l'équipe.",
+    instagram: "Instagram (facultatif)",
     extra: "Ajoute le lien de ton profil",
     profile: "Ton profil",
     profileHint: "Dans l'annuaire officiel des instructeurs de la méthode Wim Hof, ou une page qui montre ton enseignement. Nous la regardons avant l'appel.",

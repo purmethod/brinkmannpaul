@@ -31,6 +31,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
     whm: formData.get("whm_certified") ? "1" : "",
     retired: formData.get("whm_retired") ? "1" : "",
     yoga: formData.get("yoga_teacher") ? "1" : "",
+    instagram: String(formData.get("instagram") ?? "").trim(),
     profile_url: String(formData.get("profile_url") ?? "").trim(),
     referral_code: String(formData.get("referral_code") ?? "").trim().toUpperCase(),
   };
@@ -63,6 +64,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
           whm_retired: Boolean(f.retired),
           yoga_teacher: Boolean(f.yoga),
           profile_url: f.profile_url || null,
+          instagram: f.instagram || null,
           referral_code: f.referral_code || null,
           words,
         },

@@ -243,6 +243,7 @@ export const en = {
     retired: "Yes, I am a retired Wim Hof Method instructor",
     yoga: "Yes, I am a yoga teacher",
     yogaNote: "Yoga teacher? You never lead a weekend alone, but together with a Wim Hof Method instructor: one is always part of the team.",
+    instagram: "Instagram (optional)",
     extra: "Add your profile link",
     profile: "Your profile",
     profileHint: "In the official Wim Hof Method instructor directory, or a page that shows your teaching. We look at it before the call.",

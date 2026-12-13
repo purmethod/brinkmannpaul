@@ -188,6 +188,8 @@ export type ApplicationInput = {
   yoga_teacher?: boolean;
   /** the profile in the official instructor directory, or a page that shows the teaching */
   profile_url?: string | null;
+  /** optional: @name, name, or a link to the profile (see instagramName) */
+  instagram?: string | null;
   /** from an instructor of the house: in at once */
   referral_code?: string | null;
   /** the confirmation in the applicant's language (English without) */
@@ -231,6 +233,7 @@ export function submitApplication(
   }
   if (input.whm_certified && input.whm_retired) throw new RuleError("Certified or retired: tick one of the two.", "both");
   if (profileUrl && (!URL_RE.test(profileUrl) || profileUrl.length > 300)) throw new RuleError("The link starts with https://");
+  const instagram = instagramName(input.instagram);
   const codeRow = code
     ? db.codes.find((c) => c.code === code && !c.used_by_application && isApprovedInstructor(db, c.instructor_id)) ?? null
     : null;
@@ -267,7 +270,7 @@ export function submitApplication(
     referral_code: codeRow?.code ?? null,
     phone: null,
     website: null,
-    instagram: null,
+    instagram,
     bio: null,
     photo_path: null,
     whm_certified: input.whm_certified,
@@ -296,6 +299,7 @@ export function submitApplication(
           hello(admin.full_name),
           `${fullName} (${email}) ${codeRow ? "has joined with an invitation" : "applies to teach"}: ${what}.`,
           profileUrl ? `Profile: ${profileUrl}` : "No profile link.",
+          ...(instagram ? [`Instagram: https://instagram.com/${instagram}`] : []),
           codeRow ? "Nothing to do: the invitation approved them." : "Approve or decline it here:",
           signInLink(db, admin.id, now, `/admin/applications/${application.id}`),
         ].join("\n\n"),
@@ -1674,6 +1678,19 @@ export function markRegistrationPaid(db: Db, registrationId: string, sessionId: 
 
 // ───────────── instructors
 
+/**
+ * An Instagram name from whatever is typed or pasted: "@name", "name" or a link to the profile
+ * (instagram.com/name, with or without https and www). Empty: null. Anything else is refused.
+ */
+export function instagramName(raw: string | null | undefined): string | null {
+  const s = (raw ?? "").trim();
+  if (!s) return null;
+  const link = s.match(/^(?:https?:\/\/)?(?:www\.)?(?:instagram\.com|instagr\.am)\/([^/?#\s]+)/i);
+  const name = (link ? link[1] : s).replace(/^@/, "");
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(name)) throw new RuleError("That Instagram name looks wrong: letters, numbers, dots and underscores, up to 30.", "instagram");
+  return name;
+}
+
 export type ProfileInput = {
   display_name: string;
   headline: string | null;
@@ -1699,7 +1716,7 @@ export function saveProfile(db: Db, instructorId: string, p: ProfileInput, photo
     headline: p.headline?.trim() || null,
     bio: p.bio?.trim() || null,
     country: p.country?.trim().slice(0, 80) || null,
-    instagram: p.instagram?.trim().slice(0, 80) || null,
+    instagram: instagramName(p.instagram),
     website: p.website?.trim() || null,
     video_url: p.video_url?.trim() || null,
     ...(photoPath ? { photo_path: photoPath } : {}),

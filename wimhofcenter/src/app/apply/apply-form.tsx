@@ -115,6 +115,22 @@ export function ApplyForm({
         </label>
       </fieldset>
 
+      {/* optional: the name, @name or a link to the profile, as it comes */}
+      <label className="field">
+        <span className="field-label">{a.instagram}</span>
+        <input
+          className="input"
+          name="instagram"
+          type="text"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={120}
+          placeholder="@yourname"
+          defaultValue={v("instagram")}
+        />
+      </label>
+
       <details className="group" open={hasExtra}>
         <summary className="link cursor-pointer text-[15px]">{a.extra}</summary>
         <div className="mt-6 flex flex-col gap-7">
