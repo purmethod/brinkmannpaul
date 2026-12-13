@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { ViceMark } from "@/components/press-marks";
-import { houseFilms, housePhotos, houseSources, houseText, houseWords as w, snezkaWiki, type HouseSheet } from "@/content/house";
+import { CARNEY_ICEMAN, houseFilms, housePhotos, houseSources, houseText, houseWords as w, type HouseSheet } from "@/content/house";
 import { house } from "@/content/site";
 import { fill } from "@/i18n";
 import { getMessages } from "@/i18n/server";
@@ -82,7 +82,7 @@ export default async function HousePage() {
     sceptic: { eyebrow: "2013", title: w.scepticTitle[locale] },
     study: { eyebrow: "2014", title: w.studyTitle[locale], more: { href: "/science#immune-response-2014", label: w.study[locale] } },
     vice: { eyebrow: `${film.by} · ${film.year}`, title: film.title, more: { href: film.url, label: w.watch[locale], external: true } },
-    peak: { eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], more: { href: snezkaWiki.en, label: "Read the original article", external: true } },
+    peak: { eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], more: { href: CARNEY_ICEMAN, label: "Read Carney's story", external: true } },
   };
   const sheets: Sheet[] = (Object.keys(heads) as HouseSheet[]).map((id) => ({
     id,
