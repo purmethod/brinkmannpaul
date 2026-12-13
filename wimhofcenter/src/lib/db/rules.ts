@@ -184,7 +184,7 @@ export type ApplicationInput = {
   whm_certified: boolean;
   /** a retired one: every Wim Hof Method instructor may teach here */
   whm_retired?: boolean;
-  /** no longer asked; kept for earlier callers */
+  /** a yoga teacher: teaches in a team with a Wim Hof Method instructor, never leads alone */
   yoga_teacher?: boolean;
   /** the profile in the official instructor directory, or a page that shows the teaching */
   profile_url?: string | null;
@@ -210,7 +210,7 @@ export type ApplyOutcome = "pending" | "approved" | "duplicate" | "member";
 const URL_RE = /^https?:\/\/[^\s/$.?#][^\s]*\.[^\s]+$/i;
 
 /**
- * Apply to teach: name, e-mail, certified or retired Wim Hof Method instructor, a link if there is one. A valid invitation code from
+ * Apply to teach: name, e-mail, Wim Hof Method instructor (certified or retired) or yoga teacher, a link if there is one. A valid invitation code from
  * an instructor of the house approves at once; every other application waits for the admin, who
  * meets each applicant in a group video call first (the profile link helps to prepare it).
  * The account is the signed-in one, the one this address already has, or a new one without a password.
@@ -226,8 +226,8 @@ export function submitApplication(
   const profileUrl = input.profile_url?.trim() || null;
   const code = input.referral_code ? input.referral_code.trim().toUpperCase() : "";
   if (fullName.length < 2 || fullName.length > 120) throw new RuleError("Please enter your full name.");
-  if (!input.whm_certified && !input.whm_retired) {
-    throw new RuleError("The house is for Wim Hof Method instructors, certified or retired. Tick what you are.", "neither");
+  if (!input.whm_certified && !input.whm_retired && !input.yoga_teacher) {
+    throw new RuleError("Tick what you are: Wim Hof Method instructor, certified or retired, or yoga teacher.", "neither");
   }
   if (profileUrl && (!URL_RE.test(profileUrl) || profileUrl.length > 300)) throw new RuleError("The link starts with https://");
   const codeRow = code
@@ -462,7 +462,8 @@ export function approveApplication(
     Object.assign(instructor, {
       status: "approved",
       approved_at: now,
-      cert_level: a.cert_level,
+      // a Wim Hof Method instructor stays one, whatever a later application ticks
+      cert_level: Math.max(a.cert_level, instructor.cert_level),
       years_experience: a.years_experience || instructor.years_experience,
       sessions_led: a.sessions_led || instructor.sessions_led,
       yoga_teacher: a.yoga_teacher || instructor.yoga_teacher,
@@ -1152,10 +1153,10 @@ function freeInstead(db: Db, thursday: string, today: string): string[] {
   return t ? [`Rather a sure place? The weekend of ${weekendLabel(t)} has places: {site}/retreats/${weekendSlug(t)}`] : [];
 }
 
-/** Every approved instructor of the house, and the admin. */
+/** Every approved Wim Hof Method instructor of the house, and the admin: the ones who can lead a weekend. */
 function whoCanLead(db: Db) {
   return [
-    ...db.instructors.filter((i) => i.status === "approved").map((i) => ({ id: i.id, email: userById(db, i.id)?.email, name: i.display_name })),
+    ...db.instructors.filter((i) => i.status === "approved" && leadsWeekends(i)).map((i) => ({ id: i.id, email: userById(db, i.id)?.email, name: i.display_name })),
     ...db.users
       .filter((u) => u.role === "admin" && !db.instructors.some((i) => i.id === u.id && i.status === "approved"))
       .map((u) => ({ id: u.id, email: u.email, name: u.full_name })),
@@ -1472,6 +1473,12 @@ export function setPaidStatus(db: Db, registrationId: string, status: PaidStatus
 
 const teamOf = (db: Db, retreatId: string) => db.team.filter((t) => t.retreat_id === retreatId);
 
+/**
+ * A Wim Hof Method instructor (certified or retired) leads a weekend. A yoga teacher never leads one
+ * alone: they join the team of a weekend a Wim Hof Method instructor leads, so one is always in it.
+ */
+export const leadsWeekends = (i: Pick<Instructor, "cert_level">) => i.cert_level > 0;
+
 function weekendForTeam(db: Db, instructorId: string, retreatId: string, today: string): Retreat {
   if (!isApprovedInstructor(db, instructorId)) throw new RuleError("Only instructors of the house lead weekends.", "forbidden");
   const r = db.retreats.find((x) => x.id === retreatId && x.status === "approved");
@@ -1484,12 +1491,37 @@ function weekendForTeam(db: Db, instructorId: string, retreatId: string, today: 
 export function leadWeekend(db: Db, instructorId: string, retreatId: string, today: string, now: string): Retreat {
   const r = weekendForTeam(db, instructorId, retreatId, today);
   if (r.instructor_id === instructorId) return r;
+  if (!leadsWeekends(need(instructorOf(db, instructorId), "Instructor not found."))) {
+    throw new RuleError("A Wim Hof Method instructor leads every weekend. Once one has taken it on, you can join the team.", "forbidden");
+  }
   if (r.instructor_id) throw new RuleError("Another instructor already leads this weekend.", "taken");
   if (!r.full_at) throw new RuleError(`A weekend can be taken on once all ${r.capacity} places are taken.`);
   r.instructor_id = instructorId;
   r.led_at = now;
   r.updated_at = now;
   db.team = db.team.filter((t) => !(t.retreat_id === r.id && t.instructor_id === instructorId));
+  // the yoga teachers of the house can join it now
+  const lead = instructorOf(db, instructorId)!;
+  for (const i of db.instructors.filter((x) => x.status === "approved" && !leadsWeekends(x))) {
+    const email = userById(db, i.id)?.email;
+    if (!email) continue;
+    queueMail(
+      db,
+      {
+        to: email,
+        topic: `led:${r.id}:${now}`,
+        subject: `${lead.display_name} leads ${shortWeekend(r.starts_on)}: join the team`,
+        body: [
+          hello(i.display_name),
+          `${lead.display_name} leads the weekend of ${weekendLabel(r.starts_on)} at the Wim Hof Center, with ${r.capacity} participants.`,
+          "The team has room. If you want to teach with them, join it in your dashboard:",
+          signInLink(db, i.id, now, "/dashboard"),
+          `The first ${TEAM_SIZE - 1} to join are the team.`,
+        ].join("\n\n"),
+      },
+      now,
+    );
+  }
   return r;
 }
 
@@ -1497,6 +1529,10 @@ export function leadWeekend(db: Db, instructorId: string, retreatId: string, tod
 export function joinWeekend(db: Db, instructorId: string, retreatId: string, today: string, now: string) {
   const r = weekendForTeam(db, instructorId, retreatId, today);
   if (!r.full_at && !r.instructor_id) throw new RuleError(`The team forms once all ${r.capacity} places are taken.`);
+  // a yoga teacher teaches alongside a Wim Hof Method instructor: the lead comes first
+  if (!r.instructor_id && !leadsWeekends(need(instructorOf(db, instructorId), "Instructor not found."))) {
+    throw new RuleError("A Wim Hof Method instructor leads every weekend. Once one has taken it on, you can join the team.", "forbidden");
+  }
   if (r.instructor_id === instructorId) return;
   const team = teamOf(db, r.id);
   if (team.some((t) => t.instructor_id === instructorId)) return;

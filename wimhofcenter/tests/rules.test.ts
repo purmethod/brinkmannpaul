@@ -63,10 +63,9 @@ test("the first admin is set up once", () => {
 
 // ───────────── applications
 
-test("applying asks which: a certified or a retired Wim Hof Method instructor; a yoga teacher only is not enough", () => {
+test("applying asks what you are: a Wim Hof Method instructor, certified or retired, or a yoga teacher", () => {
   const db = R.emptyDb(NOW);
   assert.throws(() => R.submitApplication(db, application({ whm_certified: false, yoga_teacher: false }), { passwordHash: "h" }, NOW), /Tick what you are/);
-  assert.throws(() => R.submitApplication(db, application({ whm_certified: false, yoga_teacher: true }), { passwordHash: "h" }, NOW), /certified or retired/);
   assert.throws(() => R.submitApplication(db, application({ profile_url: "my profile" }), { passwordHash: "h" }, NOW), /https/);
   assert.throws(() => R.submitApplication(db, application({ referral_code: "WH-0000-0000" }), { passwordHash: "h" }, NOW), /not valid/);
   assert.equal(db.applications.length, 0);
@@ -425,6 +424,31 @@ test("paid once, even a moment after the hold; the checkout keeps the place held
   assert.equal(h.status, "cancelled");
   R.markRegistrationPaid(db, h.id, "cs_2", "2027-03-03T10:01:00.000Z");
   assert.equal(h.status, "confirmed");
+});
+
+test("a yoga teacher never leads alone: only Wim Hof Method instructors hear a weekend is full; the yoga teacher joins once one leads", () => {
+  const { db, admin, ids } = house(["A One", "B Two"]);
+  const y = R.submitApplication(db, application({ full_name: "Yoga Teacher", email: "yoga@example.com", whm_certified: false, yoga_teacher: true }), { passwordHash: "hy" }, NOW);
+  assert.equal(y.application!.yoga_teacher, true);
+  const yoga = R.approveApplication(db, y.application!.id, admin.id, NOW).userId;
+  assert.equal(R.leadsWeekends(R.instructorOf(db, yoga)!), false);
+  assert.equal(R.leadsWeekends(R.instructorOf(db, ids[0])!), true);
+  const r = fill(db, 17)[0].retreat;
+  const full = db.mails.filter((m) => m.topic === `full:${r.id}`).map((m) => m.to_email).sort();
+  assert.deepEqual(full, ["i0@example.com", "i1@example.com", "paul@example.com"]);
+  assert.throws(() => R.leadWeekend(db, yoga, r.id, TODAY, NOW), /A Wim Hof Method instructor leads every weekend/);
+  assert.throws(() => R.joinWeekend(db, yoga, r.id, TODAY, NOW), /A Wim Hof Method instructor leads every weekend/);
+  assert.equal(V.instructorWeekends(db, yoga, TODAY).toJoin.length, 0);
+  R.leadWeekend(db, ids[0], r.id, TODAY, NOW);
+  const led = db.mails.filter((m) => m.topic.startsWith(`led:${r.id}`));
+  assert.deepEqual(led.map((m) => m.to_email), ["yoga@example.com"]);
+  assert.match(led[0].subject, /^A One leads 8–11 April: join the team/);
+  assert.match(led[0].body, /\{site\}\/in\?t=.*next=%2Fdashboard/);
+  assert.equal(V.instructorWeekends(db, yoga, TODAY).toJoin.length, 1);
+  R.joinWeekend(db, yoga, r.id, TODAY, NOW);
+  const w = V.weekendView(db, THU);
+  assert.deepEqual([w.lead!.display_name, ...w.team.map((t) => t.display_name)], ["A One", "Yoga Teacher"]);
+  assert.equal(V.instructorWeekends(db, yoga, TODAY).mine[0].role, "team");
 });
 
 test("the admin frees a lead: the instructors hear of the weekend again", () => {

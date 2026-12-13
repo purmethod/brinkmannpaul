@@ -7,7 +7,7 @@ import { submitApplication, type ApplyState } from "./actions";
 import type { Messages } from "@/i18n/messages/en";
 
 /**
- * Apply to teach: name, e-mail, certified or retired Wim Hof Method instructor. A link to the
+ * Apply to teach: name, e-mail, Wim Hof Method instructor (certified or retired) or yoga teacher. A link to the
  * profile is optional, folded away. The invitation code shows only to those who came with an
  * invitation link (/apply?code=…): nobody else needs to wonder what it is.
  */
@@ -102,6 +102,10 @@ export function ApplyForm({
           <input type="checkbox" name="whm_retired" defaultChecked={state ? v("retired") === "1" : false} />
           <span>{a.retired}</span>
         </label>
+        <label className="check">
+          <input type="checkbox" name="yoga_teacher" defaultChecked={state ? v("yoga") === "1" : false} />
+          <span>{a.yoga}</span>
+        </label>
       </fieldset>
 
       <details className="group" open={hasExtra}>
@@ -123,6 +127,7 @@ export function ApplyForm({
         </label>
       ) : null}
 
+      <p className="notice text-[15px]">{a.yogaNote}</p>
       <FormMessage state={state} />
       <div>
         <SubmitButton pendingLabel={t.form.sending}>{a.cta}</SubmitButton>
