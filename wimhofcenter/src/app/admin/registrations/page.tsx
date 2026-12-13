@@ -7,8 +7,10 @@ import { registrationRows, weekends as weekendList } from "@/lib/db/views";
 import { adminCancelRegistration, setPaidStatus } from "../actions";
 import { PaidSelect } from "./paid-select";
 import { AddForm } from "./add-form";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function RegistrationsPage({ searchParams }: PageProps<"/admin/registrations">) {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const { retreat: retreatParam } = await searchParams;
   const retreatId = typeof retreatParam === "string" ? retreatParam : "";
   const db = await getDb();

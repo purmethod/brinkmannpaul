@@ -973,8 +973,18 @@ async function shot(page, name) {
     assert(first.digests === 1 && /New \(\d+\):/.test(digest.body) && (await run()).digests === 0, "the daily run mails the admin who signed up, once a day");
   }
 
-  // ── 17. the first-admin setup is closed once there is an admin
-  assert((await (await ctx()).request.get(`${BASE}/setup`)).status() === 404, "/setup is gone once the house has its admin");
+  // ── 17. the first-admin setup at /admin is closed once there is an admin
+  {
+    const out = await (await ctx()).newPage();
+    await out.goto(`${BASE}/admin`);
+    await out.waitForURL(/\/login/);
+    assert((await out.getByText("Set up the house").count()) === 0, "/admin asks a signed-out visitor to sign in: no setup once the house has its admin");
+    for (const path of ["/admin/people", "/admin/registrations", "/admin/applications"]) {
+      const r = await out.request.get(`${BASE}${path}`, { maxRedirects: 0 });
+      assert(r.status() >= 300 && r.status() < 400 && /\/login/.test(r.headers().location ?? ""), `${path} sends a signed-out visitor to sign in`);
+    }
+  }
+  assert((await (await ctx()).request.get(`${BASE}/setup`)).status() === 404, "there is no /setup: the setup lives at /admin");
 
   if (errors.length) throw new Error(`page errors: ${errors.join(" | ")}`);
   console.log(`\nall ${step} steps passed`);

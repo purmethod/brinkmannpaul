@@ -14,8 +14,10 @@ import { OpenForm } from "./open-form";
 import { NoteForm } from "./note-form";
 import { ARRIVAL_DAYS, ARRIVAL_NOTE_MAX } from "@/lib/db/rules";
 import { BlockForm } from "./block-form";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminWeekendsPage() {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const today = todayIso();
   const db = await getDb();
   const year = weekendList(db, today, 56);

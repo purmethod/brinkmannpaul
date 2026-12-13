@@ -4,8 +4,10 @@ import { formatDateTime } from "@/lib/format";
 import { getDb } from "@/lib/db";
 import { houseTime, nextCall, toHouseClock, toInvite } from "@/lib/db/rules";
 import { CallForm, InviteForm } from "./call-form";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function ApplicationsPage() {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const db = await getDb();
   const now = new Date().toISOString();
   const call = nextCall(db, now);

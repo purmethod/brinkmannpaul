@@ -3,11 +3,13 @@ import { formatDateTime } from "@/lib/format";
 import { Forget } from "./forget";
 import { ResetPassword } from "./reset-password";
 import { SignInLink } from "./sign-in-link";
+import { requireAdmin } from "@/lib/auth";
 
 const ROLE = { admin: "Admin", instructor: "Instructor", participant: "Guest" } as const;
 
 /** Every account of the house. Who cannot get in gets a sign-in link, or a new password, from the admin. */
 export default async function PeoplePage({ searchParams }: PageProps<"/admin/people">) {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const { q } = await searchParams;
   const query = typeof q === "string" ? q.trim().toLowerCase() : "";
   const db = await getDb();
