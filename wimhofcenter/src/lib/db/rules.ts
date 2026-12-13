@@ -1785,6 +1785,12 @@ export function markMessage(db: Db, messageId: string, status: "new" | "answered
   if (m) m.status = status;
 }
 
+/** Advertising and other unwanted messages: gone for good, with the e-mail about it that has not gone out yet. */
+export function deleteMessage(db: Db, messageId: string) {
+  db.messages = db.messages.filter((m) => m.id !== messageId);
+  db.mails = db.mails.filter((m) => m.sent_at || m.topic !== `message:${messageId}`);
+}
+
 export function markIdea(db: Db, ideaId: string, status: "new" | "read" | "archived") {
   const idea = db.ideas.find((i) => i.id === ideaId);
   if (idea) idea.status = status;

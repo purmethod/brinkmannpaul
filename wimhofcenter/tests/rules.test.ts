@@ -568,6 +568,15 @@ test("a message from the contact page: checked, kept for the admin, who hears of
   assert.ok(mail.body.includes("ann@example.com") && mail.body.includes("Is there a weekend in March?") && mail.body.includes("/in?t="));
   R.markMessage(db, m.id, "answered");
   assert.equal(db.messages[0].status, "answered");
+  // advertising: deleted for good, with the e-mail about it that has not gone out yet; others stay
+  const ad = R.addMessage(db, { full_name: "Seo Seller", email: "seo@example.com", message: "We grow your traffic." }, NOW);
+  assert.ok(db.mails.some((x) => x.topic === `message:${ad.id}`));
+  R.deleteMessage(db, ad.id);
+  assert.deepEqual(db.messages.map((x) => x.id), [m.id]);
+  assert.ok(!db.mails.some((x) => x.topic === `message:${ad.id}`));
+  assert.ok(db.mails.some((x) => x.topic === `message:${m.id}`));
+  R.deleteMessage(db, "no-such-id");
+  assert.equal(db.messages.length, 1);
 });
 
 test("the day turns at midnight in Poland: winter UTC+1, summer UTC+2", () => {

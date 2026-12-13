@@ -2,7 +2,7 @@ import { StatusPill } from "@/components/status-pill";
 import { site } from "@/content/site";
 import { formatDateTime } from "@/lib/format";
 import { getDb } from "@/lib/db";
-import { markMessage } from "../actions";
+import { deleteMessage, markMessage } from "../actions";
 import { requireAdmin } from "@/lib/auth";
 
 const reply = (email: string, name: string, text: string) => {
@@ -22,7 +22,7 @@ export default async function AdminMessagesPage() {
     <section aria-labelledby="messages-title" className="min-w-0">
       <h1 id="messages-title" className="title mb-3">Messages</h1>
       <p className="mb-8 max-w-[60ch] text-[15px] text-mute">
-        From the contact page. Answer from your own mailbox: “Reply” opens a prepared e-mail. Then mark it answered.
+        From the contact page. Answer from your own mailbox: “Reply” opens a prepared e-mail. Then mark it answered. Advertising: “Delete” removes it for good.
       </p>
       <div className="hairline">
         {list.length === 0 ? (
@@ -54,6 +54,10 @@ export default async function AdminMessagesPage() {
                   <input type="hidden" name="id" value={m.id} />
                   <input type="hidden" name="status" value="archived" />
                   <button className="link text-[14px] text-mute" type="submit">Archive</button>
+                </form>
+                <form action={deleteMessage}>
+                  <input type="hidden" name="id" value={m.id} />
+                  <button className="link text-[14px] text-mute" type="submit" aria-label={`Delete the message from ${m.full_name}`}>Delete</button>
                 </form>
               </div>
             </article>
