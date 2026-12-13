@@ -1,5 +1,6 @@
 // Instagram profile picture for the Wim Hof Center, from the site as it is now: the honeycomb, the ink and the orange,
 // WIM HOF / CENTER in Barlow Bold (the house type). Run from this folder: node make.cjs → 1080×1080 PNG + SVG, and a round preview.
+const fs = require("fs");
 const { chromium } = require("playwright");
 const font = (f) => fs.readFileSync(f).toString("base64");
 const FONTS = `@font-face{font-family:B;font-weight:700;src:url(data:font/woff2;base64,${font("barlow-700.woff2")}) format("woff2")}
