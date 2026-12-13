@@ -23,20 +23,18 @@ export const houseFilms: { key: string; by: string; year: number; title: string;
  */
 export const housePhotos: { key: string; src: string | null; alt: Translated; credit?: string }[] = [];
 
-/** Śnieżka on Wikipedia, in the visitor's language */
-export const snezkaWiki: Translated = {
-  en: "https://en.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
-  de: "https://de.wikipedia.org/wiki/Schneekoppe",
-  es: "https://es.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
-  fr: "https://fr.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
-  nl: "https://nl.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
-  pl: "https://pl.wikipedia.org/wiki/%C5%9Anie%C5%BCka",
-  ar: "https://ar.wikipedia.org/wiki/%D8%B3%D9%86%D9%8A%D8%AC%D9%83%D8%A7",
-  ru: "https://ru.wikipedia.org/wiki/%D0%A1%D0%BD%D0%B5%D0%B6%D0%BA%D0%B0",
-};
+/**
+ * Scott Carney's own story of his week at the house for Playboy, "The Iceman Cometh", on his site:
+ * the breathing, the snow, a dip below a waterfall and, on the last day, Śnieżka bare-chested.
+ */
+export const CARNEY_ICEMAN = "https://www.scottcarney.com/article/the-iceman-cometh/";
 
 export const houseSources: Partial<Record<HouseSheet, { label: string; href: string }[]>> = {
-  peak: [{ label: "Wikipedia: Śnieżka", href: "https://en.wikipedia.org/wiki/%C5%9Anie%C5%BCka" }],
+  peak: [
+    { label: "Scott Carney: The Iceman Cometh (Playboy)", href: CARNEY_ICEMAN },
+    { label: "Karpacz: Śnieżka, 1,603 m", href: "https://www.karpacz.pl/sniezka-1603-masl-en/at" },
+    { label: "3 Seas Europe: the observatory inspired by UFOs", href: "https://3seaseurope.com/meteorological-observatory-inspired-by-ufo-rumors/" },
+  ],
   sceptic: [{ label: "Penguin Random House: What Doesn't Kill Us", href: "https://www.penguinrandomhouse.com/books/592234/what-doesnt-kill-us-by-scott-carney-foreword-by-wim-hof/" }],
   study: [{ label: "Kox et al., PNAS 2014", href: "https://doi.org/10.1073/pnas.1322174111" }],
 };
@@ -272,8 +270,8 @@ export const houseText: Record<HouseSheet, Para[]> = {
     { en: "Much of what you see in it is what a weekend here is made of. Watch it, and you know where you are coming to." },
   ],
   peak: [
-    { en: "Śnieżka rises 1,603 metres on the border between Poland and the Czech Republic: the highest peak of the Karkonosze and of all the Sudetes, and the highest mountain of the Czech Republic. The Czechs call it Sněžka, the Germans Schneekoppe." },
-    { en: "On its summit stand the Chapel of Saint Lawrence, built between about 1665 and 1681, and the disc-shaped observatory from 1974. Up there the year averages 1.4 °C, and snow falls on more than 180 days." },
-    { en: "Winter after winter Wim led his groups up it, bare-chested, through the snow. On a weekend at the house it is your mountain too." },
+    { en: "Scott Carney came to the house as a sceptic and wrote about his week for Playboy. On the last day Wim took him and three others up Śnieżka: bare-chested, through 60 centimetres of fresh snow, at −4 °C at the foot and −13 °C higher up. A skier stopped to take pictures; the ski patrol came on a snowmobile to see if they were all right." },
+    { en: "More than seven hours later, ninety metres below the summit, the wind rose and every step was harder than the last. Twenty minutes later he stood on top. Then the surprise: in the warmth of the observatory he began to shake. He had never been so cold, he wrote." },
+    { en: "The mountain: 1,603 metres, the highest of the Karkonosze and of all the Sudetes, on the border with the Czech Republic. Fog some 300 days a year, winds of up to 234 km/h, a chapel consecrated in 1681, and an observatory of three discs whose engineer was inspired by flying saucers. On a weekend at the house it is your mountain too." },
   ],
 };

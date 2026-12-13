@@ -666,6 +666,13 @@ async function shot(page, name) {
   await pub.locator("dialog#sceptic").waitFor({ state: "hidden" });
   await pub.waitForFunction(() => !location.hash, null, { timeout: 5000 });
   assert(!/#/.test(pub.url()), "closing it takes the # away again");
+  await pub.locator('a[data-sheet="peak"]').click();
+  await pub.locator("dialog#peak[open]").waitFor();
+  assert(/scottcarney\.com/.test((await pub.locator("dialog#peak a", { hasText: "Read Carney's story" }).getAttribute("href")) ?? ""),
+    "Śnieżka opens the story of the climb from this house, not an encyclopedia");
+  assert(!(await pub.locator('main a[href*="wikipedia.org"]').count()), "no Wikipedia anywhere on /house");
+  await pub.keyboard.press("Escape");
+  await pub.waitForFunction(() => !location.hash);
   await pub.locator('a[data-sheet="vice"]').click();
   await pub.locator("dialog#vice[open]").waitFor();
   assert(/youtube\.com/.test((await pub.locator("dialog#vice a", { hasText: "Watch the film" }).getAttribute("href")) ?? ""),
@@ -698,7 +705,7 @@ async function shot(page, name) {
   await pub.waitForFunction(() => !location.hash);
   await pub.goto(`${BASE}/waterfall`);
   await pub.getByRole("heading", { level: 1, name: "The magic waterfall" }).waitFor();
-  assert(true, "the magic waterfall has its own page");
+  assert(!(await pub.locator('main a[href*="wikipedia.org"]').count()), "the magic waterfall has its own page, and its sources are not Wikipedia");
 
   // ── 14. invitation: a yoga teacher with a code from Ines is in at once
   const invited = await ctx();
