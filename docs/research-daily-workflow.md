@@ -9,7 +9,7 @@ Gilt für die Rubrik Neuroarchitektur (`/research/`). Paul hat entschieden: **je
 | 05:30 | **ChatGPT · Autor** | schreibt den Artikel des Tages, öffnet einen PR, merged **nicht** |
 | 07:30 | **Claude · Prüfer und Verleger** | prüft den ChatGPT-PR gegen die Checkliste, korrigiert auf dem PR-Branch, schreibt den Befund als PR-Kommentar, merged → live |
 | 07:30 (Ersatz) | **Claude · Autor** | gibt es bis dahin keinen ChatGPT-PR für heute, schreibt Claude den Artikel selbst als PR und bittet ChatGPT mit `@codex review` um die Prüfung |
-| 16:30 | **Claude · Nachprüfung** | arbeitet die Befunde von ChatGPT ab und merged. Fehlt das ChatGPT-Review, prüft Claude in einem frischen Lauf unabhängig ein zweites Mal und vermerkt im Log „ChatGPT-Review fehlte“ |
+| 14:40 | **Claude · Nachprüfung** | arbeitet die Befunde von ChatGPT ab und merged. Fehlt das ChatGPT-Review, prüft Claude in einem frischen Lauf unabhängig ein zweites Mal und vermerkt im Log „ChatGPT-Review fehlte“ |
 
 Danach bekommt Paul eine Push-Nachricht: Nummer, Titel, Link, Studie in drei Sätzen, Prüfbefund, offene Punkte.
 
