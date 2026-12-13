@@ -6,7 +6,8 @@ import { useEffect, useRef } from "react";
  * A picture in a hex opens large as a hexagon: the hex grows out of its place to fill the screen, the
  * picture cut to the same hexagon all the way, and shrinks back into its place when closed (a tap
  * anywhere, ×, Esc, back). One for the whole site; every link with data-zoom opens in it. While the large
- * picture loads, the hex's own small one stands in. Without JavaScript the link is simply the picture.
+ * picture loads, the hex's own small one stands in. No words with it, only a free licence's credit where
+ * one is needed. Without JavaScript the link is simply the picture.
  */
 export function Zoom({ close }: { close: string }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -71,8 +72,10 @@ export function Zoom({ close }: { close: string }) {
       if (!a) return;
       e.preventDefault();
       from = a;
-      cap.textContent = a.dataset.caption || a.getAttribute("aria-label") || "";
+      // no words under the picture; only the credit a free licence asks for
+      cap.textContent = a.dataset.credit ?? "";
       img.alt = a.getAttribute("aria-label") ?? "";
+      d.setAttribute("aria-label", img.alt);
       // the part of the picture the hexagon keeps, as in the hex; the hex's small picture shows until the large one is in
       img.style.objectPosition = img.style.backgroundPosition = a.dataset.focus ?? "";
       img.style.backgroundImage = a.querySelector<HTMLElement>(".hex-photo")?.style.backgroundImage ?? "";
@@ -99,7 +102,7 @@ export function Zoom({ close }: { close: string }) {
   }, []);
 
   return (
-    <dialog ref={ref} className="zoom" aria-labelledby="zoom-caption">
+    <dialog ref={ref} className="zoom">
       <button type="button" className="zoom-close" aria-label={close}>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M4 4l12 12M16 4L4 16" />
@@ -107,7 +110,7 @@ export function Zoom({ close }: { close: string }) {
       </button>
       {/* eslint-disable-next-line @next/next/no-img-element -- any picture of the site, at its own size */}
       <img className="zoom-picture" alt="" />
-      <p className="zoom-caption" id="zoom-caption" />
+      <p className="zoom-caption" />
     </dialog>
   );
 }

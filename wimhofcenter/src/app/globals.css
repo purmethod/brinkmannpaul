@@ -927,6 +927,9 @@ dialog.zoom[data-leaving]::backdrop {
   line-height: 1.4;
   color: rgb(255 255 255 / 0.85);
 }
+.zoom-caption:empty {
+  display: none;
+}
 dialog.zoom[data-leaving] .zoom-caption,
 dialog.zoom[data-leaving] .zoom-close {
   opacity: 0;

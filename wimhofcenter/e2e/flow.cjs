@@ -709,7 +709,7 @@ async function shot(page, name) {
     const big = await pub.locator(".zoom-picture").evaluate((e) => ({ src: e.getAttribute("src"), w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, clip: getComputedStyle(e).clipPath, done: e.complete && e.naturalWidth > 0 }));
     assert(new URL(big.src, BASE).pathname === "/media/house/room.jpg" && big.done, "it opens the large picture");
     assert(Math.abs(big.h / big.w - 0.866) < 0.01 && /^polygon\(26% 2%, 74% 2%, 98% 50%/.test(big.clip), "opened large it is still a hexagon, cut as the hex is");
-    assert(/long tables/.test(await pub.locator(".zoom-caption").innerText()), "with what it shows written under it");
+    assert(!(await pub.locator(".zoom-caption").innerText()).trim() && !(await pub.locator(".zoom-caption").isVisible()), "no words under it: the picture alone");
     await pub.keyboard.press("Escape");
     await pub.locator("dialog.zoom").waitFor({ state: "hidden" });
     const exif = await (await (await ctx()).request.get(`${BASE}/media/house/lane.jpg`)).body();
