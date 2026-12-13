@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
-import { WeekendPill, placeSteps, placesText, placesTextIn } from "@/components/weekends";
+import { CannotCome, WeekendPill, placeSteps, placesText, placesTextIn } from "@/components/weekends";
 import { heldText } from "@/lib/pay-text";
 import { getViewer } from "@/lib/auth";
 import { getDb, payMode } from "@/lib/db";
@@ -138,7 +138,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
           <Reveal>
             <h2 className="title mb-8">{tw.how}</h2>
             <ol className="hairline">
-              {placeSteps(w.price_cents, payMode(), locale).map((step) => (
+              {placeSteps(w.price_cents, locale).map((step) => (
                 <li key={step.n} className="grid grid-cols-12 gap-4 border-b border-line py-6">
                   <span className="col-span-2 text-[2rem] font-bold leading-none text-sea">{step.n}</span>
                   <div className="col-span-10">
@@ -148,6 +148,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
                 </li>
               ))}
             </ol>
+            <CannotCome locale={locale} className="mt-6" />
           </Reveal>
 
           {w.lead ? (
