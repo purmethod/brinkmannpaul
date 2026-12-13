@@ -6,10 +6,10 @@ export const LOCALES = ["en", "de", "es", "fr", "nl", "pl", "ar", "ru"] as const
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 /**
- * The languages that are open. English first: the site is finished in English, then translated;
- * until a language is opened here its letters stay at the top, but cannot be chosen yet.
+ * The languages that are open: all of them. A language closed here keeps its letters at the top,
+ * but cannot be chosen, and its visitors read English (tests/i18n checks every open one is complete).
  */
-export const LIVE_LOCALES: readonly Locale[] = ["en"];
+export const LIVE_LOCALES: readonly Locale[] = LOCALES;
 export function isLive(locale: Locale): boolean {
   return LIVE_LOCALES.includes(locale);
 }

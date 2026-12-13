@@ -1,3 +1,4 @@
+import { fit } from "@/components/fit";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getViewer } from "@/lib/auth";
@@ -14,9 +15,11 @@ export default async function ContactPage() {
   const c = t.contact;
   return (
     <section className="wrap grid gap-14 pb-24 pt-36 md:grid-cols-12 md:pt-48">
-      <div className="md:col-span-6">
+      <div className="room min-w-0 md:col-span-6">
         <p className="eyebrow rise mb-8 text-mute">{c.eyebrow}</p>
-        <h1 className="headline rise" style={{ ["--rise-delay" as string]: "0.15s" }}>{c.title}</h1>
+        <h1 className="headline fit rise" style={fit(c.title, { ["--rise-delay" as string]: "0.15s" })}>
+          {c.title}
+        </h1>
         <p className="rise mt-8 max-w-[36ch] text-[18px] text-mute" style={{ ["--rise-delay" as string]: "0.3s" }}>
           {c.lede}
         </p>

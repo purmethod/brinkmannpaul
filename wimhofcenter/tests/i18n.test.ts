@@ -39,3 +39,37 @@ test("every message with plural forms has one form for each of its language's fo
     walk(MESSAGES[locale], locale, MESSAGES.en);
   }
 });
+
+test("every open language has its own words for every English message", async () => {
+  const { en } = await import("../src/i18n/messages/en.ts");
+  const own: Record<string, unknown> = {
+    de: (await import("../src/i18n/messages/de.ts")).de,
+    es: (await import("../src/i18n/messages/es.ts")).es,
+    fr: (await import("../src/i18n/messages/fr.ts")).fr,
+    nl: (await import("../src/i18n/messages/nl.ts")).nl,
+    pl: (await import("../src/i18n/messages/pl.ts")).pl,
+    ar: (await import("../src/i18n/messages/ar.ts")).ar,
+    ru: (await import("../src/i18n/messages/ru.ts")).ru,
+  };
+  const { LIVE_LOCALES } = await import("../src/i18n/locales.ts");
+  for (const locale of LIVE_LOCALES.filter((l) => l !== "en")) {
+    const missing: string[] = [];
+    const walk = (base: unknown, mine: unknown, path: string) => {
+      if (typeof base === "string") {
+        if (typeof mine !== "string" || !mine.trim()) missing.push(path);
+        return;
+      }
+      if (base && typeof base === "object") for (const k of Object.keys(base)) walk((base as Record<string, unknown>)[k], (mine as Record<string, unknown> | undefined)?.[k], `${path}.${k}`);
+    };
+    walk(en, own[locale], locale);
+    assert.deepEqual(missing, [], `${locale} misses ${missing.length}`);
+  }
+});
+
+test("a message from the server reads in the visitor's language, numbers and all", async () => {
+  const { say } = await import("../src/i18n/say.ts");
+  assert.equal(say("Please accept the liability waiver.", MESSAGES.de.said), "Bitte akzeptiere den Haftungsverzicht.");
+  assert.equal(say("Your message can be 2000 characters at most.", MESSAGES.de.said), "Deine Nachricht darf höchstens 2000 Zeichen lang sein.");
+  assert.equal(say("A sentence the dictionary does not know.", MESSAGES.de.said), "A sentence the dictionary does not know.");
+  assert.equal(say("Please accept the liability waiver.", undefined), "Please accept the liability waiver.");
+});

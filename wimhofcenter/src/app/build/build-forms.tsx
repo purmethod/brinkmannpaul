@@ -4,11 +4,16 @@ import { useActionState, useState } from "react";
 import { FormMessage, Honeypot, SubmitButton, type FormState, EmailInput } from "@/components/form-bits";
 import { INSCRIPTION_MAX, SUPPORT_AMOUNTS, SUPPORT_DEFAULT } from "@/content/build";
 import type { PlaqueSpot } from "@/lib/queries";
+import type { Messages } from "@/i18n";
+import { fill } from "@/i18n/fill";
+import { moneyIn } from "@/i18n/format";
+import type { Locale } from "@/i18n/locales";
 import { reservePlace, sendIdea, supportBuild } from "./actions";
 
-const euro = (n: number) => `€${n.toLocaleString("en-IE")}`;
+type BuildWords = Messages["build"];
+type FormWords = Messages["form"];
 
-export function IdeaForm() {
+export function IdeaForm({ words: b, form }: { words: BuildWords; form: FormWords }) {
   const [state, action] = useActionState<FormState, FormData>(sendIdea, null);
   const [idea, setIdea] = useState(state?.fields?.idea ?? "");
   const value = (k: string) => state?.fields?.[k];
@@ -16,8 +21,8 @@ export function IdeaForm() {
   if (state?.ok) {
     return (
       <div role="status" className="py-2">
-        <p className="title">Thank you.</p>
-        <p className="mt-4 max-w-[34ch] text-mute">Your idea is with us. We read every one, and the good ones find their way into the house.</p>
+        <p className="title">{b.thanks}</p>
+        <p className="mt-4 max-w-[34ch] text-mute">{b.ideaThanks}</p>
       </div>
     );
   }
@@ -27,36 +32,37 @@ export function IdeaForm() {
       <Honeypot />
       <label className="field">
         <span className="field-label flex justify-between">
-          <span>Your idea</span>
+          <span>{b.yourIdea}</span>
           <span className={idea.length > 2000 ? "text-[#a12a1a]" : ""}>{idea.length}/2000</span>
         </span>
-        <textarea className="input" name="idea" required minLength={10} maxLength={2000} value={idea} onChange={(e) => setIdea(e.target.value)} placeholder="A ritual, a room, a detail …" />
+        <textarea className="input" name="idea" required minLength={10} maxLength={2000} value={idea} onChange={(e) => setIdea(e.target.value)} placeholder={b.ideaPlaceholder} />
       </label>
       <div className="grid gap-9 md:grid-cols-2 [&>*]:min-w-0">
         <label className="field">
-          <span className="field-label">Name</span>
+          <span className="field-label">{form.name}</span>
           <input className="input" name="full_name" autoComplete="name" required defaultValue={value("full_name")} />
         </label>
         <label className="field">
-          <span className="field-label">E-mail</span>
+          <span className="field-label">{form.email}</span>
           <EmailInput className="input" name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={value("email")} />
         </label>
       </div>
       <label className="field">
-        <span className="field-label">Link · optional</span>
-        <input className="input" name="link" type="url" inputMode="url" placeholder="A sketch, a video, a photo" defaultValue={value("link")} />
+        <span className="field-label">{b.link}</span>
+        <input className="input" name="link" type="url" inputMode="url" placeholder={b.linkPlaceholder} defaultValue={value("link")} />
       </label>
       <div className="flex flex-col gap-4">
         <FormMessage state={state} />
         <div>
-          <SubmitButton pendingLabel="Sending…">Send the idea</SubmitButton>
+          <SubmitButton pendingLabel={b.sending}>{b.sendIdea}</SubmitButton>
         </div>
       </div>
     </form>
   );
 }
 
-export function SupportForm() {
+export function SupportForm({ words: b, locale }: { words: BuildWords; locale: Locale }) {
+  const euro = (n: number) => moneyIn(n * 100, locale);
   const [state, action] = useActionState<FormState, FormData>(supportBuild, null);
   const [amount, setAmount] = useState<string>(state?.fields?.amount ?? String(SUPPORT_DEFAULT));
   const [custom, setCustom] = useState<string>(state?.fields?.custom ?? "");
@@ -65,48 +71,52 @@ export function SupportForm() {
   return (
     <form action={action} className="flex flex-col gap-8">
       <fieldset className="min-w-0">
-        <legend className="field-label">Amount</legend>
+        <legend className="field-label">{b.amount}</legend>
         <div className="mt-1 flex flex-wrap gap-2.5">
           {[...SUPPORT_AMOUNTS.map(String), "other"].map((a) => (
             <label key={a} className="chip">
               <input type="radio" name="amount" value={a} checked={amount === a} onChange={() => setAmount(a)} className="sr-only" />
-              <span>{a === "other" ? "Other" : euro(Number(a))}</span>
+              <span>{a === "other" ? b.other : euro(Number(a))}</span>
             </label>
           ))}
         </div>
       </fieldset>
       {amount === "other" ? (
         <label className="field max-w-60">
-          <span className="field-label">Your amount in euros</span>
-          <input className="input" name="custom" inputMode="numeric" pattern="[0-9]*" placeholder="e.g. 75" value={custom} onChange={(e) => setCustom(e.target.value)} autoFocus />
+          <span className="field-label">{b.yourAmount}</span>
+          <input className="input" name="custom" inputMode="numeric" pattern="[0-9]*" placeholder={b.amountPlaceholder} value={custom} onChange={(e) => setCustom(e.target.value)} autoFocus />
         </label>
       ) : null}
       <div className="flex flex-col gap-4">
         <FormMessage state={state} />
         <div>
-          <SubmitButton pendingLabel="Opening Stripe…">{shown >= 5 ? `Support with ${euro(shown)}` : "Support the build"} →</SubmitButton>
+          <SubmitButton pendingLabel={b.openingStripe}>
+            {shown >= 5 ? fill(b.supportWith, { amount: euro(shown) }) : b.support}{" "}
+            <span aria-hidden="true" className="flip-rtl">
+              →
+            </span>
+          </SubmitButton>
         </div>
-        <p className="text-[13px] leading-relaxed text-mute">
-          Paid securely through Stripe: card, Apple Pay, Google Pay and more. Support for the build, not a tax-deductible donation.
-        </p>
+        <p className="text-[13px] leading-relaxed text-mute">{b.stripeNote}</p>
       </div>
     </form>
   );
 }
 
 /** The wooden plaque with the visitor's own words on it. */
-function Plaque({ text, spot }: { text: string; spot?: string }) {
+function Plaque({ text, spot, words: b }: { text: string; spot?: string; words: BuildWords }) {
   return (
     <figure className="flex flex-col gap-3">
       <div className="plaque" aria-hidden="true">
-        <span className="plaque-text">{text || "Your name"}</span>
+        <span className="plaque-text">{text || b.yourName}</span>
       </div>
-      <figcaption className="meta text-[12px] text-mute">{spot ? `${spot} · ` : ""}a small plaque in wood</figcaption>
+      <figcaption className="meta text-[12px] text-mute">{spot ? `${spot} · ` : ""}
+        {b.plaque}</figcaption>
     </figure>
   );
 }
 
-export function PlaceForm({ spots }: { spots: PlaqueSpot[] }) {
+export function PlaceForm({ spots, words: b, form, locale }: { spots: PlaqueSpot[]; words: BuildWords; form: FormWords; locale: Locale }) {
   const [state, action] = useActionState<FormState, FormData>(reservePlace, null);
   const firstOpen = spots.find((s) => s.places_left > 0)?.key ?? "";
   const [spot, setSpot] = useState<string>(state?.fields?.spot ?? firstOpen);
@@ -119,7 +129,7 @@ export function PlaceForm({ spots }: { spots: PlaqueSpot[] }) {
     <form action={action} className="relative flex flex-col gap-12">
       <Honeypot />
       <fieldset className="min-w-0">
-        <legend className="field-label mb-4">Where on the house</legend>
+        <legend className="field-label mb-4">{b.where}</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           {spots.map((s) => {
             const full = s.places_left <= 0;
@@ -128,7 +138,7 @@ export function PlaceForm({ spots }: { spots: PlaqueSpot[] }) {
                 <input type="radio" name="spot" value={s.key} checked={spot === s.key} disabled={full} onChange={() => setSpot(s.key)} className="sr-only" />
                 <span className="font-serif text-[1.6rem] leading-none">{s.label}</span>
                 <span className="mt-3 text-[14px] leading-snug text-mute">{s.description}</span>
-                <span className="meta mt-auto pt-6 text-[12px]">{full ? "Complete" : `${s.places_left} of ${s.places} places left`}</span>
+                <span className="meta mt-auto pt-6 text-[12px]">{full ? b.complete : fill(b.placesLeft, { left: String(s.places_left), total: String(s.places) })}</span>
               </label>
             );
           })}
@@ -138,7 +148,7 @@ export function PlaceForm({ spots }: { spots: PlaqueSpot[] }) {
       <div className="grid items-start gap-10 md:grid-cols-2 [&>*]:min-w-0">
         <label className="field">
           <span className="field-label flex justify-between">
-            <span>The text on your plaque</span>
+            <span>{b.plaqueText}</span>
             <span>{inscription.length}/{INSCRIPTION_MAX}</span>
           </span>
           <input
@@ -147,45 +157,46 @@ export function PlaceForm({ spots }: { spots: PlaqueSpot[] }) {
             required
             maxLength={INSCRIPTION_MAX}
             autoComplete="off"
-            placeholder="Your name, or one line"
+            placeholder={b.plaquePlaceholder}
             value={inscription}
             onChange={(e) => setInscription(e.target.value)}
           />
-          <span className="field-hint block">Your name, your family, your company, or one line that matters to you.</span>
+          <span className="field-hint block">{b.plaqueHint}</span>
         </label>
-        <Plaque text={inscription} spot={chosen?.label} />
+        <Plaque text={inscription} spot={chosen?.label} words={b} />
       </div>
 
       <div className="grid gap-9 md:grid-cols-2 [&>*]:min-w-0">
         <label className="field">
-          <span className="field-label">Your full name</span>
+          <span className="field-label">{b.fullName}</span>
           <input className="input" name="full_name" autoComplete="name" required defaultValue={value("full_name")} />
         </label>
         <label className="field">
-          <span className="field-label">E-mail</span>
+          <span className="field-label">{form.email}</span>
           <EmailInput className="input" name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={value("email")} />
         </label>
         <label className="field md:col-span-2">
-          <span className="field-label">A note for us · optional</span>
-          <input className="input" name="note" maxLength={1000} placeholder="A logo, a date, a wish for the wood" defaultValue={value("note")} />
+          <span className="field-label">{b.note}</span>
+          <input className="input" name="note" maxLength={1000} placeholder={b.notePlaceholder} defaultValue={value("note")} />
         </label>
       </div>
 
       <label className="check">
         <input type="checkbox" name="review" required />
-        <span>
-          I understand that the house reads every text before it is made. If a text cannot go on the house, I get my money back.
-        </span>
+        <span>{b.review}</span>
       </label>
 
       <div className="flex flex-col gap-4">
         <FormMessage state={state} />
         <div>
-          <SubmitButton pendingLabel="Opening Stripe…">Secure my place · {euro(price / 100)} →</SubmitButton>
+          <SubmitButton pendingLabel={b.openingStripe}>
+            {fill(b.secure, { price: moneyIn(price, locale) })}{" "}
+            <span aria-hidden="true" className="flip-rtl">
+              →
+            </span>
+          </SubmitButton>
         </div>
-        <p className="text-[13px] leading-relaxed text-mute">
-          The place is held for you while you pay on Stripe. When the payment is through, it is yours, and you get an e-mail.
-        </p>
+        <p className="text-[13px] leading-relaxed text-mute">{b.heldNote}</p>
       </div>
     </form>
   );

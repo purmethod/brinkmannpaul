@@ -7,11 +7,14 @@ import { ShareButton } from "@/components/share-button";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/env";
 import { requireViewer } from "@/lib/auth";
-import { euros, formatWeekend, todayIso } from "@/lib/format";
+import { todayIso } from "@/lib/format";
 import { getDb, payMode, readDbNow } from "@/lib/db";
 import { heldText } from "@/lib/pay-text";
-import { en } from "@/i18n/messages/en";
-import { applicationNext, canPay, houseTime, nextCall } from "@/lib/db/rules";
+import { getMessages } from "@/i18n/server";
+import { moneyIn, timeIn, weekendIn } from "@/i18n/format";
+import { rich } from "@/i18n/rich";
+import { say } from "@/i18n/say";
+import { applicationNext, canPay, nextCall } from "@/lib/db/rules";
 import { weekends } from "@/lib/db/views";
 import { recordPaid } from "@/lib/payments";
 import { getCheckout, stripeReady } from "@/lib/stripe";
@@ -20,10 +23,16 @@ import { hasPassword } from "@/lib/password";
 import { mailConfigured } from "@/lib/outbox";
 import { cancelRegistration, moveWeekend, updateMyDetails } from "./actions";
 
-export const metadata: Metadata = { title: "Your weekends", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.me.title, robots: { index: false } };
+}
 
 export default async function MePage({ searchParams }: PageProps<"/me">) {
   const viewer = await requireViewer("/me");
+  const { locale, t } = await getMessages();
+  const m = t.me;
+  const fill = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (all, k) => values[k] ?? all);
   const { session_id: sessionId, paid, pay, moved, move } = await searchParams;
 
   // back from Stripe: the payment is recorded here too, asked from Stripe itself
@@ -74,13 +83,13 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
       <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <div>
           <p className="eyebrow mb-8 text-mute">{viewer.email}</p>
-          <h1 className="headline">Your weekends</h1>
+          <h1 className="headline">{m.title}</h1>
         </div>
         <div className="flex gap-6 text-[15px]">
-          {viewer.role === "admin" ? <Link href="/admin" className="link">Admin</Link> : null}
-          {viewer.instructor?.status === "approved" ? <Link href="/dashboard" className="link">Dashboard</Link> : null}
+          {viewer.role === "admin" ? <Link href="/admin" className="link">{m.admin}</Link> : null}
+          {viewer.instructor?.status === "approved" ? <Link href="/dashboard" className="link">{m.dashboard}</Link> : null}
           <form action="/auth/signout" method="post">
-            <button className="link" type="submit">Sign out</button>
+            <button className="link" type="submit">{m.signOut}</button>
           </form>
         </div>
       </div>
@@ -91,50 +100,60 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
             ? call && application.invited_to === call.at
               ? (
                   <>
-                    You are invited to our group video call on {houseTime(call.at)} (Polish time):{" "}
-                    <a className="link break-all" href={call.link} target="_blank" rel="noreferrer">{call.link}</a>
+                    {rich(fill(m.invited, { time: timeIn(call.at, locale) }), {
+                      link: (
+                        <a className="link break-all" href={call.link} target="_blank" rel="noreferrer">
+                          {call.link}
+                        </a>
+                      ),
+                    })}
                     <span className="mt-3 block">
-                      <a className="link" href="/me/call.ics">Add to calendar</a>
+                      <a className="link" href="/me/call.ics">{t.weekend.addCalendar}</a>
                     </span>
                   </>
                 )
-              : `Your application to teach has arrived. ${applicationNext(db, new Date().toISOString())}`
+              : fill(m.applied, { next: applicationNext(db, new Date().toISOString(), t.applyMail) })
             : application.status === "rejected"
-              ? "The house is not able to invite you to teach at this moment. Thank you for applying."
-              : "You teach here now. Your dashboard is open."}
+              ? m.rejected
+              : m.approved}
         </div>
       ) : null}
 
       {!ownPassword && !mailConfigured() ? (
         <div className="notice mt-6" role="status">
-          This device knows you. To come back from another phone or computer,{" "}
-          <a href="#password" className="link">set a password</a>.
+          {rich(m.device, {
+            link: (
+              <a href="#password" className="link">
+                {m.setPassword}
+              </a>
+            ),
+          })}
         </div>
       ) : null}
 
       {returned === "paid" ? (
         <div className="notice mt-14" role="status">
-          Thank you. Your place is paid; the receipt comes from Stripe. See you on Thursday.
+          {m.paid}
         </div>
       ) : returned === "waiting" || paid === "1" ? (
-        <div className="notice mt-14" role="status">The payment is not through yet. It shows here as soon as Stripe confirms it.</div>
+        <div className="notice mt-14" role="status">{m.waiting}</div>
       ) : pay === "soon" ? (
-        <div className="notice mt-14" role="status">Online payment opens in the next days. We write to you as soon as it does.</div>
+        <div className="notice mt-14" role="status">{m.paySoon}</div>
       ) : pay === "confirm" ? (
-        <div className="notice mt-14" role="alert">Please confirm the health statement and accept the waiver, then pay.</div>
+        <div className="notice mt-14" role="alert">{m.payConfirm}</div>
       ) : pay === "error" ? (
-        <div className="notice mt-14" role="alert">The payment page did not open. Please try again in a moment.</div>
+        <div className="notice mt-14" role="alert">{m.payError}</div>
       ) : moved === "1" ? (
-        <div className="notice mt-14" role="status">Your place has moved. Your payment goes with it.</div>
+        <div className="notice mt-14" role="status">{m.moved}</div>
       ) : typeof move === "string" ? (
-        <div className="notice mt-14" role="alert">{move.slice(0, 200)}</div>
+        <div className="notice mt-14" role="alert">{say(move.slice(0, 200), locale === "en" ? undefined : t.said)}</div>
       ) : null}
 
       <div className="hairline mt-14">
         {rows.length === 0 ? (
           <div className="py-14">
-            <p className="text-mute">You have not applied for a weekend yet.</p>
-            <Link href="/retreats" className="btn btn-ink mt-8">Apply for a Retreat</Link>
+            <p className="text-mute">{m.none}</p>
+            <Link href="/retreats" className="btn btn-ink mt-8">{t.menu.cta}</Link>
           </div>
         ) : (
           rows.map(({ g, r, lead }) => {
@@ -142,38 +161,40 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
             const off = g.status === "cancelled" || r.status === "cancelled";
             const settled = g.paid_status === "paid" || g.paid_status === "waived";
             const state = off
-              ? { label: r.status === "cancelled" ? "Weekend cancelled" : "Cancelled", tone: "off" }
+              ? { label: r.status === "cancelled" ? m.state.weekendCancelled : m.state.cancelled, tone: "off" }
               : g.status === "waitlisted"
-                ? { label: "Asked for a place", tone: "wait" }
+                ? { label: m.state.asked, tone: "wait" }
                 : g.paid_status === "paid"
-                  ? { label: "Paid", tone: "live" }
+                  ? { label: m.state.paid, tone: "live" }
                   : settled
-                    ? { label: "Confirmed", tone: "live" }
-                    : { label: "To pay", tone: "wait" };
+                    ? { label: m.state.confirmed, tone: "live" }
+                    : { label: m.state.toPay, tone: "wait" };
             const next = off
               ? null
               : g.status === "waitlisted"
-                ? en.pay.wait
+                ? t.pay.wait
                 : !settled
                   ? g.hold_until
-                    ? `Held for you until ${houseTime(g.hold_until)} (Polish time). Pay by then, or it goes to the next person.`
-                    : heldText(mode, en.pay)
-                  : `${lead ? `Led by ${lead.display_name}. ` : ""}Your place is safe: arrive on Thursday, leave on Sunday.`;
+                    ? fill(m.heldUntil, { time: timeIn(g.hold_until, locale) })
+                    : heldText(mode, t.pay)
+                  : `${lead ? `${fill(m.ledBy, { name: lead.display_name })} ` : ""}${m.safe}`;
             const canMove = upcoming && !off && g.status === "confirmed" && settled;
             return (
               <article key={g.id} className={`grid grid-cols-12 items-start gap-x-4 gap-y-4 border-b border-line py-8 ${off ? "opacity-60" : ""}`}>
                 <div className="col-span-12 md:col-span-4">
                   <Link href={`/retreats/${r.slug}`} className="font-serif text-[1.9rem] leading-none hover:underline hover:decoration-1 hover:underline-offset-4">
-                    {formatWeekend(r.starts_on)}
+                    {weekendIn(r.starts_on, locale)}
                   </Link>
-                  <p className="meta mt-2 text-mute">Thu – Sun · {r.ends_on.slice(0, 4)}</p>
+                  <p className="meta mt-2 text-mute">
+                    {m.days} · {r.ends_on.slice(0, 4)}
+                  </p>
                 </div>
                 <div className="col-span-12 md:col-span-5">
                   <span className="pill" data-tone={state.tone}>{state.label}</span>
                   {next ? <p className="mt-3 max-w-[44ch] text-[15px] text-mute">{next}</p> : null}
                   {!off && g.status === "confirmed" && r.ends_on >= today && db.settings.arrival_note ? (
                     <details className="mt-4 max-w-[52ch]">
-                      <summary className="cursor-pointer text-[15px] underline decoration-1 underline-offset-4">For your arrival</summary>
+                      <summary className="cursor-pointer text-[15px] underline decoration-1 underline-offset-4">{m.arrival}</summary>
                       <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed">{db.settings.arrival_note}</p>
                     </details>
                   ) : null}
@@ -181,54 +202,69 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                 <div className="col-span-12 flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-3 md:justify-end">
                   {canPay(db, g, today) && g.id !== paidHere ? (
                     payable ? (
-                      <PayForm registrationId={g.id} confirmed={g.health_confirmed && g.waiver_accepted} label={`Pay ${euros(r.price_cents, r.currency)}`} />
+                      <PayForm
+                        registrationId={g.id}
+                        confirmed={g.health_confirmed && g.waiver_accepted}
+                        label={fill(t.weekend.pay, { price: moneyIn(r.price_cents, locale, r.currency) })}
+                        words={t.health}
+                      />
                     ) : null
                   ) : null}
                   {upcoming && !off && g.status === "confirmed" ? (
-                    <a className="link text-[15px]" href={`/retreats/${r.slug}/calendar.ics`}>Add to calendar</a>
+                    <a className="link text-[15px]" href={`/retreats/${r.slug}/calendar.ics`}>
+                      {t.weekend.addCalendar}
+                    </a>
                   ) : null}
                   {upcoming && !off ? (
                     <ShareButton
                       url={`${siteUrl()}/retreats/${r.slug}`}
-                      title={`Weekend ${formatWeekend(r.starts_on, true)} · ${site.name}`}
-                      text={`Weekend retreat at the ${site.name}, ${formatWeekend(r.starts_on, true)}: Thursday to Sunday at Śnieżka, Poland.`}
-                      label="Bring someone along"
+                      title={fill(t.share.title, { date: weekendIn(r.starts_on, locale, { year: true }), site: site.name })}
+                      text={fill(t.share.text, { date: weekendIn(r.starts_on, locale, { year: true }), site: site.name })}
+                      label={t.weekend.bring}
                     />
                   ) : null}
                   {upcoming && !off && !settled ? (
                     <form action={cancelRegistration}>
                       <input type="hidden" name="registration_id" value={g.id} />
-                      <ConfirmButton question={`Cancel ${g.status === "waitlisted" ? "your request for a place" : "your place"} for ${formatWeekend(r.starts_on)}?`}>
-                        Cancel
+                      <ConfirmButton question={fill(g.status === "waitlisted" ? m.cancelAsk : m.cancelPlace, { date: weekendIn(r.starts_on, locale) })}>
+                        {m.cancel}
                       </ConfirmButton>
                     </form>
                   ) : null}
                 </div>
                 {canMove ? (
                   <details className="col-span-12 md:col-span-8 md:col-start-5">
-                    <summary className="link cursor-pointer text-[15px]">Cannot come? Move to another weekend</summary>
-                    <p className="mt-3 max-w-[52ch] text-[14px] text-mute">
-                      Paid places are not refunded. Your payment moves with you to a weekend with a free place.
-                    </p>
+                    <summary className="link cursor-pointer text-[15px]">{m.move}</summary>
+                    <p className="mt-3 max-w-[52ch] text-[14px] text-mute">{m.moveText}</p>
                     {moveTo.length ? (
                       <form action={moveWeekend} className="mt-5 flex flex-wrap items-end gap-3">
                         <input type="hidden" name="registration_id" value={g.id} />
                         <label className="field min-w-[220px]">
-                          <span className="field-label">New weekend</span>
+                          <span className="field-label">{m.newWeekend}</span>
                           <select className="input" name="thursday" required defaultValue="">
-                            <option value="" disabled>Choose a weekend</option>
+                            <option value="" disabled>
+                              {m.choose}
+                            </option>
                             {moveTo.map((w) => (
                               <option key={w.starts_on} value={w.starts_on}>
-                                {formatWeekend(w.starts_on)} {w.ends_on.slice(0, 4)}
+                                {weekendIn(w.starts_on, locale, { year: true })}
                               </option>
                             ))}
                           </select>
                         </label>
-                        <SubmitButton className="btn btn-ink btn-sm" pendingLabel="Moving…">Move my place</SubmitButton>
+                        <SubmitButton className="btn btn-ink btn-sm" pendingLabel={m.moving}>
+                          {m.moveMine}
+                        </SubmitButton>
                       </form>
                     ) : (
                       <p className="mt-4 text-[14px]">
-                        No weekend has a free place right now. <Link href="/contact" className="link">Write to the house</Link>.
+                        {rich(m.noFree, {
+                          link: (
+                            <Link href="/contact" className="link">
+                              {m.writeHouse}
+                            </Link>
+                          ),
+                        })}
                       </p>
                     )}
                   </details>
@@ -240,22 +276,24 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
       </div>
 
       <form action={updateMyDetails} className="mt-24 grid max-w-3xl gap-8 md:grid-cols-2">
-        <h2 className="title md:col-span-2">Your details</h2>
+        <h2 className="title md:col-span-2">{m.details}</h2>
         <label className="field">
-          <span className="field-label">Full name</span>
+          <span className="field-label">{m.fullName}</span>
           <input className="input" name="full_name" autoComplete="name" defaultValue={viewer.fullName ?? ""} />
         </label>
         <label className="field">
-          <span className="field-label">Phone</span>
+          <span className="field-label">{m.phone}</span>
           <input className="input" name="phone" type="tel" autoComplete="tel" defaultValue={viewer.phone ?? ""} />
         </label>
         <div className="md:col-span-2">
-          <SubmitButton className="btn btn-line" pendingLabel="Saving…">Save</SubmitButton>
+          <SubmitButton className="btn btn-line" pendingLabel={m.saving}>
+            {m.save}
+          </SubmitButton>
         </div>
       </form>
 
       <div id="password" className="mt-20 max-w-3xl scroll-mt-28">
-        <PasswordForm hasPassword={ownPassword} />
+        <PasswordForm hasPassword={ownPassword} words={t.account} />
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { fit } from "@/components/fit";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { getDb } from "@/lib/db";
@@ -30,9 +31,9 @@ export default async function ApplyPage({ searchParams }: PageProps<"/apply">) {
   return (
     <>
       <section>
-        <div className="wrap pb-20 pt-32 md:pb-28 md:pt-44">
+        <div className="wrap room pb-20 pt-32 md:pb-28 md:pt-44">
           <p className="eyebrow rise mb-8 text-sea">{a.eyebrow}</p>
-          <h1 className="headline rise max-w-[16ch]" style={{ ["--rise-delay" as string]: "0.15s" }}>
+          <h1 className="headline fit rise min-w-min max-w-[16ch]" style={fit(a.title, { ["--rise-delay" as string]: "0.15s" })}>
             {a.title}
           </h1>
           <a href="#apply" className="btn btn-sun rise mt-10" style={{ ["--rise-delay" as string]: "0.4s" }}>

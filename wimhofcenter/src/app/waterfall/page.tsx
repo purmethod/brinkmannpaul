@@ -6,21 +6,24 @@ import { houseFilms, houseWords } from "@/content/house";
 import { waterfallPhotos, waterfallSources, waterfallText, type WaterfallSheet } from "@/content/waterfall";
 import { getMessages } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "The magic waterfall",
-  description: waterfallText.waterfall.paragraphs[0],
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getMessages();
+  return { title: waterfallText.waterfall.title[locale], description: waterfallText.waterfall.paragraphs[0][locale] };
+}
 
 /**
  * The magic waterfall, as a honeycomb: what it is, ten metres of ice-cold water, the VICE film, and
  * the way back to the house and the weekends. Its pictures join as hexes that open large.
  */
 export default async function WaterfallPage() {
-  const { t } = await getMessages();
+  const { locale, t } = await getMessages();
   const h = t.home;
   const e = h.tease;
   const film = houseFilms[0];
-  const text = (id: WaterfallSheet) => waterfallText[id];
+  const text = (id: WaterfallSheet) => {
+    const s = waterfallText[id];
+    return { eyebrow: s.eyebrow[locale], title: s.title[locale], paragraphs: s.paragraphs.map((p) => p[locale]) };
+  };
   const photos: Cell[] = waterfallPhotos.map((p) => ({ key: `photo-${p.key}`, image: p.src, label: p.alt, credit: p.credit }));
   const photo = (i: number): Cell[] => (photos[i] ? [photos[i]] : []);
 
@@ -28,7 +31,7 @@ export default async function WaterfallPage() {
     { key: "title", eyebrow: text("waterfall").eyebrow, title: text("waterfall").title, long: true, h1: true, sheet: "waterfall" },
     ...photo(0),
     { key: "falls", eyebrow: text("falls").eyebrow, title: text("falls").title, sheet: "falls" },
-    { key: "film", eyebrow: houseWords.known.en, title: <PressTitle by={film.by} />, titleClass: "film-mark", sheet: "vice" },
+    { key: "film", eyebrow: houseWords.known[locale], title: <PressTitle by={film.by} />, titleClass: "film-mark", sheet: "vice" },
     ...photo(1),
     { key: "cold", eyebrow: text("cold").eyebrow, title: text("cold").title, sheet: "cold" },
     { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },
@@ -47,12 +50,10 @@ export default async function WaterfallPage() {
       id: "vice",
       eyebrow: `${film.by} · ${film.year}`,
       title: film.title,
-      paragraphs: [
-        "In 2015 VICE came to Wim in Poland with a camera. Their film follows him and his group through the snow, up the mountain and into the ice-cold water of this waterfall.",
-      ],
-      more: { href: film.url, label: houseWords.watch.en, external: true },
+      paragraphs: [t.waterfallPage.film],
+      more: { href: film.url, label: houseWords.watch[locale], external: true },
     },
-    { id: "cold", ...text("cold"), more: { href: "/wim#safety", label: "Read the safety rules" } },
+    { id: "cold", ...text("cold"), more: { href: "/wim#safety", label: t.waterfallPage.safety } },
   ];
 
   return (

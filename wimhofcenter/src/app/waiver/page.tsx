@@ -1,32 +1,28 @@
 import type { Metadata } from "next";
 import { TextPage } from "@/components/text-page";
-import { contraindications } from "@/content/site";
+import { site } from "@/content/site";
+import { fill } from "@/i18n";
+import { getMessages } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Liability waiver" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.waiver.title };
+}
 
 // DRAFT · to be reviewed by the house's lawyer before the first paid retreat.
-export default function WaiverPage() {
+export default async function WaiverPage() {
+  const { t } = await getMessages();
+  const w = t.waiver;
   return (
-    <TextPage eyebrow="Before you join" title="Liability waiver">
-      <p>
-        Breathing exercises and cold exposure place real demands on the body. By joining a retreat at the Wim Hof
-        Center you confirm that you take part voluntarily and at your own risk.
-      </p>
-      <h2>Your health</h2>
-      <p>
-        You confirm that none of the following apply to you, or that a doctor has cleared you to take part:{" "}
-        {contraindications.join(", ")}. If anything changes before the retreat, you tell the instructor.
-      </p>
-      <h2>Safety</h2>
-      <p>
-        Never practise the breathing exercises in or near water, while driving, or anywhere losing consciousness could
-        harm you. You follow the instructions of your instructor, and you stop whenever your body tells you to.
-      </p>
-      <h2>Liability</h2>
-      <p>
-        To the extent permitted by law, the Wim Hof Stiftung, its Wim Hof Center and the instructors are not liable for injury, illness or
-        loss arising from your participation, except in case of intent or gross negligence.
-      </p>
+    <TextPage eyebrow={w.eyebrow} title={w.title}>
+      <p>{w.intro}</p>
+      <h2>{w.health}</h2>
+      <p>{fill(w.healthText, { list: t.health.conditions.join(", ") })}</p>
+      <h2>{w.safety}</h2>
+      <p>{w.safetyText}</p>
+      <h2>{w.liability}</h2>
+      {/* the foundation by its legal name, in every language */}
+      <p>{fill(w.liabilityText, { foundation: site.foundation })}</p>
     </TextPage>
   );
 }

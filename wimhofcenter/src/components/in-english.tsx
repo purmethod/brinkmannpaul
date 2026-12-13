@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { WordsProvider } from "@/i18n/words";
+import { uiEn } from "@/i18n/ui-en";
 
 /**
  * A page that exists only in English: marked as English, so a screen reader reads it in English
@@ -7,7 +9,7 @@ import type { ReactNode } from "react";
 export function InEnglish({ children }: { children: ReactNode }) {
   return (
     <div lang="en" dir="ltr">
-      {children}
+      <WordsProvider words={{ ui: uiEn }}>{children}</WordsProvider>
     </div>
   );
 }

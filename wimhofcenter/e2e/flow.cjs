@@ -366,12 +366,28 @@ async function shot(page, name) {
     watch(de);
     await de.goto(`${BASE}/retreats`);
     assert((await de.locator('header nav [data-letter]').allTextContents()).join("|") === "EN|DE|ES|FR|NL|PL|AR|RU", "the languages are letters at the top: EN DE ES FR NL PL AR RU");
-    assert((await de.locator('header nav a[hreflang] [data-letter]').allTextContents()).join("|") === "EN", "English first: only EN can be chosen while the site is finished in English");
-    assert((await de.locator('header nav [aria-disabled="true"]').count()) === 7, "the other seven are there, but not links yet");
-    await de.context().addCookies([{ name: "lang", value: "de", url: BASE }]);
-    await de.goto(`${BASE}/lang/pl?to=/retreats`);
+    assert((await de.locator('header nav a[hreflang] [data-letter]').allTextContents()).join("|") === "EN|DE|ES|FR|NL|PL|AR|RU", "all eight languages are open: every letter is a link");
+    assert((await de.locator('header nav [aria-disabled="true"]').count()) === 0, "no language is closed any more");
+    await de.locator('header nav a[href^="/lang/de"]').first().click();
+    await de.locator("#weekends").getByRole("heading", { name: "Wähle dein Wochenende." }).waitFor();
+    assert((await de.locator("html").getAttribute("lang")) === "de", "DE: the same page in German, and the page says so");
+    // a message from the server reads in German too
+    await de.goto(`${BASE}/login`);
+    await de.getByRole("heading", { name: "Anmelden" }).waitFor();
+    await de.getByText("Mit Passwort anmelden").click();
+    await de.locator('input[name="password"]').waitFor();
+    const pw = de.locator("form").filter({ has: de.locator('input[name="password"]') });
+    await pw.locator('input[name="email"]').fill("nobody@example.com");
+    await pw.locator('input[name="password"]').fill("not-the-password");
+    await pw.locator('button[type="submit"]').click();
+    await de.getByText("E-Mail oder Passwort stimmt nicht.").waitFor();
+    // Arabic reads right to left
+    await de.goto(`${BASE}/lang/ar?to=/retreats`);
+    await de.locator("#weekends").getByRole("heading", { name: "اختر عطلة نهاية أسبوعك." }).waitFor();
+    assert((await de.locator("html").getAttribute("dir")) === "rtl" && (await de.locator("html").getAttribute("lang")) === "ar", "AR: right to left");
+    await de.goto(`${BASE}/lang/en?to=/retreats`);
     await de.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
-    assert((await de.locator("html").getAttribute("lang")) === "en", "a language not open yet (an old cookie, a typed address) is read in English");
+    assert((await de.locator("html").getAttribute("lang")) === "en", "EN: and back to English");
     await de.context().close();
   }
 

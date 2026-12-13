@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useWords } from "@/i18n/words";
 
 /** The phone's own share sheet (WhatsApp, Messages, Instagram…); elsewhere the link is copied. */
 export function ShareButton({ url, title, text, label }: { url: string; title: string; text: string; label: string }) {
   const [copied, setCopied] = useState(false);
+  const words = useWords();
 
   async function share() {
     if (typeof navigator.share === "function") {
@@ -17,16 +19,16 @@ export function ShareButton({ url, title, text, label }: { url: string; title: s
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      window.prompt("Copy the link", url);
+      window.prompt(words.copyPrompt, url);
     }
   }
 
   return (
     <>
       <button type="button" onClick={share} className="link text-[15px] text-mute">
-        {copied ? "Link copied" : label}
+        {copied ? words.linkCopied : label}
       </button>
-      <span role="status" className="sr-only">{copied ? "Link copied" : ""}</span>
+      <span role="status" className="sr-only">{copied ? words.linkCopied : ""}</span>
     </>
   );
 }

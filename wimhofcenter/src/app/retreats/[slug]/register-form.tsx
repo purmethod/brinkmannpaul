@@ -5,7 +5,7 @@ import type { PayMode } from "@/lib/db/types";
 import { useActionState } from "react";
 import { FormMessage, Honeypot, SubmitButton, type FormState, EmailInput } from "@/components/form-bits";
 import { heldText } from "@/lib/pay-text";
-import { fill } from "@/i18n";
+import { fill } from "@/i18n/fill";
 import type { Messages } from "@/i18n/messages/en";
 import { signUpForWeekend } from "./actions";
 

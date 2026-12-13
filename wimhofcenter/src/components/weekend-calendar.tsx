@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WeekendView } from "@/lib/queries";
 import { look, type Look } from "@/components/weekends";
-import { fill } from "@/i18n";
+import { fill } from "@/i18n/fill";
 import type { Messages } from "@/i18n/messages/en";
 import { monthNames, weekdayNames, weekendIn } from "@/i18n/format";
 import type { Locale } from "@/i18n/locales";
