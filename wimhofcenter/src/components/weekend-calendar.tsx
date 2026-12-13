@@ -13,15 +13,16 @@ const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 /** Monday 0 … Sunday 6 */
 const col = (d: string) => (new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7;
 
+/** Free is glacier, booked is sun. A full weekend looks booked, and still opens: asking there puts you on the list. */
 const TONE: Record<Look, string> = {
   free: "bg-glacier/60 text-ink hover:bg-glacier",
-  waitlist: "bg-sun/45 text-ink hover:bg-sun/70",
-  booked: "bg-[repeating-linear-gradient(135deg,rgb(0_56_70/0.22)_0_2px,transparent_2px_7px)] text-mute",
+  full: "bg-sun/45 text-ink hover:bg-sun/70",
+  booked: "bg-sun/45 text-ink",
   soon: "bg-ink/[0.06] text-mute",
 };
 
 /**
- * The house month by month. Thursday to Sunday is a band, free, waitlist or booked: tap it to apply.
+ * The house month by month. Thursday to Sunday is a band, free or booked: tap it to apply.
  * Swipe, or use the buttons: each names the month it brings into view ("Jan 2027 →", "← Dec 2026").
  */
 export function WeekendCalendar({
@@ -45,7 +46,7 @@ export function WeekendCalendar({
   const t = words;
   const MONTHS = monthNames(locale);
   const WEEK = weekdayNames(locale);
-  const WORD: Record<Look, string> = { free: t.free, waitlist: t.waitlist, booked: t.booked, soon: t.soon };
+  const WORD: Record<Look, string> = { free: t.free, full: t.booked, booked: t.booked, soon: t.soon };
   /** "Jan 2027": a short "Jan 27" reads as a date */
   const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${month.y}`;
   /** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 17 places". */
@@ -131,10 +132,7 @@ export function WeekendCalendar({
       <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
         <ul className="flex flex-wrap gap-x-6 gap-y-3 text-[14px] text-mute" aria-label={t.legend}>
           <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-glacier/60" /> {t.free}</li>
-          <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-sun/45" /> {t.waitlist}</li>
-          <li className="flex items-center gap-2">
-            <span className="h-3.5 w-5 rounded-[4px] bg-[repeating-linear-gradient(135deg,rgb(0_56_70/0.3)_0_2px,transparent_2px_6px)]" /> {t.booked}
-          </li>
+          <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-sun/45" /> {t.booked}</li>
           {weekends.some((w) => w.soon) ? (
             <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded-[4px] bg-ink/[0.06]" /> {t.soon}</li>
           ) : null}
@@ -214,7 +212,7 @@ export function WeekendCalendar({
                     data-weekend={weekend.starts_on}
                     aria-hidden={first ? undefined : true}
                     tabIndex={first ? undefined : -1}
-                    title={l === "free" ? fill(t.places, { n: weekend.places }, locale) : t.waitlist}
+                    title={l === "free" ? fill(t.places, { n: weekend.places }, locale) : t.booked}
                   >
                     {number}
                   </Link>

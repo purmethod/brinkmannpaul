@@ -31,6 +31,8 @@ export default async function Home() {
     { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage },
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
+    // the foundation by its name alone, right after the magic of the house
+    { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
     { key: "breath", eyebrow: e.breath, title: h.breath, href: "/science" },
     { key: "waterfall", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall" },
     { key: "cold", eyebrow: e.cold, title: h.cold, href: "/science" },
@@ -47,12 +49,6 @@ export default async function Home() {
     ...photo(2),
     { key: "build", eyebrow: e.build, title: h.build, href: "/build" },
     { key: "contact", eyebrow: e.contact, title: h.contact, href: "/contact" },
-    {
-      key: "foundation",
-      eyebrow: h.foundation,
-      title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>,
-      href: "/foundation",
-    },
     { key: "account", eyebrow: e.account, title: h.account, href: "/account" },
   ];
 

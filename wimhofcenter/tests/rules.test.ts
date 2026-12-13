@@ -273,7 +273,7 @@ test("17 places, each held 24 hours to pay; then the waitlist; the last place te
   assert.match(held.body, /\{site\}\/in\?t=/);
   assert.match(held.body, /not refunded/);
   assert.equal(db.mails.filter((m) => m.topic.startsWith("signup:")).length, 19);
-  assert.match(db.mails.find((m) => m.to_email === "guest18@example.com")!.body, /number 2 on the waitlist/);
+  assert.match(db.mails.find((m) => m.to_email === "guest18@example.com")!.body, /When a place frees up, you get an e-mail and can pay/);
   assert.equal(V.weekendView(db, THU).state, "full");
   assert.equal(ids.length, 2);
   // asking again keeps the place and writes nothing

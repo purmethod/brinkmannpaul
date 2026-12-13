@@ -1130,11 +1130,10 @@ export function signUp(
         {
           to: g.email,
           topic: `signup:${g.id}:${g.created_at}`,
-          subject: `Waitlist: ${shortWeekend(r.starts_on)} at the Wim Hof Center`,
+          subject: `We will write to you: ${shortWeekend(r.starts_on)} at the Wim Hof Center`,
           body: [
             hello(g.full_name),
-            `all places for the weekend of ${when} are taken. You are number ${out.waitlist_position} on the waitlist.`,
-            `If a place frees up, the first person waiting gets it and an e-mail, with ${HOLD_HOURS} hours to pay.`,
+            `all places for the weekend of ${when} are taken. When a place frees up, you get an e-mail and can pay. Who asked first hears first.`,
             ...freeInstead(db, r.starts_on, today),
             `Your weekends: ${signInLink(db, g.user_id, now)}`,
           ].join("\n\n"),
@@ -1433,7 +1432,7 @@ export function moveRegistration(db: Db, userId: string, registrationId: string,
   const to = openWeekend(db, thursday, today, now);
   if (to.id === from.id) throw new RuleError("This is your weekend already. Choose another one.");
   const there = db.registrations.filter((x) => x.retreat_id === to.id && x.user_id === userId);
-  if (there.some((x) => x.status !== "cancelled")) throw new RuleError("You have a place or a waitlist spot on that weekend already.");
+  if (there.some((x) => x.status !== "cancelled")) throw new RuleError("You are signed up for that weekend already.");
   if (seatsTaken(db, to.id) >= to.capacity) throw new RuleError("That weekend is full. Choose one with a free place.", "taken");
   if (there.some((x) => x.paid_status === "paid")) throw new RuleError("Please write to the house to move to that weekend.");
   // an earlier, ended application for that weekend makes way
