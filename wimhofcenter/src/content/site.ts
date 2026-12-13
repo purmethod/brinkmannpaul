@@ -25,49 +25,10 @@ export const site = {
   contactEmail: "hello@wimhofcenter.com",
 };
 
-export type HouseRoom = {
-  key: string;
-  title: string;
-  text: string;
-  /** e.g. "/house/ice-bath.jpg" (3:2 or 4:5, ~2400 px on the long side, < 400 KB) */
-  image: string | null;
-  alt: string;
-};
-
 export const house = {
   title: "The House",
   intro: "A house at the foot of Śnieżka, in the Karkonosze mountains of Poland. Breath, cold and quiet, for a few days at a time.",
   heroImage: null as string | null,
-  rooms: [
-    {
-      key: "house",
-      title: "The house",
-      text: "One house, one group at a time. Nothing to rush to, nothing to prove.",
-      image: null,
-      alt: "The house at the foot of Śnieżka",
-    },
-    {
-      key: "rooms",
-      title: "The rooms",
-      text: "Rooms kept simple, made for deep sleep after the cold.",
-      image: null,
-      alt: "A room in the house",
-    },
-    {
-      key: "ice",
-      title: "The ice bath",
-      text: "Where every retreat meets the cold. A little longer each day.",
-      image: null,
-      alt: "The ice bath",
-    },
-    {
-      key: "nature",
-      title: "The nature",
-      text: "Mountain forest around the house, Śnieżka above it. Barefoot at dawn, quiet at dusk.",
-      image: null,
-      alt: "Mountain forest around the house",
-    },
-  ] satisfies HouseRoom[],
 };
 
 /**
