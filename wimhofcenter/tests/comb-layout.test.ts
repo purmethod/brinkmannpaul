@@ -40,3 +40,30 @@ test("honeycomb dense: reading order, gaps now and then, never overlapping", () 
     }
   }
 });
+
+test("honeycomb groups: the four pillars sit edge to edge, apart from the rest, and nothing overlaps", async () => {
+  const { calmPlaces, calmTintsAround, touches } = await import("../src/components/comb-layout.ts");
+  for (const n of LAYOUTS) {
+    for (const at of [0, 3, 6, 9, 13]) {
+      const joins = Array.from({ length: 30 }, (_, i) => i > at && i <= at + 3);
+      const cells = calmPlaces(joins, n);
+      const tints = calmTintsAround(cells, n, cells.slice(at, at + 4));
+      for (const t of tints) assert.ok(!cells.slice(at, at + 4).some((g) => touches(g, t)), `layout ${n}: a tint at ${key(t.c, t.r)} leans on the group`);
+      for (const p of cells) assert.ok(p.c >= 1 && p.c <= n && ((p.r % 2) + 2) % 2 === p.c % 2, `layout ${n}: ${key(p.c, p.r)} is off the lattice or cut`);
+      const all = [...cells, ...tints];
+      for (let i = 0; i < all.length; i++)
+        for (let j = i + 1; j < all.length; j++) assert.ok(!overlap(all[i], all[j]), `layout ${n}, group at ${at}: ${key(all[i].c, all[i].r)} and ${key(all[j].c, all[j].r)} overlap`);
+      const group = cells.slice(at, at + 4);
+      for (let m = 1; m < 4; m++) assert.ok(touches(group[m], group[m - 1]), `layout ${n}: pillar ${m + 1} touches pillar ${m}`);
+      assert.ok(touches(group[0], group[2]) && touches(group[1], group[3]), `layout ${n}: 3 under 1, 4 under 2`);
+      assert.ok(group[1].c === group[0].c + 1 && group[3].c === group[2].c + 1, `layout ${n}: 1 and 3 on the left, 2 and 4 on the right`);
+      cells.forEach((p, i) => {
+        if (i >= at && i < at + 4) return;
+        assert.ok(!group.some((g) => touches(g, p)), `layout ${n}: cell ${i} at ${key(p.c, p.r)} touches the group`);
+      });
+    }
+    // without groups, the places are the calm pattern as before
+    const plain = calmPlaces(Array(20).fill(false), n);
+    plain.forEach((p, i) => assert.deepEqual(p, calmSlot(i, n)));
+  }
+});

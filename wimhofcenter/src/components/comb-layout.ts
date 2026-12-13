@@ -88,3 +88,63 @@ export function denseSlots(count: number, n: Layout): { c: number; r: number }[]
   }
   return out;
 }
+
+type Place = { c: number; r: number };
+/** two hexes overlap: the same column less than a hex apart, or neighbouring columns less than half a hex apart */
+const overlaps = (a: Place, b: Place) => (a.c === b.c && Math.abs(a.r - b.r) < 2) || (Math.abs(a.c - b.c) === 1 && Math.abs(a.r - b.r) < 1);
+/** two hexes share an edge */
+export const touches = (a: Place, b: Place) => {
+  const dc = Math.abs(a.c - b.c);
+  const dr = Math.abs(a.r - b.r);
+  return (dc === 1 && dr === 1) || (dc === 0 && dr === 2);
+};
+
+/**
+ * The calm places, with groups: a cell that joins the one before it sits against it, and a group
+ * runs down two columns edge to edge (1, then half a hex lower beside it, then under 1, then under 2:
+ * the four pillars as one piece of comb). A group stands on its own, touching no other cell, and the
+ * cells after it take the next calm places that leave it so.
+ */
+export function calmPlaces(joins: readonly boolean[], n: Layout): Place[] {
+  const out: Place[] = [];
+  const grouped: Place[] = [];
+  let k = 0;
+  for (let i = 0; i < joins.length; ) {
+    let size = 1;
+    while (i + size < joins.length && joins[i + size]) size++;
+    for (;; k++) {
+      // the first of a group always on the left: at the right edge, it moves one column in
+      const slot = calmSlot(k, n);
+      const head = size > 1 && slot.c === n ? { c: n - 1, r: slot.r + 1 } : slot;
+      const group = Array.from({ length: size }, (_, m) => ({ c: head.c + (m % 2), r: head.r + m }));
+      const free = group.every((p) => !out.some((q) => overlaps(p, q)) && !grouped.some((q) => touches(p, q)));
+      const apart = size === 1 || group.every((p) => !out.some((q) => touches(p, q)));
+      if (free && apart) {
+        out.push(...group);
+        if (size > 1) grouped.push(...group);
+        k++;
+        break;
+      }
+    }
+    i += size;
+  }
+  return out;
+}
+
+/**
+ * The tinted empty cells around the calm places: down to just below the last cell, never under one,
+ * and never against a group (`clear`), so the group reads as one piece.
+ */
+export function calmTintsAround(places: readonly Place[], n: Layout, clear: readonly Place[] = []): { c: number; r: number; tone: TintTone }[] {
+  if (!places.length) return [];
+  const p = CALM[n];
+  const last = Math.max(...places.map((q) => q.r));
+  const out: { c: number; r: number; tone: TintTone }[] = [];
+  for (let b = 0; b * p.h <= last + 1; b++) {
+    for (const [c, r, tone] of p.tints) {
+      const t = { c, r: r + b * p.h, tone };
+      if (t.r <= last + 1 && !places.some((q) => overlaps(q, t)) && !clear.some((q) => touches(q, t))) out.push(t);
+    }
+  }
+  return out;
+}

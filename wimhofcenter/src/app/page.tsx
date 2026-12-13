@@ -33,11 +33,12 @@ export default async function Home() {
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
     // the foundation by its name alone, right after the magic of the house
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
+    // the four pillars, one after the other, as one piece of comb
     { key: "breath", eyebrow: e.breath, title: h.breath, href: "/science" },
+    { key: "cold", eyebrow: e.cold, title: h.cold, href: "/science", join: true },
+    { key: "commitment", eyebrow: e.commitment, title: h.commitment, href: "/science", join: true },
+    { key: "microbiome", eyebrow: e.microbiome, title: h.microbiome, href: "/microbiome", join: true },
     { key: "waterfall", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall" },
-    { key: "cold", eyebrow: e.cold, title: h.cold, href: "/science" },
-    { key: "commitment", eyebrow: e.commitment, title: h.commitment, href: "/science" },
-    { key: "microbiome", eyebrow: e.microbiome, title: h.microbiome, href: "/microbiome" },
     ...photo(0),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },

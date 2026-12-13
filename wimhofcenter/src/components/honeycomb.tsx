@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CombOpen } from "@/components/comb-open";
-import { LAYOUTS, calmSlot, calmTints, denseSlots, type TintTone } from "@/components/comb-layout";
+import { LAYOUTS, calmPlaces, calmTintsAround, denseSlots, type TintTone } from "@/components/comb-layout";
 
 export type Tone = "sun" | "deep" | "sea" | "glacier" | "ice" | "cream" | "navy";
 
@@ -27,6 +27,8 @@ export type Cell = {
   titleClass?: string;
   /** the page's own title: this cell's title is the h1 */
   h1?: boolean;
+  /** sits against the cell before it: cells that join form one piece of comb (the four pillars) */
+  join?: boolean;
 };
 
 const DARK: Tone[] = ["deep", "sea", "navy"];
@@ -39,8 +41,9 @@ const FAMILY: Record<Tone, string> = { sun: "sun", sea: "sea", glacier: "pale", 
 type Pattern = "calm" | "dense";
 
 /** where each cell sits, for every layout */
-function placesOf(count: number, pattern: Pattern) {
-  return LAYOUTS.map((n) => (pattern === "calm" ? Array.from({ length: count }, (_, i) => calmSlot(i, n)) : denseSlots(count, n)));
+function placesOf(cells: Pick<Cell, "join">[], pattern: Pattern) {
+  const joins = cells.map((c) => Boolean(c.join));
+  return LAYOUTS.map((n) => (pattern === "calm" ? calmPlaces(joins, n) : denseSlots(cells.length, n)));
 }
 
 /** a seeded random number between 0 and 1: the same page always grows the same colours */
@@ -61,8 +64,8 @@ function randomFrom(seed: string) {
  * two pale ones), nor of the cell just before it; the colours used least are the likeliest next.
  * A picture keeps its own look and is no neighbour by colour.
  */
-export function combTones(cells: Pick<Cell, "key" | "image">[], pattern: Pattern = "calm"): Tone[] {
-  const places = placesOf(cells.length, pattern);
+export function combTones(cells: Pick<Cell, "key" | "image" | "join">[], pattern: Pattern = "calm"): Tone[] {
+  const places = placesOf(cells, pattern);
   const random = randomFrom(cells.map((c) => c.key).join("|"));
   const used = Object.fromEntries(PALETTE.map((t) => [t, 0])) as Record<Tone, number>;
   const tones: Tone[] = [];
@@ -93,7 +96,7 @@ export function combTones(cells: Pick<Cell, "key" | "image">[], pattern: Pattern
 }
 
 /** the colour of each text behind a hex: the colour of the hex that opens it */
-export function sheetTones(cells: Pick<Cell, "key" | "image" | "sheet">[], pattern: Pattern = "calm"): Record<string, Tone> {
+export function sheetTones(cells: Pick<Cell, "key" | "image" | "sheet" | "join">[], pattern: Pattern = "calm"): Record<string, Tone> {
   const tones = combTones(cells, pattern);
   return Object.fromEntries(cells.flatMap((c, i) => (c.sheet ? [[c.sheet, tones[i]]] : [])));
 }
@@ -127,9 +130,11 @@ export function Honeycomb({
   headingLevel?: 2 | 3 | "none";
   pattern?: Pattern;
 }) {
-  const places = placesOf(cells.length, pattern);
+  const places = placesOf(cells, pattern);
   const tones = combTones(cells, pattern);
-  const tints = LAYOUTS.map((n) => (pattern === "calm" ? calmTints(cells.length, n) : []));
+  // a cell in a group: it joins the one before, or the next joins it
+  const grouped = cells.map((c, i) => Boolean(c.join || cells[i + 1]?.join));
+  const tints = LAYOUTS.map((n, l) => (pattern === "calm" ? calmTintsAround(places[l], n, places[l].filter((_, i) => grouped[i])) : []));
   const tintCount = Math.max(0, ...tints.map((t) => t.length));
 
   const vars: Record<string, string | number> = { "--top": typeof top === "number" ? `${top}px` : top };
