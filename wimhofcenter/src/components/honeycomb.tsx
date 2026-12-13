@@ -26,7 +26,7 @@ export type Cell = {
   focus?: string;
   /** what the hex is called when its own words are not enough (for a picture alone: what it shows) */
   label?: string;
-  /** for a picture alone: who took it (and its licence), under the picture when it is opened large */
+  /** for a picture alone: who took it and its licence, under the picture when it is opened large (a licence asks for it); never a description */
   credit?: string;
   titleClass?: string;
   /** the page's own title: this cell's title is the h1 */
@@ -229,7 +229,7 @@ export function Honeycomb({
                   href={cell.full ?? cell.image!}
                   data-zoom=""
                   data-focus={cell.focus}
-                  data-caption={[cell.label, cell.credit].filter(Boolean).join(" · ")}
+                  data-credit={cell.credit}
                   aria-haspopup="dialog"
                   aria-label={cell.label}
                 >

@@ -19,89 +19,20 @@ export const houseFilms: { key: string; by: string; year: number; title: string;
 
 /**
  * Pictures of the house, Paul's own, in winter: each a picture hex on /house, placed between the
- * hexes that open (see the page). `src` opens large, `hex` is the small one the hex shows;
- * `focus` is the part of the picture the hexagon keeps (CSS background-position).
- * Made from the originals turned upright and without their metadata (no place, no camera).
+ * hexes that open (see the page). No words with them: the picture alone. `src` opens large, `hex` is
+ * the small one the hex shows; `focus` is the part of the picture the hexagon keeps (CSS
+ * background-position). Made from the originals turned upright and without their metadata (no place, no camera).
  */
-export type HousePhoto = { key: string; src: string; hex: string; focus?: string; alt: Translated; credit?: string };
-const shot = (key: string, alt: Translated, focus?: string): HousePhoto => ({
-  key,
-  src: `/media/house/${key}.jpg`,
-  hex: `/media/house/${key}-hex.jpg`,
-  focus,
-  alt,
-});
+export type HousePhoto = { key: string; src: string; hex: string; focus?: string };
+const shot = (key: string, focus?: string): HousePhoto => ({ key, src: `/media/house/${key}.jpg`, hex: `/media/house/${key}-hex.jpg`, focus });
 export const housePhotos: HousePhoto[] = [
-  shot("lane", {
-    en: "The house from the lane: snow on the roofs, a stone wall, a spruce beside it.",
-    de: "Das Haus vom Weg aus: Schnee auf den Dächern, eine Steinmauer, eine Fichte daneben.",
-    es: "La casa desde el camino: nieve en los tejados, un muro de piedra y un abeto al lado.",
-    fr: "La maison depuis le chemin : neige sur les toits, un mur de pierre, un épicéa à côté.",
-    nl: "Het huis vanaf het pad: sneeuw op de daken, een stenen muur, een spar ernaast.",
-    pl: "Dom widziany z drogi: śnieg na dachach, kamienny mur, obok świerk.",
-    ar: "البيت من الطريق: ثلج على الأسطح، وجدار من الحجر، وشجرة تنوب بجانبه.",
-    ru: "Дом с дороги: снег на крышах, каменная стена, рядом ель.",
-  }, "50% 45%"),
-  shot("garden", {
-    en: "The house from the garden, deep in snow; carved wooden figures stand on the slope.",
-    de: "Das Haus vom Garten aus, tief verschneit; am Hang stehen geschnitzte Holzfiguren.",
-    es: "La casa desde el jardín, cubierta de nieve; en la ladera hay figuras talladas en madera.",
-    fr: "La maison depuis le jardin, sous la neige ; des figures sculptées en bois se dressent sur la pente.",
-    nl: "Het huis vanuit de tuin, diep in de sneeuw; op de helling staan gesneden houten figuren.",
-    pl: "Dom od strony ogrodu, w głębokim śniegu; na zboczu stoją rzeźbione drewniane postacie.",
-    ar: "البيت من الحديقة تحت الثلج؛ وعلى المنحدر تماثيل منحوتة من الخشب.",
-    ru: "Дом со стороны сада, в глубоком снегу; на склоне стоят резные деревянные фигуры.",
-  }),
-  shot("room", {
-    en: "The room with the long tables, low sun on the wooden ceiling; through the door, the wooden sun.",
-    de: "Der Raum mit den langen Tischen, tiefe Sonne auf der Holzdecke; durch die Tür die Holzsonne.",
-    es: "La sala de las mesas largas, sol bajo sobre el techo de madera; tras la puerta, el sol de madera.",
-    fr: "La salle aux longues tables, soleil bas sur le plafond de bois ; par la porte, le soleil de bois.",
-    nl: "De ruimte met de lange tafels, laag zonlicht op het houten plafond; door de deur de houten zon.",
-    pl: "Sala z długimi stołami, niskie słońce na drewnianym suficie; za drzwiami drewniane słońce.",
-    ar: "الغرفة ذات الطاولات الطويلة، وشمس منخفضة على السقف الخشبي؛ ومن الباب تظهر الشمس الخشبية.",
-    ru: "Комната с длинными столами, низкое солнце на деревянном потолке; за дверью деревянное солнце.",
-  }),
-  shot("sun", {
-    en: "The wooden sun inside the house: planks around a small round window.",
-    de: "Die Holzsonne im Haus: Bretter rund um ein kleines rundes Fenster.",
-    es: "El sol de madera dentro de la casa: tablas alrededor de una pequeña ventana redonda.",
-    fr: "Le soleil de bois dans la maison : des planches autour d'une petite fenêtre ronde.",
-    nl: "De houten zon in het huis: planken rond een klein rond raam.",
-    pl: "Drewniane słońce w domu: deski wokół małego okrągłego okienka.",
-    ar: "الشمس الخشبية داخل البيت: ألواح حول نافذة صغيرة مستديرة.",
-    ru: "Деревянное солнце в доме: доски вокруг маленького круглого окошка.",
-  }),
-  shot("carving", {
-    en: "A carved wooden face in the garden, snow on its cap.",
-    de: "Ein geschnitztes Holzgesicht im Garten, Schnee auf der Mütze.",
-    es: "Un rostro tallado en madera en el jardín, con nieve sobre el gorro.",
-    fr: "Un visage sculpté dans le bois, au jardin, de la neige sur son bonnet.",
-    nl: "Een gesneden houten gezicht in de tuin, sneeuw op de muts.",
-    pl: "Rzeźbiona drewniana twarz w ogrodzie, śnieg na czapce.",
-    ar: "وجه منحوت من الخشب في الحديقة، والثلج على قبعته.",
-    ru: "Резное деревянное лицо в саду, снег на шапке.",
-  }),
-  shot("ice", {
-    en: "Wood under ice, a small flame beside it.",
-    de: "Holz unter Eis, daneben eine kleine Flamme.",
-    es: "Madera bajo el hielo y, al lado, una pequeña llama.",
-    fr: "Du bois sous la glace, une petite flamme à côté.",
-    nl: "Hout onder ijs, een klein vlammetje ernaast.",
-    pl: "Drewno pod lodem, obok mały płomień.",
-    ar: "خشب تحت الجليد، وبجانبه لهب صغير.",
-    ru: "Дерево подо льдом, рядом маленький огонёк.",
-  }),
-  shot("profile", {
-    en: "A carved face in profile; behind it, the garden under snow.",
-    de: "Ein geschnitztes Gesicht im Profil; dahinter der verschneite Garten.",
-    es: "Un rostro tallado de perfil; detrás, el jardín bajo la nieve.",
-    fr: "Un visage sculpté de profil ; derrière, le jardin sous la neige.",
-    nl: "Een gesneden gezicht van opzij; erachter de tuin onder de sneeuw.",
-    pl: "Rzeźbiona twarz z profilu; za nią ogród pod śniegiem.",
-    ar: "وجه منحوت من الجانب؛ وخلفه الحديقة تحت الثلج.",
-    ru: "Резное лицо в профиль; за ним сад под снегом.",
-  }, "50% 42%"),
+  shot("lane", "50% 45%"),
+  shot("garden"),
+  shot("room"),
+  shot("sun"),
+  shot("carving"),
+  shot("ice"),
+  shot("profile", "50% 42%"),
 ];
 
 /**
@@ -121,6 +52,17 @@ export const houseSources: Partial<Record<HouseSheet, { label: string; href: str
 };
 
 export const houseWords = {
+  /** heard, never shown: what a picture hex is, for those who cannot see it */
+  picture: {
+    en: "A picture of the house",
+    de: "Ein Bild vom Haus",
+    es: "Una foto de la casa",
+    fr: "Une photo de la maison",
+    nl: "Een foto van het huis",
+    pl: "Zdjęcie domu",
+    ar: "صورة للبيت",
+    ru: "Фотография дома",
+  },
   known: {
     en: "Known from",
     de: "Bekannt aus",

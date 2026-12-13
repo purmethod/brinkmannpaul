@@ -26,10 +26,10 @@ export default async function HousePage() {
   const h = t.home;
   const e = h.tease;
   const beds = await getBeds();
-  // a picture of the house by its name: the hex shows the small one, it opens large as a hexagon
+  // a picture of the house by its name: the hex shows the small one, it opens large as a hexagon; no words with it
   const photo = (key: string): Cell[] => {
     const p = housePhotos.find((x) => x.key === key);
-    return p ? [{ key: `photo-${p.key}`, image: p.hex, full: p.src, focus: p.focus, label: p.alt[locale], credit: p.credit }] : [];
+    return p ? [{ key: `photo-${p.key}`, image: p.hex, full: p.src, focus: p.focus, label: w.picture[locale] }] : [];
   };
   // a film opens its teaser first; from there, the film itself
   // known from VICE: its own mark, and its name for those who hear the page
