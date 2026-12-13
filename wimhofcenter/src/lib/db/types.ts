@@ -67,7 +67,7 @@ export type Application = {
   whm_certified: boolean;
   /** a Wim Hof Method instructor who no longer holds the certificate: every instructor may teach here */
   whm_retired: boolean;
-  /** asked once, no longer: kept for earlier applications */
+  /** a yoga teacher: teaches in a team a Wim Hof Method instructor leads, never alone */
   yoga_teacher: boolean;
   /** the profile in the official Wim Hof Method instructor directory, or another page that shows the teaching */
   profile_url: string | null;

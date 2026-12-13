@@ -235,6 +235,7 @@ export const pl: LocaleMessages = {
     retired: "Tak, jestem byłym instruktorem metody Wima Hofa",
     yoga: "Tak, jestem nauczycielem jogi",
     yogaNote: "Nauczyciel jogi? Nigdy nie prowadzisz weekendu sam, tylko razem z instruktorem metody Wima Hofa: jeden jest zawsze w zespole.",
+    instagram: "Instagram (opcjonalnie)",
     extra: "Dodaj link do profilu",
     profile: "Twój profil",
     profileHint: "W oficjalnym katalogu instruktorów metody Wima Hofa albo strona, która pokazuje twoje nauczanie. Patrzymy na nią przed rozmową.",

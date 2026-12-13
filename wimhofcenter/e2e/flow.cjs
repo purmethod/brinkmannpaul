@@ -136,7 +136,8 @@ async function shot(page, name) {
   let page = await applicant.newPage();
   watch(page);
   await page.goto(`${BASE}/apply`);
-  assert((await page.locator("#apply form input:visible:not([name=\"whc_hp\"])").count()) === 5, "the form shows five things: name, e-mail, three ticks");
+  assert((await page.locator("#apply form input:visible:not([name=\"whc_hp\"])").count()) === 6, "the form shows six things: name, e-mail, three ticks, Instagram");
+  assert((await page.locator('label:has(input[name="instagram"]) .field-label').textContent()).trim() === "Instagram (optional)", "Instagram, optional, in plain sight");
   assert((await page.locator('input[name="whm_retired"]').count()) === 1 && (await page.locator('input[name="yoga_teacher"]').count()) === 1,
     "Wim Hof Method instructors, certified or retired, and yoga teachers may apply");
   const applyText = await page.locator("main").innerText();
@@ -166,6 +167,12 @@ async function shot(page, name) {
   await page.check('input[name="whm_certified"]');
   await page.getByText("Add your profile link").click();
   await page.fill('input[name="profile_url"]', "instructors.example.com/ines");
+  await page.fill('input[name="instagram"]', "ines example");
+  await page.click('button:has-text("Apply to teach")');
+  await page.getByText("That Instagram name looks wrong").first().waitFor();
+  assert((await page.locator('input[name="instagram"]').inputValue()) === "ines example", "a wrong Instagram name is refused, and what was typed stays");
+  // pasted as a link to the profile: the name is taken from it
+  await page.fill('input[name="instagram"]', "https://www.instagram.com/ines.example/");
   await page.click('button:has-text("Apply to teach")');
   await page.getByText("Application received.").waitFor();
   await page.getByText("a video call in which you introduce yourself").first().waitFor();
@@ -175,6 +182,7 @@ async function shot(page, name) {
   assert(linkIn(applied.body), "with a link that signs in");
   const toAdmin = (await waitMail((m) => m.rcpt.includes("admin@example.com") && m.subject === "Instructor application: Ines Example", "the admin gets an e-mail about it"))[0];
   assert(toAdmin.body.includes("https://instructors.example.com/ines") && toAdmin.body.includes("%2Fadmin%2Fapplications%2F"), "with the profile link and the link to decide");
+  assert(toAdmin.body.includes("Instagram: https://instagram.com/ines.example"), "and the Instagram, as a link");
   await page.getByRole("link", { name: "Your account" }).click();
   await page.waitForURL(/\/me$/);
   await page.getByText("Your application to teach has arrived.").waitFor();
@@ -220,6 +228,7 @@ async function shot(page, name) {
   await admin.waitForURL(/\/admin\/applications\/[0-9a-f-]+$/);
   assert((await admin.getByRole("link", { name: "Open the profile ↗" }).getAttribute("href")) === "https://instructors.example.com/ines",
     "the admin opens the profile link to check it");
+  assert((await admin.getByRole("link", { name: "@ines.example" }).getAttribute("href")) === "https://instagram.com/ines.example", "and her Instagram, one tap away");
   await shot(admin, "03-admin-application");
   await admin.click('button:has-text("Approve")');
   await admin.getByText("The welcome e-mail with the link to the dashboard has gone out.").waitFor();

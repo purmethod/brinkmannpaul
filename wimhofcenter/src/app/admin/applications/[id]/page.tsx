@@ -49,6 +49,7 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
     ["E-mail", <a key="e" className="link" href={`mailto:${a.email}`}>{a.email}</a>],
     ["Is", what || "—"],
     ["Profile", a.profile_url ? <a key="u" className="link break-all" href={a.profile_url} target="_blank" rel="noreferrer">{a.profile_url.replace(/^https?:\/\//, "")}</a> : "—"],
+    ...(a.instagram ? [["Instagram", <a key="i" className="link" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer">@{a.instagram}</a>] as const] : []),
     ["Invited by", inviter ? `${inviter.display_name} (${a.referral_code})` : "—"],
     ["Applied", formatDateTime(a.created_at)],
     ...(a.invited_to ? [["Video call", `Invited for ${houseTime(a.invited_to)} (Polish time)`] as const] : []),
@@ -58,7 +59,6 @@ export default async function ApplicationPage({ params }: PageProps<"/admin/appl
     ...(a.certificate_path ? [["Level", `Level ${a.cert_level}`] as const] : []),
     ...(a.years_experience ? [["Experience", `${a.years_experience} years`] as const] : []),
     ...(a.sessions_led ? [["Led", `${a.sessions_led} workshops & retreats`] as const] : []),
-    ...(a.instagram ? [["Instagram", <a key="i" className="link" href={`https://instagram.com/${a.instagram}`} target="_blank" rel="noreferrer">@{a.instagram}</a>] as const] : []),
     ...(a.website ? [["Website", <a key="w" className="link break-all" href={a.website} target="_blank" rel="noreferrer">{a.website.replace(/^https?:\/\//, "")}</a>] as const] : []),
   ];
 

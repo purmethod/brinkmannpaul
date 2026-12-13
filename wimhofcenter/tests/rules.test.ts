@@ -63,6 +63,20 @@ test("the first admin is set up once", () => {
 
 // ───────────── applications
 
+test("Instagram, optional: @name, name or a link to the profile all become the name; anything else is refused", () => {
+  for (const raw of ["@anna.nowak", "anna.nowak", " https://www.instagram.com/anna.nowak/?hl=de ", "instagram.com/anna.nowak", "http://instagr.am/anna.nowak"]) {
+    assert.equal(R.instagramName(raw), "anna.nowak", raw);
+  }
+  assert.equal(R.instagramName(""), null);
+  assert.equal(R.instagramName(null), null);
+  for (const bad of ["anna nowak", "anna/nowak", "@", "a".repeat(31), "https://example.com/anna"]) assert.throws(() => R.instagramName(bad), /Instagram name looks wrong/, bad);
+  const { db } = house();
+  const r = R.submitApplication(db, application({ email: "insta@example.com", instagram: "https://www.instagram.com/anna.nowak/" }), { passwordHash: "h" }, NOW);
+  assert.equal(r.application!.instagram, "anna.nowak");
+  assert.ok(db.mails.some((m) => m.subject.startsWith("Instructor application:") && m.body.includes("Instagram: https://instagram.com/anna.nowak")));
+  assert.equal(R.submitApplication(db, application({ email: "plain@example.com" }), { passwordHash: "h" }, NOW).application!.instagram, null);
+});
+
 test("applying asks what you are: a Wim Hof Method instructor, certified or retired, or a yoga teacher", () => {
   const db = R.emptyDb(NOW);
   assert.throws(() => R.submitApplication(db, application({ whm_certified: false, yoga_teacher: false }), { passwordHash: "h" }, NOW), /Tick what you are/);
