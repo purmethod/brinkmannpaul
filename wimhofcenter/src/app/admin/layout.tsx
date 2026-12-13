@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { SubNav } from "@/components/sub-nav";
 import { requireAdmin } from "@/lib/auth";
 import { staleSince } from "@/lib/db";
+import { SetupView, setupOpen } from "./setup";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  // the house has no admin yet: /admin is where the first one sets up, once
+  if (await setupOpen()) return <SetupView />;
   const viewer = await requireAdmin();
   const copy = staleSince();
   return (

@@ -10,8 +10,10 @@ import { siteUrl } from "@/lib/env";
 import { mailtoOf } from "@/lib/mailto";
 import { mailConfigured } from "@/lib/outbox";
 import { approveApplication, markSentByHand, rejectApplication } from "../../actions";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function ApplicationPage({ params }: PageProps<"/admin/applications/[id]">) {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const { id } = await params;
   const db = await getDb();
   const a = db.applications.find((x) => x.id === id);

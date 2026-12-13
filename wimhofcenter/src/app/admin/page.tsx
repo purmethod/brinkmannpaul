@@ -14,10 +14,12 @@ import { site } from "@/content/site";
 import { rescuedWaiting } from "@/lib/rescue";
 import { enterRescuedNow } from "./actions";
 import { SubmitButton } from "@/components/form-bits";
+import { requireAdmin } from "@/lib/auth";
 
 type Missing = { what: string; how: string; action?: ReactNode };
 
 export default async function AdminPage() {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const db = await getDb();
   const today = todayIso();
   const ahead = allWeekends(db).filter((w) => w.ends_on >= today && w.state !== "cancelled");

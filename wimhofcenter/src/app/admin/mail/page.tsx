@@ -7,8 +7,10 @@ import { mailtoOf } from "@/lib/mailto";
 import { mailConfigured } from "@/lib/outbox";
 import { markSentByHand, retryMail } from "../actions";
 import { SendForm, TestForm } from "./send-form";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminMailPage() {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const db = await getDb();
   const mails = [...db.mails].sort((a, b) => (a.created_at < b.created_at ? 1 : -1)).slice(0, 200);
   const waiting = db.mails.filter((m) => !m.sent_at).length;

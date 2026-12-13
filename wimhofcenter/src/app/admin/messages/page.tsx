@@ -3,6 +3,7 @@ import { site } from "@/content/site";
 import { formatDateTime } from "@/lib/format";
 import { getDb } from "@/lib/db";
 import { markMessage } from "../actions";
+import { requireAdmin } from "@/lib/auth";
 
 const reply = (email: string, name: string, text: string) => {
   const quoted = text.split("\n").map((l) => `> ${l}`).join("\n");
@@ -12,6 +13,7 @@ const reply = (email: string, name: string, text: string) => {
 
 /** Questions from the contact page: answered by e-mail, then marked. */
 export default async function AdminMessagesPage() {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const db = await getDb();
   const list = db.messages
     .filter((m) => m.status !== "archived")

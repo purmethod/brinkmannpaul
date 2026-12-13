@@ -4,8 +4,10 @@ import { StatusPill } from "@/components/status-pill";
 import { getDb } from "@/lib/db";
 import { teaches } from "@/lib/db/views";
 import { setInstructorStatus } from "../actions";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminInstructorsPage() {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const db = await getDb();
   const data = [...db.instructors]
     .sort((a, b) => ((a.approved_at ?? "") < (b.approved_at ?? "") ? -1 : 1))

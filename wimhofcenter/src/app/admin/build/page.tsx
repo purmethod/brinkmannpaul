@@ -4,8 +4,10 @@ import { getDb } from "@/lib/db";
 import { getPlaqueSpots } from "@/lib/queries";
 import { markIdea } from "../actions";
 import { CheckPayments, PlaqueForm, SpotForm } from "./build-admin-forms";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminBuildPage() {
+  await requireAdmin(); // every admin page checks for itself, not only the layout
   const db = await getDb();
   const labels = new Map(db.spots.map((s) => [s.key, s.label]));
   const plaques = {
