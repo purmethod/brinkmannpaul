@@ -34,7 +34,7 @@ export default async function Home() {
     choose("spot"),
     { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage },
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
-    ...photo("hat"),
+    ...photo("lane"),
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
     // the foundation by its name alone, right after the magic of the house
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
