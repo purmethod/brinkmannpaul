@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { PayMode } from "@/lib/db/types";
 import type { WeekendView } from "@/lib/queries";
 import { fill, MESSAGES, type Messages } from "@/i18n";
 import { moneyIn, weekendIn } from "@/i18n/format";
@@ -136,46 +135,55 @@ export function WeekendRow({ weekend, t, locale }: { weekend: WeekendView; t: Me
   );
 }
 
-/** How to get a place, in three steps a child can follow. Step 2 says how paying works. */
-export function placeSteps(priceCents: number, mode: PayMode = "timed", locale: Locale = "en") {
+/** How to get a place, in three steps a child can follow: apply, pay, confirmed. */
+export function placeSteps(priceCents: number, locale: Locale = "en") {
   const t = MESSAGES[locale].steps;
   const price = moneyIn(priceCents, locale);
-  // without mail, the link to pay is in the account; otherwise it comes by e-mail
-  const pay = mode === "open" ? { title: t.openTitle, text: fill(t.openText, { price }) } : { title: t.payTitle, text: fill(t.payText, { price }) };
   return [
     { n: "1", title: t.applyTitle, text: t.applyText },
-    { n: "2", ...pay },
-    { n: "3", title: t.moveTitle, text: t.moveText },
+    { n: "2", title: t.payTitle, text: fill(t.payText, { price }) },
+    { n: "3", title: t.confirmTitle, text: t.confirmText },
   ];
+}
+
+/** Under the three steps, not one of them: no refunds, the place moves. */
+export function CannotCome({ locale = "en", dark = false, className = "" }: { locale?: Locale; dark?: boolean; className?: string }) {
+  const t = MESSAGES[locale].steps;
+  return (
+    <p className={`text-[15px] ${dark ? "text-paper/70" : "text-mute"} ${className}`}>
+      <span className={`font-bold ${dark ? "text-paper" : "text-ink"}`}>{t.moveTitle}</span> {t.moveText}
+    </p>
+  );
 }
 
 export function HowItWorks({
   price,
-  mode = "timed",
   className = "",
   dark = false,
   locale = "en",
 }: {
   price: number;
-  mode?: PayMode;
   className?: string;
   dark?: boolean;
   locale?: Locale;
 }) {
-  const steps = placeSteps(price, mode, locale);
+  const steps = placeSteps(price, locale);
   return (
-    // hairlines between the steps, and the page's honeycomb shows through them
-    <ol className={`grid md:grid-cols-3 ${className}`}>
-      {steps.map((s) => (
-        <li
-          key={s.n}
-          className={`${dark ? "border-white/15" : "border-line"} border-t py-7 pe-6 first:border-t-0 md:border-t-0 md:border-s md:px-7 md:first:border-s-0 md:first:ps-0`}
-        >
-          <span className={`text-[2.4rem] font-bold leading-none ${dark ? "text-sun" : "text-sea"}`}>{s.n}</span>
-          <h3 className="title mt-4">{s.title}</h3>
-          <p className={`mt-3 max-w-[32ch] text-[15px] ${dark ? "text-paper/70" : "text-mute"}`}>{s.text}</p>
-        </li>
-      ))}
-    </ol>
+    <div className={className}>
+      {/* hairlines between the steps, and the page's honeycomb shows through them */}
+      <ol className="grid md:grid-cols-3">
+        {steps.map((s) => (
+          <li
+            key={s.n}
+            className={`${dark ? "border-white/15" : "border-line"} border-t py-7 pe-6 first:border-t-0 md:border-t-0 md:border-s md:px-7 md:first:border-s-0 md:first:ps-0`}
+          >
+            <span className={`text-[2.4rem] font-bold leading-none ${dark ? "text-sun" : "text-sea"}`}>{s.n}</span>
+            <h3 className="title mt-4">{s.title}</h3>
+            <p className={`mt-3 max-w-[32ch] text-[15px] ${dark ? "text-paper/70" : "text-mute"}`}>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <CannotCome locale={locale} dark={dark} className={`mt-6 border-t pt-6 ${dark ? "border-white/15" : "border-line"}`} />
+    </div>
   );
 }

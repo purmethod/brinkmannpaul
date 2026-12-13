@@ -1,7 +1,6 @@
 import { Reveal } from "@/components/reveal";
 import { WeekendCalendar } from "@/components/weekend-calendar";
 import { HowItWorks } from "@/components/weekends";
-import { payMode } from "@/lib/db";
 import type { WeekendView } from "@/lib/queries";
 import { fill, MESSAGES } from "@/i18n";
 import type { Locale } from "@/i18n/locales";
@@ -52,7 +51,7 @@ export function WeekendsSection({
       <div className="mt-14 md:mt-20">
         <h3 className="title mb-2">{t.how}</h3>
         <Reveal delay={0.05}>
-          <HowItWorks price={price} mode={payMode()} className="mt-6" locale={locale} />
+          <HowItWorks price={price} className="mt-6" locale={locale} />
         </Reveal>
       </div>
     </section>

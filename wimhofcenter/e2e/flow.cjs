@@ -357,7 +357,11 @@ async function shot(page, name) {
   assert(!(await pub.getByText(/places? free|places? left/).count()), "a tap on the weekend's band opens the weekend: 17 places, no count of what is left");
   await pub.getByRole("heading", { name: "Apply free" }).waitFor();
   assert(!(await pub.getByText(/Payment opens soon|Pay when payment opens|24 hours|costs nothing/i).count()), "the steps say only what to do: no 'opens soon', no 24 hours");
-  await pub.getByText("Then you get an e-mail with the link to pay €1,400. Until then the place is yours.", { exact: false }).first().waitFor();
+  await pub.getByText("You get an e-mail when a place is free, and you can pay €1,400.").first().waitFor();
+  await pub.getByText("You get a confirmation e-mail.").first().waitFor();
+  const steps = (await pub.locator("main ol").first().locator("li").allTextContents()).length;
+  assert(steps === 3 && (await pub.getByText("There are no refunds. You move your place to another weekend.").count()) === 1,
+    "three steps: apply free, pay when the e-mail comes, confirmed; under them, not a step: cannot come, no refunds");
   assert((await pub.locator("#join form input:not([type=hidden]):not([name=\"whc_hp\"])").count()) === 2, "applying asks for two things: name and e-mail");
   assert((await pub.locator("dd", { hasText: "€1,400" }).count()) === 1, "the weekend says what a place costs: €1,400");
 
