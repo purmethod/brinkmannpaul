@@ -99,6 +99,7 @@ const TABLES: Table[] = [
       bio text
       photo_path text
       whm_certified bool NOT NULL
+      whm_retired bool NOT NULL
       yoga_teacher bool NOT NULL
       profile_url text
       status text NOT NULL ${INSTRUCTOR_STATUS}
@@ -305,6 +306,8 @@ const SCHEMA = [
   "ALTER TABLE whc.house ADD COLUMN IF NOT EXISTS call_at timestamptz",
   "ALTER TABLE whc.house ADD COLUMN IF NOT EXISTS call_link text",
   "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS invited_to timestamptz",
+  // every Wim Hof Method instructor may teach here: certified, or retired
+  "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS whm_retired boolean NOT NULL DEFAULT false",
 ].join(";\n");
 
 /** The fingerprint of SCHEMA, kept in whc.meta once it has run. */
@@ -494,6 +497,7 @@ async function fillEmptyHouse(client: PoolClient) {
     for (const g of imported.registrations) g.hold_until ??= null;
     for (const a of imported.applications) {
       a.whm_certified ??= true;
+      a.whm_retired ??= false;
       a.yoga_teacher ??= false;
       a.profile_url ??= null;
       a.invited_to ??= null;

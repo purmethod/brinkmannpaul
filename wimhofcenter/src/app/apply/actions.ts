@@ -18,7 +18,8 @@ export type ApplyState =
   | null;
 
 /**
- * Apply to teach: name, e-mail, two questions, a link and a code if there are any. A new address
+ * Apply to teach: name, e-mail, certified or retired Wim Hof Method instructor, a link and an
+ * invitation code (from an invitation link) if there are any. A new address
  * gets an account without a password (the e-mails sign in) and this device is signed in; a known
  * address applies too, and its owner gets the e-mail.
  */
@@ -28,7 +29,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
     full_name: String(formData.get("full_name") ?? "").trim(),
     email: viewer ? viewer.email : normEmail(String(formData.get("email") ?? "")),
     whm: formData.get("whm_certified") ? "1" : "",
-    yoga: formData.get("yoga_teacher") ? "1" : "",
+    retired: formData.get("whm_retired") ? "1" : "",
     profile_url: String(formData.get("profile_url") ?? "").trim(),
     referral_code: String(formData.get("referral_code") ?? "").trim().toUpperCase(),
   };
@@ -37,7 +38,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
 
   if (f.full_name.length < 2 || f.full_name.length > 120) return fail("Please enter your full name.");
   if (!EMAIL.test(f.email) || f.email.length > 200) return fail("Please enter a valid e-mail address.");
-  if (!f.whm && !f.yoga) return fail("Tick at least one: Wim Hof Method instructor, or yoga teacher.");
+  if (!f.whm && !f.retired) return fail("Tick one: certified, or retired Wim Hof Method instructor.");
   if (f.profile_url && !/^https?:\/\//i.test(f.profile_url)) f.profile_url = `https://${f.profile_url}`;
   if (!hasStore()) return fail("Applications open soon.");
   if (!(await allowRequest(`apply:${f.email}`, 5, 60)) || !(await allowRequest(`apply-ip:${await clientIp()}`, 30, 60))) {
@@ -57,7 +58,7 @@ export async function submitApplication(_: ApplyState, formData: FormData): Prom
           full_name: f.full_name,
           email: f.email,
           whm_certified: Boolean(f.whm),
-          yoga_teacher: Boolean(f.yoga),
+          whm_retired: Boolean(f.retired),
           profile_url: f.profile_url || null,
           referral_code: f.referral_code || null,
           words,

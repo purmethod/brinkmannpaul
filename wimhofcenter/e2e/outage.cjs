@@ -109,7 +109,7 @@ async function startDb() {
     await teacher.fill('input[name="full_name"]', "Theo Outage");
     await teacher.fill('input[name="email"]', `theo.${stamp}@example.com`);
     await teacher.check('input[name="whm_certified"]');
-    await teacher.getByText("Add your profile link or an invitation code").click();
+    await teacher.getByText("Add your profile link").click();
     await teacher.fill('input[name="profile_url"]', "instructors.example.com/theo");
     await teacher.click('button:has-text("Apply to teach")');
     await teacher.getByText("Our system is catching its breath").waitFor({ timeout: 40_000 });

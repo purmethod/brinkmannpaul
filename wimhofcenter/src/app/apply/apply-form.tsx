@@ -7,16 +7,20 @@ import { submitApplication, type ApplyState } from "./actions";
 import type { Messages } from "@/i18n/messages/en";
 
 /**
- * Apply to teach: name, e-mail, two questions. A link to the profile and an invitation code are
- * optional, folded away for those who have them.
+ * Apply to teach: name, e-mail, certified or retired Wim Hof Method instructor. A link to the
+ * profile is optional, folded away. The invitation code shows only to those who came with an
+ * invitation link (/apply?code=…): nobody else needs to wonder what it is.
  */
 export function ApplyForm({
   account,
   defaultName,
+  invite,
   t,
 }: {
   account: string | null;
   defaultName: string;
+  /** the code of an invitation link, if the visitor came with one */
+  invite: string | null;
   /** the words in the visitor's language, from the server */
   t: Pick<Messages, "apply" | "form">;
 }) {
@@ -66,7 +70,8 @@ export function ApplyForm({
   }
 
   const v = (k: string, fallback = "") => state?.fields?.[k] ?? fallback;
-  const hasExtra = Boolean(v("profile_url") || v("referral_code"));
+  const hasExtra = Boolean(v("profile_url"));
+  const code = v("referral_code", invite ?? "");
 
   return (
     <form action={action} className="flex flex-col gap-7">
@@ -94,8 +99,8 @@ export function ApplyForm({
           <span>{a.whm}</span>
         </label>
         <label className="check">
-          <input type="checkbox" name="yoga_teacher" defaultChecked={state ? v("yoga") === "1" : false} />
-          <span>{a.yoga}</span>
+          <input type="checkbox" name="whm_retired" defaultChecked={state ? v("retired") === "1" : false} />
+          <span>{a.retired}</span>
         </label>
       </fieldset>
 
@@ -107,13 +112,16 @@ export function ApplyForm({
             <input className="input" name="profile_url" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={300} placeholder="https://" defaultValue={v("profile_url")} />
             <span className="field-hint">{a.profileHint}</span>
           </label>
-          <label className="field">
-            <span className="field-label">{a.code}</span>
-            <input className="input uppercase" name="referral_code" autoComplete="off" maxLength={20} placeholder="WH-XXXX-XXXX" defaultValue={v("referral_code")} />
-            <span className="field-hint">{a.codeHint}</span>
-          </label>
         </div>
       </details>
+
+      {code ? (
+        <label className="field">
+          <span className="field-label">{a.code}</span>
+          <input className="input uppercase" name="referral_code" autoComplete="off" maxLength={20} defaultValue={code} />
+          <span className="field-hint">{a.codeHint}</span>
+        </label>
+      ) : null}
 
       <FormMessage state={state} />
       <div>

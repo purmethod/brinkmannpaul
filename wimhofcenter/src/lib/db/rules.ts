@@ -182,7 +182,10 @@ export type ApplicationInput = {
   email: string;
   /** a certified Wim Hof Method instructor */
   whm_certified: boolean;
-  yoga_teacher: boolean;
+  /** a retired one: every Wim Hof Method instructor may teach here */
+  whm_retired?: boolean;
+  /** no longer asked; kept for earlier callers */
+  yoga_teacher?: boolean;
   /** the profile in the official instructor directory, or a page that shows the teaching */
   profile_url?: string | null;
   /** from an instructor of the house: in at once */
@@ -191,12 +194,23 @@ export type ApplicationInput = {
   words?: ApplyWords;
 };
 
+/** What an applicant said they are, in a few words for the admin. */
+export function applicantIs(a: Pick<Application, "whm_certified" | "whm_retired" | "yoga_teacher">): string {
+  return [
+    a.whm_certified ? "Certified Wim Hof Method instructor" : null,
+    a.whm_retired ? "Retired Wim Hof Method instructor" : null,
+    a.yoga_teacher ? "Yoga teacher" : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 export type ApplyOutcome = "pending" | "approved" | "duplicate" | "member";
 
 const URL_RE = /^https?:\/\/[^\s/$.?#][^\s]*\.[^\s]+$/i;
 
 /**
- * Apply to teach: name, e-mail, two questions, a link if there is one. A valid invitation code from
+ * Apply to teach: name, e-mail, certified or retired Wim Hof Method instructor, a link if there is one. A valid invitation code from
  * an instructor of the house approves at once; every other application waits for the admin, who
  * meets each applicant in a group video call first (the profile link helps to prepare it).
  * The account is the signed-in one, the one this address already has, or a new one without a password.
@@ -212,8 +226,8 @@ export function submitApplication(
   const profileUrl = input.profile_url?.trim() || null;
   const code = input.referral_code ? input.referral_code.trim().toUpperCase() : "";
   if (fullName.length < 2 || fullName.length > 120) throw new RuleError("Please enter your full name.");
-  if (!input.whm_certified && !input.yoga_teacher) {
-    throw new RuleError("The house is for Wim Hof Method instructors and yoga teachers. Tick what you are.", "neither");
+  if (!input.whm_certified && !input.whm_retired) {
+    throw new RuleError("The house is for Wim Hof Method instructors, certified or retired. Tick what you are.", "neither");
   }
   if (profileUrl && (!URL_RE.test(profileUrl) || profileUrl.length > 300)) throw new RuleError("The link starts with https://");
   const codeRow = code
@@ -243,7 +257,7 @@ export function submitApplication(
     full_name: fullName,
     email,
     country: "",
-    cert_level: input.whm_certified ? 1 : 0,
+    cert_level: input.whm_certified || input.whm_retired ? 1 : 0,
     certificate_path: "",
     years_experience: 0,
     sessions_led: 0,
@@ -256,7 +270,8 @@ export function submitApplication(
     bio: null,
     photo_path: null,
     whm_certified: input.whm_certified,
-    yoga_teacher: input.yoga_teacher,
+    whm_retired: Boolean(input.whm_retired),
+    yoga_teacher: Boolean(input.yoga_teacher),
     profile_url: profileUrl,
     status: "pending",
     reviewed_by: null,
@@ -268,9 +283,7 @@ export function submitApplication(
   db.applications.push(application);
 
   // the admin hears of every application
-  const what = [application.whm_certified ? "Wim Hof Method instructor" : null, application.yoga_teacher ? "yoga teacher" : null]
-    .filter(Boolean)
-    .join(", ");
+  const what = applicantIs(application);
   for (const admin of db.users.filter((u) => u.role === "admin")) {
     queueMail(
       db,

@@ -65,6 +65,9 @@ export type Application = {
   photo_path: string | null;
   /** the two questions of the application */
   whm_certified: boolean;
+  /** a Wim Hof Method instructor who no longer holds the certificate: every instructor may teach here */
+  whm_retired: boolean;
+  /** asked once, no longer: kept for earlier applications */
   yoga_teacher: boolean;
   /** the profile in the official Wim Hof Method instructor directory, or another page that shows the teaching */
   profile_url: string | null;

@@ -21,8 +21,10 @@ const steps = (callAt: string | null, a: Messages["apply"]) => [
   { n: "3", title: a.step3Title, text: a.step3Text },
 ];
 
-export default async function ApplyPage() {
-  const [viewer, db, { t }] = await Promise.all([getViewer(), getDb().catch(() => null), getMessages()]);
+export default async function ApplyPage({ searchParams }: PageProps<"/apply">) {
+  const [viewer, db, { t }, { code }] = await Promise.all([getViewer(), getDb().catch(() => null), getMessages(), searchParams]);
+  // an invitation link from an instructor of the house carries its code
+  const invite = typeof code === "string" && /^[A-Za-z0-9-]{4,20}$/.test(code) ? code.toUpperCase() : null;
   const a = t.apply;
   const call = db ? nextCall(db, new Date().toISOString()) : null;
   return (
@@ -54,7 +56,7 @@ export default async function ApplyPage() {
           ))}
         </ol>
         <div id="apply" className="min-w-0 scroll-mt-24 md:col-span-6 md:col-start-7">
-          <ApplyForm account={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} t={{ apply: t.apply, form: t.form }} />
+          <ApplyForm account={viewer?.email ?? null} defaultName={viewer?.fullName ?? ""} invite={invite} t={{ apply: t.apply, form: t.form }} />
         </div>
       </section>
     </>
