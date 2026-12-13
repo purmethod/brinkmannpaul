@@ -1,9 +1,10 @@
 {
-  "checked": "2026-11-18",
-  "scope": "Twenty-one published study summaries. Access level is recorded so an abstract-based check is not represented as a full-text review. This is an editorial audit, not a guarantee that the original studies are error-free.",
+  "checked": "2026-12-13",
+  "scope": "Journal study register in publication order. Each entry records the level of primary-source access. The register was extended on 2026-12-13 for 022–024. Earlier reviews retain their original scope and dates.",
   "studies": [
     {
       "doi": "10.1016/j.envres.2026.124671",
+      "title": "Aging in the city: Linking neighborhood features with whole-brain structural and micro-structural changes during aging",
       "primary_url": "https://edoc.hu-berlin.de/bitstreams/de29c908-125f-4667-8392-cf3b3f3dd3c4/download",
       "access": "Full paper, institutional repository PDF",
       "key_counts": [
@@ -15,6 +16,7 @@
     },
     {
       "doi": "10.1126/science.6143402",
+      "title": "View through a window may influence recovery from surgery",
       "primary_url": "https://wrrc.arizona.edu/sites/default/files/ulrich-view%20through%20a%20window.pdf",
       "access": "Full paper, university-hosted PDF",
       "key_counts": [
@@ -26,6 +28,7 @@
     },
     {
       "doi": "10.1038/nature10190",
+      "title": "City living and urban upbringing affect neural social stress processing in humans",
       "primary_url": "https://www.nature.com/articles/nature10190",
       "full_text_url": "https://nsdm.no/arkiv/filarkiv/File/Artikler/nature10190.pdf",
       "access": "Full paper PDF and publisher abstract",
@@ -36,6 +39,7 @@
     },
     {
       "doi": "10.1073/pnas.1301227110",
+      "title": "Impact of contour on aesthetic judgments and approach-avoidance decisions in architecture",
       "primary_url": "https://www.pnas.org/doi/10.1073/pnas.1301227110",
       "access": "Publisher-indexed full-text methods/results and institutional record; full PDF not retrieved",
       "key_counts": [
@@ -46,6 +50,7 @@
     },
     {
       "doi": "10.1038/s41598-017-12046-7",
+      "title": "In search of features that constitute an “enriched environment” in humans: Associations between geographical properties and brain structure",
       "primary_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5607225/",
       "access": "Full text",
       "key_counts": [
@@ -55,6 +60,7 @@
     },
     {
       "doi": "10.1038/s41380-022-01720-6",
+      "title": "How nature nurtures: Amygdala activity decreases as the result of a one-hour walk in nature",
       "primary_url": "https://www.nature.com/articles/s41380-022-01720-6",
       "access": "Full text",
       "key_counts": [
@@ -64,6 +70,7 @@
     },
     {
       "doi": "10.1371/journal.pone.0347162",
+      "title": "Vegetated landscape coherence and complexity shape psychophysiological stress recovery in campus courtyards",
       "primary_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0347162",
       "access": "Full text",
       "key_counts": [
@@ -74,6 +81,7 @@
     },
     {
       "doi": "10.1080/13607863.2026.2678989",
+      "title": "Associations between residential environments and the risk of incident Alzheimer's disease and mild cognitive impairment: a 13-year prospective cohort study with 426,220 participants",
       "primary_url": "https://pubmed.ncbi.nlm.nih.gov/42251690/",
       "access": "Published abstract; publisher full text unavailable",
       "key_counts": [
@@ -87,6 +95,7 @@
     },
     {
       "doi": "10.1186/s40168-026-02352-6",
+      "title": "Environmental microbiota transfer from forest soil into urban homes: a proof-of-principle study",
       "primary_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13019970/",
       "access": "Full text",
       "key_counts": [
@@ -99,6 +108,7 @@
     },
     {
       "doi": "10.1038/s41598-025-23224-3",
+      "title": "Biophilic interventions in real and virtual environments reduce stress during cognitively demanding tasks",
       "primary_url": "https://www.nature.com/articles/s41598-025-23224-3",
       "access": "Publisher-indexed full-text sections; direct full text unavailable",
       "key_counts": [
@@ -111,6 +121,7 @@
     },
     {
       "doi": "10.3389/fpsyg.2025.1571176",
+      "title": "Restorative effects and perception of nature-themed artworks in indoor environments: an empirical study based on VR+EEG",
       "primary_url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2025.1571176/full",
       "access": "Full text",
       "key_counts": [
@@ -121,6 +132,7 @@
     },
     {
       "doi": "10.1126/sciadv.aba2578",
+      "title": "Biodiversity intervention enhances immune regulation and health-associated commensal microbiota among daycare children",
       "primary_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7556828/",
       "access": "Full text",
       "key_counts": [
@@ -135,6 +147,7 @@
     },
     {
       "doi": "10.1016/j.buildenv.2024.112014",
+      "title": "Microbial communities in rural and urban homes and their relationship to surrounding land use, household characteristics, and asthma status",
       "primary_url": "https://doi.org/10.1016/j.buildenv.2024.112014",
       "author_preprint_url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4790423",
       "access": "Publisher abstract/highlights and author preprint bibliographic record; full text unavailable",
@@ -145,6 +158,7 @@
     },
     {
       "doi": "10.1016/j.braen.2026.100028",
+      "title": "From perception to appraisal: Brain responses to natural and built features in urban environments",
       "primary_url": "https://doi.org/10.1016/j.braen.2026.100028",
       "access": "Publisher abstract/highlights and institutional bibliographic record; full text unavailable",
       "key_counts": [
@@ -154,6 +168,7 @@
     },
     {
       "doi": "10.1159/ger/acxag009",
+      "title": "Greenspace Exposure During Everyday Mobility and Working Memory in Older Adults: Momentary Benefits Amid Stressors",
       "primary_url": "https://karger.com/ger/article/doi/10.1159/ger/acxag009/957169/Greenspace-Exposure-During-Everyday-Mobility-and",
       "access": "Publisher abstract and PubMed record; full text unavailable",
       "key_counts": [
@@ -163,6 +178,7 @@
     },
     {
       "doi": "10.1016/j.jenvp.2026.103171",
+      "title": "A Re-investigation of human performance in open-plan offices: The restorative impact of plant quantity and access to window views following ego-depletion",
       "primary_url": "https://www.sciencedirect.com/science/article/pii/S0272494426002720",
       "access": "Bibliographic record only: University of Liverpool staff publication list (authors Zhang, X. & Du, J., volume 114, 26 pages, DOI) checked 2026-11-08. Publisher page, Crossref record and institutional repository eprint 3199779 not retrievable on 2026-11-07 or 2026-11-08; abstract and full text not read.",
       "key_counts": [
@@ -173,6 +189,7 @@
     },
     {
       "doi": "10.1016/j.biopsych.2025.03.026",
+      "title": "Longitudinal Associations Between Greenspace Exposure, Structural Brain Development, and Mental Health and Academic Performance During Early Adolescence",
       "primary_url": "https://kclpure.kcl.ac.uk/portal/en/publications/longitudinal-associations-between-greenspace-exposure-structural-/",
       "secondary_url": "https://www.elsevier.com/about/press-releases/study-reveals-the-beneficial-nature-of-greenspace-exposure-for-brain",
       "access": "Abstract and bibliographic record (King's College London repository, PMID 40222467, online 11 April 2025) and publisher press release. Full text (ScienceDirect, journal site, PubMed, Europe PMC) not retrievable on 2026-11-08.",
@@ -183,6 +200,7 @@
     },
     {
       "doi": "10.3389/fpubh.2024.1390614",
+      "title": "Evaluation of the effects of blue-enriched white light on cognitive performance, arousal, and overall appreciation of lighting",
       "primary_url": "https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2024.1390614/full",
       "secondary_url": "https://doaj.org/article/fce6ad1128874efa8e25064f5614261a",
       "access": "Full abstract (DOAJ record) and publisher JATS XML; first part of the full text (introduction, methods, Table 1) read verbatim on 2026-11-11, later results and discussion sections read only as an extracted summary. Publisher HTML page and PubMed not retrievable in this run.",
@@ -199,6 +217,7 @@
     },
     {
       "doi": "10.1038/s41598-025-18629-z",
+      "title": "Cognitive efficiency in VR simulated natural indoor environments examined through EEG and affective responses",
       "primary_url": "https://www.nature.com/articles/s41598-025-18629-z",
       "access": "Existence, title and journal confirmed via web search index on 2026-11-11. Publisher page, PubMed/PMC and ResearchGate not retrievable in this run (fetch blocked); abstract and full text not read.",
       "key_counts": [
@@ -210,6 +229,7 @@
     },
     {
       "doi": "10.1038/s41598-022-20649-y",
+      "title": "A mobile EEG study on the psychophysiological effects of walking and crowding in indoor and outdoor urban environments",
       "primary_url": "https://www.nature.com/articles/s41598-022-20649-y",
       "secondary_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9628500/",
       "access": "Existence, title, journal (Scientific Reports, open access), PMC record PMC9628500 and HAL record hal-04029599 confirmed via web search index on 2026-11-13. Publisher page and PMC full text not retrievable in this unattended run (fetch permission not granted); abstract and full text not read. 2026-11-20: DOAJ record read (author list, volume 12, abstract), but only as a model extracted summary of the abstract, not verbatim. Publisher page, PMC and nature.com still blocked in this unattended run.",
@@ -221,6 +241,7 @@
     },
     {
       "doi": "10.1038/s41598-024-78508-x",
+      "title": "The influence of a walk in nature on human resting brain activity: a randomized controlled trial",
       "primary_url": "https://www.nature.com/articles/s41598-024-78508-x",
       "secondary_url": "https://amymcdonnell.github.io/Documents/McDonnell%20&%20Strayer%20(2024b).pdf",
       "access": "Author-hosted PDF of the published article (McDonnell & Strayer, Scientific Reports 14, 27253, 2024) read verbatim on 2026-11-18 up to the Discussion: abstract, participants, procedure, Table 1 (route variables), Table 2 (PANAS) and all mixed-model statistics. Limitations paragraph not in the verbatim part. Publisher page and PMC (PMC11549482) not retrievable in this unattended run.",
@@ -232,6 +253,75 @@
         71
       ],
       "review": "Relevant: walking environment (natural versus urban route) linked to affect (PANAS) and resting EEG (frontal midline theta). Randomized design, so the environment as a whole may be treated as the manipulated factor; individual features (vegetation, traffic, noise, visual complexity) are confounded. NOT yet verified against abstract or full text: volume 14 and article number 27253, n = 92 (46 per group), 40 minute walks, the demanding pre-walk task, matched or measured covariates (duration, pace, distance, elevation, heart rate, temperature, humidity), PANAS means 24.26 to 32.98 (nature) and 23.07 to 28.80 (urban), FMθ 2.41 to 2.26 and 2.34 to 2.99 μV²/Hz, interaction statistics χ²(2)=9.11 p<0.05 and χ²(3)=18.94 p<0.001 (differing degrees of freedom to be checked), negative affect interaction p=0.850, absence of a post-walk cognitive test, demographic limits of the sample. Changes 2026-11-15: missing modified date added (research tests were red on main, pages not generated); fr, es, ar, ru experiment sections harmonized with English list of matched or measured variables; limits section harmonized in all six languages (de, fr, es, ar, ru previously claimed no cognitive improvement was shown, English said cognition was not measured; now states only that mood and resting EEG were measured after the walk and neither is a direct cognitive test; fr, es, ar, ru gained the missing sample and long-term sentence); intro and architecture section rewritten in Paul's voice in all six languages; intro no longer names the authors. No numbers changed. 2026-11-16: PMC record PMC11549482 and the DOAJ record found via search index (title match); publisher and PMC fetches blocked in this unattended run (permission not answered). No content change; all listed values remain NOT yet verified. 2026-11-17: publisher, PubMed and doi.org fetches blocked again in this unattended run (permission not answered); search index gave no abstract or numbers. No numeric change; the listed values remain NOT yet verified. 2026-11-18: verified against the author PDF. Confirmed: volume 14, article 27253; N = 92 randomized, 46 per group; post-walk affect n = 91 (45 nature), post-walk EEG n = 90 (44 nature); 40 minute walks of about 2 miles; pre-walk task counting backward from 1000 by sevens for 10 minutes; PANAS positive affect pre to post 24.26 to 32.98 (nature) and 23.07 to 28.80 (urban); negative affect fell from pre to post in both groups (12.35 to 10.78, 13.26 to 11.30), interaction χ²(2)=0.32, p=0.850; FMθ pre to post 2.41 to 2.26 and 2.34 to 2.99 μV²/Hz; interactions χ²(2)=9.11 p<0.05 (affect, three time points) and χ²(3)=18.94 p<0.001 (FMθ, four time points including the depletion recording), so the differing degrees of freedom are correct; after the walk only PANAS and resting EEG, no cognitive or attention task; 71 of 92 women, 80% White, age 18 to 57, recruited in the Salt Lake City area. Found and corrected: the article said duration and pace were matched, but Table 1 shows the nature group walked longer and slower (moving time 42:19 vs 39:10, pace 23:25 vs 20:00 min per mile); distance, elevation, heart rate, calories, temperature and humidity were similar. Experiment section now names the counting task, states the route differences and the post-walk sample sizes; the vague 'demographically limited' replaced by the verified sample composition; all six languages. Still NOT verified: the authors' own limitations paragraph."
+    },
+    {
+      "doi": "10.1098/rstb.2017.0239",
+      "title": "The impact of the ‘open’ workspace on human collaboration",
+      "primary_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6030579/",
+      "secondary_url": "https://pubmed.ncbi.nlm.nih.gov/29967303/",
+      "access": "Full text, 2026-12-13. Both field studies, tables 1 and 2, results and discussion.",
+      "key_counts": [
+        52,
+        100,
+        15,
+        1830,
+        72,
+        56,
+        67,
+        71
+      ],
+      "review": "Behaviour and spatial organisation. Two within-company before/after studies. First company, 52 volunteers, 15 workdays per period. Recorded face-to-face minutes per employee fell from 5,266 to 1,492 (−72%, p < 0.05), sent emails +56% (p < 0.001). Second company, 100 participants, 1,830 interacting pairs, eight weeks per window. Table 2 implies decreases of 12.79/17.99 and 9.81/14.63, roughly 71% and 67% respectively (both p < 0.001). The paper transposes the model labels in the prose. Report the range. Estimated coefficients with clustered standard errors, not interval estimates. No concurrent control or randomised layouts. Interaction duration does not measure conversation quality, motives or individual productivity."
+    },
+    {
+      "doi": "10.1186/s40168-022-01406-9",
+      "title": "Association of indoor dust microbiota with cognitive function and behavior in preschool-aged children",
+      "primary_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9806900/",
+      "secondary_url": "https://pubmed.ncbi.nlm.nih.gov/36593490/",
+      "access": "Full text, 2026-12-13. Methods, tables 1–3, adjusted cognitive results and limitations. Previously identified candidate, first journal appearance.",
+      "key_counts": [
+        172,
+        171,
+        4,
+        6,
+        25,
+        75,
+        95
+      ],
+      "review": "Indoor microbiota and attention. ENVIRONAGE observational subsample, 176 eligible dust samples, 172 cognitive assessments, 171 parent questionnaires. Mean dust sampling 43.4 days. Separate models for fungal Shannon diversity per IQR and load per doubling. Adjusted Big/Little Circle response time −3.2% (95% CI −6.0 to −0.3) per IQR. Parent-rated borderline or abnormal hyperactivity odds ratios 0.49 (0.25–0.91) for diversity and 1.67 (1.15–2.53) for fungal load, table 3. No absolute risk inference. Predictors have different scales and sample sizes. Multiple comparisons, residual confounding, single sampling period and parent ratings limit interpretation. No causal pathway or cleaning advice inferred."
+    },
+    {
+      "doi": "10.1016/j.xinn.2026.101304",
+      "title": "Cognitive benefits of air purification among schoolchildren: A randomized, double-blind, crossover trial",
+      "primary_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13147980/",
+      "secondary_url": "https://pubmed.ncbi.nlm.nih.gov/42100097/",
+      "access": "Full text, 2026-12-13. Study design, measurements, adjusted results accompanying figures 4 and 5, sensitivity analyses and limitations.",
+      "key_counts": [
+        70,
+        57,
+        10,
+        12,
+        76,
+        88,
+        95
+      ],
+      "review": "Fine particles and cognition. Two classes from one school randomised to intervention order, double-blind crossover. Bedroom and classroom true vs sham filtration, two 76-day periods separated by 88 days. Of 105 pupils, 70 selected for cognitive testing and 57 in primary analysis. Estimated time-weighted personal PM2.5 18.19 vs 35.13 µg/m³. Adjusted difference in gains in standardized total 0.20 (95% CI 0.03 to 0.36), Chinese 0.22 (0.07 to 0.36), maths 0.17 (−0.06 to 0.40). Secondary WCST composite for executive function +1.68 (0.60 to 2.76). Maternal education imbalance addressed by weighting. Models include participant random intercepts, age, sex, BMI, household income, maternal education, secondhand smoke, temperature and humidity. Two clusters, multiple outcomes and one high-exposure area. Cannot isolate school from bedroom, show lasting brain changes or recommend a particular device."
+    }
+  ],
+  "rotation": {
+    "021": "1 · EEG",
+    "022": "2 · Behaviour and spatial organisation",
+    "023": "3 · Indoor microbiota",
+    "024": "4 · Particulate matter",
+    "next": "5 · Urban greenery, biodiversity or brain ageing"
+  },
+  "unpublished_candidates": [
+    {
+      "doi": "10.1002/brh2.70006",
+      "title": "Housing Warmth/Coolness and Quietness Correlate With Whole-Brain Fractional Anisotropy in Healthy Adults"
+    },
+    {
+      "doi": "10.3389/fpsyg.2024.1473520",
+      "title": "Exploring sense of spaciousness in interior settings: Screen-based assessments with eye tracking, and virtual reality evaluations"
     }
   ]
 }
