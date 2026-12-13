@@ -706,6 +706,21 @@ async function shot(page, name) {
   await pub.goto(`${BASE}/waterfall`);
   await pub.getByRole("heading", { level: 1, name: "The magic waterfall" }).waitFor();
   assert(!(await pub.locator('main a[href*="wikipedia.org"]').count()), "the magic waterfall has its own page, and its sources are not Wikipedia");
+  await pub.goto(`${BASE}/`);
+  assert((await pub.locator('ul.comb a[href="/microbiome"]', { hasText: "The fourth pillar" }).count()) === 1, "the comb grows: a fourth pillar on the home page");
+  await pub.goto(`${BASE}/microbiome`);
+  await pub.getByRole("heading", { level: 1, name: "Microbiome" }).waitFor();
+  const pillarsShown = await pub.locator("ul.comb .hex-eyebrow").allInnerTexts();
+  assert(["first", "second", "third", "fourth"].every((n) => pillarsShown.some((x) => x.toLowerCase().includes(`the ${n} pillar`))),
+    "the microbiome page shows all four pillars in one comb");
+  const studies = await pub.locator('dialog a.btn-ink[target="_blank"]').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  assert(studies.length >= 9 && new Set(studies).size === studies.length && studies.every((h) => /^https:\/\/doi\.org\//.test(h ?? "")),
+    "every finding on the fourth pillar opens its own study, by its DOI");
+  await pub.locator('a[data-sheet="mood"]').click();
+  await pub.locator("dialog#mood[open]").waitFor();
+  assert(/not a treatment/.test(await pub.locator("dialog#mood").innerText()), "gut and mood: research, not a promise of healing");
+  await pub.keyboard.press("Escape");
+  await pub.waitForFunction(() => !location.hash);
 
   // ── 14. invitation: a yoga teacher with a code from Ines is in at once
   const invited = await ctx();

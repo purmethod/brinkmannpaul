@@ -71,6 +71,7 @@ export default async function WimPage() {
     { key: "breath", eyebrow: e.breath, title: w.breath.title, text: w.breath.text, href: "/science" },
     { key: "cold", eyebrow: e.cold, title: w.cold.title, text: w.cold.text, href: "/science" },
     { key: "commitment", eyebrow: e.commitment, title: w.commitment.title, text: w.commitment.text, href: "/retreats" },
+    { key: "microbiome", eyebrow: e.microbiome, title: w.microbiome.title, text: w.microbiome.text, href: "/microbiome" },
     { key: "safety", eyebrow: e.safety, title: safety.title[locale], text: safety.text[locale], sheet: "safety" },
     { key: "began", eyebrow: e.began, title: w.began, long: true, href: "/house" },
     { key: "spot", eyebrow: e.spot, title: t.home.spot, long: true, href: "/retreats" },
