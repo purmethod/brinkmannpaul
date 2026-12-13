@@ -5,10 +5,10 @@ import { notFound } from "next/navigation";
 import { Picture } from "@/components/picture";
 import { Reveal } from "@/components/reveal";
 import { WeekendPill, placeSteps, placesText, placesTextIn } from "@/components/weekends";
-import { heldText, waitText } from "@/lib/pay-text";
+import { heldText } from "@/lib/pay-text";
 import { getViewer } from "@/lib/auth";
 import { getDb, payMode } from "@/lib/db";
-import { canPay, daysBetween, houseTime, nextFreeWeekend, waitlistPosition, weekendSlug } from "@/lib/db/rules";
+import { canPay, daysBetween, houseTime, nextFreeWeekend, weekendSlug } from "@/lib/db/rules";
 import { stripeReady } from "@/lib/stripe";
 import { PayForm } from "@/components/pay-form";
 import { euros, formatWeekend, todayIso } from "@/lib/format";
@@ -51,7 +51,6 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
   const tw = t.weekend;
   const registration =
     viewer && w.retreat_id ? db.registrations.find((g) => g.retreat_id === w.retreat_id && g.user_id === viewer.id && g.status !== "cancelled") ?? null : null;
-  const position = registration ? waitlistPosition(db, registration.id) : null;
   const begun = w.starts_on <= today;
   const canSignUp = !begun && !w.soon && (w.state === "open" || w.state === "full" || w.state === "led");
   const full = w.left === 0;
@@ -109,7 +108,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
           {!registration && canSignUp ? (
             // on a phone the form is below the facts: one tap takes you there
             <a href="#join" className="btn btn-ink btn-sm md:hidden">
-              {full ? tw.joinWaitlist : tw.applyFree} <span aria-hidden="true">↓</span>
+              {full ? tw.askPlace : tw.applyFree} <span aria-hidden="true">↓</span>
             </a>
           ) : null}
           {!begun && w.state !== "booked" && w.state !== "cancelled" ? (
@@ -171,11 +170,11 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
             {registration ? (
               <div className="notice" role="status">
                 <p className="text-[1.5rem] font-bold leading-tight">
-                  {registration.status !== "confirmed" ? tw.onWaitlist : settled ? tw.placeSafe : t.form.registered}
+                  {registration.status !== "confirmed" ? tw.onList : settled ? tw.placeSafe : t.form.registered}
                 </p>
                 <p className="mt-3 text-mute">
                   {registration.status !== "confirmed"
-                    ? `${fill(tw.number, { n: position ?? "" })} ${waitText(payMode(), t.pay)}`
+                    ? t.pay.wait
                     : settled
                       ? tw.seeYou
                       : `${tw.placeHeld} ${registration.hold_until ? fill(tw.payBy, { time: houseTime(registration.hold_until) }) : heldText(payMode(), t.pay)}`}
@@ -202,10 +201,8 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
               </div>
             ) : canSignUp ? (
               <>
-                <h2 className="headline text-[clamp(2.2rem,5vw,3.2rem)] leading-[0.95]">{full ? tw.joinWaitlist : tw.applyFree}</h2>
-                <p className="meta mb-10 mt-4 text-mute">
-                  {full ? `${tw.allTaken} ${waitText(payMode(), t.pay)}` : tw.nothingNow}
-                </p>
+                <h2 className={`headline text-[clamp(2.2rem,5vw,3.2rem)] leading-[0.95] ${full ? "" : "mb-10"}`}>{full ? tw.askPlace : tw.applyFree}</h2>
+                {full ? <p className="meta mb-10 mt-4 text-mute">{`${tw.allTaken} ${t.pay.wait}`}</p> : null}
                 {instead ? (
                   <Link href={instead.href} className="arrow-link -mt-6 mb-10 text-[15px]">
                     {fill(tw.instead, { label: instead.label })} <span aria-hidden="true" className="flip-rtl">→</span>

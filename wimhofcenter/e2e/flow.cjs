@@ -1,6 +1,6 @@
 /**
  * End-to-end: apply to teach → approval → weekend calendar → apply with name and e-mail → the weekend
- * fills → every instructor gets an e-mail → one leads it → pay within 24 hours → waitlist → move → admin.
+ * fills → every instructor gets an e-mail → one leads it → pay within 24 hours → ask for a place → move → admin.
  * Needs: a seeded local database (DATABASE_URL=postgres://… npm run seed; files in STORE_DIR=.data-e2e),
  * node e2e/stripe-mock.cjs, node e2e/smtp-sink.cjs, the app on :3000 with the settings in .env.local
  * (README, Tests), Playwright.
@@ -280,10 +280,15 @@ async function shot(page, name) {
   assert(true, "Choose your weekend leads straight to the weekend calendar");
   await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 17 places"]`).first().waitFor();
   await pub.locator(`[data-weekend="${T7}"][aria-label$=", booked"]`).first().waitFor();
-  await pub.locator(`a[data-weekend="${T3}"][aria-label$=", waitlist"]`).first().waitFor();
-  await pub.locator(`a[data-weekend="${T1}"][aria-label$=", waitlist"]`).first().waitFor();
+  // a full weekend reads as booked, and still opens: there you ask for a place
+  await pub.locator(`a[data-weekend="${T3}"][aria-label$=", booked"]`).first().waitFor();
+  await pub.locator(`a[data-weekend="${T1}"][aria-label$=", booked"]`).first().waitFor();
   const legend = (await pub.locator('#weekends [aria-label="Legend"] li').allTextContents()).map((t) => t.trim()).join("|");
-  assert(legend === "Free|Waitlist|Booked", "the calendar knows three words only: free, waitlist, booked");
+  assert(legend === "Free|Booked", "the calendar knows two words only: free, booked");
+  const sun = await pub.locator(`a[data-weekend="${T3}"]`).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  const blocked = await pub.locator(`span[data-weekend="${T7}"]`).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  assert(sun === blocked && sun !== "rgba(0, 0, 0, 0)", `booked is one colour, full or blocked (${sun})`);
+  assert(!(await pub.getByText(/waitlist|waiting list/i).count()), "no word of a waitlist on the calendar page");
   assert(!(await pub.getByText("Next weekends").count()) && !(await pub.getByText(/^Next ·/).count()), "no extra lists, no 'Next' line");
   await pub.getByRole("heading", { name: "How to get a place" }).waitFor();
   assert(true, "under the calendar: how to get a place, in three steps");
@@ -351,7 +356,8 @@ async function shot(page, name) {
   await pub.getByText("17 places", { exact: true }).first().waitFor();
   assert(!(await pub.getByText(/places? free|places? left/).count()), "a tap on the weekend's band opens the weekend: 17 places, no count of what is left");
   await pub.getByRole("heading", { name: "Apply free" }).waitFor();
-  await pub.getByText("Nothing to pay now.").first().waitFor();
+  assert(!(await pub.getByText(/Payment opens soon|Pay when payment opens|24 hours|costs nothing/i).count()), "the steps say only what to do: no 'opens soon', no 24 hours");
+  await pub.getByText("Then you get an e-mail with the link to pay €1,400. Until then the place is yours.", { exact: false }).first().waitFor();
   assert((await pub.locator("#join form input:not([type=hidden]):not([name=\"whc_hp\"])").count()) === 2, "applying asks for two things: name and e-mail");
   assert((await pub.locator("dd", { hasText: "€1,400" }).count()) === 1, "the weekend says what a place costs: €1,400");
 
@@ -433,13 +439,13 @@ async function shot(page, name) {
     "Lena, Tomasz, Maya, Ines and the admin each got it");
   assert(leadMails[0].body.includes("next=%2Fdashboard") && leadMails[0].body.includes("17 participants have their place"), "the mail says 17 participants and signs in to the dashboard");
   const b = await signUp(PART_B, "Bram Example");
-  await b.p.getByText("You are on the waitlist.").first().waitFor();
-  await b.p.getByText(/^Number 1[. ]/).first().waitFor();
-  assert(true, "participant B → waitlist (number 1)");
+  await b.p.getByText("We will write to you.").first().waitFor();
+  await b.p.getByText("When a place frees up, you get an e-mail and can pay.").first().waitFor();
+  assert(!(await b.p.getByText(/waitlist|Number 1/i).count()), "participant B asks for a place on the full weekend: no waitlist, no number, just the e-mail to come");
   const sure = b.p.getByRole("link", { name: /^Rather a sure place\? .* has places/ }).first();
   assert(/^\/retreats\/weekend-\d{4}-\d{2}-\d{2}$/.test(await sure.getAttribute("href")) && (await sure.getAttribute("href")) !== `/retreats/weekend-${T5}`,
     "and is offered the next weekend with places, rather than waiting");
-  await waitMail((m) => m.rcpt.includes(PART_B) && /^Waitlist: /.test(m.subject) && m.body.includes("Rather a sure place?"), "the waitlist mail offers it too");
+  await waitMail((m) => m.rcpt.includes(PART_B) && /^We will write to you: /.test(m.subject) && m.body.includes("Rather a sure place?"), "the mail offers it too");
 
   // ── 8. Ines takes the weekend on: no price to set, the house has one
   await ins.goto(`${BASE}/dashboard`);
@@ -604,7 +610,7 @@ async function shot(page, name) {
   await pub.getByText("This weekend opens soon.").first().waitFor();
   assert(!(await pub.getByRole("button", { name: "Apply free" }).count()), "waves: a later weekend opens soon, no form to apply");
   await pub.goto(`${BASE}/retreats/weekend-${T5}`);
-  await pub.getByRole("button", { name: /^(Apply free|Join the waitlist)$/ }).first().waitFor();
+  await pub.getByRole("button", { name: /^(Apply free|Ask for a place)$/ }).first().waitFor();
   assert(true, "a weekend with people in it stays open");
   await admin.fill('input[name="open"]', "");
   await admin.locator("form", { has: admin.locator('input[name="open"]') }).getByRole("button", { name: "Save" }).click();
@@ -831,7 +837,7 @@ async function shot(page, name) {
   // a participant without a password sets one on the device she applied on, then signs in anywhere
   const carla = `carla.${stamp}@example.com`;
   const c1 = await signUp(carla, "Carla Example", { from: `${BASE}/retreats/weekend-${T11}` });
-  await c1.p.getByText(/Your place is held|Payment opens soon|on the waitlist/i).first().waitFor();
+  await c1.p.getByText(/Your place is held|We will write to you/i).first().waitFor();
   await c1.p.locator('#join input[name="next"]').fill("carla-own-password");
   await c1.p.locator("#join").getByRole("button", { name: "Create account" }).click();
   await c1.p.getByText("Your account is ready.").waitFor();

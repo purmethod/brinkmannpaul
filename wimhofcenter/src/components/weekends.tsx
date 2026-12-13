@@ -5,12 +5,21 @@ import { fill, MESSAGES, type Messages } from "@/i18n";
 import { moneyIn, weekendIn } from "@/i18n/format";
 import type { Locale } from "@/i18n/locales";
 
-/** What a visitor needs to know, nothing more: free, waitlist or booked (and, in waves, opens soon). */
-export type Look = "free" | "waitlist" | "booked" | "soon";
+/**
+ * Where a weekend stands: free, full, booked (and, in waves, opens soon). A visitor sees free or
+ * booked only: a full weekend reads as booked, and asking for a place there puts you on the list
+ * for the next free one, out of sight.
+ */
+export type Look = "free" | "full" | "booked" | "soon";
 export function look(w: WeekendView): Look {
   if (w.state === "booked" || w.state === "cancelled") return "booked";
   if (w.soon) return "soon";
-  return w.left > 0 ? "free" : "waitlist";
+  return w.left > 0 ? "free" : "full";
+}
+
+/** The word a visitor reads for a look: full is booked. */
+export function shown(l: Look): "free" | "booked" | "soon" {
+  return l === "full" ? "booked" : l;
 }
 
 /** The word, the tone and the next step for a visitor. */
@@ -18,12 +27,12 @@ export function weekendStatus(w: WeekendView): { label: string; tone: "live" | "
   switch (look(w)) {
     case "free":
       return { label: "Free", tone: "live", action: "Apply" };
-    case "waitlist":
-      return { label: "Waitlist", tone: "wait", action: "Join the waitlist" };
+    case "full":
+      return { label: "Booked", tone: "wait", action: "Ask for a place" };
     case "soon":
       return { label: "Opens soon", tone: "off", action: null };
     default:
-      return { label: "Booked", tone: "off", action: null };
+      return { label: "Booked", tone: "wait", action: null };
   }
 }
 
@@ -48,7 +57,7 @@ export function WeekendPill({ weekend, inner = false, words }: { weekend: Weeken
   const l = look(weekend);
   return (
     <span className="pill" data-tone={s.tone}>
-      {words && !inner ? words[l] : s.label}
+      {words && !inner ? words[shown(l)] : s.label}
     </span>
   );
 }
@@ -67,25 +76,24 @@ export function PlacesMeter({ weekend, className = "" }: { weekend: WeekendView;
 
 /** For the public: the size of the group ("17 places"), never a count of what is left. */
 export function placesText(w: WeekendView): string {
-  const l = look(w);
+  const l = shown(look(w));
   if (l === "booked") return "Booked";
   if (l === "soon") return "Opens soon";
-  if (l === "waitlist") return "Full · waitlist open";
   return `${w.places} places`;
 }
 
 /** placesText in the visitor's language */
 export function placesTextIn(w: WeekendView, t: Messages["weekends"], locale?: Locale): string {
-  const l = look(w);
+  const l = shown(look(w));
   if (l === "booked") return t.booked;
   if (l === "soon") return t.soon;
-  if (l === "waitlist") return t.fullWaitlist;
   return fill(t.places, { n: w.places }, locale);
 }
 
 /** For the team: how many places are still free. */
 export function freeText(w: WeekendView): string {
   const l = look(w);
+  if (l === "full") return "Full";
   if (l !== "free") return placesText(w);
   return `${w.left} ${w.left === 1 ? "place" : "places"} free`;
 }
@@ -93,7 +101,7 @@ export function freeText(w: WeekendView): string {
 /** A weekend as one tappable row, in the visitor's language: dates, state, places, the next step. */
 export function WeekendRow({ weekend, t, locale }: { weekend: WeekendView; t: Messages; locale: Locale }) {
   const l = look(weekend);
-  const action = l === "free" ? t.weekend.applyFree : l === "waitlist" ? t.weekend.joinWaitlist : null;
+  const action = l === "free" ? t.weekend.applyFree : l === "full" ? t.weekend.askPlace : null;
   const places = placesTextIn(weekend, t.weekends, locale);
   const body = (
     <>
@@ -128,15 +136,12 @@ export function WeekendRow({ weekend, t, locale }: { weekend: WeekendView; t: Me
   );
 }
 
-/** How to get a place, in three steps a child can follow. Step 2 says how paying works today. */
+/** How to get a place, in three steps a child can follow. Step 2 says how paying works. */
 export function placeSteps(priceCents: number, mode: PayMode = "timed", locale: Locale = "en") {
   const t = MESSAGES[locale].steps;
   const price = moneyIn(priceCents, locale);
-  const pay = {
-    timed: { title: t.timedTitle, text: fill(t.timedText, { price }) },
-    open: { title: t.openTitle, text: fill(t.openText, { price }) },
-    soon: { title: t.soonTitle, text: fill(t.soonText, { price }) },
-  }[mode];
+  // without mail, the link to pay is in the account; otherwise it comes by e-mail
+  const pay = mode === "open" ? { title: t.openTitle, text: fill(t.openText, { price }) } : { title: t.payTitle, text: fill(t.payText, { price }) };
   return [
     { n: "1", title: t.applyTitle, text: t.applyText },
     { n: "2", ...pay },

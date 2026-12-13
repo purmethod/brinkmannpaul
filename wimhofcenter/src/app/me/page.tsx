@@ -9,9 +9,9 @@ import { siteUrl } from "@/lib/env";
 import { requireViewer } from "@/lib/auth";
 import { euros, formatWeekend, todayIso } from "@/lib/format";
 import { getDb, payMode, readDbNow } from "@/lib/db";
-import { heldText, waitText } from "@/lib/pay-text";
+import { heldText } from "@/lib/pay-text";
 import { en } from "@/i18n/messages/en";
-import { applicationNext, canPay, houseTime, nextCall, waitlistPosition } from "@/lib/db/rules";
+import { applicationNext, canPay, houseTime, nextCall } from "@/lib/db/rules";
 import { weekends } from "@/lib/db/views";
 import { recordPaid } from "@/lib/payments";
 import { getCheckout, stripeReady } from "@/lib/stripe";
@@ -140,12 +140,11 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
           rows.map(({ g, r, lead }) => {
             const upcoming = r.starts_on > today;
             const off = g.status === "cancelled" || r.status === "cancelled";
-            const position = waitlistPosition(db, g.id);
             const settled = g.paid_status === "paid" || g.paid_status === "waived";
             const state = off
               ? { label: r.status === "cancelled" ? "Weekend cancelled" : "Cancelled", tone: "off" }
               : g.status === "waitlisted"
-                ? { label: `Waitlist · ${position}`, tone: "wait" }
+                ? { label: "Asked for a place", tone: "wait" }
                 : g.paid_status === "paid"
                   ? { label: "Paid", tone: "live" }
                   : settled
@@ -154,7 +153,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
             const next = off
               ? null
               : g.status === "waitlisted"
-                ? waitText(mode, en.pay)
+                ? en.pay.wait
                 : !settled
                   ? g.hold_until
                     ? `Held for you until ${houseTime(g.hold_until)} (Polish time). Pay by then, or it goes to the next person.`
@@ -183,9 +182,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                   {canPay(db, g, today) && g.id !== paidHere ? (
                     payable ? (
                       <PayForm registrationId={g.id} confirmed={g.health_confirmed && g.waiver_accepted} label={`Pay ${euros(r.price_cents, r.currency)}`} />
-                    ) : (
-                      <span className="text-[14px] text-mute">Online payment opens soon.</span>
-                    )
+                    ) : null
                   ) : null}
                   {upcoming && !off && g.status === "confirmed" ? (
                     <a className="link text-[15px]" href={`/retreats/${r.slug}/calendar.ics`}>Add to calendar</a>
@@ -201,7 +198,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
                   {upcoming && !off && !settled ? (
                     <form action={cancelRegistration}>
                       <input type="hidden" name="registration_id" value={g.id} />
-                      <ConfirmButton question={`Cancel ${g.status === "waitlisted" ? "your waitlist spot" : "your place"} for ${formatWeekend(r.starts_on)}?`}>
+                      <ConfirmButton question={`Cancel ${g.status === "waitlisted" ? "your request for a place" : "your place"} for ${formatWeekend(r.starts_on)}?`}>
                         Cancel
                       </ConfirmButton>
                     </form>

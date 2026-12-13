@@ -24,8 +24,9 @@ export default async function FoundationPage() {
   const published = studies.filter((s) => s.kind !== "ongoing" && s.kind !== "measurement").length;
   const name = <span className="foundation">{t.foundation}</span>;
 
-  const heads: Record<FoundationKey, { eyebrow: string; title: ReactNode }> = {
-    about: { eyebrow: t.home.foundation, title: name },
+  const heads: Record<FoundationKey, { eyebrow?: string; title: ReactNode }> = {
+    // the foundation by its name alone
+    about: { title: name },
     will: { eyebrow: f.tease.will, title: f.will.title },
     medicine: { eyebrow: f.tease.medicine, title: f.medicine.title },
     healing: { eyebrow: f.tease.healing, title: f.healing.title },

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { PayMode } from "@/lib/db/types";
 import { useActionState } from "react";
 import { FormMessage, Honeypot, SubmitButton, type FormState, EmailInput } from "@/components/form-bits";
-import { heldText, waitText } from "@/lib/pay-text";
+import { heldText } from "@/lib/pay-text";
 import { fill } from "@/i18n";
 import type { Messages } from "@/i18n/messages/en";
 import { signUpForWeekend } from "./actions";
@@ -47,18 +47,17 @@ export function RegisterForm({
   if (state?.ok) {
     const waitlisted = state.message?.startsWith("waitlisted");
     const already = state.message === "already";
-    const position = state.message?.split(":")[1];
     const signedIn = state.fields?.signed === "1";
     return (
       <div role="status" aria-live="polite">
         <p className="title">
-          {already ? t.form.already : waitlisted ? t.weekend.onWaitlist : t.form.registered}
+          {already ? t.form.already : waitlisted ? t.weekend.onList : t.form.registered}
         </p>
         <p className="mt-4 text-mute">
           {already
             ? t.form.alreadyText
             : waitlisted
-              ? `${fill(t.form.waitlistNumber, { n: position ?? "" })} ${waitText(mode, t.pay)}`
+              ? t.pay.wait
               : `${t.weekend.placeHeld} ${mode === "timed" ? t.form.timedHeld : heldText(mode, t.pay)}`}
         </p>
         {waitlisted && instead ? (
@@ -96,7 +95,7 @@ export function RegisterForm({
       )}
       <FormMessage state={state} />
       <div>
-        <SubmitButton pendingLabel={t.form.sending}>{full ? t.weekend.joinWaitlist : t.weekend.applyFree}</SubmitButton>
+        <SubmitButton pendingLabel={t.form.sending}>{full ? t.weekend.askPlace : t.weekend.applyFree}</SubmitButton>
       </div>
     </form>
   );

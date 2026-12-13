@@ -56,12 +56,7 @@ export default async function HousePage() {
     ...photo(2),
     { key: "peak", eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], long: true, sheet: "peak" },
     { key: "waterfall", eyebrow: t.home.tease.waterfall, title: t.home.waterfall, long: true, href: "/waterfall" },
-    {
-      key: "foundation",
-      eyebrow: h.foundation,
-      title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>,
-      href: "/foundation",
-    },
+    { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
     ...photos.slice(3).flatMap((_, i) => photo(i + 3)),
     { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
