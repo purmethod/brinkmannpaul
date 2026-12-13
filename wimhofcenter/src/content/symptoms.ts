@@ -35,20 +35,24 @@ const S = {
   levine: { label: "Levine et al., Human Reproduction Update 2023: sperm counts worldwide", href: "https://doi.org/10.1093/humupd/dmac035" },
   salas: { label: "Salas-Huetos et al., Human Reproduction Update 2017: diet and male fertility", href: "https://doi.org/10.1093/humupd/dmx006" },
   chavarro: { label: "Chavarro et al., Obstetrics & Gynecology 2007: diet and ovulatory infertility, 17,544 women", href: "https://doi.org/10.1097/01.AOG.0000287293.25465.e1" },
+  coldTraining: { label: "Jaklová Dytrtová et al., Frontiers in Physiology 2025: testosterone one week after exercise in the cold", href: "https://doi.org/10.3389/fphys.2025.1731242" },
+  cryoRugby: { label: "Health Science Reports 2023: whole-body cryotherapy after rugby matches, testosterone at 60 hours", href: "https://doi.org/10.1002/hsr2.1227" },
+  coldDip: { label: "Japanese Journal of Hygiene 1991: exercise, cold and serum testosterone in men", href: "https://pubmed.ncbi.nlm.nih.gov/1890772/" },
   sell: { label: "Sell et al., Proceedings of the Royal Society B 2017: strength and men's attractiveness", href: "https://doi.org/10.1098/rspb.2017.1819" },
 } satisfies Record<string, Source>;
 
 export const symptomText: Record<Symptom, { question: Text; eyebrow: Text; paragraphs: Text[]; sources: Source[] }> = {
   testosterone: {
     question: { en: "Low testosterone?" },
-    eyebrow: { en: "Food · weight · sleep" },
+    eyebrow: { en: "Food · weight · sleep · cold" },
     paragraphs: [
       { en: "43 young men ate the same calories for three weeks each way: once mostly ultra-processed food, once mostly real food. On the ultra-processed weeks they put on more weight, and FSH, the hormone that drives the making of sperm, went down." },
       { en: "And weight is what testosterone answers to: across 24 studies, men who lost weight gained testosterone, and the more they lost, the more they gained." },
       { en: "Fat is not the enemy: on low-fat diets, men's testosterone was 10 to 15 percent lower. Nor is the night: one week of five-hour nights cut young men's daytime testosterone by 10 to 15 percent." },
-      { en: "Real food, long nights, a mountain under your feet: three days in Wim's house, and what you take home." },
+      { en: "And the cold. 12 young men trained outdoors at 2 to 3 °C for five days: a week later their testosterone was 56 percent above where it started. Rugby players who went into the cold chamber twice after a match had 143 percent more testosterone 60 hours later; without the cold it had fallen by a quarter. One cold dip lowers it for a while; cold again and again, with effort and rest, raised it." },
+      { en: "Real food, long nights, the cold, a mountain under your feet: three days in Wim's house, and what you take home." },
     ],
-    sources: [S.preston, S.corona, S.whittaker, S.leproult],
+    sources: [S.preston, S.corona, S.whittaker, S.leproult, S.coldTraining, S.cryoRugby, S.coldDip],
   },
   low: {
     question: { en: "Feeling low?" },
