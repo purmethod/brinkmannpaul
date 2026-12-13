@@ -90,11 +90,12 @@ export const idea = {
   ],
 };
 
-/** The method's three pillars. */
+/** The method's pillars: three, and the fourth the house adds (see /microbiome). */
 export const pillars = [
   { n: "01", title: "Breath", text: "Conscious breathing that changes how the body responds to stress." },
   { n: "02", title: "Cold", text: "Gradual exposure to the cold, done with care and with a guide." },
   { n: "03", title: "Commitment", text: "Patience and practice. The method works when you do." },
+  { n: "04", title: "Microbiome", text: "The life in your gut: it talks to your brain, and food changes it within a day." },
 ];
 
 /**

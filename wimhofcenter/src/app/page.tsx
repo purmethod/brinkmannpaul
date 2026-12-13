@@ -35,6 +35,7 @@ export default async function Home() {
     { key: "waterfall", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall" },
     { key: "cold", eyebrow: e.cold, title: h.cold, href: "/science" },
     { key: "commitment", eyebrow: e.commitment, title: h.commitment, href: "/science" },
+    { key: "microbiome", eyebrow: e.microbiome, title: h.microbiome, href: "/microbiome" },
     ...photo(0),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
