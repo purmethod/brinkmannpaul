@@ -5,6 +5,9 @@ import { verifyStripeSignature, webhookSecret, type StripeSession } from "@/lib/
 
 export const dynamic = "force-dynamic";
 
+/** The page that shows what a checkout was for. */
+const pathOf = (session: StripeSession) => ({ weekend: "/me", stay: "/live" })[session.metadata?.kind ?? ""] ?? "/build";
+
 /**
  * Stripe tells the house when a checkout is paid or has run out (optional: the thanks page and the
  * admin's check record payments too). Every step can run twice without harm.
@@ -30,15 +33,15 @@ export async function POST(request: NextRequest) {
   try {
     switch (event.type) {
       case "checkout.session.completed":
-        if (await recordPaid(session)) revalidatePath(session.metadata?.kind === "weekend" ? "/me" : "/build");
+        if (await recordPaid(session)) revalidatePath(pathOf(session));
         break;
       case "checkout.session.async_payment_succeeded":
-        if (await recordPaid({ ...session, payment_status: "paid" })) revalidatePath(session.metadata?.kind === "weekend" ? "/me" : "/build");
+        if (await recordPaid({ ...session, payment_status: "paid" })) revalidatePath(pathOf(session));
         break;
       case "checkout.session.expired":
       case "checkout.session.async_payment_failed":
         await recordReleased(session);
-        revalidatePath("/build");
+        revalidatePath(pathOf(session));
         break;
     }
   } catch (e) {

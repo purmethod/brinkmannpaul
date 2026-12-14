@@ -13,7 +13,7 @@ export function stripeReady(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
-export type CheckoutKind = "support" | "plaque" | "weekend";
+export type CheckoutKind = "support" | "plaque" | "weekend" | "stay";
 
 export type CheckoutInput = {
   kind: CheckoutKind;
@@ -46,8 +46,11 @@ export async function createCheckout(input: CheckoutInput): Promise<{ id: string
     success_url:
       input.kind === "weekend"
         ? `${site}/me?paid=1&session_id={CHECKOUT_SESSION_ID}`
-        : `${site}/build/thanks?for=${input.kind}&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: input.kind === "weekend" ? `${site}/me` : `${site}/build#${input.kind === "plaque" ? "place" : "support"}`,
+        : input.kind === "stay"
+          ? `${site}/live/thanks?session_id={CHECKOUT_SESSION_ID}`
+          : `${site}/build/thanks?for=${input.kind}&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url:
+      input.kind === "weekend" ? `${site}/me` : input.kind === "stay" ? `${site}/live#spot` : `${site}/build#${input.kind === "plaque" ? "place" : "support"}`,
     "line_items[0][quantity]": 1,
     "line_items[0][price_data][currency]": "eur",
     "line_items[0][price_data][unit_amount]": input.amountCents,

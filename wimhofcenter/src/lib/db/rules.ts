@@ -6,10 +6,11 @@
  * Plain TypeScript (no Next.js), so the tests run them directly: node --test tests/
  */
 import { randomBytes, randomUUID } from "node:crypto";
-import type { Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, User } from "./types.ts";
-import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, RETIRED_SPOTS, TEAM_SIZE } from "./types.ts";
+import type { Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, Stay, User } from "./types.ts";
+import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, RETIRED_SPOTS, STAY_MONTH_CENTS, STAY_MONTHS_MAX, TEAM_SIZE } from "./types.ts";
 import { linkToken } from "../session.ts";
 import { houseDay } from "../day.ts";
+import { stayEnd } from "../stay-days.ts";
 
 export class RuleError extends Error {
   code: string;
@@ -37,6 +38,7 @@ export function emptyDb(now = new Date().toISOString()): Db {
     spots: DEFAULT_SPOTS.map((s) => ({ ...s })),
     plaques: [],
     contributions: [],
+    stays: [],
     mails: [],
   };
 }
@@ -44,7 +46,8 @@ export function emptyDb(now = new Date().toISOString()): Db {
 // ───────────── small tools
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-export const isDay = (v: string) => ISO_DAY.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
+/** A real day: "2027-04-31" is none (Date would roll it on to 1 May). */
+export const isDay = (v: string) => ISO_DAY.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
 
 export function addDays(day: string, n: number): string {
   const d = new Date(`${day}T00:00:00Z`);
@@ -1336,7 +1339,11 @@ export function forgetPerson(db: Db, userId: string, now: string): { email: stri
   );
   db.users = db.users.filter((x) => x.id !== u.id);
   const kept =
-    db.plaques.filter((p) => normEmail(p.email) === email).length + db.contributions.filter((c) => c.email && normEmail(c.email) === email).length;
+    db.plaques.filter((p) => normEmail(p.email) === email).length +
+    db.contributions.filter((c) => c.email && normEmail(c.email) === email).length +
+    db.stays.filter((x) => x.status === "paid" && normEmail(x.email) === email).length;
+  // a stay never paid is nothing for the books
+  db.stays = db.stays.filter((x) => x.status === "paid" || x.status === "cancelled" || normEmail(x.email) !== email);
   return { email, kept };
 }
 
@@ -1875,6 +1882,144 @@ export function releasePlaque(db: Db, plaqueId: string, now: string) {
   }
 }
 
+// ───────────── stays: a month or longer in the house
+
+export { stayEnd };
+
+/** The first and the last day one can arrive: tomorrow, and a year from today. */
+export function stayArrivals(now: string): { first: string; last: string } {
+  const today = houseDay(now);
+  return { first: addDays(today, 1), last: addDays(today, 365) };
+}
+
+/** Paid, or held while its checkout runs. */
+export function stayIsTaken(x: Stay, nowMs: number): boolean {
+  if (x.status === "paid") return true;
+  return x.status === "held" && x.held_until !== null && Date.parse(x.held_until) > nowMs;
+}
+
+/** Beds for stays: the places of a weekend (the beds, less the team's). */
+export const stayBeds = (db: Db) => Math.max(0, db.settings.beds - TEAM_SIZE);
+
+/** The most stays in the house on any one night from `start` up to (not including) `end`. */
+export function staysOn(db: Db, start: string, end: string, nowMs: number): number {
+  const live = db.stays.filter((x) => stayIsTaken(x, nowMs) && x.starts_on < end && start < x.ends_on);
+  // the count only rises on a day someone arrives: the first night, and each arrival after it
+  const nights = [start, ...live.map((x) => x.starts_on).filter((d) => d > start)];
+  return Math.max(0, ...nights.map((n) => live.filter((x) => x.starts_on <= n && n < x.ends_on).length));
+}
+
+const longDay = (day: string) => {
+  const d = new Date(`${day}T00:00:00Z`);
+  return `${DAY_NAMES[d.getUTCDay()]} ${d.getUTCDate()} ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+};
+const monthsText = (n: number) => `${n} month${n === 1 ? "" : "s"}`;
+
+/** "from Friday 1 January 2027 to Monday 1 February 2027 (1 month)" */
+export const stayWhen = (starts_on: string, months: number) =>
+  `from ${longDay(starts_on)} to ${longDay(stayEnd(starts_on, months))} (${monthsText(months)})`;
+
+/**
+ * Holds a stay while the guest pays: from the day of arrival, whole months (€1,000 each). Full when
+ * every bed is taken on any night of it.
+ */
+export function holdStay(
+  db: Db,
+  input: { full_name: string; email: string; starts_on: string; months: number },
+  now: string,
+  minutes = 35,
+): { outcome: "held" | "full"; stay?: Stay } {
+  const fullName = input.full_name.trim();
+  const email = normEmail(input.email);
+  if (fullName.length < 2 || fullName.length > 120) throw new RuleError("Please enter your name.");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) throw new RuleError("Please enter a valid e-mail address.");
+  const { first, last } = stayArrivals(now);
+  if (!isDay(input.starts_on) || input.starts_on < first || input.starts_on > last) throw new RuleError("Please choose the day you arrive.");
+  if (!Number.isInteger(input.months) || input.months < 1 || input.months > STAY_MONTHS_MAX) throw new RuleError("Please choose how long you stay.");
+  const nowMs = Date.parse(now);
+  const ends = stayEnd(input.starts_on, input.months);
+  if (staysOn(db, input.starts_on, ends, nowMs) >= stayBeds(db)) return { outcome: "full" };
+  const stay: Stay = {
+    id: randomUUID(),
+    full_name: fullName,
+    email,
+    starts_on: input.starts_on,
+    ends_on: ends,
+    months: input.months,
+    status: "held",
+    held_until: new Date(nowMs + minutes * 60_000).toISOString(),
+    amount_cents: input.months * STAY_MONTH_CENTS,
+    currency: "eur",
+    stripe_session_id: null,
+    paid_at: null,
+    created_at: now,
+    updated_at: now,
+  };
+  db.stays.push(stay);
+  return { outcome: "held", stay };
+}
+
+export function attachStaySession(db: Db, stayId: string, sessionId: string, now: string) {
+  const x = db.stays.find((s) => s.id === stayId);
+  if (x) {
+    x.stripe_session_id = sessionId;
+    x.updated_at = now;
+  }
+}
+
+/** Stripe says paid: the stay is booked, once. Paid after its hold ran out, the guest keeps it all the same. */
+export function markStayPaid(db: Db, stayId: string, sessionId: string, amountCents: number, now: string): Stay | null {
+  const x = db.stays.find((s) => s.id === stayId);
+  if (!x || (x.status !== "held" && x.status !== "expired")) return null;
+  x.status = "paid";
+  x.paid_at = now;
+  x.held_until = null;
+  x.stripe_session_id = sessionId;
+  if (amountCents) x.amount_cents = amountCents;
+  x.updated_at = now;
+  const when = stayWhen(x.starts_on, x.months);
+  queueMail(
+    db,
+    {
+      to: x.email,
+      topic: `stay:${x.id}`,
+      subject: `Booked: Wim Hof's house from ${longDay(x.starts_on)}`,
+      body: [
+        hello(x.full_name),
+        `thank you. Your spot in Wim Hof's house is booked and paid: ${when}.`,
+        "The meditation room, the magic waterfall and Śnieżka are yours. The house writes to you before you arrive.",
+      ].join("\n\n"),
+    },
+    now,
+  );
+  for (const admin of db.users.filter((u) => u.role === "admin")) {
+    queueMail(
+      db,
+      {
+        to: admin.email,
+        topic: `stay-paid:${x.id}`,
+        subject: `Paid: ${x.full_name} lives in the house from ${longDay(x.starts_on)}`,
+        body: [
+          hello(admin.full_name),
+          `${x.full_name} (${x.email}) has booked and paid a stay: ${when}, €${(x.amount_cents / 100).toLocaleString("en-GB")}.`,
+          `All stays: ${signInLink(db, admin.id, now, "/admin/stays")}`,
+        ].join("\n\n"),
+      },
+      now,
+    );
+  }
+  return x;
+}
+
+/** The checkout ran out: the bed is free again. */
+export function releaseStay(db: Db, stayId: string, now: string) {
+  const x = db.stays.find((s) => s.id === stayId);
+  if (x && x.status === "held") {
+    x.status = "expired";
+    x.updated_at = now;
+  }
+}
+
 /** Support recorded once per Stripe checkout. Returns null when it was already there. */
 export function addContribution(
   db: Db,
@@ -1941,6 +2086,7 @@ export function morningDigest(db: Db, now: string): number {
       [db.ideas.filter((i) => inWindow(i.created_at)).length, "idea for the house"],
       [db.plaques.filter((p) => inWindow(p.paid_at)).length, "name plaque paid", "name plaques paid"],
       [db.contributions.filter((c) => inWindow(c.created_at)).length, "contribution to the build", "contributions to the build"],
+      [db.stays.filter((x) => x.status === "paid" && inWindow(x.paid_at)).length, "stay in the house paid", "stays in the house paid"],
     ] as const;
     const otherNews = others.filter(([n]) => n > 0).map(([n, one, many]) => plural(n, one, many));
     if (!joined.length && !paid.length && !cancelled.length && !otherNews.length) continue;
