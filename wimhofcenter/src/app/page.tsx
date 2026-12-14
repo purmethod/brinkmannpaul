@@ -63,7 +63,7 @@ export default async function Home() {
     ...photo("frost"),
     choose("spot-again"),
     ...photo("profile"),
-    { key: "instructors", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
+    { key: "instructors", eyebrow: e.instructors, title: h.selected, href: "/instructors" },
     ...photo("block"),
     { key: "build", eyebrow: e.build, title: h.build, href: "/build" },
     ...photo("pose"),

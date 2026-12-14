@@ -10,7 +10,7 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
-  return { title: t.home.instructors, description: t.instructorsPage.metaDescription };
+  return { title: t.home.selected, description: t.instructorsPage.metaDescription };
 }
 
 /** Until three instructors have a profile, places for them: each opens what will stand there. */
@@ -48,7 +48,7 @@ export default async function InstructorsPage() {
   ];
 
   const cells: Cell[] = [
-    { key: "title", eyebrow: e.instructors, title: h.instructors, h1: true, sheet: "about" },
+    { key: "title", eyebrow: e.instructors, title: h.selected, h1: true, sheet: "about" },
     ...people.slice(0, 3),
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
     ...picture("pose", locale),
@@ -66,7 +66,7 @@ export default async function InstructorsPage() {
         close={t.sheet.close}
         sourcesLabel={t.sheet.sources}
         sheets={[
-          { id: "about", eyebrow: e.instructors, title: h.instructors, paragraphs: g.about, more: { href: "/apply", label: g.teachHere } },
+          { id: "about", eyebrow: e.instructors, title: h.selected, paragraphs: g.about, more: { href: "/apply", label: g.teachHere } },
           { id: "soon", eyebrow: g.soonEyebrow, title: g.soon, paragraphs: g.soonText, more: { href: "/apply", label: h.teach } },
         ]}
       />
