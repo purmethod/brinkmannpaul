@@ -241,7 +241,7 @@ export const de: LocaleMessages = {
     whm: "Ja, ich bin zertifizierter Instruktor der Wim-Hof-Methode",
     retired: "Ja, ich bin ehemaliger Instruktor der Wim-Hof-Methode",
     yoga: "Ja, ich bin Yogalehrer",
-    yogaNote: "Yogalehrer? Du leitest ein Wochenende nie allein, sondern zusammen mit einem Instruktor der Wim-Hof-Methode: Einer ist immer im Team.",
+    yogaNote: "Jedes Wochenende leitet ein Instruktor der Wim-Hof-Methode. Als Yogalehrer unterrichtest du in seinem Team, nie allein.",
     instagram: "Instagram (optional)",
     extra: "Profil-Link hinzufügen",
     profile: "Dein Profil",

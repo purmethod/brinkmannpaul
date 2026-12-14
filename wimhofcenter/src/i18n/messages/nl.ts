@@ -241,7 +241,7 @@ export const nl: LocaleMessages = {
     whm: "Ja, ik ben gecertificeerd instructeur van de Wim Hof Methode",
     retired: "Ja, ik ben voormalig instructeur van de Wim Hof Methode",
     yoga: "Ja, ik ben yogadocent",
-    yogaNote: "Yogadocent? Je leidt een weekend nooit alleen, maar samen met een instructeur van de Wim Hof Methode: er zit er altijd een in het team.",
+    yogaNote: "Elk weekend wordt geleid door een instructeur van de Wim Hof Methode. Als yogadocent geef je les in zijn team, nooit alleen.",
     instagram: "Instagram (optioneel)",
     extra: "Voeg je profiellink toe",
     profile: "Jouw profiel",
