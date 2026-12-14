@@ -37,7 +37,7 @@ export function Picture({
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       onError={(e) => hide(e.currentTarget)}
-      className={`h-full w-full object-cover ${className}`}
+      className={`photo h-full w-full object-cover ${className}`}
     />
   );
 }
