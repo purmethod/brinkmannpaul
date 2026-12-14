@@ -646,7 +646,7 @@ test("removal on request: places go to the next person, everything about them go
   const gone = out[0].registration.user_id;
   R.addMessage(db, { full_name: "Guest Person", email: "Guest0@example.com", message: "A question for you" }, NOW);
   R.addIdea(db, { full_name: "Guest Person", email: "guest0@example.com", idea: "A sauna", link: null }, NOW);
-  R.reservePlaque(db, { spot: "door", full_name: "Guest Person", email: "guest0@example.com", inscription: "For Lena", note: null }, NOW, 35);
+  R.reservePlaque(db, { spot: "entrance", full_name: "Guest Person", email: "guest0@example.com", inscription: "For Lena", note: null }, NOW, 35);
   const app = R.submitApplication(db, application({ full_name: "Guest Person", email: "guest0@example.com" }), { userId: gone }, NOW).application!;
   assert.ok(db.mails.some((m) => m.to_email === "paul@example.com" && m.body.includes("guest0@example.com")));
 
@@ -671,15 +671,15 @@ test("removal on request: places go to the next person, everything about them go
 
 test("plaque places: held while paying, free again when the checkout runs out, paid once", () => {
   const db = R.emptyDb(NOW);
-  R.updateSpot(db, "door", 1, 100000);
-  const input = { spot: "door", full_name: "A B", email: "a@example.com", inscription: "For Lena", note: null };
+  R.updateSpot(db, "entrance", 1, 100000);
+  const input = { spot: "entrance", full_name: "A B", email: "a@example.com", inscription: "For Lena", note: null };
   const first = R.reservePlaque(db, input, NOW, 35);
   assert.equal(first.outcome, "held");
   assert.equal(R.reservePlaque(db, input, NOW, 35).outcome, "full");
   assert.equal(R.reservePlaque(db, { ...input, spot: "roof" }, NOW).outcome, "unknown");
 
   const later = "2027-03-01T10:40:00.000Z";
-  assert.equal(V.plaquePlaces(db, Date.parse(later)).find((s) => s.key === "door")!.places_left, 1);
+  assert.equal(V.plaquePlaces(db, Date.parse(later)).find((s) => s.key === "entrance")!.places_left, 1);
   const second = R.reservePlaque(db, input, later, 35);
   assert.equal(second.outcome, "held");
 
@@ -687,8 +687,20 @@ test("plaque places: held while paying, free again when the checkout runs out, p
   assert.equal(R.markPlaquePaid(db, first.plaque!.id, "cs_1", 100000, later), null);
   assert.deepEqual(V.plaqueWall(db), []);
   R.updatePlaque(db, first.plaque!.id, "approved", "  For   Lena ", later);
-  assert.deepEqual(V.plaqueWall(db), [{ spot_label: "The door", inscription: "For Lena" }]);
+  assert.deepEqual(V.plaqueWall(db), [{ spot_label: "The entrance", inscription: "For Lena" }]);
   assert.throws(() => R.updatePlaque(db, second.plaque!.id, "approved", "x", later), /never paid/);
+});
+
+test("plaque places: only the walls of the entrance; a house set up with the door and the stairs keeps their plaques but offers them no more", () => {
+  const db = R.emptyDb(NOW);
+  assert.deepEqual(V.plaquePlaces(db, Date.parse(NOW)).map((s) => s.key), ["entrance"]);
+  // a house from before: the door and the stairs still in its data, one plaque already on the door
+  db.spots.push({ key: "door", label: "The door", description: "On the door itself.", places: 8, price_cents: 100000, sort: 2 });
+  db.spots.push({ key: "stairs", label: "The stairs", description: "Along the stairs.", places: 24, price_cents: 100000, sort: 3 });
+  db.plaques.push({ ...R.reservePlaque(db, { spot: "entrance", full_name: "A B", email: "a@example.com", inscription: "Old", note: null }, NOW).plaque!, spot: "door", status: "approved" });
+  assert.deepEqual(V.plaquePlaces(db, Date.parse(NOW)).map((s) => s.key), ["entrance"]);
+  for (const spot of ["door", "stairs"]) assert.equal(R.reservePlaque(db, { spot, full_name: "C D", email: "c@example.com", inscription: "New", note: null }, NOW).outcome, "unknown");
+  assert.deepEqual(V.plaqueWall(db), [{ spot_label: "The door", inscription: "Old" }]);
 });
 
 test("support is recorded once per checkout", () => {

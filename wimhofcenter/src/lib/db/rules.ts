@@ -7,7 +7,7 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, User } from "./types.ts";
-import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, TEAM_SIZE } from "./types.ts";
+import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, RETIRED_SPOTS, TEAM_SIZE } from "./types.ts";
 import { linkToken } from "../session.ts";
 import { houseDay } from "../day.ts";
 
@@ -1809,7 +1809,8 @@ export function reservePlaque(
   now: string,
   minutes = 35,
 ): { outcome: "held" | "full" | "unknown"; plaque?: Plaque; label?: string } {
-  const spot = db.spots.find((s) => s.key === input.spot);
+  // a place the house no longer offers is no place to choose
+  const spot = db.spots.find((s) => s.key === input.spot && !RETIRED_SPOTS.includes(s.key));
   if (!spot) return { outcome: "unknown" };
   const nowMs = Date.parse(now);
   const taken = db.plaques.filter((p) => p.spot === spot.key && plaqueIsTaken(p, nowMs)).length;

@@ -425,7 +425,7 @@ export const fr: LocaleMessages = {
   },
   build: {
     metaTitle: "Soutenir le centre",
-    metaDescription: "Apporte une idée, soutiens la construction ou laisse ton nom sur la maison : une plaque en bois à l'entrée, sur la porte ou le long de l'escalier.",
+    metaDescription: "Apporte une idée, soutiens la construction ou laisse ton nom sur la maison : une plaque en bois sur les murs de l'entrée.",
     eyebrow: "Soutenir le centre",
     title: "Construis-le avec nous.",
     lede: "La maison grandit avec les personnes qui croient en elle. Apporte une idée, soutiens la construction ou laisse ton nom sur la maison.",
@@ -435,7 +435,7 @@ export const fr: LocaleMessages = {
     support: "Soutiens la construction",
     supportText: "Chaque montant va à la maison. Choisis ce qui te semble juste, et paie en une minute avec Stripe.",
     place: "Une place sur la maison",
-    placeText: "De petites plaques en bois à l'entrée, sur la porte et le long de l'escalier. Un nom ou une ligne, vu par tous ceux qui entrent. {price} la place.",
+    placeText: "De petites plaques en bois sur les murs de l'entrée. Un nom ou une ligne, vu par tous ceux qui entrent. {price} la place.",
     left: "{left} places sur {total} sont encore libres.",
     allTaken: "Toutes les places sont prises.",
     wall: "Sur la maison",
@@ -471,15 +471,7 @@ export const fr: LocaleMessages = {
     spots: {
       entrance: {
         label: "L'entrée",
-        description: "Près du chemin d'entrée. La première chose que tout le monde voit.",
-      },
-      door: {
-        label: "La porte",
-        description: "Sur la porte elle-même. Touchée par chaque main qui entre.",
-      },
-      stairs: {
-        label: "L'escalier",
-        description: "Le long de l'escalier, marche après marche.",
+        description: "Sur les murs, dès qu'on entre. La première chose que tout le monde voit.",
       },
     },
     thanksTitle: "Merci",

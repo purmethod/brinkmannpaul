@@ -425,7 +425,7 @@ export const nl: LocaleMessages = {
   },
   build: {
     metaTitle: "Steun het centrum",
-    metaDescription: "Breng een idee in, steun de bouw of zet je naam op het huis: een houten plaatje bij de ingang, op de deur of langs de trap.",
+    metaDescription: "Breng een idee in, steun de bouw of zet je naam op het huis: een houten plaatje aan de muren van de ingang.",
     eyebrow: "Steun het centrum",
     title: "Bouw het met ons.",
     lede: "Het huis groeit met de mensen die erin geloven. Breng een idee in, steun de bouw of zet je naam op het huis.",
@@ -435,7 +435,7 @@ export const nl: LocaleMessages = {
     support: "Steun de bouw",
     supportText: "Elk bedrag gaat naar het huis. Kies wat goed voelt en betaal in een minuut via Stripe.",
     place: "Een plek op het huis",
-    placeText: "Kleine houten plaatjes bij de ingang, op de deur en langs de trap. Eén naam of één regel, gezien door iedereen die binnenkomt. {price} per plek.",
+    placeText: "Kleine houten plaatjes aan de muren van de ingang. Eén naam of één regel, gezien door iedereen die binnenkomt. {price} per plek.",
     left: "Nog {left} van {total} plekken vrij.",
     allTaken: "Alle plekken zijn bezet.",
     wall: "Op het huis",
@@ -471,15 +471,7 @@ export const nl: LocaleMessages = {
     spots: {
       entrance: {
         label: "De ingang",
-        description: "Naast de weg naar binnen. Het eerste wat iedereen ziet.",
-      },
-      door: {
-        label: "De deur",
-        description: "Op de deur zelf. Aangeraakt door elke hand die binnenkomt.",
-      },
-      stairs: {
-        label: "De trap",
-        description: "Langs de trap, tree voor tree.",
+        description: "Aan de muren, zodra je binnenkomt. Het eerste wat iedereen ziet.",
       },
     },
     thanksTitle: "Dank je",

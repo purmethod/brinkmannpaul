@@ -130,7 +130,7 @@ export function PlaceForm({ spots, words: b, form, locale }: { spots: PlaqueSpot
       <Honeypot />
       <fieldset className="min-w-0">
         <legend className="field-label mb-4">{b.where}</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className={`grid gap-3 ${spots.length > 1 ? "sm:grid-cols-3" : "sm:max-w-md"}`}>
           {spots.map((s) => {
             const full = s.places_left <= 0;
             return (

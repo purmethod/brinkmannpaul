@@ -425,7 +425,7 @@ export const pl: LocaleMessages = {
   },
   build: {
     metaTitle: "Wesprzyj centrum",
-    metaDescription: "Podziel się pomysłem, wesprzyj budowę albo zostaw swoje imię na domu: drewnianą tabliczkę przy wejściu, na drzwiach lub wzdłuż schodów.",
+    metaDescription: "Podziel się pomysłem, wesprzyj budowę albo zostaw swoje imię na domu: drewnianą tabliczkę na ścianach przy wejściu.",
     eyebrow: "Wesprzyj centrum",
     title: "Zbuduj go z nami.",
     lede: "Dom rośnie razem z ludźmi, którzy w niego wierzą. Podziel się pomysłem, wesprzyj budowę albo zostaw swoje imię na domu.",
@@ -435,7 +435,7 @@ export const pl: LocaleMessages = {
     support: "Wesprzyj budowę",
     supportText: "Każda kwota trafia do domu. Wybierz to, co uważasz za właściwe, i zapłać w minutę przez Stripe.",
     place: "Miejsce na domu",
-    placeText: "Małe drewniane tabliczki przy wejściu, na drzwiach i wzdłuż schodów. Jedno imię lub jedna linijka, widoczna dla każdego, kto wchodzi. {price} za miejsce.",
+    placeText: "Małe drewniane tabliczki na ścianach przy wejściu. Jedno imię lub jedna linijka, widoczna dla każdego, kto wchodzi. {price} za miejsce.",
     left: "Wolnych jest jeszcze {left} z {total} miejsc.",
     allTaken: "Wszystkie miejsca są zajęte.",
     wall: "Na domu",
@@ -471,15 +471,7 @@ export const pl: LocaleMessages = {
     spots: {
       entrance: {
         label: "Wejście",
-        description: "Obok drogi do środka. Pierwsza rzecz, którą każdy widzi.",
-      },
-      door: {
-        label: "Drzwi",
-        description: "Na samych drzwiach. Dotyka ich każda ręka, która wchodzi.",
-      },
-      stairs: {
-        label: "Schody",
-        description: "Wzdłuż schodów, stopień po stopniu.",
+        description: "Na ścianach, zaraz przy wejściu. Pierwsza rzecz, którą każdy widzi.",
       },
     },
     thanksTitle: "Dziękujemy",
