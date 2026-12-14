@@ -8,6 +8,7 @@ import { studies } from "@/content/science";
 import { SYMPTOMS, say, symptomText } from "@/content/symptoms";
 import { fill } from "@/i18n";
 import { getMessages } from "@/i18n/server";
+import { getPlaces } from "@/lib/queries";
 
 export const revalidate = 60;
 
@@ -17,7 +18,7 @@ export const revalidate = 60;
  * grows hex by hex as you scroll, so the page is found out bit by bit.
  */
 export default async function Home() {
-  const { locale, t } = await getMessages();
+  const [{ locale, t }, places] = await Promise.all([getMessages(), getPlaces()]);
   const h = t.home;
   const e = h.tease;
   const published = studies.filter((s) => s.kind !== "ongoing" && s.kind !== "measurement").length;
@@ -63,7 +64,7 @@ export default async function Home() {
     ...photo("lotus"),
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
     ...photo("summit"),
-    { key: "group", eyebrow: e.group, title: h.group, href: "/retreats" },
+    { key: "group", eyebrow: e.group, title: fill(h.group, { places }, locale), href: "/retreats" },
     ...photo("gaze"),
     { key: "science", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
     ...photo("frost"),

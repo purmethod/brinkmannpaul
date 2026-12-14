@@ -49,7 +49,7 @@ export function WeekendCalendar({
   const WORD: Record<Look, string> = { free: t.free, full: t.booked, booked: t.booked, soon: t.soon };
   /** "Jan 2027": a short "Jan 27" reads as a date */
   const short = (month: { y: number; m: number }) => `${MONTHS[month.m].slice(0, 3)} ${month.y}`;
-  /** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 17 places". */
+  /** Read out on the weekend's first day in a month, the day's number first (it is what one sees): "1 January: weekend 31 Dec – 3 Jan, 12 places". */
   const label = (w: WeekendView, day: string) => {
     const l = look(w);
     const state = l === "free" ? fill(t.places, { n: w.places }, locale) : WORD[l].toLocaleLowerCase(locale);

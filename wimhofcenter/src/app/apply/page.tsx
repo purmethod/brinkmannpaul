@@ -3,7 +3,10 @@ import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
 import { ApplyForm } from "./apply-form";
 import type { Messages } from "@/i18n";
+import type { Locale } from "@/i18n/locales";
 import { getMessages } from "@/i18n/server";
+import { fill } from "@/i18n/fill";
+import { getPlaces } from "@/lib/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getMessages();
@@ -11,14 +14,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // no date and no rhythm here (Paul): each new one is met in person or in a video call
-const steps = (a: Messages["apply"]) => [
+const steps = (a: Messages["apply"], places: number, locale: Locale) => [
   { n: "1", title: a.step1Title, text: a.step1Text },
   { n: "2", title: a.step2Title, text: a.step2Text },
-  { n: "3", title: a.step3Title, text: a.step3Text },
+  { n: "3", title: a.step3Title, text: fill(a.step3Text, { places }, locale) },
 ];
 
 export default async function ApplyPage({ searchParams }: PageProps<"/apply">) {
-  const [viewer, { t }, { code }] = await Promise.all([getViewer(), getMessages(), searchParams]);
+  const [viewer, { locale, t }, { code }, places] = await Promise.all([getViewer(), getMessages(), searchParams, getPlaces()]);
   // an invitation link from an instructor of the house carries its code
   const invite = typeof code === "string" && /^[A-Za-z0-9-]{4,20}$/.test(code) ? code.toUpperCase() : null;
   const a = t.apply;
@@ -37,7 +40,7 @@ export default async function ApplyPage({ searchParams }: PageProps<"/apply">) {
       </section>
       <section className="wrap grid gap-14 py-16 md:grid-cols-12 md:gap-10 md:py-24">
         <ol className="hairline md:col-span-5">
-          {steps(a).map((s) => (
+          {steps(a, places, locale).map((s) => (
             <li key={s.n} className="grid grid-cols-12 gap-4 border-b border-line py-6">
               <span className="col-span-2 text-[2rem] font-bold leading-none text-sea">{s.n}</span>
               <div className="col-span-10">

@@ -26,9 +26,13 @@ function application(over: Partial<ApplicationInput> = {}): ApplicationInput {
   };
 }
 
-/** A house with one admin and approved instructors. */
+/**
+ * A house with one admin and approved instructors. It sleeps 25: 17 places a weekend (the tests count
+ * with 17), 5 beds for stays and 3 for the team. The house itself has 20 (see "20 beds" below).
+ */
 function house(instructors = ["Anna Nowak"]) {
   const db = R.emptyDb(NOW);
+  db.settings.beds = 25;
   const admin = R.setupAdmin(db, { email: "paul@example.com", password: "h", full_name: "Paul" }, NOW);
   const ids = instructors.map((name, i) => {
     const r = R.submitApplication(db, application({ full_name: name, email: `i${i}@example.com` }), { passwordHash: `h${i}` }, NOW);
@@ -247,12 +251,14 @@ test("retreats run Thursday to Sunday; Monday to Wednesday the house rests", () 
   assert.equal(R.thursdayOfSlug("weekend-2027-04-09"), null);
 });
 
-test("20 beds: 17 places for participants, 3 for the instructors", () => {
-  const { db } = house();
-  assert.equal(R.placesFor(20), 17);
-  assert.equal(V.weekendView(db, THU).places, 17);
-  const { retreat } = signUp(db, guest(db, 1));
-  assert.equal(retreat.capacity, 17);
+test("20 beds: 12 places a weekend, 5 for stays of a month or longer, 3 for the instructors", () => {
+  const db = R.emptyDb(NOW);
+  assert.equal(db.settings.beds, 20);
+  assert.equal(R.placesFor(20), 12);
+  assert.equal(R.stayBeds(), 5);
+  assert.equal(V.weekendView(db, THU).places, 12);
+  const { retreat } = R.signUp(db, guest(db, 1), THU, { full_name: "Guest One" }, TODAY, NOW);
+  assert.equal(retreat.capacity, 12);
   assert.equal(retreat.slug, "weekend-2027-04-08");
   assert.equal(retreat.instructor_id, null);
 });
@@ -530,13 +536,13 @@ test("sign-in links: for the account, signed, ended by a new password", async ()
 test("fewer beds: weekends nobody leads yet get fewer places; more beds move people up", () => {
   const { db } = house();
   const out = fill(db, 18);
-  R.setBeds(db, 22, NOW);
+  R.setBeds(db, 27, NOW);
   assert.equal(out[0].retreat.capacity, 19);
   assert.equal(out[17].registration.status, "confirmed");
-  R.setBeds(db, 15, NOW);
+  R.setBeds(db, 20, NOW);
   assert.equal(V.weekendView(db, THU).places, 12);
   assert.equal(V.weekendView(db, "2027-04-15").places, 12);
-  assert.throws(() => R.setBeds(db, 3, NOW), /between 4 and 200/);
+  assert.throws(() => R.setBeds(db, 8, NOW), /between 9 and 200/);
 });
 
 test("days with sign-ups cannot be blocked", () => {
@@ -727,7 +733,7 @@ test("stays: whole months from the day of arrival; the last day of a short month
 
 test("stays: €1,000 a month, held while paying, never more than five guests on any night", () => {
   const { db, admin } = house();
-  assert.equal(R.stayBeds(db), 5);
+  assert.equal(R.stayBeds(), 5);
   const at = (n: number, start = "2027-04-01", months = 1) =>
     R.holdStay(db, { full_name: `Guest ${n}`, email: `stay${n}@example.com`, starts_on: start, months }, NOW, 35);
 

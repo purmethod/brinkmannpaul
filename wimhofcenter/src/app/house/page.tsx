@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * About the house, as a honeycomb: first what it is (17 places, Thursday to Sunday, who leads
+ * About the house, as a honeycomb: first what it is (12 places, Thursday to Sunday, who leads
  * it, known from VICE), and in between its story, each part a hex that opens its text.
  * Paul's pictures of the house sit between them, one after every two or three hexes that open (content/house.ts):
  * first the details (the carved faces, the wooden sun, the ice), then the room, the building itself last.
@@ -80,7 +80,7 @@ export default async function HousePage() {
   const sheets: Sheet[] = (Object.keys(heads) as HouseSheet[]).map((id) => ({
     id,
     ...heads[id],
-    paragraphs: houseText[id].map((p) => p[locale]),
+    paragraphs: houseText[id].map((p) => fill(p[locale], { places: placesFor(beds) }, locale)),
     sources: houseSources[id],
   }));
 

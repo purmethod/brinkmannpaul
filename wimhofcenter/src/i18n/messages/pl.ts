@@ -4,7 +4,7 @@ import type { LocaleMessages } from "./en";
 export const pl: LocaleMessages = {
   skip: "Przejdź do treści",
   language: "Język",
-  description: "Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, 17 miejsc.",
+  description: "Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsce.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsca.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsc.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsca.",
   place: "Śnieżka · Polska",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Fundacja Wima Hofa",
@@ -45,7 +45,7 @@ export const pl: LocaleMessages = {
     commitment: "Zaanga\u00adżowanie",
     microbiome: "Mikrobiom",
     price: "Jedno miejsce",
-    group: "17 miejsc",
+    group: "{places} miejsce|{places} miejsca|{places} miejsc|{places} miejsca",
     science: "{n} badanie|{n} badania|{n} badań|{n} badania",
     instructors: "Instruktorzy",
     selected: "Starannie wybrani instruktorzy",
@@ -155,7 +155,7 @@ export const pl: LocaleMessages = {
     weekendOf: "weekend {range}",
     metaTitle: "Retreaty",
     metaDescription:
-      "Weekendowe retreaty w domu Wima Hofa u stóp Śnieżki: od czwartku do niedzieli, tylko 17 miejsc na weekend. Zobacz wolne weekendy i zgłoś się bezpłatnie.",
+      "Weekendowe retreaty w domu Wima Hofa u stóp Śnieżki: od czwartku do niedzieli, tylko {places} miejsce na weekend. Zobacz wolne weekendy i zgłoś się bezpłatnie.|Weekendowe retreaty w domu Wima Hofa u stóp Śnieżki: od czwartku do niedzieli, tylko {places} miejsca na weekend. Zobacz wolne weekendy i zgłoś się bezpłatnie.|Weekendowe retreaty w domu Wima Hofa u stóp Śnieżki: od czwartku do niedzieli, tylko {places} miejsc na weekend. Zobacz wolne weekendy i zgłoś się bezpłatnie.|Weekendowe retreaty w domu Wima Hofa u stóp Śnieżki: od czwartku do niedzieli, tylko {places} miejsca na weekend. Zobacz wolne weekendy i zgłoś się bezpłatnie.",
   },
   steps: {
     applyTitle: "Zgłoś się bezpłatnie",
@@ -236,7 +236,7 @@ export const pl: LocaleMessages = {
     step2Title: "Potwierdzamy cię",
     step2Text: "Nie każdy tu uczy: tylko z polecenia albo po osobistej weryfikacji. Każdego nowego poznajemy osobiście albo w rozmowie wideo.",
     step3Title: "Prowadź pełny weekend",
-    step3Text: "Gdy na weekend zapisze się 17 uczestników, każdy instruktor domu dostaje e-mail. Kto pierwszy się zgodzi, prowadzi weekend.",
+    step3Text: "Gdy na weekend zapisze się {places} uczestnik, każdy instruktor domu dostaje e-mail. Kto pierwszy się zgodzi, prowadzi weekend.|Gdy na weekend zapisze się {places} uczestników, każdy instruktor domu dostaje e-mail. Kto pierwszy się zgodzi, prowadzi weekend.|Gdy na weekend zapisze się {places} uczestników, każdy instruktor domu dostaje e-mail. Kto pierwszy się zgodzi, prowadzi weekend.|Gdy na weekend zapisze się {places} uczestników, każdy instruktor domu dostaje e-mail. Kto pierwszy się zgodzi, prowadzi weekend.",
     youAre: "Jesteś",
     whm: "Tak, jestem certyfikowanym instruktorem metody Wima Hofa",
     retired: "Tak, jestem byłym instruktorem metody Wima Hofa",

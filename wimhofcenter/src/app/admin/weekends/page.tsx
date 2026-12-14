@@ -6,6 +6,7 @@ import { WeekendPill, freeText } from "@/components/weekends";
 import { euros, formatRange, formatWeekend, todayIso } from "@/lib/format";
 import { getDb } from "@/lib/db";
 import { allWeekends, weekends as weekendList } from "@/lib/db/views";
+import { placesFor } from "@/lib/db/rules";
 import { mailEveryone } from "@/lib/mailto";
 import { cancelRetreat, releaseBlock, releaseLead, reopenRetreat } from "../actions";
 import { BedsForm } from "./beds-form";
@@ -32,7 +33,7 @@ export default async function AdminWeekendsPage() {
       <section className="min-w-0">
         <h1 className="headline mb-4">Weekends</h1>
         <p className="mb-12 max-w-[60ch] text-mute">
-          Thursday to Sunday, {year[0]?.places ?? 17} places each. A weekend is made with its first application. A place is
+          Thursday to Sunday, {year[0]?.places ?? placesFor(db.settings.beds)} places each. A weekend is made with its first application. A place is
           held 24 hours for payment, then goes to the next person waiting. When a weekend is full, every instructor gets an
           e-mail, and the first to take it on leads it.
         </p>

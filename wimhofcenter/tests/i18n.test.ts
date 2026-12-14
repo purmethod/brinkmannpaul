@@ -24,6 +24,26 @@ test("a count takes the plural form of its language", () => {
   assert.equal(fill(MESSAGES.ar.home.science, { n: 23 }, "ar"), "23 دراسة");
 });
 
+test("the places a weekend follow the beds in every language, in the right grammatical form", () => {
+  const group = (locale: (typeof LOCALES)[number], places: number) => fill(MESSAGES[locale].home.group, { places }, locale);
+  assert.equal(group("en", 12), "12 places");
+  assert.equal(group("pl", 12), "12 miejsc");
+  assert.equal(group("pl", 22), "22 miejsca");
+  assert.equal(group("ru", 21), "21 место");
+  assert.equal(group("ru", 12), "12 мест");
+  assert.equal(group("ar", 12), "12 مكانًا");
+  assert.equal(group("ar", 9), "9 أماكن");
+  assert.ok(fill(MESSAGES.pl.description, { places: 12 }, "pl").endsWith("niedzieli, 12 miejsc."));
+  assert.ok(fill(MESSAGES.ru.apply.step3Text, { places: 21 }, "ru").startsWith("Когда на выходные записался 21 участник,"));
+  assert.ok(fill(MESSAGES.ar.weekends.metaDescription, { places: 12 }, "ar").includes("12 مكانًا فقط"));
+  for (const locale of LOCALES) {
+    for (const text of [MESSAGES[locale].description, MESSAGES[locale].home.group, MESSAGES[locale].weekends.metaDescription, MESSAGES[locale].apply.step3Text]) {
+      const out = fill(text, { places: 12 }, locale);
+      assert.ok(out.includes("12") && !out.includes("|") && !out.includes("{"), `${locale}: ${out}`);
+    }
+  }
+});
+
 test("every message with plural forms has one form for each of its language's forms, and keeps its placeholders", () => {
   for (const locale of LOCALES) {
     const walk = (value: unknown, path: string, en: unknown) => {

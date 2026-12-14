@@ -84,13 +84,14 @@ await transact((db: Db) => {
     }
   };
 
-  fill(thursday(1), 17);
+  const places = R.placesFor(db.settings.beds);
+  fill(thursday(1), places);
   const led = R.weekendOf(db, thursday(1))!;
   R.leadWeekend(db, ids[0], led.id, day(0), now);
   R.joinWeekend(db, ids[1], led.id, day(0), now);
   for (const g of db.registrations.filter((x) => x.retreat_id === led.id).slice(0, 5)) R.markRegistrationPaid(db, g.id, `cs_demo_${g.id.slice(0, 8)}`, now);
 
-  fill(thursday(3), 19);
+  fill(thursday(3), places + 2);
   fill(thursday(5), 6);
   R.blockDays(db, thursday(7), R.weekendEnd(thursday(7)), "Booked", admin.id, now);
 

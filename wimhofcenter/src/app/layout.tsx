@@ -7,6 +7,8 @@ import { JsonLd } from "@/components/json-ld";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/env";
 import { getMessages } from "@/i18n/server";
+import { fill } from "@/i18n/fill";
+import { getPlaces } from "@/lib/queries";
 import { DIR, LANG_TAG } from "@/i18n/locales";
 import { WordsProvider } from "@/i18n/words";
 import "./globals.css";
@@ -43,14 +45,15 @@ const arabicNoble = Amiri({ variable: "--font-amiri", weight: "700", subsets: ["
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getMessages();
+  const [{ locale, t }, places] = await Promise.all([getMessages(), getPlaces()]);
+  const description = fill(t.description, { places }, locale);
   return {
   metadataBase: new URL(siteUrl()),
   title: { default: `${site.name} · Śnieżka, Poland`, template: `%s · ${site.name}` },
-  description: t.description,
+  description,
   // each page names its own address on wimhofcenter.com as the one to index (not a vercel.app copy)
   alternates: { canonical: "./" },
-  openGraph: { siteName: `${site.name} · ${t.foundation}`, type: "website", description: t.description },
+  openGraph: { siteName: `${site.name} · ${t.foundation}`, type: "website", description },
   publisher: t.foundation,
   formatDetection: { telephone: false },
   };
@@ -64,7 +67,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { locale, t } = await getMessages();
+  const [{ locale, t }, places] = await Promise.all([getMessages(), getPlaces()]);
   return (
     <html
       lang={LANG_TAG[locale]}
@@ -83,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <WordsProvider words={{ ui: t.ui, said: locale === "en" ? undefined : t.said }}>
           <SiteHeader locale={locale} t={{ nav: t.nav, menu: t.menu, language: t.language, place: t.place, foundation: t.foundation }} />
           <main id="main" className="flex-1">{children}</main>
-          <SiteFooter t={t} />
+          <SiteFooter t={t} places={places} locale={locale} />
           <Zoom close={t.sheet.close} />
           <JsonLd
             data={{
@@ -93,7 +96,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               url: siteUrl(),
               logo: `${siteUrl()}/apple-icon.png`,
               email: site.contactEmail,
-              description: site.description,
+              description: fill(site.description, { places }),
               address: { "@type": "PostalAddress", addressCountry: "PL" },
               parentOrganization: { "@type": "Organization", name: t.foundation, legalName: site.foundation },
             }}

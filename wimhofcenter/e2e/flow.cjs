@@ -143,7 +143,7 @@ async function shot(page, name) {
     "Wim Hof Method instructors, certified or retired, and yoga teachers may apply");
   const applyText = await page.locator("main").innerText();
   assert(!/No more searching|invitation code/i.test(applyText), "no lede under the title, and no invitation code to wonder about");
-  assert(/every instructor of the house gets an e-mail\. The first to say yes leads the weekend/.test(applyText), "step 3: at 17, every instructor gets an e-mail; the first to say yes leads");
+  assert(/every instructor of the house gets an e-mail\. The first to say yes leads the weekend/.test(applyText), "step 3: at 12, every instructor gets an e-mail; the first to say yes leads");
   assert(/Not everyone teaches here: only on recommendation or personally vetted\. We meet each new one in person or in a video call\./.test(applyText) && !/once a month|next on/i.test(applyText),
     "step 2: only on recommendation or personally vetted, met in person or in a video call; no date, no rhythm");
   const note = page.locator("#apply form .notice", { hasText: "As a yoga teacher" });
@@ -391,7 +391,7 @@ async function shot(page, name) {
   await pub.waitForURL(`${BASE}/retreats`);
   await pub.locator("#weekends").getByRole("heading", { name: "Choose your weekend." }).waitFor();
   assert(true, "Choose your weekend leads straight to the weekend calendar");
-  await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 17 places"]`).first().waitFor();
+  await pub.locator(`a[data-weekend="${T5}"][aria-label$=", 12 places"]`).first().waitFor();
   await pub.locator(`[data-weekend="${T7}"][aria-label$=", booked"]`).first().waitFor();
   // a full weekend reads as booked, and still opens: there you ask for a place
   await pub.locator(`a[data-weekend="${T3}"][aria-label$=", booked"]`).first().waitFor();
@@ -478,8 +478,8 @@ async function shot(page, name) {
 
   await pub.locator(`a[data-weekend="${T5}"][aria-label]`).first().click();
   await pub.waitForURL(new RegExp(`/retreats/weekend-${T5}$`));
-  await pub.getByText("17 places", { exact: true }).first().waitFor();
-  assert(!(await pub.getByText(/places? free|places? left/).count()), "a tap on the weekend's band opens the weekend: 17 places, no count of what is left");
+  await pub.getByText("12 places", { exact: true }).first().waitFor();
+  assert(!(await pub.getByText(/places? free|places? left/).count()), "a tap on the weekend's band opens the weekend: 12 places, no count of what is left");
   await pub.getByRole("heading", { name: "Apply free" }).waitFor();
   assert(!(await pub.getByText(/Payment opens soon|Pay when payment opens|24 hours|costs nothing/i).count()), "the steps say only what to do: no 'opens soon', no 24 hours");
   await pub.getByText("You get an e-mail when a place is free, and you can pay €1,400.").first().waitFor();
@@ -550,23 +550,23 @@ async function shot(page, name) {
   const botRows = await sql("SELECT count(*)::int AS n FROM whc.users WHERE email = $1", [bot]);
   assert(botRows[0].n === 0, "a bot that fills the hidden field gets no account and no place");
 
-  // ── 7. the weekend fills: 17 → every instructor gets an e-mail; the 18th waits
+  // ── 7. the weekend fills: 12 → every instructor gets an e-mail; the 13th waits
   const others = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 4; i++) {
     const o = await signUp(`p${i}.${stamp}@example.com`, `Person ${i} Example`, { device: {} });
     await o.p.getByText("Your place is held.").first().waitFor();
     others.push(o);
   }
-  assert(true, "nine more apply: the weekend has its 17 participants");
+  assert(true, "four more apply: the weekend has its 12 participants");
   const leadMails = await waitMail(
-    (m) => m.subject.startsWith(`17 participants for ${short(T5)}`),
+    (m) => m.subject.startsWith(`12 participants for ${short(T5)}`),
     "the full weekend is mailed to every instructor of the house and the admin",
     5,
   );
   const told = new Set(leadMails.flatMap((m) => m.rcpt));
   assert(["lena@example.com", "tomasz@example.com", "maya@example.com", NEW_INSTRUCTOR, "admin@example.com"].every((e) => told.has(e)),
     "Lena, Tomasz, Maya, Ines and the admin each got it");
-  assert(leadMails[0].body.includes("next=%2Fdashboard") && leadMails[0].body.includes("17 participants have their place"), "the mail says 17 participants and signs in to the dashboard");
+  assert(leadMails[0].body.includes("next=%2Fdashboard") && leadMails[0].body.includes("12 participants have their place"), "the mail says 12 participants and signs in to the dashboard");
   const b = await signUp(PART_B, "Bram Example");
   await b.p.getByText("We will write to you.").first().waitFor();
   await b.p.getByText("When a place frees up, you get an e-mail and can pay.").first().waitFor();
@@ -648,7 +648,7 @@ async function shot(page, name) {
   await waitMail((m) => m.rcpt.includes(PART_B) && /^Not paid in time: /.test(m.subject), "B does not pay in 24 hours: the place goes on, B hears of it");
   await pub.goto(weekendUrl);
   await pub.locator(".pill", { hasText: /^Free$/ }).first().waitFor();
-  assert((await taken(T5)) === 16, "nobody waits any more: the place is free again, the weekend shows Free");
+  assert((await taken(T5)) === 11, "nobody waits any more: the place is free again, the weekend shows Free");
 
   // A cannot come: the paid place moves to another weekend
   await a.p.goto(`${BASE}/me`);
@@ -659,7 +659,7 @@ async function shot(page, name) {
   await a.p.getByText("Your place has moved.").waitFor();
   await a.p.locator("article", { hasText: formatWeekend(T13) }).locator(".pill", { hasText: /^Paid$/ }).waitFor();
   await waitMail((m) => m.rcpt.includes(PART_A) && m.subject === `Moved: your place is now ${short(T13)}`, "A cannot come: the paid place moves to another weekend, with a mail");
-  assert((await taken(T5)) === 15, "and frees the old place");
+  assert((await taken(T5)) === 10, "and frees the old place");
 
   // ── 11. admin: weekends, sign-ups, CSV, mail
   await admin.goto(`${BASE}/admin/registrations`);
@@ -667,7 +667,7 @@ async function shot(page, name) {
   const csv = await admin.evaluate(async () => (await fetch("/admin/export")).text());
   assert(csv.includes("Bram Example") && csv.includes(`weekend-${T5}`) && csv.split("\n")[0].includes("Payment"), "CSV export has the sign-ups with weekend and payment");
   await admin.goto(`${BASE}/admin/mail`);
-  await admin.getByText(`17 participants for ${short(T5)}`).first().waitFor();
+  await admin.getByText(`12 participants for ${short(T5)}`).first().waitFor();
   assert((await admin.locator(".pill", { hasText: "Waiting" }).count()) === 0, "the outbox: every mail sent");
   await shot(admin, "10-admin-mail");
 
@@ -689,7 +689,7 @@ async function shot(page, name) {
     assert(qr.ok() && qr.headers()["content-type"] === "image/svg+xml" && /^<svg [^>]*viewBox="0 0 (37|41|45|49)/.test(svg) && /filename="wim-hof-center-[a-z0-9-]+-qr\.svg"/.test(qr.headers()["content-disposition"]), "for print: each weekend as a QR code to its page");
     const all = await admin.getByRole("link", { name: "Write to everyone" }).first().getAttribute("href");
     const bcc = decodeURIComponent(/^mailto:\?bcc=([^&]+)&subject=/.exec(all)?.[1] ?? "").split(",");
-    assert(bcc.length >= 1 && bcc.length <= 17 && bcc.every((e) => /@example\.com$/.test(e)) && /subject=Your%20weekend%20at%20the%20Wim%20Hof%20Center/.test(all), "one e-mail to everyone with a place, in BCC, from the admin's own mail app");
+    assert(bcc.length >= 1 && bcc.length <= 12 && bcc.every((e) => /@example\.com$/.test(e)) && /subject=Your%20weekend%20at%20the%20Wim%20Hof%20Center/.test(all), "one e-mail to everyone with a place, in BCC, from the admin's own mail app");
   }
   {
     // someone who asked by message: the admin enters them, they get the same e-mail as their own application
@@ -715,21 +715,21 @@ async function shot(page, name) {
 
   await admin.goto(`${BASE}/admin/weekends`);
   await admin.locator("article", { hasText: formatWeekend(T3) }).getByRole("button", { name: "Cancel" }).click();
-  await waitMail((m) => m.subject === `The weekend ${short(T3)} does not take place`, "a cancelled weekend: its participants hear of it", 19);
+  await waitMail((m) => m.subject === `The weekend ${short(T3)} does not take place`, "a cancelled weekend: its participants hear of it", 14);
   await pub.goto(`${BASE}/retreats/weekend-${T3}`);
   await pub.getByText("This weekend does not take place.").first().waitFor();
   assert(true, "and it shows as not taking place");
   await shot(admin, "11-admin-weekends");
 
-  await admin.fill('input[name="beds"]', "18");
+  await admin.fill('input[name="beds"]', "23");
   await admin.click('button:has-text("Save")');
   await admin.getByText("15 places for participants").first().waitFor();
   await pub.goto(`${BASE}/retreats/weekend-${T11}`);
   await pub.getByText("15 places", { exact: true }).first().waitFor();
   await admin.fill('input[name="beds"]', "20");
   await admin.click('button:has-text("Save")');
-  await admin.getByText("17 places for participants").first().waitFor();
-  assert(true, "beds: 18 beds give 15 places, 20 give 17 (three for the instructors)");
+  await admin.getByText("12 places for participants").first().waitFor();
+  assert(true, "beds: 23 beds give 15 places, 20 give 12 (five for stays of a month, three for the instructors)");
 
   // waves: only the next two weekends take applications; the later ones say so; then all again
   await admin.fill('input[name="open"]', "2");
@@ -807,8 +807,8 @@ async function shot(page, name) {
   assert(/\/login\?next=%2Fdashboard/.test(pub.url()), "signed-out visitor is sent to /login");
   assert((await (await ctx()).request.get(`${BASE}/files/data/db.json`)).status() === 404, "the house's data is never served as a file");
   await pub.goto(`${BASE}/house`);
-  assert((await pub.locator(".hex-title", { hasText: /^17 places$/ }).count()) === 1, "the house page says 17 places (not beds)");
-  assert(!/\b(3|three) instructors\b/i.test(await pub.content()), "no count of instructors: the house shows its 17 places, not who else sleeps there");
+  assert((await pub.locator(".hex-title", { hasText: /^12 places$/ }).count()) === 1, "the house page says 12 places (not beds)");
+  assert(!/\b(3|three) instructors\b/i.test(await pub.content()), "no count of instructors: the house shows its 12 places, not who else sleeps there");
   {
     // Paul's pictures of the house, between the hexes that open; one opens large, a hexagon all the way
     const shots = pub.locator('ul.comb a[data-zoom][href^="/media/house/"]');

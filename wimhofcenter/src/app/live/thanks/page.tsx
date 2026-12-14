@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { liveLabels } from "@/content/live";
-import { getDb } from "@/lib/db";
+import { readDbNow } from "@/lib/db";
 import { recordPaid } from "@/lib/payments";
 import { getCheckout } from "@/lib/stripe";
 import { FORMAT_TAG } from "@/i18n/locales";
@@ -30,7 +30,8 @@ export default async function StayThanksPage({ searchParams }: { searchParams: P
   } catch (error) {
     console.error("[stay thanks]", error instanceof Error ? error.message : error);
   }
-  const stay = stayId ? (await getDb()).stays.find((x) => x.id === stayId && x.stripe_session_id === sessionId) : null;
+  // read afresh: the layout may have read the data before the payment was recorded above
+  const stay = stayId ? (await readDbNow()).stays.find((x) => x.id === stayId && x.stripe_session_id === sessionId) : null;
   if (!stay) redirect("/live");
 
   const { locale, t } = await getMessages();

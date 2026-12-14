@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getDb, messageOf, readDbNow, transact } from "@/lib/db";
 import * as rules from "@/lib/db/rules";
 import type { PaidStatus, PlaqueStatus } from "@/lib/db/types";
+import { TEAM_SIZE } from "@/lib/db/types";
 import { formatRange, formatWeekend, todayIso } from "@/lib/format";
 import { siteUrl } from "@/lib/env";
 import { copyStoredFile } from "@/lib/media";
@@ -108,7 +109,7 @@ export async function setBeds(_: FormState, formData: FormData): Promise<FormSta
   }
   sendOutboxSoon();
   refresh();
-  return { ok: true, message: `The house sleeps ${beds}: ${rules.placesFor(beds)} places for participants each weekend.` };
+  return { ok: true, message: `The house sleeps ${beds}: ${rules.placesFor(beds)} places for participants each weekend, ${rules.stayBeds()} for stays of a month or longer, ${TEAM_SIZE} for the team.` };
 }
 
 /** How many weekends ahead take applications: a number, or every weekend ("all"). */

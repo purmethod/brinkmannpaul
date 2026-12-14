@@ -725,7 +725,8 @@ export function retryMail(db: Db, mailId: string) {
 // ───────────── the house: weekends and closed days
 
 /** Places for participants: the house's beds less the instructors' three. */
-export const placesFor = (beds: number) => Math.max(beds - TEAM_SIZE, 1);
+/** Places for a weekend: the beds, less the team's and the five for stays (Paul: 20 beds, 3 + 5 + 12). */
+export const placesFor = (beds: number) => Math.max(beds - TEAM_SIZE - STAY_BEDS, 1);
 /** 0 Sunday, 1 Monday … 4 Thursday … 6 Saturday */
 export const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
 export const isThursday = (day: string) => isDay(day) && weekday(day) === 4;
@@ -810,8 +811,8 @@ export function releaseBlock(db: Db, blockId: string) {
 
 /** More or fewer beds: weekends no instructor has taken on yet get the new number of places. */
 export function setBeds(db: Db, beds: number, now: string) {
-  if (!Number.isInteger(beds) || beds < TEAM_SIZE + 1 || beds > 200) {
-    throw new RuleError(`Enter a number of beds between ${TEAM_SIZE + 1} and 200.`);
+  if (!Number.isInteger(beds) || beds < TEAM_SIZE + STAY_BEDS + 1 || beds > 200) {
+    throw new RuleError(`Enter a number of beds between ${TEAM_SIZE + STAY_BEDS + 1} and 200.`);
   }
   db.settings.beds = beds;
   db.settings.updated_at = now;
@@ -1898,8 +1899,8 @@ export function stayIsTaken(x: Stay, nowMs: number): boolean {
   return x.status === "held" && x.held_until !== null && Date.parse(x.held_until) > nowMs;
 }
 
-/** Beds for stays: five (never more than the house has, less the team's). */
-export const stayBeds = (db: Db) => Math.max(0, Math.min(STAY_BEDS, db.settings.beds - TEAM_SIZE));
+/** Beds for stays: five of the house's beds, apart from the weekends' (see placesFor). */
+export const stayBeds = () => STAY_BEDS;
 
 /** The most stays in the house on any one night from `start` up to (not including) `end`. */
 export function staysOn(db: Db, start: string, end: string, nowMs: number): number {
@@ -1938,7 +1939,7 @@ export function holdStay(
   if (!Number.isInteger(input.months) || input.months < 1 || input.months > STAY_MONTHS_MAX) throw new RuleError("Please choose how long you stay.");
   const nowMs = Date.parse(now);
   const ends = stayEnd(input.starts_on, input.months);
-  if (staysOn(db, input.starts_on, ends, nowMs) >= stayBeds(db)) return { outcome: "full" };
+  if (staysOn(db, input.starts_on, ends, nowMs) >= stayBeds()) return { outcome: "full" };
   const stay: Stay = {
     id: randomUUID(),
     full_name: fullName,

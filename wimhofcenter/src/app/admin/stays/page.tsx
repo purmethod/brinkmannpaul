@@ -19,7 +19,7 @@ export default async function AdminStaysPage() {
   const ahead = paid.filter((x) => x.starts_on > today);
 
   const tiles = [
-    { label: "In the house now", value: `${here.length} of ${stayBeds(db)}` },
+    { label: "In the house now", value: `${here.length} of ${stayBeds()}` },
     { label: "Arriving", value: String(ahead.length) },
     { label: "Paid in all", value: formatPrice(paid.reduce((n, x) => n + x.amount_cents, 0)) },
   ];

@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const es: LocaleMessages = {
   skip: "Ir al contenido",
   language: "Idioma",
-  description: "Una casa al pie del Śnieżka. Fines de semana de jueves a domingo, 17 plazas.",
+  description: "Una casa al pie del Śnieżka. Fines de semana de jueves a domingo, {places} plazas.",
   place: "Śnieżka · Polonia",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Fundación Wim Hof",
@@ -44,7 +44,7 @@ export const es: LocaleMessages = {
     commitment: "Compromiso",
     microbiome: "Microbioma",
     price: "Una plaza",
-    group: "17 plazas",
+    group: "{places} plazas",
     science: "{n} estudios",
     instructors: "Instructores",
     selected: "Instructores elegidos a mano",
@@ -155,7 +155,7 @@ export const es: LocaleMessages = {
     weekendOf: "fin de semana {range}",
     metaTitle: "Retiros",
     metaDescription:
-      "Retiros de fin de semana en la casa Wim Hof al pie del Śnieżka, Polonia: de jueves a domingo, solo 17 plazas por fin de semana. Mira qué fines de semana están libres y solicita gratis.",
+      "Retiros de fin de semana en la casa Wim Hof al pie del Śnieżka, Polonia: de jueves a domingo, solo {places} plazas por fin de semana. Mira qué fines de semana están libres y solicita gratis.",
   },
   steps: {
     applyTitle: "Solicita gratis",
@@ -236,7 +236,7 @@ export const es: LocaleMessages = {
     step2Title: "Te confirmamos",
     step2Text: "No cualquiera enseña aquí: solo por recomendación o tras una revisión personal. Conocemos a cada nuevo en persona o en una videollamada.",
     step3Title: "Guía un fin de semana completo",
-    step3Text: "Cuando 17 participantes se han apuntado a un fin de semana, todos los instructores de la casa reciben un e-mail. El primero que dice sí guía el fin de semana.",
+    step3Text: "Cuando {places} participantes se han apuntado a un fin de semana, todos los instructores de la casa reciben un e-mail. El primero que dice sí guía el fin de semana.",
     youAre: "Eres",
     whm: "Sí, soy instructor certificado del Método Wim Hof",
     retired: "Sí, soy instructor retirado del Método Wim Hof",

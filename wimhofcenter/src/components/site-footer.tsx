@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import type { Messages } from "@/i18n";
+import type { Locale } from "@/i18n/locales";
+import { fill } from "@/i18n/fill";
 
-export function SiteFooter({ t }: { t: Messages }) {
+export function SiteFooter({ t, places, locale }: { t: Messages; places: number; locale: Locale }) {
   const [before, after] = t.footer.houseOf.split("{foundation}");
   return (
     <footer className="mt-auto bg-ink text-paper">
@@ -10,7 +12,7 @@ export function SiteFooter({ t }: { t: Messages }) {
         <div className="grid gap-12 py-14 md:grid-cols-12 md:py-20">
           <div className="md:col-span-6">
             <Logo foundation={t.foundation} />
-            <p className="mt-5 max-w-sm text-[15px] text-paper/70">{t.description}</p>
+            <p className="mt-5 max-w-sm text-[15px] text-paper/70">{fill(t.description, { places }, locale)}</p>
             <p className="mt-3 max-w-sm text-[15px] text-paper/70">
               {before}
               <Link href="/foundation" className="link foundation text-[0.82em] text-paper">{t.foundation}</Link>

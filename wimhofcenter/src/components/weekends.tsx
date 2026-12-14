@@ -84,7 +84,7 @@ export function PlacesMeter({ weekend, className = "" }: { weekend: WeekendView;
   );
 }
 
-/** For the public: the size of the group ("17 places"), never a count of what is left. */
+/** For the public: the size of the group ("12 places"), never a count of what is left. */
 export function placesText(w: WeekendView): string {
   const l = shown(look(w));
   if (l === "booked") return "Booked";
