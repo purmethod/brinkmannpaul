@@ -70,6 +70,8 @@ export default async function WimPage() {
     ...shot("block"),
     sleep(),
     step("namib"),
+    // the newspaper page of that week, framed on the wall of the house
+    ...shot("paper"),
     step("lab"),
     ...study(TESTED[0]),
     ...study(TESTED[1]),

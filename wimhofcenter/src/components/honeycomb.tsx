@@ -26,6 +26,8 @@ export type Cell = {
   focus?: string;
   /** what the hex is called when its own words are not enough (for a picture alone: what it shows) */
   label?: string;
+  /** for a picture alone: a short silent film that plays in the hex over and over (`image` is its first frame, shown to those who ask for less motion); opened large, it plays large */
+  video?: string;
   /** for a picture alone: who took it and its licence, under the picture when it is opened large (a licence asks for it); never a description */
   credit?: string;
   titleClass?: string;
@@ -84,6 +86,13 @@ function placesOf(cells: Pick<Cell, "join" | "gap">[], pattern: Pattern) {
     free.forEach((i, k) => (out[i] = gaps[k]));
     return out;
   });
+}
+
+/** a film that plays by itself in its hex: silent, inline, over and over, cut as the picture is */
+const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+function filmTag(src: string, focus?: string) {
+  const at = focus ? ` style="object-position:${attr(focus)}"` : "";
+  return `<video src="${attr(src)}" autoplay muted loop playsinline disablepictureinpicture preload="auto"${at}></video>`;
 }
 
 /** a seeded random number between 0 and 1: the same page always grows the same colours */
@@ -230,7 +239,12 @@ export function Honeycomb({
                   role="img"
                   aria-label={cell.label}
                   style={{ backgroundImage: `url(${cell.image})`, backgroundPosition: cell.focus }}
-                />
+                >
+                  {cell.video ? (
+                    // written as HTML, so muted and playsinline are in the page itself (a phone plays it only so)
+                    <span className="hex-video" aria-hidden="true" dangerouslySetInnerHTML={{ __html: filmTag(cell.video, cell.focus) }} />
+                  ) : null}
+                </div>
               ) : (
                 <div
                   className={`hex tone-${tone}`}
@@ -274,6 +288,7 @@ export function Honeycomb({
                   data-zoom=""
                   data-focus={cell.focus}
                   data-credit={cell.credit}
+                  data-video={cell.video}
                   aria-haspopup="dialog"
                   aria-label={cell.label}
                 >

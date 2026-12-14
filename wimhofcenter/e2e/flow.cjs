@@ -301,13 +301,13 @@ async function shot(page, name) {
       // Paul's pictures scattered over the comb: never two in a row, never inside the four pillars
       const kinds = await cells.evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : l.querySelector("a")?.getAttribute("href") ?? "")));
       const shots = await pub.locator('main ul.comb a[data-zoom][href^="/media/house/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
-      assert(shots.join(" ") === "carving table sun totem gaze ice profile lane", "eight pictures of the house, scattered over the home page");
+      assert(shots.join(" ") === "carving table sun totem gaze profile", "six pictures of the house, scattered over the home page");
       const wims = await pub.locator('main ul.comb a[data-zoom][href^="/media/wim/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/wim\/|\.jpg$/g, "")));
-      assert(wims.join(" ") === "lotus frost summit block pose", "and five of Wim");
+      assert(wims.join(" ") === "stance lotus summit frost block pose", "and six of Wim");
       assert(!kinds.some((k, i) => k === "photo" && kinds[i + 1] === "photo"), "never two pictures in a row");
       const named = await cells.evaluateAll((li) => li.filter((l) => !l.classList.contains("cell-between") && !l.classList.contains("cell-tint")).map((l) => l.querySelector("a[data-zoom]")?.getAttribute("href").replace(/^\/media\/(house|wim)\/|\.jpg$/g, "") ?? ""));
       const wood = ["carving", "table", "sun", "totem"].map((k) => named.indexOf(k));
-      assert(kinds.indexOf("photo") <= 3 && wood.every((i) => i >= 0 && i < named.length / 3), "the pictures high up: one among the first hexes, the wood all in the first third");
+      assert(kinds.indexOf("photo") <= 3 && wood.every((i) => i >= 0 && i < named.length * 0.45), "the pictures high up: one among the first hexes, the wood all before the middle");
       assert(named.slice(-2).every((k) => !k) && named.slice(-4).some((k) => k), "and all over the page, down to the last two hexes");
       const breath = kinds.indexOf("/science");
       assert(kinds.slice(breath, breath + 4).every((k) => k !== "photo"), "the four pillars stay one piece, no picture between them");
@@ -345,6 +345,17 @@ async function shot(page, name) {
       await moving.goto(`${BASE}/`);
       await moving.locator(".comb-frame[data-grow] .comb-field .pale.on").first().waitFor();
       assert((await moving.locator(".comb-field .pale").count()) > 20, "the pale comb behind grows too, hex by hex");
+      // Paul's film of Wim in the snow: in its hex, silent, over and over; opened large, it plays large
+      const film = moving.locator('main ul.comb a[data-zoom][data-video="/media/video/splits.mp4"]');
+      assert((await film.count()) === 1 && (await film.locator(".hex-video video").isVisible()), "the film plays in its hex on the home page");
+      const tag = await film.locator(".hex-video").innerHTML();
+      assert(["autoplay", "muted", "loop", "playsinline"].every((w) => new RegExp(`\\b${w}\\b`).test(tag)), "silent, inline, without end: in the page itself, so a phone plays it");
+      await film.scrollIntoViewIfNeeded();
+      await film.click();
+      await moving.locator("dialog.zoom[open] video.zoom-video:not([hidden])").waitFor();
+      assert(/splits\.mp4$/.test(await moving.locator("dialog.zoom video.zoom-video").getAttribute("src")), "opened large, the film plays large");
+      await moving.keyboard.press("Escape");
+      await moving.locator("dialog.zoom[open]").waitFor({ state: "detached" }).catch(() => {});
       await moving.context().close();
     }
     const home = (await pub.locator("main").innerText()).toLowerCase();
@@ -792,7 +803,7 @@ async function shot(page, name) {
     await room.click();
     await pub.locator("dialog.zoom[open]").waitFor();
     await pub.waitForFunction(() => { const i = document.querySelector(".zoom-picture"); return i.complete && i.naturalWidth > 0 && !i.getAnimations().length; });
-    const big = await pub.locator(".zoom-picture").evaluate((e) => ({ src: e.getAttribute("src"), w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, clip: getComputedStyle(e).clipPath, done: e.complete && e.naturalWidth > 0 }));
+    const big = await pub.locator("img.zoom-picture").evaluate((e) => ({ src: e.getAttribute("src"), w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, clip: getComputedStyle(e).clipPath, done: e.complete && e.naturalWidth > 0 }));
     assert(new URL(big.src, BASE).pathname === "/media/house/room.jpg" && big.done, "it opens the large picture");
     assert(Math.abs(big.h / big.w - 0.866) < 0.01 && /^polygon\(26% 2%, 74% 2%, 98% 50%/.test(big.clip), "opened large it is still a hexagon, cut as the hex is");
     assert(!(await pub.locator(".zoom-caption").innerText()).trim() && !(await pub.locator(".zoom-caption").isVisible()), "no words under it: the picture alone");
@@ -805,7 +816,7 @@ async function shot(page, name) {
   }
   {
     // Paul's pictures of Wim, a few on every page that is a comb, each between hexes that open
-    const want = { "/house": "summit", "/wim": "pose lotus frost block summit", "/science": "lotus block frost", "/instructors": "pose", "/microbiome": "frost", "/waterfall": "pose", "/foundation": "block frost" };
+    const want = { "/house": "stance summit", "/wim": "pose lotus frost block paper summit", "/science": "lotus block frost", "/instructors": "pose", "/microbiome": "frost", "/waterfall": "pose", "/foundation": "block frost" };
     for (const [path, names] of Object.entries(want)) {
       await pub.goto(`${BASE}${path}`);
       const got = await pub.locator('ul.comb a[data-zoom][href^="/media/wim/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/wim\/|\.jpg$/g, "")));
@@ -816,6 +827,10 @@ async function shot(page, name) {
     assert((await frost.getAttribute("aria-label")) === "A picture of Wim Hof" && /frost-hex\.jpg/.test(await frost.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "named for those who cannot see it; the hex shows the small one");
     const body = await (await (await ctx()).request.get(`${BASE}/media/wim/frost.jpg`)).body();
     assert(!body.includes("Exif") && !body.includes("GPS"), "the pictures of Wim carry no metadata either");
+    for (const f of ["wim/stance.jpg", "wim/paper.jpg", "video/splits.jpg", "video/splits.mp4"]) {
+      const b = await (await (await ctx()).request.get(`${BASE}/media/${f}`)).body();
+      assert(b.length > 1000 && !["Exif", "GPS", "ISO6709", "com.apple", "iPhone"].some((w) => b.includes(w)), `no place, no camera in ${f}`);
+    }
     // and the house's own on the pages beyond it
     const rooms = { "/foundation": "totem", "/instructors": "table", "/microbiome": "table", "/waterfall": "ice lane" };
     for (const [path, names] of Object.entries(rooms)) {

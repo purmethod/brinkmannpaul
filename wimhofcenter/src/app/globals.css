@@ -691,6 +691,24 @@ body {
   background-color: var(--color-ice);
 }
 
+/* a film in its hex: over its first frame, filling the hex as a picture does; still for those who ask for less motion */
+.hex-video,
+.hex-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hex-video video {
+  display: block;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hex-video {
+    display: none;
+  }
+}
+
 /* the hex itself: a hair smaller than its cell, so a white seam runs between neighbours */
 .hex {
   position: absolute;
@@ -940,6 +958,9 @@ dialog.zoom[data-leaving]::backdrop {
   background-position: center;
   clip-path: polygon(26% 2%, 74% 2%, 98% 50%, 74% 98%, 26% 98%, 2% 50%);
   will-change: transform;
+}
+.zoom-picture[hidden] {
+  display: none;
 }
 .zoom-caption {
   max-width: min(94vw, 900px);
