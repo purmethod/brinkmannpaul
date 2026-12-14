@@ -967,8 +967,10 @@ async function shot(page, name) {
     assert(["live", "month", "all", "give", "pause"].every((k) => ids.includes(k)), "Live in the house: five sheets, each its own hex");
     const all = (await pub.locator("dialog.sheet").allTextContents()).join(" ");
     assert(/For €1,000 you live in Wim Hof's house for a whole month/.test(all) && /the meditation room, the magic waterfall, Śnieżka/.test(all) && /By agreement beforehand/.test(all)
-      && /switch off completely/.test(all) && /thousands of people/.test(all) && !/[–—]/.test(all),
-      "Paul's words: €1,000 a whole month, everything to use, help by agreement, a place to switch off; no dashes");
+      && /the perfect place to switch off/.test(all) && /A temple to heal, to come down, to recharge\. To rebuild, to rewire, to come back to yourself\./.test(all)
+      && /the birthplace of the Wim Hof Method\. Sleep in the same house Wim lived in\./.test(all) && /There are only 5 spots\./.test(all)
+      && /thousands of people/.test(all) && !/[–—]/.test(all),
+      "Paul's words: €1,000 a whole month, five spots, everything to use, help by agreement, a temple to switch off, sleep where Wim lived; no dashes");
     const mores = await pub.locator("dialog.sheet .sheet-more a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     assert(mores.length === ids.length && mores.every((h) => h === "#spot"), "every sheet leads to the booking");
     await pub.locator('a[data-sheet="month"]').click();
@@ -985,10 +987,12 @@ async function shot(page, name) {
     // from when to when, and the price, before paying
     const arrive = iso(new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 2, 15)));
     await day.fill(arrive);
-    await form.locator('select[name="months"]').selectOption("2");
     const [ay, am] = arrive.split("-").map(Number);
     const leave = iso(new Date(Date.UTC(ay, am + 1, 15)));
     const longDay = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    assert((await form.locator('select[name="months"] option[value="2"]').innerText()) === `${longDay(leave)} (2 months)`,
+      "departure is a day: two months after arrival, the bed is free again that day");
+    await form.locator('select[name="months"]').selectOption("2");
     await form.locator("[data-stay-summary]").getByText(`From ${longDay(arrive)} to ${longDay(leave)} · €2,000`).waitFor();
     assert(await form.getByText("You pay safely on Stripe.").count(), "the form says from when to when and what it costs: two months, €2,000; paid on Stripe");
     const who = `lena.${stamp}@example.com`;

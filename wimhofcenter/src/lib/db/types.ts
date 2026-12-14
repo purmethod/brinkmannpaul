@@ -299,6 +299,8 @@ export const HOLD_HOURS = 24;
 /** A month in the house, at the start (Paul, 14 Dec 2026), and the longest stay booked at once. */
 export const STAY_MONTH_CENTS = 100_000;
 export const STAY_MONTHS_MAX = 12;
+/** Beds for guests who stay a month or longer (Paul, 14 Dec 2026: five spots, to begin with). */
+export const STAY_BEDS = 5;
 /** Instructors in the house each weekend: the lead and two more. Their beds are not for sign-up. */
 export const TEAM_SIZE = 3;
 

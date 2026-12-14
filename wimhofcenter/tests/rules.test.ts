@@ -725,9 +725,9 @@ test("stays: whole months from the day of arrival; the last day of a short month
   assert.equal(R.stayWhen("2027-04-01", 2), "from Thursday 1 April 2027 to Tuesday 1 June 2027 (2 months)");
 });
 
-test("stays: €1,000 a month, held while paying, never more guests than places on any night", () => {
+test("stays: €1,000 a month, held while paying, never more than five guests on any night", () => {
   const { db, admin } = house();
-  assert.equal(R.stayBeds(db), 17);
+  assert.equal(R.stayBeds(db), 5);
   const at = (n: number, start = "2027-04-01", months = 1) =>
     R.holdStay(db, { full_name: `Guest ${n}`, email: `stay${n}@example.com`, starts_on: start, months }, NOW, 35);
 
@@ -742,12 +742,12 @@ test("stays: €1,000 a month, held while paying, never more guests than places 
   assert.equal(two.outcome, "held");
   assert.equal(two.stay!.ends_on, "2027-06-01");
   assert.equal(two.stay!.amount_cents, 200000);
-  for (let n = 1; n < 17; n++) assert.equal(at(n, "2027-04-10").outcome, "held");
-  // seventeen in the house from 10 April to 10 May: full on those nights, not before or after
-  assert.equal(at(17, "2027-04-20").outcome, "full");
-  assert.equal(at(17, "2027-03-15").outcome, "full"); // its month runs into the full nights
-  assert.equal(at(17, "2027-05-10").outcome, "held"); // the day they leave is free again
-  assert.equal(at(18, "2027-03-09").outcome, "held"); // leaves on 9 April, the night before they come
+  for (let n = 1; n < 5; n++) assert.equal(at(n, "2027-04-10").outcome, "held");
+  // five in the house from 10 April to 10 May: full on those nights, not before or after
+  assert.equal(at(5, "2027-04-20").outcome, "full");
+  assert.equal(at(5, "2027-03-15").outcome, "full"); // its month runs into the full nights
+  assert.equal(at(5, "2027-05-10").outcome, "held"); // the day they leave is free again
+  assert.equal(at(6, "2027-03-09").outcome, "held"); // leaves on 9 April, the night before they come
 
   // a checkout that runs out frees its bed; a late payment still counts
   const later = "2027-03-01T10:40:00.000Z";

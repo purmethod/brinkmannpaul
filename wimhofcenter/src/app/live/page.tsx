@@ -4,7 +4,7 @@ import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { liveLabels, liveText, type LiveSheet } from "@/content/live";
 import { picture } from "@/content/pictures";
 import { getViewer } from "@/lib/auth";
-import { STAY_MONTH_CENTS, STAY_MONTHS_MAX } from "@/lib/db/types";
+import { STAY_BEDS, STAY_MONTH_CENTS, STAY_MONTHS_MAX } from "@/lib/db/types";
 import { stayArrivals } from "@/lib/db/rules";
 import { stripeReady } from "@/lib/stripe";
 import { moneyIn } from "@/i18n/format";
@@ -51,7 +51,10 @@ export default async function LivePage() {
 
   const sheets: Sheet[] = (Object.keys(liveText) as LiveSheet[]).map((id) => {
     const { eyebrow, title, paragraphs } = liveText[id];
-    return { id, eyebrow: put(eyebrow[locale]), title: title[locale], paragraphs: paragraphs.map((p) => put(p[locale])), sources: [], more: { href: "#spot", label: spot } };
+    const text = paragraphs.map((p) => put(p[locale]));
+    // the month: how many spots there are, from the number the booking counts with
+    if (id === "month") text.push(fill(liveLabels.spotsLine[locale], { n: STAY_BEDS }, locale));
+    return { id, eyebrow: put(eyebrow[locale]), title: title[locale], paragraphs: text, sources: [], more: { href: "#spot", label: spot } };
   });
 
   // arrive any day from tomorrow to a year ahead; first of next month unless that is too soon
@@ -89,7 +92,7 @@ export default async function LivePage() {
               name: t.form.name,
               email: t.form.email,
               arrival: liveLabels.arrival[locale],
-              howLong: liveLabels.howLong[locale],
+              departure: liveLabels.departure[locale],
               range: liveLabels.range[locale],
               submit: pay ? liveLabels.pay[locale] : spot,
               submitting: pay ? liveLabels.paying[locale] : t.form.sending,

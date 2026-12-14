@@ -9,7 +9,7 @@ export type StayWords = {
   name: string;
   email: string;
   arrival: string;
-  howLong: string;
+  departure: string;
   range: string;
   submit: string;
   submitting: string;
@@ -19,8 +19,9 @@ export type StayWords = {
 };
 
 /**
- * Name, e-mail, from when to when: the day of arrival and whole months. The line under it says the
- * day of leaving and the price; the button goes to Stripe (or, while payments are off, to the house).
+ * Name, e-mail, from when to when: the day of arrival, and the day of leaving, whole months later
+ * (the bed is free again that day). The line under it says both and the price; the button goes to
+ * Stripe (or, while payments are off, to the house).
  */
 export function StayForm({
   email,
@@ -81,11 +82,11 @@ export function StayForm({
           <input className="input" type="date" name="starts_on" required min={first} max={last} value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
         <label className="field min-w-0">
-          <span className="field-label">{words.howLong}</span>
+          <span className="field-label">{words.departure}</span>
           <select className="input" name="months" required value={count} onChange={(e) => setCount(Number(e.target.value))}>
             {months.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
+              <option key={m.value} value={m.value} suppressHydrationWarning>
+                {valid ? `${shown(stayEnd(from, m.value))} (${m.label})` : m.label}
               </option>
             ))}
           </select>
