@@ -1,6 +1,7 @@
 import { film, picture } from "@/content/pictures";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { BETWEEN_SHEET, Honeycomb, type Between, type BetweenTint, type Cell } from "@/components/honeycomb";
+import { menLabels } from "@/content/men";
 import { house, site } from "@/content/site";
 import { studies } from "@/content/science";
 import { SYMPTOMS, say, symptomText } from "@/content/symptoms";
@@ -53,6 +54,8 @@ export default async function Home() {
     ...photo("totem"),
     { key: "waterfall", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall", tone: "sun" },
     ...photo("stance"),
+    // Paul: the retreats for men only, their own comb: from boy to man
+    { key: "men", eyebrow: menLabels.homeEyebrow[locale], title: menLabels.homeTitle[locale], href: "/men", wrap: true },
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     ...photo("lotus"),
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
@@ -83,7 +86,8 @@ export default async function Home() {
       title: say(s.question, locale),
       paragraphs: s.paragraphs.map((p) => say(p, locale)),
       sources: s.sources,
-      more: { href: "/retreats", label: h.spot },
+      // Paul: the dating question leads to the retreats for men only
+      more: b.key === "dating" ? { href: "/men", label: menLabels.retreats[locale] } : { href: "/retreats", label: h.spot },
     };
   });
 
