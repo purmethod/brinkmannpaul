@@ -82,11 +82,11 @@ export const spread = (count: number, from = 0): number[] => Array.from({ length
 
 /**
  * Free places between the calm cells, one at each height in `at` (shares of the comb's height, in
- * order): whole columns only (never cut by the edge), on no cell and no tint, never against a group
- * (`clear`) and never against each other, each further down than the one before. Fewer come back
- * when the comb has no room for all.
+ * order), or as near as can be to a place asked for: whole columns only (never cut by the edge), on no
+ * cell and no tint, never against a group (`clear`) and never against each other, each further down
+ * than the one before. Fewer come back when the comb has no room for all.
  */
-export function calmGaps(places: readonly Place[], tints: readonly Place[], n: Layout, at: readonly number[], clear: readonly Place[] = []): Place[] {
+export function calmGaps(places: readonly Place[], tints: readonly Place[], n: Layout, at: readonly (number | Place)[], clear: readonly Place[] = []): Place[] {
   if (!at.length || !places.length) return [];
   const last = Math.max(...places.map((q) => q.r));
   const taken = [...places, ...tints];
@@ -98,10 +98,16 @@ export function calmGaps(places: readonly Place[], tints: readonly Place[], n: L
     }
   const out: Place[] = [];
   for (const share of at) {
-    const target = last * share;
     const pool = free.filter((p) => !out.some((q) => overlaps(q, p) || touches(q, p)) && (!out.length || p.r > out[out.length - 1].r));
     if (!pool.length) break;
-    pool.sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target) || a.c - b.c);
+    if (typeof share === "number") {
+      const target = last * share;
+      pool.sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target) || a.c - b.c);
+    } else {
+      // a row is half a hex: the nearest place, the higher first
+      const far = (p: Place) => Math.hypot(p.c - share.c, (p.r - share.r) / 2);
+      pool.sort((a, b) => far(a) - far(b) || a.r - b.r || a.c - b.c);
+    }
     out.push(pool[0]);
   }
   return out;

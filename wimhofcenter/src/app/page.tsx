@@ -38,17 +38,17 @@ export default async function Home() {
     { ...choose("spot"), tone: "sun" },
     // Paul: the pictures higher up and all over, one after almost every hex; the wood (the carved figures, the
     // wooden sun, the table) in the first part, Wim on the ice and in the snow between them and further down
+    // Paul: a spot in the house for a month or longer, right above the first picture, the carved Viking
+    { key: "live", eyebrow: liveLabels.homeEyebrow[locale], title: liveLabels.homeTitle[locale], href: "/live", wrap: true },
     ...photo("carving"),
     { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage, tone: "cream" },
-    // Paul: the foundation by its name alone, up among the first hexes, in the empty comb below "choose your weekend"
-    { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation", gap: true },
+    // Paul: the foundation by its name alone, up among the first hexes, in the empty comb right below "choose your weekend"
+    { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation", gap: "spot" },
     // Paul: his film of Wim in the snow at the house, slow, over and over
     ...film("splits", locale),
     { key: "teach", eyebrow: e.selected, title: h.teach, href: "/apply", wrap: true },
     ...photo("table"),
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
-    // Paul: a spot in the house for a month or longer
-    { key: "live", eyebrow: liveLabels.homeEyebrow[locale], title: liveLabels.homeTitle[locale], href: "/live", wrap: true },
     ...photo("sun"),
     // the four pillars, one after the other, as one piece of comb; breath in the waterfall's sun
     { key: "breath", eyebrow: e.breath, title: h.breath, href: "/science", tone: "sun" },
@@ -62,6 +62,8 @@ export default async function Home() {
     { key: "men", eyebrow: menLabels.homeEyebrow[locale], title: menLabels.homeTitle[locale], href: "/men", wrap: true },
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     ...photo("lotus"),
+    // Paul: more hexes for living in the house, spread over the page, each straight to the booking
+    { key: "live-timeout", eyebrow: liveLabels.timeoutEyebrow[locale], title: liveLabels.timeoutTitle[locale], href: "/live#spot", wrap: true },
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
     ...photo("summit"),
     { key: "group", eyebrow: e.group, title: fill(h.group, { places }, locale), href: "/retreats" },
@@ -70,6 +72,7 @@ export default async function Home() {
     ...photo("frost"),
     choose("spot-again"),
     ...photo("profile"),
+    { key: "live-wim", eyebrow: liveLabels.spot[locale], title: liveLabels.wimTitle[locale], href: "/live#spot", wrap: true },
     { key: "instructors", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
     ...photo("block"),
     { key: "build", eyebrow: e.build, title: h.build, href: "/build" },

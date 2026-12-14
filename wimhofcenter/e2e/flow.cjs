@@ -286,8 +286,8 @@ async function shot(page, name) {
       });
     const tonesHere = await pub.locator("main ul.comb .hex[class*='tone-']").evaluateAll((h) => new Set(h.map((x) => [...x.classList].find((c) => c.startsWith("tone-")))).size);
     assert(!(await sameBeside()) && tonesHere >= 5, "the colours are the comb's own, as at random: never the same two side by side");
-    const order = (await cells.evaluateAll((li) => li.filter((l) => !l.querySelector("a[data-zoom]") && !l.classList.contains("cell-between")).slice(0, 4).map((l) => l.querySelector("a")?.getAttribute("href"))));
-    assert(order.join(" ") === "/wim /retreats /house /foundation", "first About Wim Hof, then Choose your weekend, About the house, the foundation");
+    const order = (await cells.evaluateAll((li) => li.filter((l) => !l.querySelector("a[data-zoom]") && !l.classList.contains("cell-between")).slice(0, 5).map((l) => l.querySelector("a")?.getAttribute("href"))));
+    assert(order.join(" ") === "/wim /retreats /live /house /foundation", "first About Wim Hof, then Choose your weekend, Live in Wim Hof's house (above the Viking), About the house, the foundation");
     {
       // Paul: the foundation in the empty comb right below Choose your weekend; the questions not at the start, but from the middle down to the account
       const at = await cells.evaluateAll((li) => {
@@ -961,6 +961,22 @@ async function shot(page, name) {
     await pub.goto(`${BASE}/`);
     const liveHex = pub.locator('ul.comb a[href="/live"]');
     assert((await liveHex.count()) === 1 && /one month or longer/i.test(await liveHex.innerText()) && /live in wim hof's house/i.test(await liveHex.innerText()), "the home page has its hex: one month or longer · live in Wim Hof's house");
+    const above = await pub.evaluate(() => {
+      const li = (sel) => document.querySelector(sel).closest("li").getBoundingClientRect();
+      const a = li('ul.comb a[href="/live"]');
+      const v = li('ul.comb a[href*="/media/house/carving"]');
+      // above it and beside it in the comb: higher, and at most one column over
+      return a.top < v.top && Math.abs(a.left - v.left) <= a.width;
+    });
+    assert(above, "Paul: the live hex sits above the first picture, the carved Viking");
+    const toBook = pub.locator('ul.comb a[href="/live#spot"]');
+    const bookTexts = (await toBook.allInnerTexts()).join(" | ");
+    assert((await toBook.count()) === 2 && /need a time out\?/i.test(bookTexts) && /live in wim's house/i.test(bookTexts), "two more hexes further down, need a time out? and live in Wim's house, each straight to the booking");
+    await toBook.first().click();
+    await pub.waitForURL(/\/live#spot$/);
+    await pub.locator("#spot form").waitFor();
+    const inView = await pub.locator("#spot").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+    assert(inView, "a tap lands on the booking form itself");
     await pub.goto(`${BASE}/live`);
     await pub.getByRole("heading", { level: 1, name: "Live in Wim Hof's house" }).waitFor();
     const ids = await pub.locator("dialog.sheet").evaluateAll((d) => d.map((x) => x.id));

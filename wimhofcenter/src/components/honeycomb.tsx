@@ -43,8 +43,11 @@ export type Cell = {
   swap?: string;
   /** the key of another cell: this one wears the colour the comb chose for that one, all else stays */
   like?: string;
-  /** sits in the empty comb near the top, in the first free place between the cells around it, instead of taking the next place of the pattern (calm only) */
-  gap?: boolean;
+  /**
+   * sits in the empty comb instead of taking the next place of the pattern (calm only): near the top, in the first free
+   * place between the cells around it; or, given another cell's key, in the free place nearest right below that cell
+   */
+  gap?: boolean | string;
 };
 
 const DARK: Tone[] = ["deep", "sea", "navy"];
@@ -73,7 +76,7 @@ const GAP_AT = 0.1;
 const BETWEEN_FROM = 0.45;
 
 /** where each cell sits, for every layout */
-function placesOf(cells: Pick<Cell, "join" | "gap">[], pattern: Pattern) {
+function placesOf(cells: Pick<Cell, "key" | "join" | "gap">[], pattern: Pattern) {
   return LAYOUTS.map((n) => {
     if (pattern !== "calm") return denseSlots(cells.length, n);
     const all = calmPlaces(cells.map((c) => Boolean(c.join)), n);
@@ -83,7 +86,12 @@ function placesOf(cells: Pick<Cell, "join" | "gap">[], pattern: Pattern) {
     const rest = cells.flatMap((c, i) => (c.gap ? [] : [i]));
     const own = calmPlaces(rest.map((i) => Boolean(cells[i].join)), n);
     const clear = own.filter((_, k) => cells[rest[k]].join || cells[rest[k + 1]]?.join);
-    const gaps = calmGaps(own, calmTintsAround(own, n, clear), n, free.map(() => GAP_AT), clear);
+    const below = (key: string) => {
+      const k = rest.findIndex((i) => cells[i].key === key);
+      return k < 0 ? GAP_AT : { c: own[k].c, r: own[k].r + 2 };
+    };
+    const at = free.map((i) => (typeof cells[i].gap === "string" ? below(cells[i].gap as string) : GAP_AT));
+    const gaps = calmGaps(own, calmTintsAround(own, n, clear), n, at, clear);
     if (gaps.length < free.length) return all;
     const out = [...all];
     rest.forEach((i, k) => (out[i] = own[k]));

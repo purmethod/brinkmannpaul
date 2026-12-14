@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CALM, LAYOUTS, calmSlot, calmTints, denseSlots } from "../src/components/comb-layout.ts";
+import { CALM, LAYOUTS, calmGaps, calmSlot, calmTints, denseSlots } from "../src/components/comb-layout.ts";
 
 const key = (c: number, r: number) => `${c}:${r}`;
 /** two hexes overlap when they are in the same column less than a hex apart, or in neighbouring columns less than half a hex apart */
@@ -68,4 +68,14 @@ test("honeycomb groups: the four pillars sit edge to edge, apart from the rest, 
     const plain = calmPlaces(Array(20).fill(false), n);
     plain.forEach((p, i) => assert.deepEqual(p, calmSlot(i, n)));
   }
+});
+
+test("honeycomb: a cell in the empty comb can sit right below another cell, or as near to it as is free", () => {
+  const places = [{ c: 1, r: 1 }, { c: 2, r: 2 }, { c: 4, r: 2 }, { c: 5, r: 3 }, { c: 6, r: 6 }, { c: 3, r: 7 }, { c: 1, r: 9 }];
+  assert.deepEqual(calmGaps(places, [], 6, [{ c: 2, r: 4 }]), [{ c: 2, r: 4 }]);
+  // taken: the nearest free place instead, never on another cell
+  const near = calmGaps([...places, { c: 2, r: 4 }], [], 6, [{ c: 2, r: 4 }]);
+  assert.equal(near.length, 1);
+  assert.ok(!places.some((p) => overlap(p, near[0])) && !overlap({ c: 2, r: 4 }, near[0]));
+  assert.ok(Math.abs(near[0].c - 2) <= 1 && Math.abs(near[0].r - 4) <= 3);
 });
