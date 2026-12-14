@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CombOpen } from "@/components/comb-open";
-import { LAYOUTS, calmGaps, calmPlaces, calmTintsAround, denseSlots, type TintTone } from "@/components/comb-layout";
+import { LAYOUTS, calmGaps, calmPlaces, calmTintsAround, denseSlots, spread, type TintTone } from "@/components/comb-layout";
 
 export type Tone = "sun" | "deep" | "sea" | "glacier" | "ice" | "cream" | "navy";
 
@@ -37,6 +37,8 @@ export type Cell = {
   tone?: Tone;
   /** the key of another cell: the two trade the colours the comb chose for them, all else stays */
   swap?: string;
+  /** sits in the empty comb near the top, in the first free place between the cells around it, instead of taking the next place of the pattern (calm only) */
+  gap?: boolean;
 };
 
 const DARK: Tone[] = ["deep", "sea", "navy"];
@@ -59,10 +61,29 @@ const FAMILY: Record<Tone, string> = { sun: "sun", sea: "sea", glacier: "pale", 
 
 type Pattern = "calm" | "dense";
 
+/** how far down the comb a cell in the empty comb sits (`gap`): a tenth of the way, among the first cells */
+const GAP_AT = 0.1;
+/** the questions between the cells: from a little below the middle of the comb to its end */
+const BETWEEN_FROM = 0.45;
+
 /** where each cell sits, for every layout */
-function placesOf(cells: Pick<Cell, "join">[], pattern: Pattern) {
-  const joins = cells.map((c) => Boolean(c.join));
-  return LAYOUTS.map((n) => (pattern === "calm" ? calmPlaces(joins, n) : denseSlots(cells.length, n)));
+function placesOf(cells: Pick<Cell, "join" | "gap">[], pattern: Pattern) {
+  return LAYOUTS.map((n) => {
+    if (pattern !== "calm") return denseSlots(cells.length, n);
+    const all = calmPlaces(cells.map((c) => Boolean(c.join)), n);
+    const free = cells.flatMap((c, i) => (c.gap ? [i] : []));
+    if (!free.length) return all;
+    // the others take the pattern's places as if it were not there; it takes the free place nearest the top
+    const rest = cells.flatMap((c, i) => (c.gap ? [] : [i]));
+    const own = calmPlaces(rest.map((i) => Boolean(cells[i].join)), n);
+    const clear = own.filter((_, k) => cells[rest[k]].join || cells[rest[k + 1]]?.join);
+    const gaps = calmGaps(own, calmTintsAround(own, n, clear), n, free.map(() => GAP_AT), clear);
+    if (gaps.length < free.length) return all;
+    const out = [...all];
+    rest.forEach((i, k) => (out[i] = own[k]));
+    free.forEach((i, k) => (out[i] = gaps[k]));
+    return out;
+  });
 }
 
 /** a seeded random number between 0 and 1: the same page always grows the same colours */
@@ -83,7 +104,7 @@ function randomFrom(seed: string) {
  * two pale ones), nor of the cell just before it; the colours used least are the likeliest next.
  * A picture keeps its own look and is no neighbour by colour.
  */
-export function combTones(cells: Pick<Cell, "key" | "image" | "join" | "tone" | "swap">[], pattern: Pattern = "calm"): Tone[] {
+export function combTones(cells: Pick<Cell, "key" | "image" | "join" | "tone" | "swap" | "gap">[], pattern: Pattern = "calm"): Tone[] {
   const places = placesOf(cells, pattern);
   const random = randomFrom(cells.map((c) => c.key).join("|"));
   const used = Object.fromEntries(PALETTE.map((t) => [t, 0])) as Record<Tone, number>;
@@ -131,7 +152,7 @@ export function combTones(cells: Pick<Cell, "key" | "image" | "join" | "tone" | 
 }
 
 /** the colour of each text behind a hex: the colour of the hex that opens it */
-export function sheetTones(cells: Pick<Cell, "key" | "image" | "sheet" | "join" | "tone" | "swap">[], pattern: Pattern = "calm"): Record<string, Tone> {
+export function sheetTones(cells: Pick<Cell, "key" | "image" | "sheet" | "join" | "tone" | "swap" | "gap">[], pattern: Pattern = "calm"): Record<string, Tone> {
   const tones = combTones(cells, pattern);
   return Object.fromEntries(cells.flatMap((c, i) => (c.sheet ? [[c.sheet, tones[i]]] : [])));
 }
@@ -175,7 +196,7 @@ export function Honeycomb({
   const tints = LAYOUTS.map((n, l) => (pattern === "calm" ? calmTintsAround(places[l], n, places[l].filter((_, i) => grouped[i])) : []));
   const tintCount = Math.max(0, ...tints.map((t) => t.length));
   const gaps = LAYOUTS.map((n, l) =>
-    pattern === "calm" ? calmGaps(places[l], tints[l], n, between.length, places[l].filter((_, i) => grouped[i])) : [],
+    pattern === "calm" ? calmGaps(places[l], tints[l], n, spread(between.length, BETWEEN_FROM), places[l].filter((_, i) => grouped[i])) : [],
   );
 
   const vars: Record<string, string | number> = { "--top": typeof top === "number" ? `${top}px` : top };

@@ -77,13 +77,17 @@ export function calmTints(count: number, n: Layout): { c: number; r: number; ton
   return out;
 }
 
+/** `count` heights, spread evenly over the comb from `from` (a share of its height) down to its end */
+export const spread = (count: number, from = 0): number[] => Array.from({ length: count }, (_, j) => from + ((1 - from) * (j + 0.6)) / count);
+
 /**
- * Free places between the calm cells for `count` more: whole columns only (never cut by the edge),
- * on no cell and no tint, never against a group (`clear`) and never against each other, spread
- * evenly down the comb in reading order. Fewer come back when the comb has no room for all.
+ * Free places between the calm cells, one at each height in `at` (shares of the comb's height, in
+ * order): whole columns only (never cut by the edge), on no cell and no tint, never against a group
+ * (`clear`) and never against each other, each further down than the one before. Fewer come back
+ * when the comb has no room for all.
  */
-export function calmGaps(places: readonly Place[], tints: readonly Place[], n: Layout, count: number, clear: readonly Place[] = []): Place[] {
-  if (!count || !places.length) return [];
+export function calmGaps(places: readonly Place[], tints: readonly Place[], n: Layout, at: readonly number[], clear: readonly Place[] = []): Place[] {
+  if (!at.length || !places.length) return [];
   const last = Math.max(...places.map((q) => q.r));
   const taken = [...places, ...tints];
   const free: Place[] = [];
@@ -93,8 +97,8 @@ export function calmGaps(places: readonly Place[], tints: readonly Place[], n: L
       if (r % 2 === c % 2 && !taken.some((q) => overlaps(q, p)) && !clear.some((q) => touches(q, p))) free.push(p);
     }
   const out: Place[] = [];
-  for (let j = 0; j < count; j++) {
-    const target = (last * (j + 0.6)) / count;
+  for (const share of at) {
+    const target = last * share;
     const pool = free.filter((p) => !out.some((q) => overlaps(q, p) || touches(q, p)) && (!out.length || p.r > out[out.length - 1].r));
     if (!pool.length) break;
     pool.sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target) || a.c - b.c);
