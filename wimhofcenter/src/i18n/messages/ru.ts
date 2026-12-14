@@ -635,8 +635,6 @@ export const ru: LocaleMessages = {
     "You are signed up for that weekend already.": "Вы уже записаны на эти выходные.",
     "That weekend is full. Choose one with a free place.": "Эти выходные заполнены. Выберите выходные со свободным местом.",
     "Please write to the house to move to that weekend.": "Напишите дому, чтобы перейти на эти выходные.",
-    "If this address has an account, the link is on its way. It works for 7 days.": "Если у этого адреса есть аккаунт, ссылка уже в пути. Она действует 7 дней.",
-    "Links by e-mail start soon. On the device you applied on, set a password; or write to us on the contact page and the house sends you a link to sign in.": "Ссылки по e-mail скоро заработают. На устройстве, с которого вы подавали заявку, задайте пароль; или напишите нам через страницу контактов, и дом пришлёт вам ссылку для входа.",
     "E-mail or password is not right.": "E-mail или пароль неверны.",
     "Please sign in again.": "Пожалуйста, войдите снова.",
     "Your current password is not right.": "Текущий пароль неверен.",

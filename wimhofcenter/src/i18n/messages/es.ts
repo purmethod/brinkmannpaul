@@ -635,8 +635,6 @@ export const es: LocaleMessages = {
     "You are signed up for that weekend already.": "Ya estás apuntado a ese fin de semana.",
     "That weekend is full. Choose one with a free place.": "Ese fin de semana está lleno. Elige uno con plaza libre.",
     "Please write to the house to move to that weekend.": "Escribe a la casa para cambiarte a ese fin de semana.",
-    "If this address has an account, the link is on its way. It works for 7 days.": "Si esta dirección tiene una cuenta, el enlace va de camino. Vale 7 días.",
-    "Links by e-mail start soon. On the device you applied on, set a password; or write to us on the contact page and the house sends you a link to sign in.": "Los enlaces por e-mail llegan pronto. En el dispositivo con el que lo solicitaste, pon una contraseña; o escríbenos en la página de contacto y la casa te envía un enlace para entrar.",
     "E-mail or password is not right.": "El e-mail o la contraseña no son correctos.",
     "Please sign in again.": "Inicia sesión de nuevo.",
     "Your current password is not right.": "Tu contraseña actual no es correcta.",

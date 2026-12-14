@@ -639,8 +639,6 @@ export const ar: LocaleMessages = {
     "You are signed up for that weekend already.": "أنت مسجّل في تلك العطلة بالفعل.",
     "That weekend is full. Choose one with a free place.": "تلك العطلة ممتلئة. اختر عطلة فيها مكان شاغر.",
     "Please write to the house to move to that weekend.": "راسل البيت لتنتقل إلى تلك العطلة.",
-    "If this address has an account, the link is on its way. It works for 7 days.": "إن كان لهذا العنوان حساب، فالرابط في الطريق. يعمل لمدة 7 أيام.",
-    "Links by e-mail start soon. On the device you applied on, set a password; or write to us on the contact page and the house sends you a link to sign in.": "الروابط بالبريد الإلكتروني تبدأ قريبًا. على الجهاز الذي قدّمت منه، عيّن كلمة مرور؛ أو راسلنا عبر صفحة التواصل وسيرسل إليك البيت رابطًا لتسجيل الدخول.",
     "E-mail or password is not right.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     "Please sign in again.": "سجّل الدخول مرة أخرى من فضلك.",
     "Your current password is not right.": "كلمة مرورك الحالية غير صحيحة.",

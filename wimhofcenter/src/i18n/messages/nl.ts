@@ -635,8 +635,6 @@ export const nl: LocaleMessages = {
     "You are signed up for that weekend already.": "Je bent al aangemeld voor dat weekend.",
     "That weekend is full. Choose one with a free place.": "Dat weekend is vol. Kies er een met een vrije plek.",
     "Please write to the house to move to that weekend.": "Schrijf het huis om naar dat weekend te verplaatsen.",
-    "If this address has an account, the link is on its way. It works for 7 days.": "Als dit adres een account heeft, is de link onderweg. Hij werkt 7 dagen.",
-    "Links by e-mail start soon. On the device you applied on, set a password; or write to us on the contact page and the house sends you a link to sign in.": "Links per e-mail komen binnenkort. Stel op het apparaat waarmee je je hebt aangemeld een wachtwoord in; of schrijf ons via de contactpagina en het huis stuurt je een link om in te loggen.",
     "E-mail or password is not right.": "E-mail of wachtwoord klopt niet.",
     "Please sign in again.": "Log opnieuw in.",
     "Your current password is not right.": "Je huidige wachtwoord klopt niet.",
