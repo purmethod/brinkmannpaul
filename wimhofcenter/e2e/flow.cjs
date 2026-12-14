@@ -322,7 +322,8 @@ async function shot(page, name) {
       const low = await pub.locator("dialog#ask-low").innerText();
       assert(/depression\?/i.test(low) && /goes past the mind/.test(low) && /with your doctor/.test(low), "Depression? opens Wim's words, the studies, and the line to the doctor");
       const srcs = await pub.locator("dialog#ask-low a[href^='https://']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-      assert(srcs.length >= 9 && srcs.some((h) => /10\.1016\/j\.mhpa\.2025\.100723/.test(h ?? "")), "every finding with its source, the swimming trial among them");
+      assert(srcs.length >= 8 && srcs.some((h) => /10\.1016\/j\.mhpa\.2025\.100723/.test(h ?? "")), "every finding with its source, the swimming trial among them");
+      assert(!/14\s?°C|dopamine/i.test(low) && !srcs.some((h) => /s004210050065/.test(h ?? "")), "Paul: never the hour in water at 14 °C");
       await pub.keyboard.press("Escape");
       await pub.waitForFunction(() => !location.hash);
       await pub.locator('a[data-sheet="ask-testosterone"]').click();
