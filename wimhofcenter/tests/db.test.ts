@@ -53,7 +53,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     const regs = h.guests.map((g) => R.signUp(db, g, THU, guest, TODAY, NOW).registration);
     R.cancelRegistration(db, regs[0].id, { id: h.guests[0], admin: false }, NOW); // the first waiting moves up
     R.addIdea(db, { full_name: "Ida", email: "ida@example.com", idea: "A sauna by the lake.", link: null }, NOW);
-    const held = R.reservePlaque(db, { spot: "door", full_name: "Piet", email: "piet@example.com", inscription: "Breathe.", note: null }, NOW);
+    const held = R.reservePlaque(db, { spot: "entrance", full_name: "Piet", email: "piet@example.com", inscription: "Breathe.", note: null }, NOW);
     R.attachPlaqueSession(db, held.plaque!.id, "cs_test_1", NOW);
     R.addContribution(db, { stripe_session_id: "cs_test_2", amount_cents: 5000, currency: "eur", email: null, full_name: null }, NOW);
     R.blockDays(db, "2027-05-01", "2027-05-03", "Repairs", h.admin.id, NOW);

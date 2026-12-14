@@ -99,14 +99,14 @@ const placesLeft = async (page, label) =>
   // ── 02 support through Stripe
   let before = (await sessions()).length;
   await page.locator("#support label.chip", { hasText: /^€50$/ }).click();
-  assert(await page.getByRole("button", { name: "Support with €50 →" }).isVisible(), "the button names the chosen amount");
+  assert(await page.getByRole("button", { name: "Support with €50", exact: true }).isVisible(), "the button names the chosen amount");
   await page.locator("#support label.chip", { hasText: "Other" }).click();
   await page.fill('input[name="custom"]', "3");
   await page.getByRole("button", { name: /Support/ }).click();
   await page.getByText("Support starts at €5.").waitFor();
   ok("support starts at €5");
   await page.fill('input[name="custom"]', "75");
-  await page.getByRole("button", { name: "Support with €75 →" }).click();
+  await page.getByRole("button", { name: "Support with €75", exact: true }).click();
   await page.waitForURL(/\/build\/thanks\?for=support/);
   assert(await page.getByRole("heading", { name: "Thank you." }).isVisible(), "support goes through Stripe Checkout and back to a thank-you page");
   let all = await sessions();
@@ -125,7 +125,7 @@ const placesLeft = async (page, label) =>
   // without the webhook: the return page asks Stripe itself
   await page.goto(`${BASE}/build`);
   await page.locator("#support label.chip", { hasText: /^€50$/ }).click();
-  await page.getByRole("button", { name: "Support with €50 →" }).click();
+  await page.getByRole("button", { name: "Support with €50", exact: true }).click();
   await page.waitForURL(/\/build\/thanks\?for=support&session_id=cs_/);
   all = await sessions();
   const returned = all[all.length - 1];
@@ -136,7 +136,7 @@ const placesLeft = async (page, label) =>
   // a payment nobody reported: paid at Stripe, tab closed before the return page
   await page.goto(`${BASE}/build`);
   await page.locator("#support label.chip", { hasText: /^€250$/ }).click();
-  await page.getByRole("button", { name: "Support with €250 →" }).click();
+  await page.getByRole("button", { name: "Support with €250", exact: true }).click();
   await page.waitForURL(/\/build\/thanks/);
   all = await sessions();
   const silent = all[all.length - 1];
@@ -145,20 +145,21 @@ const placesLeft = async (page, label) =>
   page = await visitor.newPage();
   watch(page);
   await page.goto(`${BASE}/build#place`);
-  const doorBefore = await placesLeft(page, "The door");
-  assert(doorBefore === 8, `the door has eight places${doorBefore === 8 ? "" : ` (saw ${doorBefore})`}`);
-  await page.locator(".spot", { hasText: "The door" }).click();
+  const doorBefore = await placesLeft(page, "The entrance");
+  assert(doorBefore === 12, `the entrance has twelve places${doorBefore === 12 ? "" : ` (saw ${doorBefore})`}`);
+  assert((await page.locator(".spot").count()) === 1 && !(await page.locator(".spot", { hasText: /The door|The stairs/ }).count()), "only the walls of the entrance: not the door, not the stairs");
+  await page.locator(".spot", { hasText: "The entrance" }).click();
   await page.fill('input[name="inscription"]', TEXT.toLowerCase());
   assert((await page.locator(".plaque-text").textContent()) === TEXT.toLowerCase() && (await page.locator(".plaque-text").evaluate((e) => getComputedStyle(e).textTransform)) === "uppercase",
     "the wooden plaque shows the text as it is typed");
   await page.fill('#place input[name="full_name"]', "Ada Lovelace");
   await page.fill('#place input[name="email"]', BUYER);
-  await page.getByRole("button", { name: "Secure my place · €1,000 →" }).click();
+  await page.getByRole("button", { name: "Secure my place · €1,000", exact: true }).click();
   // the browser asks for the confirmation first
   assert(await page.locator('input[name="review"]:invalid').count() === 1, "the buyer confirms the text is read first");
   await page.locator("#place label.check").click();
   before = (await sessions()).length;
-  await page.getByRole("button", { name: "Secure my place · €1,000 →" }).click();
+  await page.getByRole("button", { name: "Secure my place · €1,000", exact: true }).click();
   await page.waitForURL(/\/build\/thanks\?for=plaque/);
   assert(await page.getByRole("heading", { name: "Your place is yours." }).isVisible(), "the buyer pays on Stripe and comes back");
   all = await sessions();
@@ -170,10 +171,10 @@ const placesLeft = async (page, label) =>
     "Stripe is asked for €1,000 for this plaque, closing after about 30 minutes");
 
   await page.goto(`${BASE}/build#place`);
-  assert((await placesLeft(page, "The door")) === doorBefore - 1, "the place is held while the buyer pays");
+  assert((await placesLeft(page, "The entrance")) === doorBefore - 1, "the place is held while the buyer pays");
 
   // a second buyer gives up: the checkout runs out and the place comes back
-  await page.locator(".spot", { hasText: "The door" }).click();
+  await page.locator(".spot", { hasText: "The entrance" }).click();
   await page.fill('input[name="inscription"]', "Never paid");
   await page.fill('#place input[name="full_name"]', "Cy Later");
   await page.fill('#place input[name="email"]', `cy.${stamp}@example.com`);
@@ -183,11 +184,11 @@ const placesLeft = async (page, label) =>
   all = await sessions();
   const lapsed = all[all.length - 1];
   await page.goto(`${BASE}/build#place`);
-  assert((await placesLeft(page, "The door")) === doorBefore - 2, "two places are held");
+  assert((await placesLeft(page, "The entrance")) === doorBefore - 2, "two places are held");
   assert((await webhook("checkout.session.expired", { id: lapsed.id, amount_total: 100000, currency: "eur", payment_status: "unpaid",
     metadata: { kind: "plaque", plaque_id: lapsed.params["metadata[plaque_id]"] } })).status === 200, "Stripe reports the unfinished checkout");
   await page.reload(); // the same URL with #place would only scroll
-  assert((await placesLeft(page, "The door")) === doorBefore - 1, "the unfinished checkout gives its place back");
+  assert((await placesLeft(page, "The entrance")) === doorBefore - 1, "the unfinished checkout gives its place back");
 
   // the payment for the first place arrives
   const paidPlace = { id: placeSession.id, amount_total: 100000, currency: "eur", payment_status: "paid", client_reference_id: plaqueId,
@@ -223,7 +224,7 @@ const placesLeft = async (page, label) =>
   await shot(admin, "admin-build");
 
   // the spot is complete when the admin says so
-  const spot = admin.locator("form", { has: admin.locator('input[name="key"][value="door"]') });
+  const spot = admin.locator("form", { has: admin.locator('input[name="key"][value="entrance"]') });
   await spot.locator('input[name="places"]').fill("1");
   await spot.getByRole("button", { name: "Save" }).click();
   await spot.getByText("Saved.").waitFor();
@@ -231,15 +232,15 @@ const placesLeft = async (page, label) =>
   page = await visitor.newPage();
   watch(page);
   await page.goto(`${BASE}/build#place`);
-  assert(await page.locator(".spot", { hasText: "The door" }).getByText("Complete").isVisible()
-    && await page.locator('input[name="spot"][value="door"]').isDisabled(), "a complete spot cannot be chosen");
+  assert(await page.locator(".spot", { hasText: "The entrance" }).getByText("Complete").isVisible()
+    && await page.locator('input[name="spot"][value="entrance"]').isDisabled(), "a complete spot cannot be chosen");
   assert(await page.getByText("On the house", { exact: true }).isVisible() && await page.getByText(TEXT).isVisible(),
     "the accepted text appears on the page, without the buyer's name");
   assert(!(await page.content()).includes("Ada Lovelace") && !(await page.content()).includes(BUYER), "names and e-mails stay private");
   await shot(page, "build-desktop");
 
   // reset the spot for the next run
-  await spot.locator('input[name="places"]').fill("8");
+  await spot.locator('input[name="places"]').fill("12");
   await spot.getByRole("button", { name: "Save" }).click();
   await spot.getByText("Saved.").waitFor();
 

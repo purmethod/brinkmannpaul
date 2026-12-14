@@ -425,7 +425,7 @@ export const es: LocaleMessages = {
   },
   build: {
     metaTitle: "Apoya el centro",
-    metaDescription: "Aporta una idea, apoya la obra o deja tu nombre en la casa: una placa de madera en la entrada, en la puerta o a lo largo de la escalera.",
+    metaDescription: "Aporta una idea, apoya la obra o deja tu nombre en la casa: una placa de madera en las paredes de la entrada.",
     eyebrow: "Apoya el centro",
     title: "Constrúyelo con nosotros.",
     lede: "La casa crece con las personas que creen en ella. Aporta una idea, apoya la obra o deja tu nombre en la casa.",
@@ -435,7 +435,7 @@ export const es: LocaleMessages = {
     support: "Apoya la obra",
     supportText: "Cada cantidad va a la casa. Elige lo que te parezca bien y paga en un minuto con Stripe.",
     place: "Un lugar en la casa",
-    placeText: "Pequeñas placas de madera en la entrada, en la puerta y a lo largo de la escalera. Un nombre o una línea, a la vista de todos los que entran. {price} por lugar.",
+    placeText: "Pequeñas placas de madera en las paredes de la entrada. Un nombre o una línea, a la vista de todos los que entran. {price} por lugar.",
     left: "Quedan libres {left} de {total} lugares.",
     allTaken: "Todos los lugares están ocupados.",
     wall: "En la casa",
@@ -471,15 +471,7 @@ export const es: LocaleMessages = {
     spots: {
       entrance: {
         label: "La entrada",
-        description: "Junto al camino de entrada. Lo primero que ve todo el mundo.",
-      },
-      door: {
-        label: "La puerta",
-        description: "En la propia puerta. La toca cada mano que entra.",
-      },
-      stairs: {
-        label: "La escalera",
-        description: "A lo largo de la escalera, escalón a escalón.",
+        description: "En las paredes, nada más entrar. Lo primero que ve todo el mundo.",
       },
     },
     thanksTitle: "Gracias",

@@ -3,6 +3,7 @@
  * weekends with their places; booked and closed days carry no names or reasons. Plain TypeScript, tested directly.
  */
 import type { Db, Instructor, Registration, Retreat } from "./types.ts";
+import { RETIRED_SPOTS } from "./types.ts";
 import {
   addDays,
   instructorOf,
@@ -191,7 +192,8 @@ export function publicInstructor(db: Db, slug: string, today: string) {
 export type PlaqueSpot = { key: string; label: string; description: string; places: number; places_left: number; price_cents: number };
 
 export function plaquePlaces(db: Db, nowMs: number): PlaqueSpot[] {
-  return [...db.spots]
+  return db.spots
+    .filter((s) => !RETIRED_SPOTS.includes(s.key))
     .sort((a, b) => a.sort - b.sort)
     .map((s) => {
       const taken = db.plaques.filter((p) => p.spot === s.key && plaqueIsTaken(p, nowMs)).length;

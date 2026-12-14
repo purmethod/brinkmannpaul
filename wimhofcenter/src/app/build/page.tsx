@@ -16,16 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 type SpotKey = keyof typeof import("@/i18n/messages/en").en.build.spots;
-const isSpot = (k: string): k is SpotKey => k === "entrance" || k === "door" || k === "stairs";
+const isSpot = (k: string): k is SpotKey => k === "entrance";
 
 export default async function BuildPage() {
   const [plain, wall, { locale, t }] = await Promise.all([getPlaqueSpots(), getPlaqueWall(), getMessages()]);
   const b = t.build;
-  // the house's own three places speak each language; a place the admin renamed keeps its own words
-  const own = (key: string, label: string, description: string) => {
-    const d = DEFAULT_SPOTS.find((x) => x.key === key);
-    return d && isSpot(key) && d.label === label && d.description === description ? b.spots[key] : { label, description };
-  };
+  // the house's own place (the walls of the entrance) speaks each language, by its key: its words in the data may be older
+  const own = (key: string, label: string, description: string) => (isSpot(key) ? b.spots[key] : { label, description });
   const spots = plain.map((s) => ({ ...s, ...own(s.key, s.label, s.description) }));
   const wallLabel = (label: string) => {
     const d = DEFAULT_SPOTS.find((x) => x.label === label);

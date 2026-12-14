@@ -275,11 +275,15 @@ export const HOLD_HOURS = 24;
 /** Instructors in the house each weekend: the lead and two more. Their beds are not for sign-up. */
 export const TEAM_SIZE = 3;
 
+/** The places on the house for a plaque: Paul, 14.12.2026: only the walls of the entrance. */
 export const DEFAULT_SPOTS: PlaqueSpotRow[] = [
-  { key: "entrance", label: "The entrance", description: "Beside the way in. The first thing everyone sees.", places: 12, price_cents: 100000, sort: 1 },
-  { key: "door", label: "The door", description: "On the door itself. Touched by every hand that enters.", places: 8, price_cents: 100000, sort: 2 },
-  { key: "stairs", label: "The stairs", description: "Along the stairs, one step at a time.", places: 24, price_cents: 100000, sort: 3 },
+  { key: "entrance", label: "The entrance", description: "On the walls as you come in. The first thing everyone sees.", places: 12, price_cents: 100000, sort: 1 },
 ];
+/**
+ * Places the house no longer offers (Paul, 14.12.2026: not the door, not the stairs). A house set up
+ * before keeps their rows, for any plaque already there, but no one can choose them.
+ */
+export const RETIRED_SPOTS: readonly string[] = ["door", "stairs"];
 
 /**
  * How a held place is paid right now: "soon" (no payments yet), "open" (pay in the account, no

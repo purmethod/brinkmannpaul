@@ -422,7 +422,7 @@ export const en = {
   },
   build: {
     metaTitle: "Support the center",
-    metaDescription: "Bring an idea, support the build, or leave your name on the house: a wooden plaque at the entrance, on the door or along the stairs.",
+    metaDescription: "Bring an idea, support the build, or leave your name on the house: a wooden plaque on the walls of the entrance.",
     eyebrow: "Support the center",
     title: "Build it with us.",
     lede: "The house grows with the people who believe in it. Bring an idea, support the build, or leave your name on the house.",
@@ -432,7 +432,7 @@ export const en = {
     support: "Support the build",
     supportText: "Every amount goes into the house. Choose what feels right, and pay in a minute through Stripe.",
     place: "A place on the house",
-    placeText: "Small wooden plaques at the entrance, on the door and along the stairs. One name or one line, seen by everyone who walks in. {price} a place.",
+    placeText: "Small wooden plaques on the walls of the entrance. One name or one line, seen by everyone who walks in. {price} a place.",
     left: "{left} of {total} places are still free.",
     allTaken: "Every place is taken.",
     wall: "On the house",
@@ -467,9 +467,7 @@ export const en = {
     heldNote: "The place is held for you while you pay on Stripe. When the payment is through, it is yours, and you get an e-mail.",
     /** the three places for plaques, as the house set them up (a place the admin renamed keeps its own words) */
     spots: {
-      entrance: { label: "The entrance", description: "Beside the way in. The first thing everyone sees." },
-      door: { label: "The door", description: "On the door itself. Touched by every hand that enters." },
-      stairs: { label: "The stairs", description: "Along the stairs, one step at a time." },
+      entrance: { label: "The entrance", description: "On the walls as you come in. The first thing everyone sees." },
     },
     thanksTitle: "Thank you",
     placeYours: "Your place is yours.",
