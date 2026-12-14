@@ -50,7 +50,7 @@ export default async function InstructorsPage() {
   const cells: Cell[] = [
     { key: "title", eyebrow: e.instructors, title: h.selected, h1: true, sheet: "about" },
     ...people.slice(0, 3),
-    { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
+    { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply", wrap: true },
     ...picture("pose", locale),
     ...people.slice(3),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, href: "/retreats" },

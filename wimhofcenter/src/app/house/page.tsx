@@ -65,7 +65,7 @@ export default async function HousePage() {
     ...photo("garden"),
     { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },
     ...photo("lane"),
-    { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
+    { key: "teach", eyebrow: e.selected, title: h.teach, href: "/apply", wrap: true },
   ];
 
   const film = houseFilms[0];
