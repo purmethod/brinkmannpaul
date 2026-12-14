@@ -341,6 +341,16 @@ async function shot(page, name) {
       assert(!/pregnant/i.test(await pub.locator("dialog#ask-baby").innerText()), "Paul: trying for a baby without the line on pregnancy (it stays in the safety text and the health questions)");
       await pub.keyboard.press("Escape");
       await pub.waitForFunction(() => !location.hash);
+      await pub.locator('a[data-sheet="ask-dating"]').click();
+      await pub.locator("dialog#ask-dating[open]").waitFor();
+      {
+        const dating = await pub.locator("dialog#ask-dating").innerText();
+        assert(/^What attracts is presence\./m.test(dating) && /men-only retreats/.test(dating) && /set boundaries/.test(dating) && !/height|leanness|70 percent|Sell et al/i.test(dating)
+          && !(await pub.locator("dialog#ask-dating .sheet-sources").count()),
+          "Paul: dating is about presence, self-worth, boundaries; no study on height or leanness, no sources line");
+      }
+      await pub.keyboard.press("Escape");
+      await pub.waitForFunction(() => !location.hash);
     }
     await pub.locator("main ul.comb > li.cell:not([data-open=\"wait\"])").first().waitFor();
     assert(true, "the cells open as they come into view");
