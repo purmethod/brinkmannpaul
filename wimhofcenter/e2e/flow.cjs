@@ -331,6 +331,11 @@ async function shot(page, name) {
       assert(!/processed/i.test(await pub.locator("dialog#ask-testosterone").innerText()), "low testosterone: weight, fat, sleep and cold, no word on processed food");
       await pub.keyboard.press("Escape");
       await pub.waitForFunction(() => !location.hash);
+      await pub.locator('a[data-sheet="ask-baby"]').click();
+      await pub.locator("dialog#ask-baby[open]").waitFor();
+      assert(!/pregnant/i.test(await pub.locator("dialog#ask-baby").innerText()), "Paul: trying for a baby without the line on pregnancy (it stays in the safety text and the health questions)");
+      await pub.keyboard.press("Escape");
+      await pub.waitForFunction(() => !location.hash);
     }
     await pub.locator("main ul.comb > li.cell:not([data-open=\"wait\"])").first().waitFor();
     assert(true, "the cells open as they come into view");
