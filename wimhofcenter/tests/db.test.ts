@@ -64,6 +64,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     R.setOpenWeekends(db, 6, NOW);
     R.setArrivalNote(db, "Ul. Przykładowa 1, Karpacz.\nArrive Thursday from 15:00.", NOW);
     R.addMessage(db, { full_name: "Ann Lee", email: "ann@example.com", message: "A question about March." }, NOW);
+    R.setNewsletter(db, h.guests[2], true, NOW);
     return copy(db);
   });
   const loaded = await loadDb();
@@ -75,6 +76,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
   assert.equal(loaded.settings.beds, 18);
   assert.equal(loaded.settings.open_weekends, 6);
   assert.equal(loaded.settings.arrival_note, "Ul. Przykładowa 1, Karpacz.\nArrive Thursday from 15:00.");
+  assert.equal(loaded.users.filter((u) => u.newsletter_at).length, 1);
 });
 
 test("twelve guests at once for three places: three seats, nine on the waitlist", { skip }, async () => {

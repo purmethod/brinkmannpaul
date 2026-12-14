@@ -10,6 +10,7 @@ import {
   cancelRegistration as cancelRule,
   confirmForPayment,
   moveRegistration as moveRule,
+  setNewsletter,
   updateMyDetails as updateDetailsRule,
   weekendLabel,
 } from "@/lib/db/rules";
@@ -105,6 +106,10 @@ export async function updateMyDetails(formData: FormData) {
   if (!viewer) return;
   const fullName = String(formData.get("full_name") ?? "");
   const phone = String(formData.get("phone") ?? "");
-  await transact((db, now) => updateDetailsRule(db, viewer.id, fullName, phone, now)).catch((e) => messageOf(e));
+  const newsletter = formData.get("newsletter") === "on";
+  await transact((db, now) => {
+    updateDetailsRule(db, viewer.id, fullName, phone, now);
+    setNewsletter(db, viewer.id, newsletter, now);
+  }).catch((e) => messageOf(e));
   revalidatePath("/me");
 }

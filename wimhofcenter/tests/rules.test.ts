@@ -55,6 +55,18 @@ test("one account per e-mail, case and spaces ignored", () => {
   assert.throws(() => R.createUser(db, { email: "a@example.com", password: "h" }, NOW), /already has an account/);
 });
 
+test("the newsletter: a yes keeps its first day, a no takes it back", () => {
+  const db = R.emptyDb(NOW);
+  const yes = R.createUser(db, { email: "yes@example.com", password: "h", newsletter: true }, NOW);
+  const no = R.createUser(db, { email: "no@example.com", password: "h" }, NOW);
+  assert.equal(yes.newsletter_at, NOW);
+  assert.equal(no.newsletter_at, null);
+  R.setNewsletter(db, yes.id, true, "2026-12-20T10:00:00.000Z");
+  assert.equal(yes.newsletter_at, NOW);
+  R.setNewsletter(db, yes.id, false, "2026-12-20T10:00:00.000Z");
+  assert.equal(yes.newsletter_at, null);
+});
+
 test("the first admin is set up once", () => {
   const db = R.emptyDb(NOW);
   R.setupAdmin(db, { email: "paul@example.com", password: "h", full_name: "Paul" }, NOW);
