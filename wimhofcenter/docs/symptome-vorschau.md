@@ -1,7 +1,7 @@
-# Symptom-Fragen zwischen den Waben · Vorschau (nicht live)
+# Symptom-Fragen zwischen den Waben · live
 
-Stand 14.12.2026. Gebaut, getestet, **nicht live**. Auf wimhofcenter.com ist der Schalter `WHC_SYMPTOMS` aus. Ohne ihn ist nichts davon zu sehen.
-Live geht es erst nach Pauls OK. Danach folgen die Übersetzungen in 7 Sprachen und das Einschalten.
+Stand 14.12.2026. **Live** seit Pauls OK am 14.12.2026, in allen 8 Sprachen. Der Vorschau-Schalter `WHC_SYMPTOMS` ist entfernt.
+Paul: Processed Food nicht in jedem Text, höchstens ein-, zweimal. Es steht jetzt nur noch bei „Trying for a baby?“.
 
 ## Was der Leser sieht
 
@@ -16,7 +16,7 @@ Live geht es erst nach Pauls OK. Danach folgen die Übersetzungen in 7 Sprachen 
 
 | Frage | Kern | Quellen (alle geprüft) |
 |---|---|---|
-| **Low testosterone?** | **Ernährung, Fett, Gewicht, Schlaf:**<br>- Ultraverarbeitetes Essen bringt bei gleichen Kalorien mehr Gewicht, und FSH sinkt.<br>- Gewichtsverlust hebt Testosteron, und zwar umso mehr, je mehr Gewicht verloren geht.<br>- 52 Studien an übergewichtigen Männern: ketogene Ernährung hob es am verlässlichsten, Fasten kam danach.<br>- 30 Männer von 40 % Fett (meist tierisch) auf 25 % für 6 Wochen: Testosteron −15 %, mit dem Fett kam es zurück. Sechs Studien zusammen: fettarm 10–15 % weniger.<br>- Eine Woche mit 5-Stunden-Nächten senkt es um 10–15 %.<br>**Kälte:**<br>- 12 junge Männer trainierten 5 Tage draußen bei 2–3 °C. Eine Woche später lag ihr Testosteron 56 % über dem Ausgangswert.<br>- Rugbyspieler mit zwei Kältekammer-Gängen (−120 bis −135 °C, je 3 min) nach dem Spiel: 60 h später +143 %. Ohne Kälte: −26 %.<br>- Ein einzelnes kaltes Bad senkt es kurz. Wiederholte Kälte mit Belastung und Erholung hob es. | Preston 2025 (Cell Metab), Corona 2013, Nutrients 2026 (52 Studien), Hämäläinen 1984, Whittaker 2021, Leproult 2011 (JAMA), Jaklová Dytrtová 2025 (Front Physiol), Health Sci Rep 2023 (Rugby), Jpn J Hyg 1991 |
+| **Low testosterone?** | **Gewicht, Fett, Schlaf:**<br>- Gewichtsverlust hebt Testosteron, und zwar umso mehr, je mehr Gewicht verloren geht.<br>- 52 Studien an übergewichtigen Männern: ketogene Ernährung hob es am verlässlichsten, Fasten kam danach.<br>- 30 Männer von 40 % Fett (meist tierisch) auf 25 % für 6 Wochen: Testosteron −15 %, mit dem Fett kam es zurück. Sechs Studien zusammen: fettarm 10–15 % weniger.<br>- Eine Woche mit 5-Stunden-Nächten senkt es um 10–15 %.<br>**Kälte:**<br>- 12 junge Männer trainierten 5 Tage draußen bei 2–3 °C. Eine Woche später lag ihr Testosteron 56 % über dem Ausgangswert.<br>- Rugbyspieler mit zwei Kältekammer-Gängen (−120 bis −135 °C, je 3 min) nach dem Spiel: 60 h später +143 %. Ohne Kälte: −26 %.<br>- Ein einzelnes kaltes Bad senkt es kurz. Wiederholte Kälte mit Belastung und Erholung hob es. | Corona 2013, Nutrients 2026 (52 Studien), Hämäläinen 1984, Whittaker 2021, Leproult 2011 (JAMA), Jaklová Dytrtová 2025 (Front Physiol), Health Sci Rep 2023 (Rugby), Jpn J Hyg 1991 |
 | **Depression?** | **Wim:** „It goes past the mind. It goes past your thoughts. … It breaks the loop.“ (wörtlich, Highsnobiety-Interview)<br>**Kälte:** Dopamin +250 %. Nach 5 Minuten im kalten Wasser wacher, aufmerksamer, weniger nervös; Hirnnetze für Aufmerksamkeit und Selbststeuerung enger gekoppelt.<br>**OUTSIDE-Studie (randomisiert, 87 Erwachsene, leichte bis mittlere Depression):** 8× draußen schwimmen bei 13–22 °C. Depressionswert 11 → 6,4, Angst fast halbiert; ohne Schwimmen 10 → 9,7. Acht Wochen später weiter vorn.<br>**Fallbericht BMJ 2018:** Frau, 24, depressiv seit 17, zwei Antidepressiva ohne Wirkung. Wöchentlich kaltes Freiwasser: Stimmung nach jedem Schwimmen besser, Medikamente erst weniger, dann keine, ein Jahr später weiter ohne.<br>**WHM-Studie mit Frauen:** etwa ein Viertel weniger Depression, Angst und Stress, weniger Grübeln.<br>**Ernährung:** echtes Essen, viermal so oft Remission (32 % gegen 8 %). **Bewegung:** 218 Studien, je härter, desto besser.<br>**Gipfel:** Ehrfurcht-Studie und dein Satz „Up there, yesterday weighs less …“<br>**Am Ende:** „On medication? You stop it with your doctor, never alone.“ | Highsnobiety (Wim Hof), Šrámek 2000, Yankouskaya 2023, Massey 2025 (OUTSIDE), van Tulleken 2018 (BMJ Case Rep), WHM-Frauen-RCT 2024, Jacka 2017 (SMILES), Noetel 2024 (BMJ), Sturm 2020 |
 | **Stressed?** | - Atemarbeit senkt Stress (Meta-Analyse aus 12 Studien).<br>- WHM gegen Meditation über 29 Tage: mehr Energie und Ruhe unter Stress.<br>- Atem und Kälte zusammen senken Stress deutlich, jedes für sich kaum. | Fincham 2023, Sci Rep 2025, RCT 2022 |
 | **Always ill?** | - 3.018 Menschen duschten am Ende 30–90 s kalt und hatten 29 % weniger Krankheitstage. Sie waren aber genauso oft krank.<br>- Kox 2014: Trainierte Männer hatten nach Endotoxin weniger Symptome. | Buijze 2016, Kox 2014 (PNAS) |
@@ -54,9 +54,8 @@ Der volle englische Text steht in `src/content/symptoms.ts`. Die Bilder liegen i
 - Die Fragen sind Fragen, keine Versprechen. Jeder Satz hat eine Quelle, und es gibt kein „heilt“ und kein „garantiert“.
 - Paul hat am 14.12.2026 entschieden: keine Prüfung durch einen Anwalt.
 
-## Nach Pauls OK
+## Live gestellt (14.12.2026)
 
-1. Änderungswünsche einarbeiten
-2. Übersetzung in DE, ES, FR, NL, PL, AR, RU
-3. Schalter auf Vercel setzen (`WHC_SYMPTOMS=1`) oder fest einschalten
-4. Testen, live stellen, live prüfen
+1. Übersetzt in DE, ES, FR, NL, PL, AR, RU
+2. Schalter entfernt, die Fragen sind fest eingebaut
+3. Geprüft: Textfit 8 Sprachen × 5 Breiten 0, jede Frage öffnet in jeder Sprache ihren Text (0 Fehler), axe 0, keine gleichfarbigen Nachbarn, Unit 93/93, E2E 218/218

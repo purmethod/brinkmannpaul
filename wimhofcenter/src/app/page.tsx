@@ -3,7 +3,7 @@ import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { BETWEEN_SHEET, Honeycomb, type Between, type BetweenTint, type Cell } from "@/components/honeycomb";
 import { house, site } from "@/content/site";
 import { studies } from "@/content/science";
-import { SYMPTOMS, say, symptomShown, symptomText } from "@/content/symptoms";
+import { SYMPTOMS, say, symptomText } from "@/content/symptoms";
 import { fill } from "@/i18n";
 import { getMessages } from "@/i18n/server";
 
@@ -30,43 +30,41 @@ export default async function Home() {
   const choose = (key: string): Cell => ({ key, eyebrow: e.spot, title: h.spot, href: "/retreats" });
   const cells: Cell[] = [
     { key: "wim", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
-    // Paul: the first "choose your weekend" takes the house's colour, and the house its
-    { ...choose("spot"), swap: "house" },
-    { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage },
+    // Paul: the first "choose your weekend" in orange, the house in cream
+    { ...choose("spot"), tone: "sun" },
+    // Paul: the pictures higher up, scattered between the first hexes (the carved figures, the wooden sun)
+    ...photo("carving"),
+    { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage, tone: "cream" },
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
-    ...photo("lane"),
+    ...photo("sun"),
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
-    ...photo("lotus"),
+    ...photo("lane"),
     // the foundation by its name alone, right after the magic of the house
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
+    ...photo("gaze"),
     // the four pillars, one after the other, as one piece of comb; breath in the waterfall's sun
     { key: "breath", eyebrow: e.breath, title: h.breath, href: "/science", tone: "sun" },
     { key: "cold", eyebrow: e.cold, title: h.cold, href: "/science", join: true },
     { key: "commitment", eyebrow: e.commitment, title: h.commitment, href: "/science", join: true },
     { key: "microbiome", eyebrow: e.microbiome, title: h.microbiome, href: "/microbiome", join: true },
+    ...photo("lotus"),
     { key: "waterfall", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall", tone: "sun" },
-    ...photo("sun"),
-    { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
-    { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
-    ...photo("gaze"),
-    { key: "group", eyebrow: e.group, title: h.group, href: "/retreats" },
     ...photo("summit"),
-    { key: "science", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
+    { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     ...photo("ice"),
+    { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
+    { key: "group", eyebrow: e.group, title: h.group, href: "/retreats" },
+    { key: "science", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
     choose("spot-again"),
     { key: "instructors", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
-    ...photo("carving"),
     { key: "build", eyebrow: e.build, title: h.build, href: "/build" },
     { key: "contact", eyebrow: e.contact, title: h.contact, href: "/contact" },
     { key: "account", eyebrow: e.account, title: h.account, href: "/account" },
   ];
 
   // between the cells, faintly coloured: what someone may feel, as a question; each opens what research found
-  // (a preview: only where WHC_SYMPTOMS=1, until Paul approves)
   const TINTS: BetweenTint[] = ["sun", "glacier", "sea"];
-  const between: Between[] = symptomShown()
-    ? SYMPTOMS.map((id, j) => ({ key: id, title: say(symptomText[id].question, locale), sheet: `ask-${id}`, tint: TINTS[j % TINTS.length] }))
-    : [];
+  const between: Between[] = SYMPTOMS.map((id, j) => ({ key: id, title: say(symptomText[id].question, locale), sheet: `ask-${id}`, tint: TINTS[j % TINTS.length] }));
   const sheets: Sheet[] = between.map((b) => {
     const s = symptomText[b.key as (typeof SYMPTOMS)[number]];
     return {
@@ -83,9 +81,7 @@ export default async function Home() {
     <>
       <h1 className="sr-only">{h.title}</h1>
       <Honeycomb cells={cells} between={between} top="var(--head)" />
-      {sheets.length ? (
-        <Sheets tones={Object.fromEntries(between.map((b) => [b.sheet, BETWEEN_SHEET[b.tint]]))} sheets={sheets} close={t.sheet.close} sourcesLabel={t.sheet.sources} />
-      ) : null}
+      <Sheets tones={Object.fromEntries(between.map((b) => [b.sheet, BETWEEN_SHEET[b.tint]]))} sheets={sheets} close={t.sheet.close} sourcesLabel={t.sheet.sources} />
     </>
   );
 }
