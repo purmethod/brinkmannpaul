@@ -56,6 +56,8 @@ export const en = {
     group: "17 places",
     science: "{n} studies",
     instructors: "Instructors",
+    /** the instructors hex and page: every instructor is chosen by hand */
+    selected: "Hand-selected instructors",
     build: "Build the house with us",
     contact: "Write to the house",
     account: "Your account",
@@ -107,12 +109,12 @@ export const en = {
     heart: "Its heart",
   },
   instructorsPage: {
-    metaDescription: "The instructors who lead the weekends at the Wim Hof Center, the house where the method was born.",
+    metaDescription: "Hand-selected instructors lead the weekends at the Wim Hof Center, the house where the method was born. Not everyone can teach here: only on recommendation.",
     teachHere: "Teach here",
     soonEyebrow: "Instructor of the house",
     soon: "Profile soon",
     soonText: [
-      "Every weekend is led by instructors of the house: Wim Hof Method instructors, certified or retired.",
+      "Every weekend is led by instructors of the house: Wim Hof Method instructors, certified or retired. Each one hand-selected, on recommendation.",
       "Each of them gets a hex of their own here: a photo, where they come from, and a few lines about how they teach. Open it, and you see their profile and their weekends.",
     ],
     teaches: "Teaches",
@@ -129,6 +131,7 @@ export const en = {
     days: "Thursday to Sunday",
     share: "Instructor of the house. Weekends from Thursday to Sunday at Śnieżka, Poland.",
     about: [
+      "Every instructor of the house is hand-selected and trusted. Not everyone can teach here: only on recommendation.",
       "They lead the weekends at the house where the method was born.",
       "Each is a Wim Hof Method instructor.",
     ],
@@ -242,7 +245,7 @@ export const en = {
     step2Title: "We confirm you",
     step2Next: "next on {time} (Polish time)",
     step2Monthly: "once a month",
-    step2Text: "We meet every new instructor in a short group video call, {when}.",
+    step2Text: "Not everyone teaches here: we hand-select every instructor. We meet each new one in a short group video call, {when}.",
     step3Title: "Lead a full weekend",
     step3Text: "When 17 participants have signed up for a weekend, every instructor of the house gets an e-mail. The first to say yes leads the weekend.",
     youAre: "You are",
