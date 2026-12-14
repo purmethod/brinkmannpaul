@@ -252,7 +252,7 @@ export const en = {
     whm: "Yes, I am a certified Wim Hof Method instructor",
     retired: "Yes, I am a retired Wim Hof Method instructor",
     yoga: "Yes, I am a yoga teacher",
-    yogaNote: "Yoga teacher? You never lead a weekend alone, but together with a Wim Hof Method instructor: one is always part of the team.",
+    yogaNote: "Every weekend is led by a Wim Hof Method instructor. As a yoga teacher, you teach in their team, never alone.",
     instagram: "Instagram (optional)",
     extra: "Add your profile link",
     profile: "Your profile",

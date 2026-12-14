@@ -145,8 +145,9 @@ async function shot(page, name) {
   assert(/every instructor of the house gets an e-mail\. The first to say yes leads the weekend/.test(applyText), "step 3: at 17, every instructor gets an e-mail; the first to say yes leads");
   assert(/Not everyone teaches here: only on recommendation or personally vetted\. We meet each new one in person or in a video call\./.test(applyText) && !/once a month|next on/i.test(applyText),
     "step 2: only on recommendation or personally vetted, met in person or in a video call; no date, no rhythm");
-  const note = page.locator("#apply form .notice", { hasText: "Yoga teacher?" });
-  assert((await note.count()) === 1 && /never lead a weekend alone/.test(await note.innerText()), "the note: a yoga teacher never leads alone, always with a Wim Hof Method instructor");
+  const note = page.locator("#apply form .notice", { hasText: "As a yoga teacher" });
+  assert((await note.count()) === 1 && /^Every weekend is led by a Wim Hof Method instructor\. As a yoga teacher, you teach in their team, never alone\.$/.test((await note.innerText()).trim()),
+    "the note, plain: a Wim Hof Method instructor leads every weekend; a yoga teacher teaches in their team, never alone");
   const [noteY, buttonY] = await Promise.all([note.boundingBox(), page.locator('button:has-text("Apply to teach")').boundingBox()]);
   assert(noteY.y < buttonY.y, "the note sits before the button");
   await page.fill('input[name="full_name"]', "Ines Example");
