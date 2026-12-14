@@ -1,10 +1,8 @@
 import { fit } from "@/components/fit";
 import type { Metadata } from "next";
 import { getViewer } from "@/lib/auth";
-import { getDb } from "@/lib/db";
-import { houseTime, nextCall } from "@/lib/db/rules";
 import { ApplyForm } from "./apply-form";
-import { fill, type Messages } from "@/i18n";
+import type { Messages } from "@/i18n";
 import { getMessages } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,22 +10,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.apply.metaTitle, description: t.apply.metaDescription };
 }
 
-const steps = (callAt: string | null, a: Messages["apply"]) => [
+// no date and no rhythm here (Paul): each new one is met in person or in a video call
+const steps = (a: Messages["apply"]) => [
   { n: "1", title: a.step1Title, text: a.step1Text },
-  {
-    n: "2",
-    title: a.step2Title,
-    text: fill(a.step2Text, { when: callAt ? fill(a.step2Next, { time: houseTime(callAt) }) : a.step2Monthly }),
-  },
+  { n: "2", title: a.step2Title, text: a.step2Text },
   { n: "3", title: a.step3Title, text: a.step3Text },
 ];
 
 export default async function ApplyPage({ searchParams }: PageProps<"/apply">) {
-  const [viewer, db, { t }, { code }] = await Promise.all([getViewer(), getDb().catch(() => null), getMessages(), searchParams]);
+  const [viewer, { t }, { code }] = await Promise.all([getViewer(), getMessages(), searchParams]);
   // an invitation link from an instructor of the house carries its code
   const invite = typeof code === "string" && /^[A-Za-z0-9-]{4,20}$/.test(code) ? code.toUpperCase() : null;
   const a = t.apply;
-  const call = db ? nextCall(db, new Date().toISOString()) : null;
   return (
     <>
       <section>
@@ -43,7 +37,7 @@ export default async function ApplyPage({ searchParams }: PageProps<"/apply">) {
       </section>
       <section className="wrap grid gap-14 py-16 md:grid-cols-12 md:gap-10 md:py-24">
         <ol className="hairline md:col-span-5">
-          {steps(call?.at ?? null, a).map((s) => (
+          {steps(a).map((s) => (
             <li key={s.n} className="grid grid-cols-12 gap-4 border-b border-line py-6">
               <span className="col-span-2 text-[2rem] font-bold leading-none text-sea">{s.n}</span>
               <div className="col-span-10">

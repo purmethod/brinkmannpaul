@@ -143,7 +143,8 @@ async function shot(page, name) {
   const applyText = await page.locator("main").innerText();
   assert(!/No more searching|invitation code/i.test(applyText), "no lede under the title, and no invitation code to wonder about");
   assert(/every instructor of the house gets an e-mail\. The first to say yes leads the weekend/.test(applyText), "step 3: at 17, every instructor gets an e-mail; the first to say yes leads");
-  assert(/Not everyone teaches here: we hand-select every instructor\./.test(applyText), "step 2: not everyone teaches here, every instructor is hand-selected");
+  assert(/Not everyone teaches here: only on recommendation or personally vetted\. We meet each new one in person or in a video call\./.test(applyText) && !/once a month|next on/i.test(applyText),
+    "step 2: only on recommendation or personally vetted, met in person or in a video call; no date, no rhythm");
   const note = page.locator("#apply form .notice", { hasText: "Yoga teacher?" });
   assert((await note.count()) === 1 && /never lead a weekend alone/.test(await note.innerText()), "the note: a yoga teacher never leads alone, always with a Wim Hof Method instructor");
   const [noteY, buttonY] = await Promise.all([note.boundingBox(), page.locator('button:has-text("Apply to teach")').boundingBox()]);
@@ -948,9 +949,9 @@ async function shot(page, name) {
   await pub.goto(`${BASE}/instructors`);
   assert(!(await pub.getByText("Lio Invited").count()), "without a profile text, Lio is not on the instructors page yet");
   assert((await pub.locator("h1").innerText()).trim().toLowerCase() === "hand-selected instructors", "the page is called hand-selected instructors");
-  assert((await pub.content()).includes("Every instructor of the house is hand-selected and trusted. Not everyone can teach here: only on recommendation."),
-    "its first lines: hand-selected, trusted, only on recommendation");
-  assert(/Not everyone can teach here: only on recommendation\./.test(await pub.locator('meta[name="description"]').getAttribute("content")), "and so says its description");
+  assert((await pub.content()).includes("Every instructor of the house is hand-selected and trusted. Not everyone can teach here: only on recommendation or personally vetted."),
+    "its first lines: hand-selected, trusted, only on recommendation or personally vetted");
+  assert(/Not everyone can teach here: only on recommendation or personally vetted\./.test(await pub.locator('meta[name="description"]').getAttribute("content")), "and so says its description");
   assert(!/being chosen/i.test(await pub.locator("main").innerText()), "no 'being chosen': the page shows the instructors themselves");
   {
     const persons = await pub.locator('ul.comb a[href^="/instructors/"], ul.comb a[data-sheet="soon"]').count();
