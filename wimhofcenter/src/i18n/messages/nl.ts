@@ -609,6 +609,7 @@ export const nl: LocaleMessages = {
     "This e-mail already has an account. Please sign in.": "Dit e-mailadres heeft al een account. Log in.",
     "Applications open soon.": "Aanmelden gaat binnenkort open.",
     "Messages open soon.": "Berichten gaan binnenkort open.",
+    "Please choose a month.": "Kies een maand.",
     "Sign-in opens soon.": "Inloggen gaat binnenkort open.",
     "Too many attempts. Please try again in an hour.": "Te veel pogingen. Probeer het over een uur opnieuw.",
     "Too many attempts. Please wait a few minutes.": "Te veel pogingen. Wacht een paar minuten.",

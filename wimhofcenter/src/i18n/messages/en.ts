@@ -610,6 +610,7 @@ export const en = {
     "This e-mail already has an account. Please sign in.",
     "Applications open soon.",
     "Messages open soon.",
+    "Please choose a month.",
     "Sign-in opens soon.",
     "Too many attempts. Please try again in an hour.",
     "Too many attempts. Please wait a few minutes.",

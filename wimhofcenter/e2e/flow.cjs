@@ -852,7 +852,7 @@ async function shot(page, name) {
       assert(b.length > 1000 && !["Exif", "GPS", "ISO6709", "com.apple", "iPhone"].some((w) => b.includes(w)), `no place, no camera in ${f}`);
     }
     // and the house's own on the pages beyond it
-    const rooms = { "/men": "carving ice totem", "/foundation": "totem", "/instructors": "table", "/microbiome": "table", "/waterfall": "ice lane" };
+    const rooms = { "/live": "room garden lane", "/men": "carving ice totem", "/foundation": "totem", "/instructors": "table", "/microbiome": "table", "/waterfall": "ice lane" };
     for (const [path, names] of Object.entries(rooms)) {
       await pub.goto(`${BASE}${path}`);
       const got = await pub.locator('ul.comb a[data-zoom][href^="/media/house/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
@@ -955,6 +955,38 @@ async function shot(page, name) {
     assert(/black belt in relationships/.test(await pub.locator("dialog#paul").innerText()), "Paul's sheet: firsthand, four relationships");
     await pub.keyboard.press("Escape");
     await pub.waitForFunction(() => !location.hash);
+  }
+  {
+    // Paul: live in Wim Hof's house, a month or longer, for €1,000; the request reaches the house
+    await pub.goto(`${BASE}/`);
+    const liveHex = pub.locator('ul.comb a[href="/live"]');
+    assert((await liveHex.count()) === 1 && /one month or longer/i.test(await liveHex.innerText()) && /live in wim hof's house/i.test(await liveHex.innerText()), "the home page has its hex: one month or longer · live in Wim Hof's house");
+    await pub.goto(`${BASE}/live`);
+    await pub.getByRole("heading", { level: 1, name: "Live in Wim Hof's house" }).waitFor();
+    const ids = await pub.locator("dialog.sheet").evaluateAll((d) => d.map((x) => x.id));
+    assert(["live", "month", "all", "give", "pause"].every((k) => ids.includes(k)), "Live in the house: five sheets, each its own hex");
+    const all = (await pub.locator("dialog.sheet").allTextContents()).join(" ");
+    assert(/For €1,000 you live in Wim Hof's house for a whole month/.test(all) && /the meditation room, the magic waterfall, Śnieżka/.test(all) && /By agreement beforehand/.test(all)
+      && /switch off completely/.test(all) && /thousands of people/.test(all) && !/[\u2013\u2014]/.test(all),
+      "Paul's words: €1,000 a whole month, everything to use, help by agreement, a place to switch off; no dashes");
+    const mores = await pub.locator("dialog.sheet .sheet-more a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    assert(mores.length === ids.length && mores.every((h) => h === "#spot"), "every sheet leads to the request");
+    await pub.locator('a[data-sheet="month"]').click();
+    await pub.locator("dialog#month[open]").waitFor();
+    await pub.locator("dialog#month .sheet-more a").click();
+    await pub.locator("dialog#month").waitFor({ state: "hidden" });
+    await pub.waitForFunction(() => { const r = document.querySelector("#spot").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+    const form = pub.locator("#spot form");
+    assert((await form.locator('select[name="month"] option').count()) === 12, "the sheet closes on the way to the request; twelve months to arrive in, from next month on");
+    const who = `lena.${stamp}@example.com`;
+    await form.locator('input[name="full_name"]').fill("Lena Long");
+    await form.locator('input[name="email"]').fill(who);
+    await form.locator('select[name="month"]').selectOption({ index: 2 });
+    await form.locator('textarea[name="note"]').fill("I would love to stay two months.");
+    await form.getByRole("button", { name: "Secure your spot" }).click();
+    await pub.getByText("Your request is with the house. We write to you by e-mail.").waitFor();
+    const [m] = await sql("SELECT message FROM whc.messages WHERE email = $1", [who]);
+    assert(m && /^Wants to live in the house: one month or longer, arriving in [A-Z][a-z]+ \d{4}\.\n\nI would love to stay two months\.$/.test(m.message), "the request reaches the admin: who, which month, the note");
   }
 
   // ── 14. invitation: a retired instructor with Ines' invitation link is in at once

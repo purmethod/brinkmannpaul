@@ -58,6 +58,17 @@ export function SheetControl() {
       e.preventDefault();
       open(d, true);
     };
+    // a link inside a sheet to a place on this page (#spot) that is not a sheet: the sheet steps
+    // aside first, before the page moves there (a Link to a # fires no hashchange)
+    const onLeave = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href^='#']");
+      const d = a?.closest("dialog.sheet");
+      if (!a || !(d instanceof HTMLDialogElement) || !d.open) return;
+      if (a.hasAttribute("data-sheet") || find(a.getAttribute("href")!.slice(1))) return;
+      d.dataset.quiet = "1";
+      d.close();
+    };
     // closed (×, Esc, the veil): the #id goes, by going back if we put it there
     const onClose = (e: Event) => {
       const d = e.target;
@@ -71,6 +82,7 @@ export function SheetControl() {
       else history.replaceState(null, "", location.pathname + location.search);
     };
 
+    document.addEventListener("click", onLeave, true);
     document.addEventListener("click", onClick);
     // "close" does not bubble: it is caught on its way down
     document.addEventListener("close", onClose, true);
@@ -78,6 +90,7 @@ export function SheetControl() {
     window.addEventListener("hashchange", sync);
     sync();
     return () => {
+      document.removeEventListener("click", onLeave, true);
       document.removeEventListener("click", onClick);
       document.removeEventListener("close", onClose, true);
       window.removeEventListener("popstate", sync);

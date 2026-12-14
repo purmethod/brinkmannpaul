@@ -609,6 +609,7 @@ export const fr: LocaleMessages = {
     "This e-mail already has an account. Please sign in.": "Cet e-mail a déjà un compte. Connecte-toi.",
     "Applications open soon.": "Les candidatures ouvrent bientôt.",
     "Messages open soon.": "Les messages ouvrent bientôt.",
+    "Please choose a month.": "Choisis un mois, s'il te plaît.",
     "Sign-in opens soon.": "La connexion ouvre bientôt.",
     "Too many attempts. Please try again in an hour.": "Trop de tentatives. Réessaie dans une heure.",
     "Too many attempts. Please wait a few minutes.": "Trop de tentatives. Attends quelques minutes.",
