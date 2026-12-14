@@ -636,8 +636,6 @@ export const en = {
     "You are signed up for that weekend already.",
     "That weekend is full. Choose one with a free place.",
     "Please write to the house to move to that weekend.",
-    "If this address has an account, the link is on its way. It works for 7 days.",
-    "Links by e-mail start soon. On the device you applied on, set a password; or write to us on the contact page and the house sends you a link to sign in.",
     "E-mail or password is not right.",
     "Please sign in again.",
     "Your current password is not right.",
