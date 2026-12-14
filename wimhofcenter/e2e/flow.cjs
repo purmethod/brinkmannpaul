@@ -357,6 +357,12 @@ async function shot(page, name) {
       await film.click();
       await moving.locator("dialog.zoom[open] video.zoom-video:not([hidden])").waitFor();
       assert(/splits\.mp4$/.test(await moving.locator("dialog.zoom video.zoom-video").getAttribute("src")), "opened large, the film plays large");
+      {
+        // one soft look for all: every picture hex (the film in it too) and the picture opened large wear the same filter
+        const looks = await moving.locator("main ul.comb .hex-photo").evaluateAll((els) => [...new Set(els.map((e) => getComputedStyle(e).filter))]);
+        const big = await moving.locator("dialog.zoom video.zoom-video").evaluate((e) => getComputedStyle(e).filter);
+        assert(looks.length === 1 && /contrast\(0\.88\)/.test(looks[0]) && big === looks[0], "one soft look on every picture and on the film, in the hex and opened large");
+      }
       await moving.keyboard.press("Escape");
       await moving.locator("dialog.zoom[open]").waitFor({ state: "detached" }).catch(() => {});
       await moving.context().close();

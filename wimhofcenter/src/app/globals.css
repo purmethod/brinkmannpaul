@@ -691,6 +691,14 @@ body {
   background-color: var(--color-ice);
 }
 
+/* one look for every picture and the film, in the hex, opened large and on a page (Picture): soft, light,
+   a little warm, so no picture stands out (Paul: "smooth, leicht, traumhaft") */
+.hex-photo,
+.zoom-picture,
+.photo {
+  filter: contrast(0.88) saturate(0.86) sepia(0.08) brightness(1.04);
+}
+
 /* a film in its hex: over its first frame, filling the hex as a picture does; still for those who ask for less motion */
 .hex-video,
 .hex-video video {
