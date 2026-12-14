@@ -613,6 +613,7 @@ export const ar: LocaleMessages = {
     "This e-mail already has an account. Please sign in.": "لهذا البريد الإلكتروني حساب بالفعل. سجّل الدخول من فضلك.",
     "Applications open soon.": "يُفتح التقديم قريبًا.",
     "Messages open soon.": "تُفتح الرسائل قريبًا.",
+    "Please choose a month.": "اختر شهرًا من فضلك.",
     "Sign-in opens soon.": "يُفتح تسجيل الدخول قريبًا.",
     "Too many attempts. Please try again in an hour.": "محاولات كثيرة جدًا. حاول مرة أخرى بعد ساعة.",
     "Too many attempts. Please wait a few minutes.": "محاولات كثيرة جدًا. انتظر بضع دقائق.",

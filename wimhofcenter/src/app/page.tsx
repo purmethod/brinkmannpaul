@@ -1,6 +1,7 @@
 import { film, picture } from "@/content/pictures";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { BETWEEN_SHEET, Honeycomb, type Between, type BetweenTint, type Cell } from "@/components/honeycomb";
+import { liveLabels } from "@/content/live";
 import { menLabels } from "@/content/men";
 import { house, site } from "@/content/site";
 import { studies } from "@/content/science";
@@ -45,6 +46,8 @@ export default async function Home() {
     { key: "teach", eyebrow: e.selected, title: h.teach, href: "/apply", wrap: true },
     ...photo("table"),
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
+    // Paul: a spot in the house for a month or longer
+    { key: "live", eyebrow: liveLabels.homeEyebrow[locale], title: liveLabels.homeTitle[locale], href: "/live", wrap: true },
     ...photo("sun"),
     // the four pillars, one after the other, as one piece of comb; breath in the waterfall's sun
     { key: "breath", eyebrow: e.breath, title: h.breath, href: "/science", tone: "sun" },

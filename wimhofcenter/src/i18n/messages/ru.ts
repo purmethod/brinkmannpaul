@@ -609,6 +609,7 @@ export const ru: LocaleMessages = {
     "This e-mail already has an account. Please sign in.": "У этого e-mail уже есть аккаунт. Пожалуйста, войдите.",
     "Applications open soon.": "Приём заявок скоро откроется.",
     "Messages open soon.": "Сообщения скоро откроются.",
+    "Please choose a month.": "Пожалуйста, выберите месяц.",
     "Sign-in opens soon.": "Вход скоро откроется.",
     "Too many attempts. Please try again in an hour.": "Слишком много попыток. Попробуйте снова через час.",
     "Too many attempts. Please wait a few minutes.": "Слишком много попыток. Подождите несколько минут.",
