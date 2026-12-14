@@ -1,4 +1,4 @@
-import { picture } from "@/content/pictures";
+import { film, picture } from "@/content/pictures";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { BETWEEN_SHEET, Honeycomb, type Between, type BetweenTint, type Cell } from "@/components/honeycomb";
 import { house, site } from "@/content/site";
@@ -38,31 +38,32 @@ export default async function Home() {
     { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage, tone: "cream" },
     // Paul: the foundation by its name alone, up among the first hexes, in the empty comb below "choose your weekend"
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation", gap: true },
-    ...photo("table"),
+    // Paul: his film of Wim in the snow at the house, slow, over and over
+    ...film("splits", locale),
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
-    ...photo("sun"),
+    ...photo("table"),
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
-    ...photo("totem"),
+    ...photo("sun"),
     // the four pillars, one after the other, as one piece of comb; breath in the waterfall's sun
     { key: "breath", eyebrow: e.breath, title: h.breath, href: "/science", tone: "sun" },
     { key: "cold", eyebrow: e.cold, title: h.cold, href: "/science", join: true },
     { key: "commitment", eyebrow: e.commitment, title: h.commitment, href: "/science", join: true },
     { key: "microbiome", eyebrow: e.microbiome, title: h.microbiome, href: "/microbiome", join: true },
-    ...photo("lotus"),
+    ...photo("totem"),
     { key: "waterfall", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall", tone: "sun" },
-    ...photo("frost"),
+    ...photo("stance"),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
-    ...photo("gaze"),
+    ...photo("lotus"),
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
     ...photo("summit"),
     { key: "group", eyebrow: e.group, title: h.group, href: "/retreats" },
-    ...photo("ice"),
+    ...photo("gaze"),
     { key: "science", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
-    ...photo("profile"),
+    ...photo("frost"),
     choose("spot-again"),
-    ...photo("block"),
+    ...photo("profile"),
     { key: "instructors", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
-    ...photo("lane"),
+    ...photo("block"),
     { key: "build", eyebrow: e.build, title: h.build, href: "/build" },
     ...photo("pose"),
     { key: "contact", eyebrow: e.contact, title: h.contact, href: "/contact" },

@@ -45,6 +45,7 @@ export default async function HousePage() {
     ...films,
     ...photo("profile"),
     { key: "places", eyebrow: e.group, title: fill(t.weekends.places, { n: placesFor(beds) }, locale), href: "/retreats" },
+    ...photo("stance"),
     { key: "base", eyebrow: w.baseEyebrow[locale], title: w.baseTitle[locale], sheet: "base" },
     ...photo("sun"),
     { key: "days", eyebrow: w.daysEyebrow[locale], title: w.daysTitle[locale], long: true, href: "/retreats" },
