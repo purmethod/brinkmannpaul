@@ -21,6 +21,8 @@ export type User = {
   password: string;
   created_at: string;
   updated_at: string;
+  /** when the person said yes to the newsletter (once a month); empty: no */
+  newsletter_at?: string | null;
 };
 
 export type Instructor = {

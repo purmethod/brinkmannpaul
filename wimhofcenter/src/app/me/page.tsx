@@ -55,7 +55,9 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
   // a payment recorded just now is not in this request's earlier read
   const db = returned ? await readDbNow() : await getDb();
   const today = todayIso();
-  const ownPassword = hasPassword(db.users.find((u) => u.id === viewer.id)?.password);
+  const own = db.users.find((u) => u.id === viewer.id);
+  const ownPassword = hasPassword(own?.password);
+  const newsletter = Boolean(own?.newsletter_at);
   const rows = db.registrations
     .filter((g) => g.user_id === viewer.id)
     .map((g) => {
@@ -284,6 +286,10 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
         <label className="field">
           <span className="field-label">{m.phone}</span>
           <input className="input" name="phone" type="tel" autoComplete="tel" defaultValue={viewer.phone ?? ""} />
+        </label>
+        <label className="check md:col-span-2">
+          <input type="checkbox" name="newsletter" defaultChecked={newsletter} />
+          <span>{t.login.newsletter}</span>
         </label>
         <div className="md:col-span-2">
           <SubmitButton className="btn btn-line" pendingLabel={m.saving}>

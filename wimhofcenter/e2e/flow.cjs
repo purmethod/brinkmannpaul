@@ -75,18 +75,19 @@ async function waitMail(match, label, count = 1) {
 async function signIn(context, email, password, next = "/account") {
   const page = await context.newPage();
   await page.goto(`${BASE}/login?next=${encodeURIComponent(next)}`);
-  const form = await passwordForm(page);
-  await form.locator('input[name="email"]').fill(email);
+  const form = await passwordForm(page, email);
   await form.locator('input[name="password"]').fill(password);
-  await form.locator('button[type="submit"]').click();
+  await form.locator('button[type="submit"]:not([name="via"])').click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
   return page;
 }
 
-/** the login page leads with "E-mail me a link"; the password form is folded under it */
-async function passwordForm(page) {
-  await page.getByText("Sign in with a password").click();
-  return page.locator("details form");
+/** the account's one door: the e-mail first; a known address with a password then asks for it */
+async function passwordForm(page, email) {
+  await page.locator('main input[name="email"]').fill(email);
+  await page.locator("main form").getByRole("button", { name: "Continue" }).click();
+  await page.locator('main input[name="password"]').waitFor();
+  return page.locator("main form").filter({ has: page.locator('input[name="password"]') });
 }
 
 /** a sign-in link from a mail body */
@@ -195,10 +196,10 @@ async function shot(page, name) {
   const adminCtx = await ctx();
   const wrong = await adminCtx.newPage();
   await wrong.goto(`${BASE}/login`);
-  const wf = await passwordForm(wrong);
-  await wf.locator('input[name="email"]').fill("admin@example.com");
+  const wf = await passwordForm(wrong, "admin@example.com");
+  assert((await wrong.getByText("Welcome back. This e-mail has an account: your password, please.").count()) === 1, "one door: the house knows the address and asks for its password");
   await wf.locator('input[name="password"]').fill("not-the-password");
-  await wf.locator('button[type="submit"]').click();
+  await wf.locator('button[type="submit"]:not([name="via"])').click();
   await wrong.getByText("E-mail or password is not right.").waitFor();
   assert(true, "a wrong password is refused");
   const admin = await signIn(adminCtx, "admin@example.com", "demo-password");
@@ -448,14 +449,10 @@ async function shot(page, name) {
     assert((await de.locator("html").getAttribute("lang")) === "de", "DE: the same page in German, and the page says so");
     // a message from the server reads in German too
     await de.goto(`${BASE}/login`);
-    await de.getByRole("heading", { name: "Anmelden" }).waitFor();
-    await de.getByText("Mit Passwort anmelden").click();
-    await de.locator('input[name="password"]').waitFor();
-    const pw = de.locator("form").filter({ has: de.locator('input[name="password"]') });
-    await pw.locator('input[name="email"]').fill("nobody@example.com");
-    await pw.locator('input[name="password"]').fill("not-the-password");
-    await pw.locator('button[type="submit"]').click();
-    await de.getByText("E-Mail oder Passwort stimmt nicht.").waitFor();
+    await de.getByRole("heading", { name: "Dein Konto" }).waitFor();
+    await de.locator('main input[name="email"]').fill("nobody@example.com");
+    await de.locator("main form").getByRole("button", { name: "Weiter" }).click();
+    await de.getByText("Bitte gib deinen Namen ein.").waitFor();
     // Arabic reads right to left
     await de.goto(`${BASE}/lang/ar?to=/retreats`);
     await de.locator("#weekends").getByRole("heading", { name: "اختر عطلة نهاية أسبوعك." }).waitFor();
@@ -1060,17 +1057,18 @@ async function shot(page, name) {
   const otherDevice = await ctx();
   const od = await otherDevice.newPage();
   await od.goto(`${BASE}/login`);
-  const of = await passwordForm(od);
-  await of.locator('input[name="email"]').fill(PART_B);
+  const of = await passwordForm(od, PART_B);
   await of.locator('input[name="password"]').fill(fresh);
-  await of.locator('button[type="submit"]').click();
+  await of.locator('button[type="submit"]:not([name="via"])').click();
   await od.getByText("E-mail or password is not right.").waitFor();
   assert(true, "the old password no longer works");
   const linkMail = await ctx();
   const lm = await linkMail.newPage();
   await lm.goto(`${BASE}/login`);
-  await lm.locator('input[name="email"]').first().fill(PART_A);
-  await lm.getByRole("button", { name: "E-mail me a link" }).click();
+  await lm.locator('main input[name="email"]').fill(PART_A);
+  await lm.locator("main form").getByRole("button", { name: "Continue" }).click();
+  await lm.getByText(`Welcome back. The link to sign in is on its way to ${PART_A}. It works for 7 days.`).waitFor();
+  assert(!(await lm.locator('main input[name="password"]').count()), "one door: a known address without a password gets its link, and is not signed in here");
   const sent = (await waitMail((m) => m.rcpt.includes(PART_A) && /^Your sign-in link/.test(m.subject), "E-mail me a link: the link comes by mail"))[0];
   await lm.goto(linkIn(sent.body));
   await lm.waitForURL(/\/me$/);
@@ -1100,6 +1098,42 @@ async function shot(page, name) {
   assert(/\/login/.test(c2.url()), "her login ends with the account");
   await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(carla)}`);
   assert(!(await admin.getByRole("button", { name: "Remove on request" }).count()), "and she is not listed any more");
+
+  // ── 15c. one door (Paul): name, e-mail and the newsletter; a new address gets its account at once
+  {
+    const dora = `dora.${stamp}@example.com`;
+    const dp = await (await ctx()).newPage();
+    await dp.goto(`${BASE}/login`);
+    assert(!(await dp.getByText(/Sign in with a password|On the device you applied on|set a password there/).count()), "one door: no password option, no sentence about devices");
+    await dp.locator('main input[name="full_name"]').fill("Dora Example");
+    await dp.locator('main input[name="email"]').fill(dora);
+    await dp.locator('main input[name="newsletter"]').check();
+    await dp.locator("main form").getByRole("button", { name: "Continue" }).click();
+    await dp.waitForURL(/\/me$/);
+    const [row] = await sql("SELECT full_name, role, newsletter_at FROM whc.users WHERE email = $1", [dora]);
+    assert(row && row.full_name === "Dora Example" && row.role === "participant" && row.newsletter_at, "a new address: the account opens at once and this device is signed in; the newsletter tick is kept");
+    assert(await dp.locator('input[name="newsletter"]').isChecked(), "her account shows the newsletter ticked");
+    await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(dora)}`);
+    await admin.locator("details summary", { hasText: "Newsletter" }).click();
+    assert((await admin.getByLabel("Newsletter addresses").inputValue()).includes(dora), "the admin has every newsletter address, ready to copy");
+    await dp.locator('input[name="newsletter"]').uncheck();
+    await dp.locator('form:has(input[name="newsletter"])').getByRole("button", { name: "Save" }).click();
+    let off = false;
+    for (let i = 0; i < 40 && !off; i++) {
+      off = !(await sql("SELECT newsletter_at FROM whc.users WHERE email = $1", [dora]))[0].newsletter_at;
+      if (!off) await new Promise((r) => setTimeout(r, 250));
+    }
+    assert(off, "and she takes it back in her account, any time");
+    const twice = await (await ctx()).newPage();
+    await twice.goto(`${BASE}/login`);
+    await twice.locator('main input[name="full_name"]').fill("Someone Else");
+    await twice.locator('main input[name="email"]').fill(dora.toUpperCase());
+    await twice.locator("main form").getByRole("button", { name: "Continue" }).click();
+    await twice.getByText(`Welcome back. The link to sign in is on its way to ${dora}. It works for 7 days.`).waitFor();
+    const [{ n }] = await sql("SELECT count(*)::int AS n FROM whc.users WHERE email = $1", [dora]);
+    const [{ full_name: kept }] = await sql("SELECT full_name FROM whc.users WHERE email = $1", [dora]);
+    assert(n === 1 && kept === "Dora Example" && /\/login/.test(twice.url()), "the same address again: recognised, no second account, no sign-in on the address alone");
+  }
   await admin.goto(`${BASE}/admin/people?q=${encodeURIComponent(PART_A)}`);
   await admin.getByRole("button", { name: "Remove on request" }).click();
   await admin.getByText(/has paid for .*A paid place stays on record for the books, so the account stays\./).waitFor();

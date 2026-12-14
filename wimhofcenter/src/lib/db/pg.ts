@@ -54,7 +54,8 @@ const TABLES: Table[] = [
       role text NOT NULL ${oneOf("admin", "instructor", "participant")}
       password text NOT NULL
       created_at ts NOT NULL
-      updated_at ts NOT NULL`),
+      updated_at ts NOT NULL
+      newsletter_at ts`),
   },
   {
     key: "instructors", pk: "id", pkType: "uuid",
@@ -308,6 +309,8 @@ const SCHEMA = [
   "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS invited_to timestamptz",
   // every Wim Hof Method instructor may teach here: certified, or retired
   "ALTER TABLE whc.applications ADD COLUMN IF NOT EXISTS whm_retired boolean NOT NULL DEFAULT false",
+  // the newsletter, once a month: when someone said yes (Paul, 14 Dec 2026)
+  "ALTER TABLE whc.users ADD COLUMN IF NOT EXISTS newsletter_at timestamptz",
   // once: a place costs €1,400, not €1,490 (Paul, 13 Dec 2026), the house and every weekend ahead, as the
   // admin's price form would do; a price the admin sets later stays, as the mark below keeps this from running again
   `DO $$ BEGIN

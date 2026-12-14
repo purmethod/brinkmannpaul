@@ -108,7 +108,7 @@ export const isApprovedInstructor = (db: Db, userId: string | null | undefined) 
 
 export function createUser(
   db: Db,
-  input: { email: string; password: string; full_name?: string | null; phone?: string | null; role?: Role },
+  input: { email: string; password: string; full_name?: string | null; phone?: string | null; role?: Role; newsletter?: boolean },
   now: string,
 ): User {
   const email = normEmail(input.email);
@@ -122,9 +122,20 @@ export function createUser(
     password: input.password,
     created_at: now,
     updated_at: now,
+    newsletter_at: input.newsletter ? now : null,
   };
   db.users.push(user);
   return user;
+}
+
+/** Yes or no to the newsletter; a yes keeps the day it was first given. */
+export function setNewsletter(db: Db, userId: string, on: boolean, now: string) {
+  const u = userById(db, userId);
+  if (!u) throw new RuleError("Account not found.", "not_found");
+  const at = on ? (u.newsletter_at ?? now) : null;
+  if ((u.newsletter_at ?? null) === at) return;
+  u.newsletter_at = at;
+  u.updated_at = now;
 }
 
 /** The first admin of the house. Only while there is none. */
