@@ -245,6 +245,24 @@ const TABLES: Table[] = [
       created_at ts NOT NULL`),
   },
   {
+    key: "stays", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      full_name text NOT NULL
+      email text NOT NULL
+      starts_on date NOT NULL
+      ends_on date NOT NULL
+      months int NOT NULL
+      status text NOT NULL ${oneOf("held", "paid", "expired", "cancelled")}
+      held_until ts
+      amount_cents int NOT NULL
+      currency text NOT NULL
+      stripe_session_id text
+      paid_at ts
+      created_at ts NOT NULL
+      updated_at ts NOT NULL`),
+  },
+  {
     key: "mails", pk: "id", pkType: "uuid",
     cols: cols(`
       id uuid PRIMARY KEY

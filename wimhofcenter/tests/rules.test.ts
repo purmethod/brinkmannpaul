@@ -715,6 +715,53 @@ test("plaque places: only the walls of the entrance; a house set up with the doo
   assert.deepEqual(V.plaqueWall(db), [{ spot_label: "The door", inscription: "Old" }]);
 });
 
+test("stays: whole months from the day of arrival; the last day of a short month", () => {
+  assert.equal(R.stayEnd("2027-04-15", 1), "2027-05-15");
+  assert.equal(R.stayEnd("2027-01-31", 1), "2027-02-28");
+  assert.equal(R.stayEnd("2028-01-31", 1), "2028-02-29");
+  assert.equal(R.stayEnd("2027-11-10", 3), "2028-02-10");
+  assert.equal(R.stayEnd("2027-03-02", 12), "2028-03-02");
+  assert.deepEqual(R.stayArrivals(NOW), { first: "2027-03-02", last: "2028-02-29" });
+  assert.equal(R.stayWhen("2027-04-01", 2), "from Thursday 1 April 2027 to Tuesday 1 June 2027 (2 months)");
+});
+
+test("stays: €1,000 a month, held while paying, never more guests than places on any night", () => {
+  const { db, admin } = house();
+  assert.equal(R.stayBeds(db), 17);
+  const at = (n: number, start = "2027-04-01", months = 1) =>
+    R.holdStay(db, { full_name: `Guest ${n}`, email: `stay${n}@example.com`, starts_on: start, months }, NOW, 35);
+
+  assert.throws(() => at(0, "2027-03-01"), /the day you arrive/); // today is too soon
+  assert.throws(() => at(0, "2028-03-01"), /the day you arrive/); // more than a year ahead
+  assert.throws(() => at(0, "2027-04-31"), /the day you arrive/);
+  assert.throws(() => at(0, "2027-04-01", 0), /how long you stay/);
+  assert.throws(() => at(0, "2027-04-01", 13), /how long you stay/);
+  assert.throws(() => R.holdStay(db, { full_name: "X", email: "x@example.com", starts_on: "2027-04-01", months: 1 }, NOW), /your name/);
+
+  const two = at(0, "2027-04-01", 2);
+  assert.equal(two.outcome, "held");
+  assert.equal(two.stay!.ends_on, "2027-06-01");
+  assert.equal(two.stay!.amount_cents, 200000);
+  for (let n = 1; n < 17; n++) assert.equal(at(n, "2027-04-10").outcome, "held");
+  // seventeen in the house from 10 April to 10 May: full on those nights, not before or after
+  assert.equal(at(17, "2027-04-20").outcome, "full");
+  assert.equal(at(17, "2027-03-15").outcome, "full"); // its month runs into the full nights
+  assert.equal(at(17, "2027-05-10").outcome, "held"); // the day they leave is free again
+  assert.equal(at(18, "2027-03-09").outcome, "held"); // leaves on 9 April, the night before they come
+
+  // a checkout that runs out frees its bed; a late payment still counts
+  const later = "2027-03-01T10:40:00.000Z";
+  assert.equal(R.holdStay(db, { full_name: "Late Guest", email: "late@example.com", starts_on: "2027-04-20", months: 1 }, later).outcome, "held");
+  R.releaseStay(db, two.stay!.id, later);
+  assert.equal(db.stays.find((x) => x.id === two.stay!.id)!.status, "expired");
+  assert.ok(R.markStayPaid(db, two.stay!.id, "cs_stay", 200000, later));
+  assert.equal(R.markStayPaid(db, two.stay!.id, "cs_stay", 200000, later), null); // once
+  const mails = db.mails.filter((m) => m.topic.endsWith(two.stay!.id));
+  assert.equal(mails.length, 2);
+  assert.ok(mails.some((m) => m.to_email === "stay0@example.com" && /^Booked: /.test(m.subject) && m.body.includes("from Thursday 1 April 2027 to Tuesday 1 June 2027 (2 months)")));
+  assert.ok(mails.some((m) => m.to_email === admin.email && m.body.includes("stay0@example.com") && m.body.includes("€2,000")));
+});
+
 test("support is recorded once per checkout", () => {
   const db = R.emptyDb(NOW);
   const c = { stripe_session_id: "cs_9", amount_cents: 5000, currency: "eur", email: null, full_name: null };

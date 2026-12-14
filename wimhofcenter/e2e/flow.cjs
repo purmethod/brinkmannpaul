@@ -957,7 +957,7 @@ async function shot(page, name) {
     await pub.waitForFunction(() => !location.hash);
   }
   {
-    // Paul: live in Wim Hof's house, a month or longer, for €1,000; the request reaches the house
+    // Paul: live in Wim Hof's house, a month or longer, for €1,000: name, e-mail, from when to when, pay on Stripe
     await pub.goto(`${BASE}/`);
     const liveHex = pub.locator('ul.comb a[href="/live"]');
     assert((await liveHex.count()) === 1 && /one month or longer/i.test(await liveHex.innerText()) && /live in wim hof's house/i.test(await liveHex.innerText()), "the home page has its hex: one month or longer · live in Wim Hof's house");
@@ -967,26 +967,59 @@ async function shot(page, name) {
     assert(["live", "month", "all", "give", "pause"].every((k) => ids.includes(k)), "Live in the house: five sheets, each its own hex");
     const all = (await pub.locator("dialog.sheet").allTextContents()).join(" ");
     assert(/For €1,000 you live in Wim Hof's house for a whole month/.test(all) && /the meditation room, the magic waterfall, Śnieżka/.test(all) && /By agreement beforehand/.test(all)
-      && /switch off completely/.test(all) && /thousands of people/.test(all) && !/[\u2013\u2014]/.test(all),
+      && /switch off completely/.test(all) && /thousands of people/.test(all) && !/[–—]/.test(all),
       "Paul's words: €1,000 a whole month, everything to use, help by agreement, a place to switch off; no dashes");
     const mores = await pub.locator("dialog.sheet .sheet-more a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    assert(mores.length === ids.length && mores.every((h) => h === "#spot"), "every sheet leads to the request");
+    assert(mores.length === ids.length && mores.every((h) => h === "#spot"), "every sheet leads to the booking");
     await pub.locator('a[data-sheet="month"]').click();
     await pub.locator("dialog#month[open]").waitFor();
     await pub.locator("dialog#month .sheet-more a").click();
     await pub.locator("dialog#month").waitFor({ state: "hidden" });
     await pub.waitForFunction(() => { const r = document.querySelector("#spot").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
     const form = pub.locator("#spot form");
-    assert((await form.locator('select[name="month"] option').count()) === 12, "the sheet closes on the way to the request; twelve months to arrive in, from next month on");
+    const day = form.locator('input[name="starts_on"]');
+    const iso = (d) => d.toISOString().slice(0, 10);
+    const tomorrow = iso(new Date(Date.now() + 86400000));
+    assert((await day.getAttribute("min")) <= tomorrow && (await form.locator('select[name="months"] option').count()) === 12 && /^\d{4}-\d{2}-01$/.test(await day.inputValue()),
+      "the sheet closes on the way to the form: arrive any day from tomorrow (the first of next month to start with), one to twelve months");
+    // from when to when, and the price, before paying
+    const arrive = iso(new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 2, 15)));
+    await day.fill(arrive);
+    await form.locator('select[name="months"]').selectOption("2");
+    const [ay, am] = arrive.split("-").map(Number);
+    const leave = iso(new Date(Date.UTC(ay, am + 1, 15)));
+    const longDay = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    await form.locator("[data-stay-summary]").getByText(`From ${longDay(arrive)} to ${longDay(leave)} · €2,000`).waitFor();
+    assert(await form.getByText("You pay safely on Stripe.").count(), "the form says from when to when and what it costs: two months, €2,000; paid on Stripe");
     const who = `lena.${stamp}@example.com`;
     await form.locator('input[name="full_name"]').fill("Lena Long");
     await form.locator('input[name="email"]').fill(who);
-    await form.locator('select[name="month"]').selectOption({ index: 2 });
-    await form.locator('textarea[name="note"]').fill("I would love to stay two months.");
-    await form.getByRole("button", { name: "Secure your spot" }).click();
-    await pub.getByText("Your request is with the house. We write to you by e-mail.").waitFor();
-    const [m] = await sql("SELECT message FROM whc.messages WHERE email = $1", [who]);
-    assert(m && /^Wants to live in the house: one month or longer, arriving in [A-Z][a-z]+ \d{4}\.\n\nI would love to stay two months\.$/.test(m.message), "the request reaches the admin: who, which month, the note");
+    await form.getByRole("button", { name: "Book and pay" }).click();
+    await pub.waitForURL(/\/live\/thanks\?session_id=cs_test_/);
+    await pub.getByRole("heading", { level: 1, name: "One moment." }).waitFor();
+    const staySession = new URL(pub.url()).searchParams.get("session_id");
+    const sent = (await (await fetch(`${MOCK}/sessions`)).json()).find((x) => x.id === staySession);
+    const [held] = await sql("SELECT id, status, starts_on::text AS s, ends_on::text AS e, months, held_until FROM whc.stays WHERE email = $1", [who]);
+    assert(sent.params["line_items[0][price_data][unit_amount]"] === "200000" && sent.params["metadata[kind]"] === "stay" && sent.params["metadata[stay_id]"] === held.id
+      && sent.params.customer_email === who && /Live in Wim Hof's house · 2 months/.test(sent.params["line_items[0][price_data][product_data][name]"]),
+      "Book and pay goes straight to Stripe: €2,000 for two months, for this stay");
+    assert(held.status === "held" && held.s === arrive && held.e === leave && held.months === 2 && new Date(held.held_until) > new Date(),
+      "the bed is held while the guest pays");
+    await fetch(`${MOCK}/pay/${staySession}`, { method: "POST" });
+    await pub.goto(`${BASE}/live/thanks?session_id=${staySession}`);
+    await pub.getByRole("heading", { level: 1, name: "The spot is yours." }).waitFor();
+    assert(await pub.getByText(`From ${longDay(arrive)} to ${longDay(leave)}`).count(), "paid: the spot is theirs, from when to when");
+    const [booked] = await sql("SELECT status FROM whc.stays WHERE email = $1", [who]);
+    assert(booked.status === "paid", "the stay is booked once Stripe says paid");
+    const mail = (await waitMail((x) => x.rcpt.includes(who) && /^Booked: Wim Hof's house from /.test(x.subject), "the guest gets a mail: booked and paid"))[0];
+    assert(mail.body.includes("(2 months)"), "the mail says from when to when");
+    await admin.goto(`${BASE}/admin/stays`);
+    const row = admin.locator(`[data-stay="${who}"]`);
+    await row.waitFor();
+    assert(/Lena Long/.test(await row.innerText()) && /paid/i.test(await row.innerText()) && /€2,000/.test(await row.innerText()), "the admin sees the stay under Stays: who, from when to when, paid");
+    await pub.goto(`${BASE}/live/thanks?session_id=cs_test_unknown_1234567`);
+    await pub.waitForURL(`${BASE}/live`);
+    assert(true, "a made-up return address leads back to /live");
   }
 
   // ── 14. invitation: a retired instructor with Ines' invitation link is in at once

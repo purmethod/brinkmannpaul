@@ -29,6 +29,7 @@ export default async function AdminPage() {
   const tiles = [
     { href: "/admin/weekends", label: "Full, no instructor yet", value: toLead },
     { href: "/admin/registrations", label: "Sign-ups ahead", value: ahead.reduce((n, w) => n + w.taken + w.waitlist, 0) },
+    { href: "/admin/stays", label: "Stays ahead", value: db.stays.filter((x) => x.status === "paid" && x.ends_on > today).length },
     { href: "/admin/applications", label: "Applications waiting", value: db.applications.filter((a) => a.status === "pending").length },
     {
       href: "/admin/mail",
