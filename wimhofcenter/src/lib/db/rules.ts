@@ -7,7 +7,7 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, Stay, User } from "./types.ts";
-import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, RETIRED_SPOTS, STAY_MONTH_CENTS, STAY_MONTHS_MAX, TEAM_SIZE } from "./types.ts";
+import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, RETIRED_SPOTS, STAY_BEDS, STAY_MONTH_CENTS, STAY_MONTHS_MAX, TEAM_SIZE } from "./types.ts";
 import { linkToken } from "../session.ts";
 import { houseDay } from "../day.ts";
 import { stayEnd } from "../stay-days.ts";
@@ -1898,8 +1898,8 @@ export function stayIsTaken(x: Stay, nowMs: number): boolean {
   return x.status === "held" && x.held_until !== null && Date.parse(x.held_until) > nowMs;
 }
 
-/** Beds for stays: the places of a weekend (the beds, less the team's). */
-export const stayBeds = (db: Db) => Math.max(0, db.settings.beds - TEAM_SIZE);
+/** Beds for stays: five (never more than the house has, less the team's). */
+export const stayBeds = (db: Db) => Math.max(0, Math.min(STAY_BEDS, db.settings.beds - TEAM_SIZE));
 
 /** The most stays in the house on any one night from `start` up to (not including) `end`. */
 export function staysOn(db: Db, start: string, end: string, nowMs: number): number {
