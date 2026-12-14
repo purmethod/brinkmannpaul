@@ -283,7 +283,18 @@ async function shot(page, name) {
     const tonesHere = await pub.locator("main ul.comb .hex[class*='tone-']").evaluateAll((h) => new Set(h.map((x) => [...x.classList].find((c) => c.startsWith("tone-")))).size);
     assert(!(await sameBeside()) && tonesHere >= 5, "the colours are the comb's own, as at random: never the same two side by side");
     const order = (await cells.evaluateAll((li) => li.filter((l) => !l.querySelector("a[data-zoom]") && !l.classList.contains("cell-between")).slice(0, 4).map((l) => l.querySelector("a")?.getAttribute("href"))));
-    assert(order.join(" ") === "/wim /retreats /house /apply", "first About Wim Hof, then Choose your weekend, About the house, Teach where it all began");
+    assert(order.join(" ") === "/wim /retreats /house /foundation", "first About Wim Hof, then Choose your weekend, About the house, the foundation");
+    {
+      // Paul: the foundation in the empty comb right below Choose your weekend; the questions not at the start, but from the middle down to the account
+      const at = await cells.evaluateAll((li) => {
+        const r = (l) => +l.style.getPropertyValue("--r6");
+        const own = li.filter((l) => !l.classList.contains("cell-between") && !l.classList.contains("cell-tint"));
+        const f = own.find((l) => l.querySelector('a[href="/foundation"]'));
+        return { f: `${f.style.getPropertyValue("--c6")},${r(f)}`, q: li.filter((l) => l.classList.contains("cell-between")).map(r), last: Math.max(...own.map(r)) };
+      });
+      assert(at.f === "2,4", "the foundation up among the first hexes, below Choose your weekend");
+      assert(at.q.length === 6 && at.q.every((r) => r >= at.last / 2) && Math.max(...at.q) >= at.last - 3, "the questions from the middle of the page down to the account");
+    }
     const tone = (href) => pub.locator(`main ul.comb > li.cell:not(.cell-between) a[href="${href}"] .hex`).first().getAttribute("class");
     assert(/tone-sun/.test(await tone("/retreats")) && /tone-cream/.test(await tone("/house")), "Choose your weekend in orange, About the house in cream");
     {
@@ -292,12 +303,12 @@ async function shot(page, name) {
       const shots = await pub.locator('main ul.comb a[data-zoom][href^="/media/house/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
       assert(shots.join(" ") === "carving table sun totem gaze ice profile lane", "eight pictures of the house, scattered over the home page");
       const wims = await pub.locator('main ul.comb a[data-zoom][href^="/media/wim/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/wim\/|\.jpg$/g, "")));
-      assert(wims.join(" ") === "frost lotus summit block pose", "and five of Wim");
+      assert(wims.join(" ") === "lotus frost summit block pose", "and five of Wim");
       assert(!kinds.some((k, i) => k === "photo" && kinds[i + 1] === "photo"), "never two pictures in a row");
-      const named = await cells.evaluateAll((li) => li.filter((l) => !l.classList.contains("cell-between")).map((l) => l.querySelector("a[data-zoom]")?.getAttribute("href").replace(/^\/media\/(house|wim)\/|\.jpg$/g, "") ?? ""));
+      const named = await cells.evaluateAll((li) => li.filter((l) => !l.classList.contains("cell-between") && !l.classList.contains("cell-tint")).map((l) => l.querySelector("a[data-zoom]")?.getAttribute("href").replace(/^\/media\/(house|wim)\/|\.jpg$/g, "") ?? ""));
       const wood = ["carving", "table", "sun", "totem"].map((k) => named.indexOf(k));
       assert(kinds.indexOf("photo") <= 3 && wood.every((i) => i >= 0 && i < named.length / 3), "the pictures high up: one among the first hexes, the wood all in the first third");
-      assert(named.slice(-3).every((k) => !k), "and all over the page, down to the last few hexes");
+      assert(named.slice(-2).every((k) => !k) && named.slice(-4).some((k) => k), "and all over the page, down to the last two hexes");
       const breath = kinds.indexOf("/science");
       assert(kinds.slice(breath, breath + 4).every((k) => k !== "photo"), "the four pillars stay one piece, no picture between them");
       assert(!(await pub.locator(".zoom-caption").innerText()).trim(), "no words with them");
