@@ -24,8 +24,10 @@ export default async function SciencePage() {
         text: st.who.split(",")[0],
         href: `#${st.slug}`,
       },
-      // Paul's picture of Wim on the ice, once, a little way into the studies
+      // Paul's pictures of Wim, a little way into the studies and further down
       ...(i === 2 ? picture("lotus", locale) : []),
+      ...(i === 9 ? picture("block", locale) : []),
+      ...(i === 17 ? picture("frost", locale) : []),
     ]),
   ];
 

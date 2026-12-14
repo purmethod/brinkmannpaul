@@ -3,6 +3,7 @@ import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { PressTitle } from "@/components/press-marks";
 import { houseFilms, houseWords } from "@/content/house";
+import { picture } from "@/content/pictures";
 import { waterfallPhotos, waterfallSources, waterfallText, type WaterfallSheet } from "@/content/waterfall";
 import { getMessages } from "@/i18n/server";
 
@@ -31,15 +32,19 @@ export default async function WaterfallPage() {
     { key: "title", eyebrow: text("waterfall").eyebrow, title: text("waterfall").title, long: true, h1: true, sheet: "waterfall" },
     ...photo(0),
     { key: "falls", eyebrow: text("falls").eyebrow, title: text("falls").title, sheet: "falls" },
+    // until there are pictures of the falls: Paul's of the house in the ice and of Wim in it
+    ...picture("ice", locale),
     { key: "film", eyebrow: houseWords.known[locale], title: <PressTitle by={film.by} />, titleClass: "film-mark", sheet: "vice" },
     ...photo(1),
     { key: "cold", eyebrow: text("cold").eyebrow, title: text("cold").title, sheet: "cold" },
+    ...picture("pose", locale),
     { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },
     ...photo(2),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
     ...photos.slice(3),
     { key: "house", eyebrow: e.house, title: h.house, href: "/house" },
+    ...picture("lane", locale),
     { key: "wim", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim" },
   ];
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sheets, type Sheet } from "@/components/hex-sheet";
 import { Honeycomb, sheetTones, type Cell } from "@/components/honeycomb";
 import { microbiomeText, type MicrobiomeSheet } from "@/content/microbiome";
+import { picture } from "@/content/pictures";
 import { getMessages } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,9 +33,11 @@ export default async function MicrobiomePage() {
     { key: "cold-pillar", eyebrow: e.cold, title: h.cold, href: "/science" },
     hex("lining"),
     hex("feed"),
+    ...picture("table", locale),
     { key: "commitment", eyebrow: e.commitment, title: h.commitment, href: "/science" },
     hex("fast"),
     hex("cold"),
+    ...picture("frost", locale),
     hex("stress"),
     { key: "spot", eyebrow: e.spot, title: h.spot, long: true, href: "/retreats" },
     { key: "house", eyebrow: e.house, title: h.house, href: "/house" },
