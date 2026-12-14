@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CombOpen } from "@/components/comb-open";
-import { LAYOUTS, calmPlaces, calmTintsAround, denseSlots, type TintTone } from "@/components/comb-layout";
+import { LAYOUTS, calmGaps, calmPlaces, calmTintsAround, denseSlots, type TintTone } from "@/components/comb-layout";
 
 export type Tone = "sun" | "deep" | "sea" | "glacier" | "ice" | "cream" | "navy";
 
@@ -40,6 +40,17 @@ export type Cell = {
 };
 
 const DARK: Tone[] = ["deep", "sea", "navy"];
+
+/** the faint colours of the cells between: lighter than any cell of the comb */
+export type BetweenTint = "sun" | "glacier" | "sea";
+/** the colour of the text a cell between opens */
+export const BETWEEN_SHEET: Record<BetweenTint, Tone> = { sun: "cream", glacier: "glacier", sea: "ice" };
+
+/**
+ * A cell between the cells: a question in a faintly coloured hex of the empty comb, opening a text
+ * (a Sheet). It takes a free place of its own and leaves the places and colours of the comb alone.
+ */
+export type Between = { key: string; title: ReactNode; sheet: string; tint: BetweenTint };
 
 /** the colours a cell can take */
 const PALETTE: Tone[] = ["sun", "sea", "glacier", "cream", "deep", "ice", "navy"];
@@ -146,8 +157,11 @@ export function Honeycomb({
   label,
   headingLevel = 2,
   pattern = "calm",
+  between = [],
 }: {
   cells: Cell[];
+  /** questions in the empty comb between the cells (calm only) */
+  between?: Between[];
   top?: number | string;
   label?: string;
   /** "none" when the same things are told again below with their own headings */
@@ -160,6 +174,9 @@ export function Honeycomb({
   const grouped = cells.map((c, i) => Boolean(c.join || cells[i + 1]?.join));
   const tints = LAYOUTS.map((n, l) => (pattern === "calm" ? calmTintsAround(places[l], n, places[l].filter((_, i) => grouped[i])) : []));
   const tintCount = Math.max(0, ...tints.map((t) => t.length));
+  const gaps = LAYOUTS.map((n, l) =>
+    pattern === "calm" ? calmGaps(places[l], tints[l], n, between.length, places[l].filter((_, i) => grouped[i])) : [],
+  );
 
   const vars: Record<string, string | number> = { "--top": typeof top === "number" ? `${top}px` : top };
   LAYOUTS.forEach((n, l) => {
@@ -274,6 +291,35 @@ export function Honeycomb({
           return (
             <li key={`tint-${j}`} className="cell cell-tint" style={pos as CSSProperties} aria-hidden="true">
               <div className="hex" />
+            </li>
+          );
+        })}
+        {between.map((b, j) => {
+          // its own free place in every layout; a layout with no room for it hides it
+          const pos: Record<string, number | string> = {};
+          LAYOUTS.forEach((n, l) => {
+            const g = gaps[l][j];
+            pos[`--c${n}`] = g ? g.c : 0;
+            pos[`--r${n}`] = g ? g.r : 0;
+            pos[`--d${n}`] = g ? "block" : "none";
+          });
+          return (
+            <li key={`between-${b.key}`} className="cell cell-between" style={pos as CSSProperties}>
+              <a className="cell-link" href={`#${b.sheet}`} data-sheet={b.sheet} aria-haspopup="dialog">
+                <div className={`hex between-${b.tint}`}>
+                  <span className="hex-title block is-between">{b.title}</span>
+                  <span className="hex-plus" aria-hidden="true" />
+                </div>
+                <svg className="hex-ring" viewBox="0 0 100 86.6025" preserveAspectRatio="none" aria-hidden="true">
+                  <polygon
+                    points="27.5 4.33 72.5 4.33 95 43.3 72.5 82.27 27.5 82.27 5 43.3"
+                    fill="none"
+                    stroke="#003846"
+                    strokeWidth="3"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              </a>
             </li>
           );
         })}

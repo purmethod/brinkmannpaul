@@ -77,6 +77,32 @@ export function calmTints(count: number, n: Layout): { c: number; r: number; ton
   return out;
 }
 
+/**
+ * Free places between the calm cells for `count` more: whole columns only (never cut by the edge),
+ * on no cell and no tint, never against a group (`clear`) and never against each other, spread
+ * evenly down the comb in reading order. Fewer come back when the comb has no room for all.
+ */
+export function calmGaps(places: readonly Place[], tints: readonly Place[], n: Layout, count: number, clear: readonly Place[] = []): Place[] {
+  if (!count || !places.length) return [];
+  const last = Math.max(...places.map((q) => q.r));
+  const taken = [...places, ...tints];
+  const free: Place[] = [];
+  for (let r = 1; r <= last; r++)
+    for (let c = 1; c <= n; c++) {
+      const p = { c, r };
+      if (r % 2 === c % 2 && !taken.some((q) => overlaps(q, p)) && !clear.some((q) => touches(q, p))) free.push(p);
+    }
+  const out: Place[] = [];
+  for (let j = 0; j < count; j++) {
+    const target = (last * (j + 0.6)) / count;
+    const pool = free.filter((p) => !out.some((q) => overlaps(q, p) || touches(q, p)) && (!out.length || p.r > out[out.length - 1].r));
+    if (!pool.length) break;
+    pool.sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target) || a.c - b.c);
+    out.push(pool[0]);
+  }
+  return out;
+}
+
 /** dense: the whole columns in reading order; now and then a place stays empty, never the first two */
 export function denseSlots(count: number, n: Layout): { c: number; r: number }[] {
   const out: { c: number; r: number }[] = [];

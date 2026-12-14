@@ -282,19 +282,40 @@ async function shot(page, name) {
       });
     const tonesHere = await pub.locator("main ul.comb .hex[class*='tone-']").evaluateAll((h) => new Set(h.map((x) => [...x.classList].find((c) => c.startsWith("tone-")))).size);
     assert(!(await sameBeside()) && tonesHere >= 5, "the colours are the comb's own, as at random: never the same two side by side");
-    const order = await Promise.all([0, 1, 2, 3].map((i) => cells.nth(i).locator("a").getAttribute("href")));
+    const order = (await cells.evaluateAll((li) => li.filter((l) => !l.querySelector("a[data-zoom]") && !l.classList.contains("cell-between")).slice(0, 4).map((l) => l.querySelector("a")?.getAttribute("href"))));
     assert(order.join(" ") === "/wim /retreats /house /apply", "first About Wim Hof, then Choose your weekend, About the house, Teach where it all began");
+    const tone = (href) => pub.locator(`main ul.comb > li.cell:not(.cell-between) a[href="${href}"] .hex`).first().getAttribute("class");
+    assert(/tone-sun/.test(await tone("/retreats")) && /tone-cream/.test(await tone("/house")), "Choose your weekend in orange, About the house in cream");
     {
       // Paul's pictures scattered over the comb: never two in a row, never inside the four pillars
       const kinds = await cells.evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : l.querySelector("a")?.getAttribute("href") ?? "")));
       const shots = await pub.locator('main ul.comb a[data-zoom][href^="/media/house/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
-      assert(shots.join(" ") === "lane sun gaze ice carving", "five pictures of the house, scattered over the home page");
+      assert(shots.join(" ") === "carving sun lane gaze ice", "five pictures of the house, scattered over the home page");
       const wims = await pub.locator('main ul.comb a[data-zoom][href^="/media/wim/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/wim\/|\.jpg$/g, "")));
       assert(wims.join(" ") === "lotus summit", "and two of Wim");
       assert(!kinds.some((k, i) => k === "photo" && kinds[i + 1] === "photo"), "never two pictures in a row");
+      assert(kinds.indexOf("photo") <= 3 && kinds.lastIndexOf("photo") < kinds.length * 0.75, "the pictures high up: one among the first hexes, none in the last quarter");
       const breath = kinds.indexOf("/science");
       assert(kinds.slice(breath, breath + 4).every((k) => k !== "photo"), "the four pillars stay one piece, no picture between them");
       assert(!(await pub.locator(".zoom-caption").innerText()).trim(), "no words with them");
+    }
+    {
+      // the questions between the hexes: six, faintly coloured; each opens what research found, with its studies
+      const qs = pub.locator("main ul.comb li.cell-between a[data-sheet]");
+      assert((await qs.count()) === 6, "six questions between the hexes");
+      await pub.locator('a[data-sheet="ask-low"]').click();
+      await pub.locator("dialog#ask-low[open]").waitFor();
+      const low = await pub.locator("dialog#ask-low").innerText();
+      assert(/depression\?/i.test(low) && /goes past the mind/.test(low) && /with your doctor/.test(low), "Depression? opens Wim's words, the studies, and the line to the doctor");
+      const srcs = await pub.locator("dialog#ask-low a[href^='https://']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+      assert(srcs.length >= 9 && srcs.some((h) => /10\.1016\/j\.mhpa\.2025\.100723/.test(h ?? "")), "every finding with its source, the swimming trial among them");
+      await pub.keyboard.press("Escape");
+      await pub.waitForFunction(() => !location.hash);
+      await pub.locator('a[data-sheet="ask-testosterone"]').click();
+      await pub.locator("dialog#ask-testosterone[open]").waitFor();
+      assert(!/processed/i.test(await pub.locator("dialog#ask-testosterone").innerText()), "low testosterone: weight, fat, sleep and cold, no word on processed food");
+      await pub.keyboard.press("Escape");
+      await pub.waitForFunction(() => !location.hash);
     }
     await pub.locator("main ul.comb > li.cell:not([data-open=\"wait\"])").first().waitFor();
     assert(true, "the cells open as they come into view");

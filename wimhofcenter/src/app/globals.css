@@ -786,6 +786,16 @@ body {
 .tone-cream { background: #fdf1df; color: var(--color-ink); }
 .tone-navy { background: var(--color-navy); color: var(--color-paper); }
 
+/* a question between the cells: the empty comb, faintly coloured, lighter than any cell */
+.between-sun { background: rgb(250 166 26 / 0.2); color: var(--color-ink); }
+.between-glacier { background: rgb(156 197 202 / 0.38); color: var(--color-ink); }
+.between-sea { background: rgb(16 99 115 / 0.11); color: var(--color-ink); }
+.hex-title.is-between {
+  font-weight: 600;
+  font-size: clamp(14px, calc(var(--w) * 0.082), 28px);
+  letter-spacing: 0.01em;
+}
+
 /* appearing: with JavaScript, a cell waits (the pale cell shows) until it scrolls into view, then
    comes up softly out of its place; several at once come one after the other. Without JavaScript,
    or if it never runs, everything is simply there (the fail-safe shows them after 3 s). */
