@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const nl: LocaleMessages = {
   skip: "Naar de inhoud",
   language: "Taal",
-  description: "Eén huis aan de voet van de Śnieżka. Weekenden van donderdag tot zondag, 17 plaatsen.",
+  description: "Eén huis aan de voet van de Śnieżka. Weekenden van donderdag tot zondag, {places} plaatsen.",
   place: "Śnieżka · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Wim Hof Stichting",
@@ -44,7 +44,7 @@ export const nl: LocaleMessages = {
     commitment: "Toewijding",
     microbiome: "Microbioom",
     price: "Een plek",
-    group: "17 plekken",
+    group: "{places} plekken",
     science: "{n} studies",
     instructors: "Instructeurs",
     selected: "Zorgvuldig gekozen instructeurs",
@@ -155,7 +155,7 @@ export const nl: LocaleMessages = {
     weekendOf: "weekend {range}",
     metaTitle: "Retreats",
     metaDescription:
-      "Weekendretreats in het Wim Hof-huis aan de voet van de Śnieżka, Polen: donderdag tot zondag, maar 17 plekken per weekend. Zie welke weekenden vrij zijn en meld je gratis aan.",
+      "Weekendretreats in het Wim Hof-huis aan de voet van de Śnieżka, Polen: donderdag tot zondag, maar {places} plekken per weekend. Zie welke weekenden vrij zijn en meld je gratis aan.",
   },
   steps: {
     applyTitle: "Gratis aanmelden",
@@ -236,7 +236,7 @@ export const nl: LocaleMessages = {
     step2Title: "We bevestigen je",
     step2Text: "Niet iedereen geeft hier les: alleen op aanbeveling of na persoonlijke toetsing. Elke nieuwe ontmoeten we persoonlijk of in een videogesprek.",
     step3Title: "Leid een vol weekend",
-    step3Text: "Hebben 17 deelnemers zich voor een weekend aangemeld, dan krijgt elke instructeur van het huis een e-mail. Wie als eerste ja zegt, leidt het weekend.",
+    step3Text: "Hebben {places} deelnemers zich voor een weekend aangemeld, dan krijgt elke instructeur van het huis een e-mail. Wie als eerste ja zegt, leidt het weekend.",
     youAre: "Je bent",
     whm: "Ja, ik ben gecertificeerd instructeur van de Wim Hof Methode",
     retired: "Ja, ik ben voormalig instructeur van de Wim Hof Methode",

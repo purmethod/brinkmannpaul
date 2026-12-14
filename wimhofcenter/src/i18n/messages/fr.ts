@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const fr: LocaleMessages = {
   skip: "Aller au contenu",
   language: "Langue",
-  description: "Une maison au pied du Śnieżka. Des week-ends du jeudi au dimanche, 17 places.",
+  description: "Une maison au pied du Śnieżka. Des week-ends du jeudi au dimanche, {places} places.",
   place: "Śnieżka · Pologne",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Fondation Wim Hof",
@@ -44,7 +44,7 @@ export const fr: LocaleMessages = {
     commitment: "Engagement",
     microbiome: "Microbiome",
     price: "Une place",
-    group: "17 places",
+    group: "{places} places",
     science: "{n} études",
     instructors: "Instructeurs",
     selected: "Instructeurs triés sur le volet",
@@ -155,7 +155,7 @@ export const fr: LocaleMessages = {
     weekendOf: "week-end {range}",
     metaTitle: "Retraites",
     metaDescription:
-      "Retraites de week-end dans la maison Wim Hof au pied du Śnieżka, en Pologne : du jeudi au dimanche, seulement 17 places par week-end. Vois quels week-ends sont libres et postule gratuitement.",
+      "Retraites de week-end dans la maison Wim Hof au pied du Śnieżka, en Pologne : du jeudi au dimanche, seulement {places} places par week-end. Vois quels week-ends sont libres et postule gratuitement.",
   },
   steps: {
     applyTitle: "Postuler gratuitement",
@@ -236,7 +236,7 @@ export const fr: LocaleMessages = {
     step2Title: "Nous te confirmons",
     step2Text: "Tout le monde n'enseigne pas ici : seulement sur recommandation ou après une vérification personnelle. Nous rencontrons chaque nouveau en personne ou en appel vidéo.",
     step3Title: "Guider un week-end complet",
-    step3Text: "Quand 17 participants se sont inscrits à un week-end, chaque instructeur de la maison reçoit un e-mail. Le premier qui dit oui guide le week-end.",
+    step3Text: "Quand {places} participants se sont inscrits à un week-end, chaque instructeur de la maison reçoit un e-mail. Le premier qui dit oui guide le week-end.",
     youAre: "Tu es",
     whm: "Oui, je suis instructeur certifié de la méthode Wim Hof",
     retired: "Oui, je suis ancien instructeur de la méthode Wim Hof",

@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { WeekendsSection } from "@/components/weekends-section";
 import { placesFor } from "@/lib/db/rules";
 import { todayIso } from "@/lib/format";
-import { getBeds, getPrice, getWeekends } from "@/lib/queries";
+import { getBeds, getPlaces, getPrice, getWeekends } from "@/lib/queries";
+import { fill } from "@/i18n/fill";
 import { getMessages } from "@/i18n/server";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getMessages();
-  return { title: t.weekends.metaTitle, description: t.weekends.metaDescription };
+  const [{ locale, t }, places] = await Promise.all([getMessages(), getPlaces()]);
+  return { title: t.weekends.metaTitle, description: fill(t.weekends.metaDescription, { places }, locale) };
 }
 
 export default async function RetreatsPage() {

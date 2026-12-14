@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const de: LocaleMessages = {
   skip: "Zum Inhalt",
   language: "Sprache",
-  description: "Ein Haus am Fuß der Schneekoppe. Wochenenden von Donnerstag bis Sonntag, 17 Plätze.",
+  description: "Ein Haus am Fuß der Schneekoppe. Wochenenden von Donnerstag bis Sonntag, {places} Plätze.",
   place: "Schneekoppe · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Wim Hof Stiftung",
@@ -44,7 +44,7 @@ export const de: LocaleMessages = {
     commitment: "Hingabe",
     microbiome: "Mikrobiom",
     price: "Ein Platz",
-    group: "17 Plätze",
+    group: "{places} Plätze",
     science: "{n} Studien",
     instructors: "Instruktoren",
     selected: "Handverlesene Instruktoren",
@@ -155,7 +155,7 @@ export const de: LocaleMessages = {
     weekendOf: "Wochenende {range}",
     metaTitle: "Retreats",
     metaDescription:
-      "Wochenend-Retreats im Wim-Hof-Haus am Fuß der Schneekoppe, Polen: Donnerstag bis Sonntag, nur 17 Plätze pro Wochenende. Sieh, welche Wochenenden frei sind, und bewirb dich kostenlos.",
+      "Wochenend-Retreats im Wim-Hof-Haus am Fuß der Schneekoppe, Polen: Donnerstag bis Sonntag, nur {places} Plätze pro Wochenende. Sieh, welche Wochenenden frei sind, und bewirb dich kostenlos.",
   },
   steps: {
     applyTitle: "Kostenlos bewerben",
@@ -236,7 +236,7 @@ export const de: LocaleMessages = {
     step2Title: "Wir bestätigen dich",
     step2Text: "Nicht jeder unterrichtet hier: nur auf Empfehlung oder handgeprüft. Jeden neuen treffen wir persönlich oder im Video-Call.",
     step3Title: "Ein volles Wochenende leiten",
-    step3Text: "Haben sich 17 Teilnehmer für ein Wochenende angemeldet, bekommt jeder Instruktor des Hauses eine E-Mail. Wer zuerst zusagt, leitet das Wochenende.",
+    step3Text: "Haben sich {places} Teilnehmer für ein Wochenende angemeldet, bekommt jeder Instruktor des Hauses eine E-Mail. Wer zuerst zusagt, leitet das Wochenende.",
     youAre: "Du bist",
     whm: "Ja, ich bin zertifizierter Instruktor der Wim-Hof-Methode",
     retired: "Ja, ich bin ehemaliger Instruktor der Wim-Hof-Methode",

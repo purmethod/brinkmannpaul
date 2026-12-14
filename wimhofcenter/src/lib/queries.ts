@@ -1,5 +1,7 @@
 import "server-only";
 import { getDb } from "@/lib/db";
+import { placesFor } from "@/lib/db/rules";
+import { DEFAULT_BEDS } from "@/lib/db/types";
 import { approvedInstructors, plaquePlaces, plaqueWall, publicInstructor, weekendBySlug, weekends } from "@/lib/db/views";
 import { todayIso } from "@/lib/format";
 
@@ -19,6 +21,11 @@ export async function getWeekend(slug: string) {
 /** The price of a place, in cents (set by the admin). */
 export async function getPrice(): Promise<number> {
   return (await getDb()).settings.price_cents;
+}
+
+/** Places a weekend, for the texts that name them: from the admin's beds (the default while the data is away). */
+export async function getPlaces(): Promise<number> {
+  return getBeds().then(placesFor, () => placesFor(DEFAULT_BEDS));
 }
 
 /** How many people the house sleeps (set by the admin). */

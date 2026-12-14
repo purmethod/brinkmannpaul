@@ -2,7 +2,7 @@ import type { Translated } from "@/i18n/locales";
 import { VICE_FILM } from "@/content/wim";
 
 /**
- * The house, hex by hex: what it is (17 places, Thursday to Sunday, who leads it), and its
+ * The house, hex by hex: what it is ({places} places, Thursday to Sunday, who leads it), and its
  * story in between: Wim's base winter after winter, the sceptic who came in 2013, the study of
  * 2014, the film. Only what the sources say: the Radboud paper (PNAS 2014) for the training in
  * Poland; Scott Carney's publisher for his visit and his book; VICE's own channel for the film.
@@ -212,14 +212,14 @@ export const houseText: Record<HouseSheet, Translated[]> = {
       ru: "Дом у подножия Снежки, в Карконоше, в Польше. Дом Вима Хофа, где всё началось: зима за зимой он привозил сюда людей — в снег и в холод.",
     },
     {
-      en: "Today it is the Wim Hof Center, a house of the Wim Hof Foundation. One group at a time: 17 participants, from Thursday to Sunday.",
-      de: "Heute ist es das Wim Hof Center, ein Haus der Wim Hof Stiftung. Immer nur eine Gruppe: 17 Teilnehmer, von Donnerstag bis Sonntag.",
-      es: "Hoy es el Wim Hof Center, una casa de la Fundación Wim Hof. Un solo grupo cada vez: 17 participantes, de jueves a domingo.",
-      fr: "Aujourd'hui, c'est le Wim Hof Center, une maison de la Fondation Wim Hof. Un seul groupe à la fois : 17 participants, du jeudi au dimanche.",
-      nl: "Nu is het het Wim Hof Center, een huis van de Wim Hof Stichting. Telkens één groep: 17 deelnemers, van donderdag tot zondag.",
-      pl: "Dziś to Wim Hof Center, dom Fundacji Wima Hofa. Zawsze jedna grupa: 17 uczestników, od czwartku do niedzieli.",
-      ar: "واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: 17 مشاركًا، من الخميس إلى الأحد.",
-      ru: "Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: 17 участников, с четверга по воскресенье.",
+      en: "Today it is the Wim Hof Center, a house of the Wim Hof Foundation. One group at a time: {places} participants, from Thursday to Sunday.",
+      de: "Heute ist es das Wim Hof Center, ein Haus der Wim Hof Stiftung. Immer nur eine Gruppe: {places} Teilnehmer, von Donnerstag bis Sonntag.",
+      es: "Hoy es el Wim Hof Center, una casa de la Fundación Wim Hof. Un solo grupo cada vez: {places} participantes, de jueves a domingo.",
+      fr: "Aujourd'hui, c'est le Wim Hof Center, une maison de la Fondation Wim Hof. Un seul groupe à la fois : {places} participants, du jeudi au dimanche.",
+      nl: "Nu is het het Wim Hof Center, een huis van de Wim Hof Stichting. Telkens één groep: {places} deelnemers, van donderdag tot zondag.",
+      pl: "Dziś to Wim Hof Center, dom Fundacji Wima Hofa. Zawsze jedna grupa: {places} uczestnik, od czwartku do niedzieli.|Dziś to Wim Hof Center, dom Fundacji Wima Hofa. Zawsze jedna grupa: {places} uczestników, od czwartku do niedzieli.|Dziś to Wim Hof Center, dom Fundacji Wima Hofa. Zawsze jedna grupa: {places} uczestników, od czwartku do niedzieli.|Dziś to Wim Hof Center, dom Fundacji Wima Hofa. Zawsze jedna grupa: {places} uczestników, od czwartku do niedzieli.",
+      ar: "واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: {places} مشارك، من الخميس إلى الأحد.|واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: مشارك واحد، من الخميس إلى الأحد.|واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: مشاركان، من الخميس إلى الأحد.|واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: {places} مشاركين، من الخميس إلى الأحد.|واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: {places} مشاركًا، من الخميس إلى الأحد.|واليوم هو Wim Hof Center، بيت تابع لمؤسسة ويم هوف. مجموعة واحدة في كل مرة: {places} مشارك، من الخميس إلى الأحد.",
+      ru: "Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: {places} участник, с четверга по воскресенье.|Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: {places} участника, с четверга по воскресенье.|Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: {places} участников, с четверга по воскресенье.|Сегодня это Wim Hof Center, дом Фонда Вима Хофа. Всегда одна группа: {places} участника, с четверга по воскресенье.",
     },
     {
       en: "This is the house from his book and from the films. Today it is becoming the Wim Hof Center.",

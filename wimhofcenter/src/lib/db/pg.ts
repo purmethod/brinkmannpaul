@@ -339,6 +339,19 @@ const SCHEMA = [
       INSERT INTO whc.meta (key, value) VALUES ('price:140000', now()::text);
     END IF;
   END $$`,
+  // once: of the house's beds, five are for stays of a month or longer (Paul, 14 Dec 2026): weekends ahead
+  // that had the beds less the team's now have five places fewer, never fewer than the people with a place
+  `DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM whc.meta WHERE key = 'places:stays-5') THEN
+      UPDATE whc.retreats r
+        SET capacity = GREATEST((SELECT h.beds FROM whc.house h WHERE h.id = 1) - 8, 1,
+              (SELECT count(*) FROM whc.registrations g WHERE g.retreat_id = r.id AND g.status = 'confirmed')),
+            updated_at = now()
+        WHERE r.status = 'approved' AND r.starts_on > current_date
+          AND r.capacity = (SELECT h.beds FROM whc.house h WHERE h.id = 1) - 3;
+      INSERT INTO whc.meta (key, value) VALUES ('places:stays-5', now()::text);
+    END IF;
+  END $$`,
   // once: Christmas (24–27 Dec 2026) and New Year (31 Dec – 3 Jan) are booked (Paul, 13 Dec 2026), as the
   // admin's block form would do it: only a weekend nobody has signed up for (a weekend with people on it
   // stays as it is, for the admin to decide); a house set up later has no such weekends to close

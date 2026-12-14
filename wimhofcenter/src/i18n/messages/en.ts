@@ -12,7 +12,7 @@ function said<const K extends readonly string[]>(keys: K): { [S in K[number]]: s
 export const en = {
   skip: "Skip to content",
   language: "Language",
-  description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, 17 places.",
+  description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, {places} places.",
   place: "Śnieżka · Poland",
   /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
   foundation: "Wim Hof Foundation",
@@ -53,7 +53,7 @@ export const en = {
     commitment: "Commitment",
     microbiome: "Microbiome",
     price: "A place",
-    group: "17 places",
+    group: "{places} places",
     science: "{n} studies",
     instructors: "Instructors",
     /** the instructors hex and page: every instructor is chosen by hand */
@@ -166,7 +166,7 @@ export const en = {
     weekendOf: "weekend {range}",
     metaTitle: "Retreats",
     metaDescription:
-      "Weekend retreats in the Wim Hof house at the foot of Śnieżka, Poland: Thursday to Sunday, only 17 places a weekend. See which weekends are free and apply free.",
+      "Weekend retreats in the Wim Hof house at the foot of Śnieżka, Poland: Thursday to Sunday, only {places} places a weekend. See which weekends are free and apply free.",
   },
   steps: {
     applyTitle: "Apply free",
@@ -247,7 +247,7 @@ export const en = {
     step2Title: "We confirm you",
     step2Text: "Not everyone teaches here: only on recommendation or personally vetted. We meet each new one in person or in a video call.",
     step3Title: "Lead a full weekend",
-    step3Text: "When 17 participants have signed up for a weekend, every instructor of the house gets an e-mail. The first to say yes leads the weekend.",
+    step3Text: "When {places} participants have signed up for a weekend, every instructor of the house gets an e-mail. The first to say yes leads the weekend.",
     youAre: "You are",
     whm: "Yes, I am a certified Wim Hof Method instructor",
     retired: "Yes, I am a retired Wim Hof Method instructor",

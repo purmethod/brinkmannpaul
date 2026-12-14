@@ -39,7 +39,7 @@ function house(db: Db, capacity: number, guests: number) {
   const admin = R.setupAdmin(db, { email: "admin@example.com", password: "h", full_name: "Admin" }, NOW);
   const a = R.submitApplication(db, applicant("Anna Nowak", "anna@example.com"), { passwordHash: "h" }, NOW);
   const { userId } = R.approveApplication(db, a.application!.id, admin.id, NOW);
-  R.setBeds(db, capacity + 3, NOW);
+  R.setBeds(db, capacity + 8, NOW);
   const opener = R.createUser(db, { email: "first@example.com", password: "h" }, NOW).id;
   const { retreat, registration } = R.signUp(db, opener, THU, guest, TODAY, NOW);
   R.cancelRegistration(db, registration.id, { id: opener, admin: false }, NOW);
@@ -60,7 +60,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     R.signUp(db, h.guests[4], "2027-04-15", guest, TODAY, NOW);
     R.leadWeekend(db, h.instructorId, h.retreatId, TODAY, NOW);
     R.markRegistrationPaid(db, regs[1].id, "cs_test_3", NOW);
-    R.setBeds(db, 18, NOW);
+    R.setBeds(db, 23, NOW);
     R.setOpenWeekends(db, 6, NOW);
     R.setArrivalNote(db, "Ul. Przykładowa 1, Karpacz.\nArrive Thursday from 15:00.", NOW);
     R.addMessage(db, { full_name: "Ann Lee", email: "ann@example.com", message: "A question about March." }, NOW);
@@ -76,7 +76,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
   assert.equal(loaded.retreats[0].instructor_id, loaded.instructors[0].id);
   assert.equal(loaded.retreats[1].capacity, 15);
   assert.ok(loaded.mails.length > 5);
-  assert.equal(loaded.settings.beds, 18);
+  assert.equal(loaded.settings.beds, 23);
   assert.equal(loaded.settings.open_weekends, 6);
   assert.equal(loaded.settings.arrival_note, "Ul. Przykładowa 1, Karpacz.\nArrive Thursday from 15:00.");
   assert.equal(loaded.users.filter((u) => u.newsletter_at).length, 1);
