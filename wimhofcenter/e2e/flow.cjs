@@ -290,11 +290,14 @@ async function shot(page, name) {
       // Paul's pictures scattered over the comb: never two in a row, never inside the four pillars
       const kinds = await cells.evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : l.querySelector("a")?.getAttribute("href") ?? "")));
       const shots = await pub.locator('main ul.comb a[data-zoom][href^="/media/house/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
-      assert(shots.join(" ") === "carving sun lane gaze ice", "five pictures of the house, scattered over the home page");
+      assert(shots.join(" ") === "carving table sun totem gaze ice profile lane", "eight pictures of the house, scattered over the home page");
       const wims = await pub.locator('main ul.comb a[data-zoom][href^="/media/wim/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/wim\/|\.jpg$/g, "")));
-      assert(wims.join(" ") === "lotus summit", "and two of Wim");
+      assert(wims.join(" ") === "frost lotus summit block pose", "and five of Wim");
       assert(!kinds.some((k, i) => k === "photo" && kinds[i + 1] === "photo"), "never two pictures in a row");
-      assert(kinds.indexOf("photo") <= 3 && kinds.lastIndexOf("photo") < kinds.length * 0.75, "the pictures high up: one among the first hexes, none in the last quarter");
+      const named = await cells.evaluateAll((li) => li.filter((l) => !l.classList.contains("cell-between")).map((l) => l.querySelector("a[data-zoom]")?.getAttribute("href").replace(/^\/media\/(house|wim)\/|\.jpg$/g, "") ?? ""));
+      const wood = ["carving", "table", "sun", "totem"].map((k) => named.indexOf(k));
+      assert(kinds.indexOf("photo") <= 3 && wood.every((i) => i >= 0 && i < named.length / 3), "the pictures high up: one among the first hexes, the wood all in the first third");
+      assert(named.slice(-3).every((k) => !k), "and all over the page, down to the last few hexes");
       const breath = kinds.indexOf("/science");
       assert(kinds.slice(breath, breath + 4).every((k) => k !== "photo"), "the four pillars stay one piece, no picture between them");
       assert(!(await pub.locator(".zoom-caption").innerText()).trim(), "no words with them");
@@ -761,11 +764,11 @@ async function shot(page, name) {
   {
     // Paul's pictures of the house, between the hexes that open; one opens large, a hexagon all the way
     const shots = pub.locator('ul.comb a[data-zoom][href^="/media/house/"]');
-    assert((await shots.count()) === 7, "seven pictures of the house in the comb");
+    assert((await shots.count()) === 9, "nine pictures of the house in the comb");
     const keys = await pub.locator("ul.comb li.cell").evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : "hex")));
     assert(!keys.some((k, i) => k === "photo" && keys[i + 1] === "photo"), "never two pictures in a row: each sits between hexes that open");
     const order = await shots.evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
-    assert(order.join(" ") === "profile sun carving ice room garden lane", "the details first (wood, sun, ice), the building itself last");
+    assert(order.join(" ") === "profile sun carving totem ice room table garden lane", "the details first (wood, sun, ice), the building itself last");
     const room = pub.locator('a[data-zoom][href="/media/house/room.jpg"]');
     assert(/room-hex\.jpg/.test(await room.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "the hex shows the small picture, the link opens the large one");
     await room.scrollIntoViewIfNeeded();
@@ -778,12 +781,14 @@ async function shot(page, name) {
     assert(!(await pub.locator(".zoom-caption").innerText()).trim() && !(await pub.locator(".zoom-caption").isVisible()), "no words under it: the picture alone");
     await pub.keyboard.press("Escape");
     await pub.locator("dialog.zoom").waitFor({ state: "hidden" });
-    const exif = await (await (await ctx()).request.get(`${BASE}/media/house/lane.jpg`)).body();
-    assert(!exif.includes("Exif") && !exif.includes("GPS"), "the pictures carry no metadata: no place, no camera");
+    for (const k of ["lane", "table", "totem"]) {
+      const exif = await (await (await ctx()).request.get(`${BASE}/media/house/${k}.jpg`)).body();
+      assert(!exif.includes("Exif") && !exif.includes("GPS"), `the pictures carry no metadata: no place, no camera (${k})`);
+    }
   }
   {
     // Paul's pictures of Wim, a few on every page that is a comb, each between hexes that open
-    const want = { "/house": "summit", "/wim": "pose frost block summit", "/science": "lotus", "/instructors": "pose", "/foundation": "frost" };
+    const want = { "/house": "summit", "/wim": "pose lotus frost block summit", "/science": "lotus block frost", "/instructors": "pose", "/microbiome": "frost", "/waterfall": "pose", "/foundation": "block frost" };
     for (const [path, names] of Object.entries(want)) {
       await pub.goto(`${BASE}${path}`);
       const got = await pub.locator('ul.comb a[data-zoom][href^="/media/wim/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/wim\/|\.jpg$/g, "")));
@@ -794,6 +799,13 @@ async function shot(page, name) {
     assert((await frost.getAttribute("aria-label")) === "A picture of Wim Hof" && /frost-hex\.jpg/.test(await frost.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "named for those who cannot see it; the hex shows the small one");
     const body = await (await (await ctx()).request.get(`${BASE}/media/wim/frost.jpg`)).body();
     assert(!body.includes("Exif") && !body.includes("GPS"), "the pictures of Wim carry no metadata either");
+    // and the house's own on the pages beyond it
+    const rooms = { "/foundation": "totem", "/instructors": "table", "/microbiome": "table", "/waterfall": "ice lane" };
+    for (const [path, names] of Object.entries(rooms)) {
+      await pub.goto(`${BASE}${path}`);
+      const got = await pub.locator('ul.comb a[data-zoom][href^="/media/house/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
+      assert(got.join(" ") === names, `${path}: the house (${names})`);
+    }
     await pub.goto(`${BASE}/house`);
   }
   await pub.locator('a[data-sheet="sceptic"]').click();

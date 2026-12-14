@@ -59,6 +59,7 @@ export default async function WimPage() {
     ...shot("pose"),
     step("grief"),
     step("under-ice"),
+    ...shot("lotus"),
     sleep(),
     step("half-marathon"),
     step("everest"),

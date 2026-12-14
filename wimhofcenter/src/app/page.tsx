@@ -32,16 +32,18 @@ export default async function Home() {
     { key: "wim", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
     // Paul: the first "choose your weekend" in orange, the house in cream
     { ...choose("spot"), tone: "sun" },
-    // Paul: the pictures higher up, scattered between the first hexes (the carved figures, the wooden sun)
+    // Paul: the pictures higher up and all over, one after almost every hex; the wood (the carved figures, the
+    // wooden sun, the table) in the first part, Wim on the ice and in the snow between them and further down
     ...photo("carving"),
     { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage, tone: "cream" },
+    ...photo("table"),
     { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
-    ...photo("sun"),
+    ...photo("frost"),
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
-    ...photo("lane"),
+    ...photo("sun"),
     // the foundation by its name alone, right after the magic of the house
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation" },
-    ...photo("gaze"),
+    ...photo("totem"),
     // the four pillars, one after the other, as one piece of comb; breath in the waterfall's sun
     { key: "breath", eyebrow: e.breath, title: h.breath, href: "/science", tone: "sun" },
     { key: "cold", eyebrow: e.cold, title: h.cold, href: "/science", join: true },
@@ -49,14 +51,19 @@ export default async function Home() {
     { key: "microbiome", eyebrow: e.microbiome, title: h.microbiome, href: "/microbiome", join: true },
     ...photo("lotus"),
     { key: "waterfall", eyebrow: e.waterfall, title: h.waterfall, long: true, href: "/waterfall", tone: "sun" },
-    ...photo("summit"),
+    ...photo("gaze"),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, long: true, href: "/retreats" },
     ...photo("ice"),
     { key: "peak", eyebrow: e.peak, title: h.peak, href: "/house#peak" },
+    ...photo("summit"),
     { key: "group", eyebrow: e.group, title: h.group, href: "/retreats" },
+    ...photo("profile"),
     { key: "science", eyebrow: e.science, title: fill(h.science, { n: published }, locale), href: "/science" },
+    ...photo("block"),
     choose("spot-again"),
+    ...photo("lane"),
     { key: "instructors", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
+    ...photo("pose"),
     { key: "build", eyebrow: e.build, title: h.build, href: "/build" },
     { key: "contact", eyebrow: e.contact, title: h.contact, href: "/contact" },
     { key: "account", eyebrow: e.account, title: h.account, href: "/account" },

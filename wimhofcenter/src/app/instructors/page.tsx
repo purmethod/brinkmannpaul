@@ -54,6 +54,8 @@ export default async function InstructorsPage() {
     ...picture("pose", locale),
     ...people.slice(3),
     { key: "sleep", eyebrow: e.sleep, title: h.sleep, href: "/retreats" },
+    // the table they teach at; after a hex that is always there, so never beside the picture above
+    ...picture("table", locale),
     { key: "spot", eyebrow: e.spot, title: h.spot, href: "/retreats" },
   ];
 
