@@ -29,7 +29,8 @@ export default async function Home() {
   // "choose your weekend" now and then in between.
   const choose = (key: string): Cell => ({ key, eyebrow: e.spot, title: h.spot, href: "/retreats" });
   const cells: Cell[] = [
-    { key: "wim", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto },
+    // Paul: About Wim Hof in the colour of the fourth pillar, the microbiome
+    { key: "wim", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim", image: site.wimPhoto, like: "microbiome" },
     // Paul: the first "choose your weekend" in orange, the house in cream
     { ...choose("spot"), tone: "sun" },
     // Paul: the pictures higher up and all over, one after almost every hex; the wood (the carved figures, the

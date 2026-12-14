@@ -297,6 +297,8 @@ async function shot(page, name) {
     }
     const tone = (href) => pub.locator(`main ul.comb > li.cell:not(.cell-between) a[href="${href}"] .hex`).first().getAttribute("class");
     assert(/tone-sun/.test(await tone("/retreats")) && /tone-cream/.test(await tone("/house")), "Choose your weekend in orange, About the house in cream");
+    const toneOf = async (href) => (await tone(href)).match(/tone-\w+/)?.[0];
+    assert((await toneOf("/wim")) && (await toneOf("/wim")) === (await toneOf("/microbiome")), "About Wim Hof in the colour of the microbiome");
     {
       // Paul's pictures scattered over the comb: never two in a row, never inside the four pillars
       const kinds = await cells.evaluateAll((li) => li.map((l) => (l.querySelector("a[data-zoom]") ? "photo" : l.querySelector("a")?.getAttribute("href") ?? "")));
