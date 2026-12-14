@@ -39,7 +39,7 @@ export const en = {
   },
   home: {
     title: "Wim Hof Center · Śnieżka, Poland · Wim Hof Foundation",
-    teach: "Teach where it all began",
+    teach: "Teach where the method was born",
     spot: "Choose your weekend",
     sleep: "Sleep in Wim's house",
     magic: "Feel the magic of the house",
@@ -64,6 +64,8 @@ export const en = {
     /** the small line above a hex's title: a teaser of what lies behind it */
     tease: {
       teach: "For instructors",
+      /** the teach hex on the home page and /house: who teaches here */
+      selected: "Hand-selected instructors",
       spot: "Original Wim's house",
       house: "Where it all began",
       sleep: "Three nights",

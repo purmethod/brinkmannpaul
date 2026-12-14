@@ -944,8 +944,11 @@ async function shot(page, name) {
   await ins.getByText("Used").first().waitFor();
   assert(true, "the code shows as used in Ines' dashboard");
   await pub.goto(`${BASE}/`);
-  assert((await pub.locator('ul.comb a[href="/instructors"]').innerText()).replace(/\s+/g, " ").trim().toLowerCase() === "led by hand-selected instructors",
-    "on the home page: led by hand-selected instructors");
+  {
+    const say = async (href) => (await pub.locator(`main ul.comb a[href="${href}"]`).first().innerText()).replace(/\s+/g, " ").trim().toLowerCase();
+    assert((await say("/apply")) === "hand-selected instructors teach where the method was born", "on the home page: hand-selected instructors, teach where the method was born");
+    assert((await say("/instructors")) === "led by instructors", "and once only: the instructors hex says led by instructors");
+  }
   await pub.goto(`${BASE}/instructors`);
   assert(!(await pub.getByText("Lio Invited").count()), "without a profile text, Lio is not on the instructors page yet");
   assert((await pub.locator("h1").innerText()).trim().toLowerCase() === "hand-selected instructors", "the page is called hand-selected instructors");

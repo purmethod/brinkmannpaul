@@ -41,7 +41,7 @@ export default async function Home() {
     { key: "foundation", title: <span className="foundation block text-[0.62em] leading-[1.35]">{t.foundation}</span>, href: "/foundation", gap: true },
     // Paul: his film of Wim in the snow at the house, slow, over and over
     ...film("splits", locale),
-    { key: "teach", eyebrow: e.teach, title: h.teach, href: "/apply" },
+    { key: "teach", eyebrow: e.selected, title: h.teach, href: "/apply", wrap: true },
     ...photo("table"),
     { key: "magic", eyebrow: e.magic, title: h.magic, long: true, href: "/retreats" },
     ...photo("sun"),
@@ -63,7 +63,7 @@ export default async function Home() {
     ...photo("frost"),
     choose("spot-again"),
     ...photo("profile"),
-    { key: "instructors", eyebrow: e.instructors, title: h.selected, href: "/instructors" },
+    { key: "instructors", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
     ...photo("block"),
     { key: "build", eyebrow: e.build, title: h.build, href: "/build" },
     ...photo("pose"),

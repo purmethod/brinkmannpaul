@@ -12,6 +12,8 @@ export type Cell = {
   title?: ReactNode;
   /** a long title gets a smaller size, so it still fits the hex */
   long?: boolean;
+  /** the small line may take two balanced lines where the hex is too narrow for one (a long eyebrow) */
+  wrap?: boolean;
   text?: ReactNode;
   href?: string;
   /** another site: opens in a new tab */
@@ -265,7 +267,7 @@ export function Honeycomb({
                       : undefined
                   }
                 >
-                  {cell.eyebrow ? <span className={`hex-eyebrow ${typeof cell.eyebrow === "string" && cell.eyebrow.length > 16 ? "is-long" : ""}`}>{cell.eyebrow}</span> : null}
+                  {cell.eyebrow ? <span className={`hex-eyebrow ${typeof cell.eyebrow === "string" && cell.eyebrow.length > 16 ? "is-long" : ""} ${cell.wrap ? "may-wrap" : ""}`}>{cell.eyebrow}</span> : null}
                   {cell.title ? <H className={`hex-title block ${cell.long ? "is-long" : ""} ${cell.titleClass ?? ""}`}>{cell.title}</H> : null}
                   {cell.text ? <span className="hex-text">{cell.text}</span> : null}
                   {cell.sheet ? <span className="hex-plus" aria-hidden="true" /> : null}

@@ -746,6 +746,13 @@ body {
   font-size: clamp(9px, calc(var(--w) * 0.041), 12.5px);
   letter-spacing: 0.08em;
 }
+/* a long eyebrow allowed to break: one line where the hex is wide enough, else two of even length
+   (its box a little wider than the text's, about as wide as the hexagon where the eyebrow sits) */
+.hex-eyebrow.may-wrap {
+  white-space: normal;
+  text-wrap: balance;
+  margin-inline: calc(var(--w) * -0.02);
+}
 .hex-title {
   font-weight: 700;
   font-size: clamp(15px, calc(var(--w) * 0.098), 34px);
