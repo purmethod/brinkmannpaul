@@ -1,12 +1,12 @@
 import type { Translated } from "@/i18n/locales";
 
 /**
- * Live in the house (Paul): a spot in Wim Hof's original house, for a month at least. Paul's words,
+ * Live in the house (Paul): a spot in Wim Hof's original house, for a week at least. Paul's words,
  * smoothed: the energy of the thousands who were here, everything in the house to use, help with the
  * house by agreement if you want, a place to switch off. {price} stands for the price in the
  * reader's own way of writing money.
  */
-export type LiveSheet = "live" | "month" | "all" | "give" | "pause";
+export type LiveSheet = "live" | "week" | "all" | "give" | "pause";
 
 export const liveLabels = {
   metaTitle: {
@@ -20,24 +20,24 @@ export const liveLabels = {
     ru: "Живите в доме Вима Хофа",
   } as Translated,
   metaDescription: {
-    en: "Secure your spot in Wim Hof's original house at the foot of Śnieżka: {price} a month, one month at least. The meditation room, the waterfall and the mountain are yours.",
-    de: "Sichere dir einen Platz in Wim Hofs Originalhaus am Fuß der Schneekoppe: {price} im Monat, mindestens einen Monat. Meditationsraum, Wasserfall und Berg gehören dir.",
-    es: "Asegura tu sitio en la casa original de Wim Hof, al pie del Śnieżka: {price} al mes, un mes como mínimo. La sala de meditación, la cascada y la montaña son tuyas.",
-    fr: "Réserve ta place dans la maison originale de Wim Hof, au pied de la Śnieżka : {price} par mois, un mois au minimum. La salle de méditation, la cascade et la montagne sont à toi.",
-    nl: "Verzeker je van een plek in het originele huis van Wim Hof, aan de voet van de Śnieżka: {price} per maand, minstens een maand. De meditatieruimte, de waterval en de berg zijn van jou.",
-    pl: "Zarezerwuj miejsce w oryginalnym domu Wima Hofa u stóp Śnieżki: {price} miesięcznie, co najmniej miesiąc. Sala medytacji, wodospad i góra są twoje.",
-    ar: "احجز مكانك في بيت ويم هوف الأصلي عند سفح سنيجكا: {price} شهريًا، لشهر واحد على الأقل. غرفة التأمل والشلال والجبل لك.",
-    ru: "Займите место в настоящем доме Вима Хофа у подножия Снежки: {price} в месяц, минимум месяц. Комната для медитации, водопад и гора в вашем распоряжении.",
+    en: "Secure your spot in Wim Hof's original house at the foot of Śnieżka: {price} a week, one week at least. The meditation room, the waterfall and the mountain are yours.",
+    de: "Sichere dir einen Platz in Wim Hofs Originalhaus am Fuß der Schneekoppe: {price} pro Woche, mindestens eine Woche. Meditationsraum, Wasserfall und Berg gehören dir.",
+    es: "Asegura tu sitio en la casa original de Wim Hof, al pie del Śnieżka: {price} a la semana, una semana como mínimo. La sala de meditación, la cascada y la montaña son tuyas.",
+    fr: "Réserve ta place dans la maison originale de Wim Hof, au pied de la Śnieżka : {price} par semaine, une semaine au minimum. La salle de méditation, la cascade et la montagne sont à toi.",
+    nl: "Verzeker je van een plek in het originele huis van Wim Hof, aan de voet van de Śnieżka: {price} per week, minstens een week. De meditatieruimte, de waterval en de berg zijn van jou.",
+    pl: "Zarezerwuj miejsce w oryginalnym domu Wima Hofa u stóp Śnieżki: {price} tygodniowo, co najmniej tydzień. Sala medytacji, wodospad i góra są twoje.",
+    ar: "احجز مكانك في بيت ويم هوف الأصلي عند سفح سنيجكا: {price} أسبوعيًا، لأسبوع واحد على الأقل. غرفة التأمل والشلال والجبل لك.",
+    ru: "Займите место в настоящем доме Вима Хофа у подножия Снежки: {price} в неделю, минимум неделя. Комната для медитации, водопад и гора в вашем распоряжении.",
   } as Translated,
   homeEyebrow: {
-    en: "One month or longer",
-    de: "Ab einem Monat",
-    es: "Un mes o más",
-    fr: "Un mois ou plus",
-    nl: "Een maand of langer",
-    pl: "Miesiąc lub dłużej",
-    ar: "شهر أو أكثر",
-    ru: "Месяц или дольше",
+    en: "One week or longer",
+    de: "Ab einer Woche",
+    es: "Una semana o más",
+    fr: "Une semaine ou plus",
+    nl: "Een week of langer",
+    pl: "Tydzień lub dłużej",
+    ar: "أسبوع أو أكثر",
+    ru: "Неделя или дольше",
   } as Translated,
   homeTitle: {
     en: "Live in Wim Hof's house",
@@ -79,15 +79,15 @@ export const liveLabels = {
     ar: "عِش في بيت ويم",
     ru: "Живите в доме Вима",
   } as Translated,
-  perMonth: {
-    en: "{price} a month",
-    de: "{price} im Monat",
-    es: "{price} al mes",
-    fr: "{price} par mois",
-    nl: "{price} per maand",
-    pl: "{price} miesięcznie",
-    ar: "{price} شهريًا",
-    ru: "{price} в месяц",
+  perWeek: {
+    en: "{price} a week",
+    de: "{price} pro Woche",
+    es: "{price} a la semana",
+    fr: "{price} par semaine",
+    nl: "{price} per week",
+    pl: "{price} tygodniowo",
+    ar: "{price} أسبوعيًا",
+    ru: "{price} в неделю",
   } as Translated,
   spot: {
     en: "Secure your spot",
@@ -149,15 +149,15 @@ export const liveLabels = {
     ar: "لا أماكن.|هناك مكان واحد فقط.|هناك مكانان فقط.|هناك {n} أماكن فقط.|هناك {n} مكانًا فقط.|هناك {n} مكان فقط.",
     ru: "Есть только {n} место.|Есть только {n} места.|Есть только {n} мест.|Есть только {n} места.",
   } as Translated,
-  monthsN: {
-    en: "{n} month|{n} months",
-    de: "{n} Monat|{n} Monate",
-    es: "{n} mes|{n} meses",
-    fr: "{n} mois|{n} mois",
-    nl: "{n} maand|{n} maanden",
-    pl: "{n} miesiąc|{n} miesiące|{n} miesięcy|{n} miesiąca",
-    ar: "{n} شهر|شهر واحد|شهران|{n} أشهر|{n} شهرًا|{n} شهر",
-    ru: "{n} месяц|{n} месяца|{n} месяцев|{n} месяца",
+  weeksN: {
+    en: "{n} week|{n} weeks",
+    de: "{n} Woche|{n} Wochen",
+    es: "{n} semana|{n} semanas",
+    fr: "{n} semaine|{n} semaines",
+    nl: "{n} week|{n} weken",
+    pl: "{n} tydzień|{n} tygodnie|{n} tygodni|{n} tygodnia",
+    ar: "{n} أسبوع|أسبوع واحد|أسبوعان|{n} أسابيع|{n} أسبوعًا|{n} أسبوع",
+    ru: "{n} неделя|{n} недели|{n} недель|{n} недели",
   } as Translated,
   range: {
     en: "From {from} to {to}",
@@ -267,14 +267,14 @@ export const liveText: Record<
 > = {
   live: {
     eyebrow: {
-      en: "One month or longer",
-      de: "Ab einem Monat",
-      es: "Un mes o más",
-      fr: "Un mois ou plus",
-      nl: "Een maand of langer",
-      pl: "Miesiąc lub dłużej",
-      ar: "شهر أو أكثر",
-      ru: "Месяц или дольше",
+      en: "One week or longer",
+      de: "Ab einer Woche",
+      es: "Una semana o más",
+      fr: "Une semaine ou plus",
+      nl: "Een week of langer",
+      pl: "Tydzień lub dłużej",
+      ar: "أسبوع أو أكثر",
+      ru: "Неделя или дольше",
     },
     title: {
       en: "Live in Wim Hof's house",
@@ -288,14 +288,14 @@ export const liveText: Record<
     },
     paragraphs: [
       {
-        en: "Secure your spot in Wim Hof's original house, at the foot of Śnieżka. Not for a weekend: to live here, a whole month or longer.",
-        de: "Sichere dir einen Platz in Wim Hofs Originalhaus, am Fuß der Schneekoppe. Nicht für ein Wochenende: um hier zu leben, einen ganzen Monat oder länger.",
-        es: "Asegura tu sitio en la casa original de Wim Hof, al pie del Śnieżka. No para un fin de semana: para vivir aquí, un mes entero o más.",
-        fr: "Réserve ta place dans la maison originale de Wim Hof, au pied de la Śnieżka. Pas pour un week-end : pour vivre ici, un mois entier ou plus.",
-        nl: "Verzeker je van een plek in het originele huis van Wim Hof, aan de voet van de Śnieżka. Niet voor een weekend: om hier te wonen, een hele maand of langer.",
-        pl: "Zarezerwuj swoje miejsce w oryginalnym domu Wima Hofa, u stóp Śnieżki. Nie na weekend: żeby tu mieszkać, cały miesiąc lub dłużej.",
-        ar: "احجز مكانك في بيت ويم هوف الأصلي، عند سفح سنيجكا. ليس لعطلة نهاية أسبوع، بل لتعيش هنا شهرًا كاملًا أو أكثر.",
-        ru: "Займите своё место в настоящем доме Вима Хофа, у подножия Снежки. Не на выходные: чтобы жить здесь целый месяц или дольше.",
+        en: "Secure your spot in Wim Hof's original house, at the foot of Śnieżka. Not for a weekend: to live here, a whole week or longer.",
+        de: "Sichere dir einen Platz in Wim Hofs Originalhaus, am Fuß der Schneekoppe. Nicht für ein Wochenende: um hier zu leben, eine ganze Woche oder länger.",
+        es: "Asegura tu sitio en la casa original de Wim Hof, al pie del Śnieżka. No para un fin de semana: para vivir aquí, una semana entera o más.",
+        fr: "Réserve ta place dans la maison originale de Wim Hof, au pied de la Śnieżka. Pas pour un week-end : pour vivre ici, une semaine entière ou plus.",
+        nl: "Verzeker je van een plek in het originele huis van Wim Hof, aan de voet van de Śnieżka. Niet voor een weekend: om hier te wonen, een hele week of langer.",
+        pl: "Zarezerwuj swoje miejsce w oryginalnym domu Wima Hofa, u stóp Śnieżki. Nie na weekend: żeby tu mieszkać, cały tydzień lub dłużej.",
+        ar: "احجز مكانك في بيت ويم هوف الأصلي، عند سفح سنيجكا. ليس لعطلة نهاية أسبوع، بل لتعيش هنا أسبوعًا كاملًا أو أكثر.",
+        ru: "Займите своё место в настоящем доме Вима Хофа, у подножия Снежки. Не на выходные: чтобы жить здесь целую неделю или дольше.",
       },
       {
         en: "Feel the energy of the thousands of people who have been here before you.",
@@ -309,7 +309,7 @@ export const liveText: Record<
       },
     ],
   },
-  month: {
+  week: {
     eyebrow: {
       en: "{price}",
       de: "{price}",
@@ -321,25 +321,25 @@ export const liveText: Record<
       ru: "{price}",
     },
     title: {
-      en: "A whole month",
-      de: "Ein ganzer Monat",
-      es: "Un mes entero",
-      fr: "Un mois entier",
-      nl: "Een hele maand",
-      pl: "Cały miesiąc",
-      ar: "شهر كامل",
-      ru: "Целый месяц",
+      en: "A whole week",
+      de: "Eine ganze Woche",
+      es: "Una semana entera",
+      fr: "Une semaine entière",
+      nl: "Een hele week",
+      pl: "Cały tydzień",
+      ar: "أسبوع كامل",
+      ru: "Целая неделя",
     },
     paragraphs: [
       {
-        en: "For {price} you live in Wim Hof's house for a whole month. One month is the minimum; longer is welcome.",
-        de: "Für {price} lebst du einen ganzen Monat im Haus von Wim Hof. Ein Monat ist das Minimum, länger ist willkommen.",
-        es: "Por {price} vives un mes entero en la casa de Wim Hof. Un mes es el mínimo; más tiempo es bienvenido.",
-        fr: "Pour {price}, tu vis un mois entier dans la maison de Wim Hof. Un mois au minimum ; plus longtemps, c'est bienvenu.",
-        nl: "Voor {price} woon je een hele maand in het huis van Wim Hof. Een maand is het minimum, langer is welkom.",
-        pl: "Za {price} mieszkasz przez cały miesiąc w domu Wima Hofa. Miesiąc to minimum, dłużej też możesz.",
-        ar: "مقابل {price} تعيش شهرًا كاملًا في بيت ويم هوف. الحد الأدنى شهر واحد، والإقامة الأطول مرحَّب بها.",
-        ru: "За {price} вы живёте целый месяц в доме Вима Хофа. Минимум месяц, дольше можно.",
+        en: "For {price} you live in Wim Hof's house for a whole week. One week is the minimum; longer is welcome.",
+        de: "Für {price} lebst du eine ganze Woche im Haus von Wim Hof. Eine Woche ist das Minimum, länger ist willkommen.",
+        es: "Por {price} vives una semana entera en la casa de Wim Hof. Una semana es el mínimo; más tiempo es bienvenido.",
+        fr: "Pour {price}, tu vis une semaine entière dans la maison de Wim Hof. Une semaine au minimum ; plus longtemps, c'est bienvenu.",
+        nl: "Voor {price} woon je een hele week in het huis van Wim Hof. Een week is het minimum, langer is welkom.",
+        pl: "Za {price} mieszkasz przez cały tydzień w domu Wima Hofa. Tydzień to minimum, dłużej też możesz.",
+        ar: "مقابل {price} تعيش أسبوعًا كاملًا في بيت ويم هوف. الحد الأدنى أسبوع واحد، والإقامة الأطول مرحَّب بها.",
+        ru: "За {price} вы живёте целую неделю в доме Вима Хофа. Минимум неделя, дольше можно.",
       },
     ],
   },

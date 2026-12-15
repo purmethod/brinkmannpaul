@@ -19,7 +19,7 @@ export type StayWords = {
 };
 
 /**
- * Name, e-mail, from when to when: the day of arrival, and the day of leaving, whole months later
+ * Name, e-mail, from when to when: the day of arrival, and the day of leaving, whole weeks later
  * (the bed is free again that day). The line under it says both and the price; the button goes to
  * Stripe (or, while payments are off, to the house).
  */
@@ -29,7 +29,7 @@ export function StayForm({
   first,
   last,
   start,
-  months,
+  weeks,
   dateTag,
   words,
 }: {
@@ -38,13 +38,13 @@ export function StayForm({
   first: string;
   last: string;
   start: string;
-  months: { value: number; label: string; total: string }[];
+  weeks: { value: number; label: string; total: string }[];
   dateTag: string;
   words: StayWords;
 }) {
   const [state, action] = useActionState<FormState, FormData>(bookStay, null);
   const [from, setFrom] = useState(state?.fields?.starts_on || start);
-  const [count, setCount] = useState(Number(state?.fields?.months) || 1);
+  const [count, setCount] = useState(Number(state?.fields?.weeks) || 1);
   if (state?.ok) {
     return (
       <div className="notice" role="status">
@@ -57,7 +57,7 @@ export function StayForm({
   const day = new Intl.DateTimeFormat(dateTag, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const shown = (d: string) => day.format(new Date(`${d}T00:00:00Z`));
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(from) && from >= first && from <= last;
-  const total = months.find((m) => m.value === count)?.total ?? "";
+  const total = weeks.find((w) => w.value === count)?.total ?? "";
   return (
     <form action={action} className="flex flex-col gap-7">
       <Honeypot />
@@ -83,8 +83,8 @@ export function StayForm({
         </label>
         <label className="field min-w-0">
           <span className="field-label">{words.departure}</span>
-          <select className="input" name="months" required value={count} onChange={(e) => setCount(Number(e.target.value))}>
-            {months.map((m) => (
+          <select className="input" name="weeks" required value={count} onChange={(e) => setCount(Number(e.target.value))}>
+            {weeks.map((m) => (
               <option key={m.value} value={m.value} suppressHydrationWarning>
                 {valid ? `${shown(stayEnd(from, m.value))} (${m.label})` : m.label}
               </option>

@@ -252,7 +252,7 @@ const TABLES: Table[] = [
       email text NOT NULL
       starts_on date NOT NULL
       ends_on date NOT NULL
-      months int NOT NULL
+      weeks int NOT NULL
       status text NOT NULL ${oneOf("held", "paid", "expired", "cancelled")}
       held_until ts
       amount_cents int NOT NULL
@@ -350,6 +350,14 @@ const SCHEMA = [
         WHERE r.status = 'approved' AND r.starts_on > current_date
           AND r.capacity = (SELECT h.beds FROM whc.house h WHERE h.id = 1) - 3;
       INSERT INTO whc.meta (key, value) VALUES ('places:stays-5', now()::text);
+    END IF;
+  END $$`,
+  // once: a stay is counted in weeks, €1,000 a week rather than a month (Paul, 15 Dec 2026); one booked
+  // before keeps its days and its price, its length now said in whole weeks
+  `DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'whc' AND table_name = 'stays' AND column_name = 'months') THEN
+      ALTER TABLE whc.stays RENAME COLUMN months TO weeks;
+      UPDATE whc.stays SET weeks = GREATEST(1, (ends_on - starts_on) / 7);
     END IF;
   END $$`,
   // once: Christmas (24–27 Dec 2026) and New Year (31 Dec – 3 Jan) are booked (Paul, 13 Dec 2026), as the

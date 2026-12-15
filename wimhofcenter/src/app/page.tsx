@@ -38,7 +38,7 @@ export default async function Home() {
     { ...choose("spot"), tone: "sun" },
     // Paul: the pictures higher up and all over, one after almost every hex; the wood (the carved figures, the
     // wooden sun, the table) in the first part, Wim on the ice and in the snow between them and further down
-    // Paul: a spot in the house for a month or longer, right above the first picture, the carved Viking
+    // Paul: a spot in the house for a week or longer, right above the first picture, the carved Viking
     { key: "live", eyebrow: liveLabels.homeEyebrow[locale], title: liveLabels.homeTitle[locale], href: "/live", wrap: true },
     ...photo("carving"),
     { key: "house", eyebrow: e.house, title: h.house, href: "/house", image: house.heroImage, tone: "cream" },

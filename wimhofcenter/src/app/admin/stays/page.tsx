@@ -5,7 +5,7 @@ import { stayBeds, stayIsTaken } from "@/lib/db/rules";
 import { formatDateTime, formatDay, formatPrice, todayIso } from "@/lib/format";
 import { CheckPayments } from "../build/build-admin-forms";
 
-/** Stays in the house, a month or longer: who, from when to when, paid. */
+/** Stays in the house, a week or longer: who, from when to when, paid. */
 export default async function AdminStaysPage() {
   await requireAdmin(); // every admin page checks for itself, not only the layout
   const db = await getDb();
@@ -39,7 +39,7 @@ export default async function AdminStaysPage() {
       <section aria-labelledby="stays-title" className="min-w-0">
         <h2 id="stays-title" className="title mb-2">Stays</h2>
         <p className="mb-8 max-w-[60ch] text-[15px] text-mute">
-          A month or longer, booked and paid on /live. Each guest gets a mail when the payment is through; write to them
+          A week or longer, booked and paid on /live. Each guest gets a mail when the payment is through; write to them
           yourself before they arrive. To cancel one, refund the payment in Stripe.
         </p>
         <div className="mb-10">
@@ -63,7 +63,7 @@ export default async function AdminStaysPage() {
                     {formatDay(x.starts_on)} to {formatDay(x.ends_on)}
                   </p>
                   <p className="meta mt-2 text-[12px] text-mute">
-                    {x.months} month{x.months === 1 ? "" : "s"} · {formatPrice(x.amount_cents, x.currency.toUpperCase())}
+                    {x.weeks} week{x.weeks === 1 ? "" : "s"} · {formatPrice(x.amount_cents, x.currency.toUpperCase())}
                     {x.paid_at ? ` · paid ${formatDateTime(x.paid_at)}` : ""}
                   </p>
                 </div>

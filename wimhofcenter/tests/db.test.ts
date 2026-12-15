@@ -65,7 +65,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     R.setArrivalNote(db, "Ul. Przykładowa 1, Karpacz.\nArrive Thursday from 15:00.", NOW);
     R.addMessage(db, { full_name: "Ann Lee", email: "ann@example.com", message: "A question about March." }, NOW);
     R.setNewsletter(db, h.guests[2], true, NOW);
-    const stay = R.holdStay(db, { full_name: "Lena Long", email: "lena@example.com", starts_on: "2027-04-15", months: 2 }, NOW).stay!;
+    const stay = R.holdStay(db, { full_name: "Lena Long", email: "lena@example.com", starts_on: "2027-04-15", weeks: 2 }, NOW).stay!;
     R.attachStaySession(db, stay.id, "cs_test_4", NOW);
     R.markStayPaid(db, stay.id, "cs_test_4", 200000, NOW);
     return copy(db);
@@ -82,7 +82,7 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
   assert.equal(loaded.users.filter((u) => u.newsletter_at).length, 1);
   assert.deepEqual(
     loaded.stays.map((x) => [x.status, x.starts_on, x.ends_on, x.amount_cents]),
-    [["paid", "2027-04-15", "2027-06-15", 200000]],
+    [["paid", "2027-04-15", "2027-04-29", 200000]],
   );
 });
 
