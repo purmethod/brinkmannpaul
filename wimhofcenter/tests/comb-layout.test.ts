@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CALM, LAYOUTS, calmGaps, calmSlot, calmTints, denseSlots } from "../src/components/comb-layout.ts";
+import { CALM, LAYOUTS, calmBelow, calmSlot, calmTints, denseSlots } from "../src/components/comb-layout.ts";
 
 const key = (c: number, r: number) => `${c}:${r}`;
 /** two hexes overlap when they are in the same column less than a hex apart, or in neighbouring columns less than half a hex apart */
@@ -70,12 +70,15 @@ test("honeycomb groups: the four pillars sit edge to edge, apart from the rest, 
   }
 });
 
-test("honeycomb: a cell in the empty comb can sit right below another cell, or as near to it as is free", () => {
-  const places = [{ c: 1, r: 1 }, { c: 2, r: 2 }, { c: 4, r: 2 }, { c: 5, r: 3 }, { c: 6, r: 6 }, { c: 3, r: 7 }, { c: 1, r: 9 }];
-  assert.deepEqual(calmGaps(places, [], 6, [{ c: 2, r: 4 }]), [{ c: 2, r: 4 }]);
-  // taken: the nearest free place instead, never on another cell
-  const near = calmGaps([...places, { c: 2, r: 4 }], [], 6, [{ c: 2, r: 4 }]);
-  assert.equal(near.length, 1);
-  assert.ok(!places.some((p) => overlap(p, near[0])) && !overlap({ c: 2, r: 4 }, near[0]));
-  assert.ok(Math.abs(near[0].c - 2) <= 1 && Math.abs(near[0].r - 4) <= 3);
+test("honeycomb: a cell hanging below another sits beside it, never straight down in a line (Paul: organic)", () => {
+  // phone: Wim, Choose your weekend, Live in the house further down the same column: the foundation goes to the left
+  assert.deepEqual(calmBelow([{ c: 1, r: 1 }, { c: 2, r: 2 }, { c: 2, r: 6 }, { c: 1, r: 9 }], [], 2, 1), { c: 1, r: 3 });
+  // wide: between it and the next cell, a V
+  assert.deepEqual(calmBelow([{ c: 2, r: 2 }, { c: 4, r: 2 }, { c: 5, r: 3 }], [], 6, 0), { c: 3, r: 3 });
+  // but not where it would make a diagonal of three with Wim: under Wim instead, a cluster of three
+  assert.deepEqual(calmBelow([{ c: 1, r: 1 }, { c: 2, r: 2 }, { c: 4, r: 2 }, { c: 5, r: 3 }], [], 6, 1), { c: 1, r: 3 });
+  // never the middle of three on a diagonal
+  assert.deepEqual(calmBelow([{ c: 1, r: 1 }, { c: 2, r: 2 }, { c: 4, r: 4 }], [], 4, 1), { c: 1, r: 3 });
+  // nothing free below it: none
+  assert.equal(calmBelow([{ c: 1, r: 1 }, { c: 2, r: 2 }, { c: 1, r: 3 }, { c: 2, r: 4 }], [], 2, 1), null);
 });

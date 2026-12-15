@@ -82,11 +82,11 @@ export const spread = (count: number, from = 0): number[] => Array.from({ length
 
 /**
  * Free places between the calm cells, one at each height in `at` (shares of the comb's height, in
- * order), or as near as can be to a place asked for: whole columns only (never cut by the edge), on no
- * cell and no tint, never against a group (`clear`) and never against each other, each further down
- * than the one before. Fewer come back when the comb has no room for all.
+ * order): whole columns only (never cut by the edge), on no cell and no tint, never against a group
+ * (`clear`) and never against each other, each further down than the one before. Fewer come back
+ * when the comb has no room for all.
  */
-export function calmGaps(places: readonly Place[], tints: readonly Place[], n: Layout, at: readonly (number | Place)[], clear: readonly Place[] = []): Place[] {
+export function calmGaps(places: readonly Place[], tints: readonly Place[], n: Layout, at: readonly number[], clear: readonly Place[] = []): Place[] {
   if (!at.length || !places.length) return [];
   const last = Math.max(...places.map((q) => q.r));
   const taken = [...places, ...tints];
@@ -100,17 +100,40 @@ export function calmGaps(places: readonly Place[], tints: readonly Place[], n: L
   for (const share of at) {
     const pool = free.filter((p) => !out.some((q) => overlaps(q, p) || touches(q, p)) && (!out.length || p.r > out[out.length - 1].r));
     if (!pool.length) break;
-    if (typeof share === "number") {
-      const target = last * share;
-      pool.sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target) || a.c - b.c);
-    } else {
-      // a row is half a hex: the nearest place, the higher first
-      const far = (p: Place) => Math.hypot(p.c - share.c, (p.r - share.r) / 2);
-      pool.sort((a, b) => far(a) - far(b) || a.r - b.r || a.c - b.c);
-    }
+    const target = last * share;
+    pool.sort((a, b) => Math.abs(a.r - target) - Math.abs(b.r - target) || a.c - b.c);
     out.push(pool[0]);
   }
   return out;
+}
+
+/**
+ * A free place in the empty comb for a cell that hangs below another (`anchor`, its index in `places`):
+ * touching it from below, on no cell and no tint, never against a group (`clear`). Paul: organic, not
+ * straight down, so never the third of three touching cells in a straight line, the fewest cells right
+ * above or below it, beside the anchor rather than under it, then the nearest to the cell after the
+ * anchor. None when no such place is free.
+ */
+export function calmBelow(places: readonly Place[], tints: readonly Place[], n: Layout, anchor: number, clear: readonly Place[] = []): Place | null {
+  const a = places[anchor];
+  if (!a) return null;
+  const next = places[anchor + 1];
+  const taken = [...places, ...tints];
+  const on = (c: number, r: number) => places.some((q) => q.c === c && q.r === r);
+  const inLine = (p: Place) =>
+    [[0, 2], [1, 1], [1, -1]].some(([dc, dr]) => {
+      const at = (k: number) => on(p.c + k * dc, p.r + k * dr);
+      return (at(-1) && at(-2)) || (at(-1) && at(1)) || (at(1) && at(2));
+    });
+  const stacked = (p: Place) => places.filter((q) => q.c === p.c && Math.abs(q.r - p.r) === 2).length;
+  const far = (p: Place) => (next ? Math.hypot(p.c - next.c, (p.r - next.r) / 2) : 0);
+  const options = [
+    { c: a.c - 1, r: a.r + 1 },
+    { c: a.c + 1, r: a.r + 1 },
+    { c: a.c, r: a.r + 2 },
+  ].filter((p) => p.c >= 1 && p.c <= n && !taken.some((q) => overlaps(q, p)) && !clear.some((q) => touches(q, p)));
+  options.sort((x, y) => Number(inLine(x)) - Number(inLine(y)) || stacked(x) - stacked(y) || Number(x.c === a.c) - Number(y.c === a.c) || far(x) - far(y));
+  return options[0] ?? null;
 }
 
 /** dense: the whole columns in reading order; now and then a place stays empty, never the first two */

@@ -294,9 +294,18 @@ async function shot(page, name) {
         const r = (l) => +l.style.getPropertyValue("--r6");
         const own = li.filter((l) => !l.classList.contains("cell-between") && !l.classList.contains("cell-tint"));
         const f = own.find((l) => l.querySelector('a[href="/foundation"]'));
-        return { f: `${f.style.getPropertyValue("--c6")},${r(f)}`, q: li.filter((l) => l.classList.contains("cell-between")).map(r), last: Math.max(...own.map(r)) };
+        // Paul: Choose your weekend, the foundation and Live in the house not straight down, but organic, on every screen
+        const of = (href) => own.find((l) => l.querySelector(`a[href="${href}"]`));
+        const [s, l] = [of("/retreats"), of("/live")];
+        const zigzag = [2, 3, 4, 5, 6, 7].every((n) => {
+          const p = (x) => [+x.style.getPropertyValue(`--c${n}`), +x.style.getPropertyValue(`--r${n}`)];
+          const [[sc, sr], [fc, fr], [lc, lr]] = [p(s), p(f), p(l)];
+          const below = Math.abs(fc - sc) === 1 && fr === sr + 1;
+          return below && (fc - sc) * (lr - fr) !== (fr - sr) * (lc - fc);
+        });
+        return { zigzag, q: li.filter((l) => l.classList.contains("cell-between")).map(r), last: Math.max(...own.map(r)) };
       });
-      assert(at.f === "2,4", "the foundation up among the first hexes, below Choose your weekend");
+      assert(at.zigzag, "the foundation hangs beside and below Choose your weekend; with Live in the house never in a straight line, on every screen");
       assert(at.q.length === 6 && at.q.every((r) => r >= at.last / 2) && Math.max(...at.q) >= at.last - 3, "the questions from the middle of the page down to the account");
     }
     const tone = (href) => pub.locator(`main ul.comb > li.cell:not(.cell-between) a[href="${href}"] .hex`).first().getAttribute("class");
