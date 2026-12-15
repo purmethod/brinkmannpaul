@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CombOpen } from "@/components/comb-open";
-import { LAYOUTS, calmGaps, calmPlaces, calmTintsAround, denseSlots, spread, type TintTone } from "@/components/comb-layout";
+import { LAYOUTS, calmBelow, calmGaps, calmPlaces, calmTintsAround, denseSlots, spread, type TintTone } from "@/components/comb-layout";
 
 export type Tone = "sun" | "deep" | "sea" | "glacier" | "ice" | "cream" | "navy";
 
@@ -45,7 +45,7 @@ export type Cell = {
   like?: string;
   /**
    * sits in the empty comb instead of taking the next place of the pattern (calm only): near the top, in the first free
-   * place between the cells around it; or, given another cell's key, in the free place nearest right below that cell
+   * place between the cells around it; or, given another cell's key, hanging below that cell, never straight down in a line
    */
   gap?: boolean | string;
 };
@@ -86,16 +86,20 @@ function placesOf(cells: Pick<Cell, "key" | "join" | "gap">[], pattern: Pattern)
     const rest = cells.flatMap((c, i) => (c.gap ? [] : [i]));
     const own = calmPlaces(rest.map((i) => Boolean(cells[i].join)), n);
     const clear = own.filter((_, k) => cells[rest[k]].join || cells[rest[k + 1]]?.join);
-    const below = (key: string) => {
-      const k = rest.findIndex((i) => cells[i].key === key);
-      return k < 0 ? GAP_AT : { c: own[k].c, r: own[k].r + 2 };
-    };
-    const at = free.map((i) => (typeof cells[i].gap === "string" ? below(cells[i].gap as string) : GAP_AT));
-    const gaps = calmGaps(own, calmTintsAround(own, n, clear), n, at, clear);
-    if (gaps.length < free.length) return all;
+    const tints = calmTintsAround(own, n, clear);
+    // hanging below a named cell first; the others in the first free places near the top
+    const hung: ({ c: number; r: number } | null)[] = [];
+    for (const i of free) {
+      const gap = cells[i].gap;
+      const taken = [...tints, ...hung.filter((p) => p !== null)];
+      hung.push(typeof gap === "string" ? calmBelow(own, taken, n, rest.findIndex((j) => cells[j].key === gap), clear) : null);
+    }
+    const loose = calmGaps(own, [...tints, ...hung.filter((p) => p !== null)], n, free.filter((_, k) => !hung[k]).map(() => GAP_AT), clear);
+    const gaps = hung.map((p) => p ?? loose.shift());
+    if (gaps.some((p) => !p)) return all;
     const out = [...all];
     rest.forEach((i, k) => (out[i] = own[k]));
-    free.forEach((i, k) => (out[i] = gaps[k]));
+    free.forEach((i, k) => (out[i] = gaps[k]!));
     return out;
   });
 }
