@@ -208,7 +208,7 @@ export type Plaque = {
   updated_at: string;
 };
 
-/** A stay in the house, a month or longer (Paul, 14 Dec 2026): held while the guest pays on Stripe. */
+/** A stay in the house, a week or longer (Paul, 15 Dec 2026): held while the guest pays on Stripe. */
 export type StayStatus = "held" | "paid" | "expired" | "cancelled";
 
 export type Stay = {
@@ -218,7 +218,7 @@ export type Stay = {
   /** the day of arrival and the day of leaving (that night is no longer theirs) */
   starts_on: string;
   ends_on: string;
-  months: number;
+  weeks: number;
   status: StayStatus;
   held_until: string | null;
   amount_cents: number;
@@ -296,10 +296,10 @@ export const DEFAULT_BEDS = 20;
 export const DEFAULT_PRICE_CENTS = 140_000;
 /** How long an unpaid place is held for its person. */
 export const HOLD_HOURS = 24;
-/** A month in the house, at the start (Paul, 14 Dec 2026), and the longest stay booked at once. */
-export const STAY_MONTH_CENTS = 100_000;
-export const STAY_MONTHS_MAX = 12;
-/** Beds for guests who stay a month or longer (Paul, 14 Dec 2026: five spots, to begin with). */
+/** A week in the house (Paul, 15 Dec 2026: €1,000 a week, not a month), and the longest stay booked at once. */
+export const STAY_WEEK_CENTS = 100_000;
+export const STAY_WEEKS_MAX = 12;
+/** Beds for guests who stay a week or longer (Paul, 14 Dec 2026: five spots, to begin with). */
 export const STAY_BEDS = 5;
 /** Instructors in the house each weekend: the lead and two more. Their beds are not for sign-up. */
 export const TEAM_SIZE = 3;

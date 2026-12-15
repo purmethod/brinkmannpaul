@@ -7,7 +7,7 @@
  */
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, Stay, User } from "./types.ts";
-import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, RETIRED_SPOTS, STAY_BEDS, STAY_MONTH_CENTS, STAY_MONTHS_MAX, TEAM_SIZE } from "./types.ts";
+import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, RETIRED_SPOTS, STAY_BEDS, STAY_WEEK_CENTS, STAY_WEEKS_MAX, TEAM_SIZE } from "./types.ts";
 import { linkToken } from "../session.ts";
 import { houseDay } from "../day.ts";
 import { stayEnd } from "../stay-days.ts";
@@ -1883,7 +1883,7 @@ export function releasePlaque(db: Db, plaqueId: string, now: string) {
   }
 }
 
-// ───────────── stays: a month or longer in the house
+// ───────────── stays: a week or longer in the house
 
 export { stayEnd };
 
@@ -1914,19 +1914,19 @@ const longDay = (day: string) => {
   const d = new Date(`${day}T00:00:00Z`);
   return `${DAY_NAMES[d.getUTCDay()]} ${d.getUTCDate()} ${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 };
-const monthsText = (n: number) => `${n} month${n === 1 ? "" : "s"}`;
+const weeksText = (n: number) => `${n} week${n === 1 ? "" : "s"}`;
 
-/** "from Friday 1 January 2027 to Monday 1 February 2027 (1 month)" */
-export const stayWhen = (starts_on: string, months: number) =>
-  `from ${longDay(starts_on)} to ${longDay(stayEnd(starts_on, months))} (${monthsText(months)})`;
+/** "from Friday 1 January 2027 to Friday 8 January 2027 (1 week)" */
+export const stayWhen = (starts_on: string, weeks: number) =>
+  `from ${longDay(starts_on)} to ${longDay(stayEnd(starts_on, weeks))} (${weeksText(weeks)})`;
 
 /**
- * Holds a stay while the guest pays: from the day of arrival, whole months (€1,000 each). Full when
+ * Holds a stay while the guest pays: from the day of arrival, whole weeks (€1,000 each). Full when
  * every bed is taken on any night of it.
  */
 export function holdStay(
   db: Db,
-  input: { full_name: string; email: string; starts_on: string; months: number },
+  input: { full_name: string; email: string; starts_on: string; weeks: number },
   now: string,
   minutes = 35,
 ): { outcome: "held" | "full"; stay?: Stay } {
@@ -1936,9 +1936,9 @@ export function holdStay(
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) throw new RuleError("Please enter a valid e-mail address.");
   const { first, last } = stayArrivals(now);
   if (!isDay(input.starts_on) || input.starts_on < first || input.starts_on > last) throw new RuleError("Please choose the day you arrive.");
-  if (!Number.isInteger(input.months) || input.months < 1 || input.months > STAY_MONTHS_MAX) throw new RuleError("Please choose how long you stay.");
+  if (!Number.isInteger(input.weeks) || input.weeks < 1 || input.weeks > STAY_WEEKS_MAX) throw new RuleError("Please choose how long you stay.");
   const nowMs = Date.parse(now);
-  const ends = stayEnd(input.starts_on, input.months);
+  const ends = stayEnd(input.starts_on, input.weeks);
   if (staysOn(db, input.starts_on, ends, nowMs) >= stayBeds()) return { outcome: "full" };
   const stay: Stay = {
     id: randomUUID(),
@@ -1946,10 +1946,10 @@ export function holdStay(
     email,
     starts_on: input.starts_on,
     ends_on: ends,
-    months: input.months,
+    weeks: input.weeks,
     status: "held",
     held_until: new Date(nowMs + minutes * 60_000).toISOString(),
-    amount_cents: input.months * STAY_MONTH_CENTS,
+    amount_cents: input.weeks * STAY_WEEK_CENTS,
     currency: "eur",
     stripe_session_id: null,
     paid_at: null,
@@ -1978,7 +1978,7 @@ export function markStayPaid(db: Db, stayId: string, sessionId: string, amountCe
   x.stripe_session_id = sessionId;
   if (amountCents) x.amount_cents = amountCents;
   x.updated_at = now;
-  const when = stayWhen(x.starts_on, x.months);
+  const when = stayWhen(x.starts_on, x.weeks);
   queueMail(
     db,
     {

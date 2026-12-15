@@ -109,7 +109,7 @@ export async function setBeds(_: FormState, formData: FormData): Promise<FormSta
   }
   sendOutboxSoon();
   refresh();
-  return { ok: true, message: `The house sleeps ${beds}: ${rules.placesFor(beds)} places for participants each weekend, ${rules.stayBeds()} for stays of a month or longer, ${TEAM_SIZE} for the team.` };
+  return { ok: true, message: `The house sleeps ${beds}: ${rules.placesFor(beds)} places for participants each weekend, ${rules.stayBeds()} for stays of a week or longer, ${TEAM_SIZE} for the team.` };
 }
 
 /** How many weekends ahead take applications: a number, or every weekend ("all"). */
