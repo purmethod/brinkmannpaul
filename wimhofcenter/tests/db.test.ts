@@ -68,6 +68,8 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     const stay = R.holdStay(db, { full_name: "Lena Long", email: "lena@example.com", starts_on: "2027-04-15", weeks: 2 }, NOW).stay!;
     R.attachStaySession(db, stay.id, "cs_test_4", NOW);
     R.markStayPaid(db, stay.id, "cs_test_4", 200000, NOW);
+    const cal = R.addAirbnbCalendar(db, { label: "Bed 1", url: "https://www.airbnb.com/calendar/ical/1.ics?s=x", places: 1 }, NOW);
+    R.applyAirbnbCalendar(db, cal.id, [{ uid: "a@airbnb.com", starts_on: "2027-04-22", ends_on: "2027-04-25" }], NOW);
     return copy(db);
   });
   const loaded = await loadDb();
@@ -84,6 +86,20 @@ test("a whole house goes in and comes back the same", { skip }, async () => {
     loaded.stays.map((x) => [x.status, x.starts_on, x.ends_on, x.amount_cents]),
     [["paid", "2027-04-15", "2027-04-29", 200000]],
   );
+  assert.deepEqual(loaded.airbnb_bookings.map((b) => [b.uid, b.starts_on, b.ends_on]), [["a@airbnb.com", "2027-04-22", "2027-04-25"]]);
+  assert.equal(loaded.airbnb_calendars[0].synced_at, NOW);
+});
+
+test("an Airbnb listing removed takes its bookings with it", { skip }, async () => {
+  const id = await transact((db, now) => {
+    const cal = R.addAirbnbCalendar(db, { label: "Bed 1", url: "https://www.airbnb.com/calendar/ical/1.ics?s=x", places: 1 }, now);
+    R.applyAirbnbCalendar(db, cal.id, [{ uid: "a@airbnb.com", starts_on: "2027-04-22", ends_on: "2027-04-25" }], now);
+    return cal.id;
+  });
+  assert.equal((await loadDb()).airbnb_bookings.length, 1);
+  await transact((db, now) => R.removeAirbnbCalendar(db, id, now));
+  const db = await loadDb();
+  assert.equal(db.airbnb_calendars.length + db.airbnb_bookings.length, 0);
 });
 
 test("twelve guests at once for three places: three seats, nine on the waitlist", { skip }, async () => {

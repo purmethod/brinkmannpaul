@@ -263,6 +263,29 @@ const TABLES: Table[] = [
       updated_at ts NOT NULL`),
   },
   {
+    key: "airbnb_calendars", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      label text NOT NULL
+      url text NOT NULL
+      places int NOT NULL CHECK (%s BETWEEN 1 AND 50)
+      token text NOT NULL UNIQUE ${LATER}
+      synced_at ts
+      tried_at ts
+      error text
+      created_at ts NOT NULL`),
+  },
+  {
+    key: "airbnb_bookings", pk: "id", pkType: "uuid",
+    cols: cols(`
+      id uuid PRIMARY KEY
+      calendar_id uuid NOT NULL REFERENCES whc.airbnb_calendars(id) ${LATER}
+      uid text NOT NULL
+      starts_on date NOT NULL
+      ends_on date NOT NULL
+      created_at ts NOT NULL`),
+  },
+  {
     key: "mails", pk: "id", pkType: "uuid",
     cols: cols(`
       id uuid PRIMARY KEY

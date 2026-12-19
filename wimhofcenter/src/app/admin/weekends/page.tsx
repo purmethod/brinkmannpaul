@@ -63,6 +63,7 @@ export default async function AdminWeekendsPage() {
                 <p className="mt-2 text-[14px] text-mute">
                   {w.lead ? `Led by ${w.lead.display_name}` : w.filled ? "Waiting for an instructor" : "Filling"} · {w.price_cents ? euros(w.price_cents, w.currency) : "free"}
                   {w.team.length ? ` · team: ${w.team.map((t) => t.display_name).join(", ")}` : ""}
+                  {w.airbnb ? ` · ${w.airbnb} via Airbnb` : ""}
                 </p>
               </div>
               <div className="col-span-12 flex flex-wrap gap-2 md:col-span-4 md:justify-end">

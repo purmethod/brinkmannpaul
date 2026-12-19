@@ -6,7 +6,7 @@ import { getDriver } from "./store";
 import { allow, BusyError, hasDatabase, loadDb, setImportSource, transact as transactPg } from "./pg";
 import { RuleError } from "./rules";
 import { smtpConfig } from "../smtp";
-import { emptyDb, holdsDue, mailsDue, pauseHolds, sweepHolds } from "./rules";
+import { airbnbDue, emptyDb, holdsDue, mailsDue, pauseHolds, sweepHolds } from "./rules";
 import type { Db, PayMode } from "./types";
 
 export { BusyError, RuleError };
@@ -114,6 +114,11 @@ export async function readDbNow(): Promise<Db> {
   const now = new Date().toISOString();
   // a mail that waits (or failed and may try again) goes out after this response, not only after the next form
   if (mailsDue(db, now)) sendSoon();
+  // Airbnb's calendars, read again after this response when a quarter of an hour has passed
+  if (airbnbDue(db, now) && Date.now() - lastAirbnb > 60_000) {
+    lastAirbnb = Date.now();
+    later(() => import("../airbnb").then((m) => m.syncAirbnb()).then(() => undefined));
+  }
   if (!holdsRun() || !holdsDue(db, now)) return db;
   try {
     await transact(() => null);
@@ -123,6 +128,18 @@ export async function readDbNow(): Promise<Db> {
     // the places move on with the next view
     console.error("[db] sweep", error);
     return db;
+  }
+}
+
+let lastAirbnb = 0;
+
+/** After this response (outside a request: now). */
+function later(run: () => Promise<void>) {
+  const safe = () => run().catch((error) => console.error("[db] later", error));
+  try {
+    after(safe);
+  } catch {
+    void safe();
   }
 }
 

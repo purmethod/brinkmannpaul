@@ -229,6 +229,37 @@ export type Stay = {
   updated_at: string;
 };
 
+/**
+ * An Airbnb listing for the weekend retreats (Paul, 15 Dec 2026: Airbnb only for Thursday to Sunday).
+ * The house reads its calendar (`url`, Airbnb's export link: private, for the admin only) and gives
+ * Airbnb one back (/api/airbnb/<token>.ics) where every night is closed but the free weekend nights.
+ * `places`: how many of the weekend's places one Airbnb booking takes (a bed: 1).
+ */
+export type AirbnbCalendar = {
+  id: string;
+  label: string;
+  url: string;
+  places: number;
+  token: string;
+  /** the last read that worked, the last try, and what went wrong with it (null: nothing) */
+  synced_at: string | null;
+  tried_at: string | null;
+  error: string | null;
+  created_at: string;
+};
+
+/** A booking on Airbnb, as its calendar shows it: only the days, never who (Airbnb keeps that). */
+export type AirbnbBooking = {
+  id: string;
+  calendar_id: string;
+  /** the event's own id in Airbnb's calendar */
+  uid: string;
+  /** arrival and departure (that night is no longer theirs) */
+  starts_on: string;
+  ends_on: string;
+  created_at: string;
+};
+
 export type Contribution = {
   id: string;
   stripe_session_id: string;
@@ -288,6 +319,8 @@ export type Db = {
   plaques: Plaque[];
   contributions: Contribution[];
   stays: Stay[];
+  airbnb_calendars: AirbnbCalendar[];
+  airbnb_bookings: AirbnbBooking[];
   mails: Mail[];
 };
 

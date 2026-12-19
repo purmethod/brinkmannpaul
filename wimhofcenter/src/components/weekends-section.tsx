@@ -2,6 +2,7 @@ import { fit } from "./fit";
 import { Reveal } from "@/components/reveal";
 import { WeekendCalendar } from "@/components/weekend-calendar";
 import { HowItWorks } from "@/components/weekends";
+import { RetreatIncluded } from "@/components/retreat-included";
 import type { WeekendView } from "@/lib/queries";
 import { fill, MESSAGES } from "@/i18n";
 import type { Locale } from "@/i18n/locales";
@@ -55,6 +56,10 @@ export function WeekendsSection({
           <HowItWorks price={price} className="mt-6" locale={locale} />
         </Reveal>
       </div>
+
+      <Reveal className="mt-14 md:mt-20">
+        <RetreatIncluded locale={locale} level={3} />
+      </Reveal>
     </section>
   );
 }
