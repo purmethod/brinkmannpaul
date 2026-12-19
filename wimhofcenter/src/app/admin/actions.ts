@@ -462,3 +462,39 @@ export async function checkPayments(): Promise<FormState> {
   refresh();
   return { ok: true, message: found ? `${found} payment${found === 1 ? "" : "s"} recorded.` : "Everything is up to date." };
 }
+
+// ── Airbnb: the weekend retreats on Airbnb too
+
+export async function addAirbnbCalendar(_: FormState, formData: FormData): Promise<FormState> {
+  await requireAdmin();
+  const { syncAirbnb, testOrigin } = await import("@/lib/airbnb");
+  const label = String(formData.get("label") ?? "");
+  const url = String(formData.get("url") ?? "");
+  const places = Number(formData.get("places") ?? 1);
+  try {
+    await transact((db, now) => rules.addAirbnbCalendar(db, { label, url, places }, now, testOrigin()));
+  } catch (error) {
+    return { error: messageOf(error), fields: { label, url, places: String(places) } };
+  }
+  const read = await syncAirbnb(true);
+  refresh();
+  return read.failed
+    ? { ok: true, message: `${label.trim()} is added, but Airbnb's calendar could not be read yet. See below.` }
+    : { ok: true, message: `${label.trim()} is added and its Airbnb calendar is read. Now give Airbnb the house's link below.` };
+}
+
+export async function removeAirbnbCalendar(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  await run((db, now) => rules.removeAirbnbCalendar(db, id, now));
+  refresh();
+}
+
+export async function readAirbnbNow(): Promise<FormState> {
+  await requireAdmin();
+  const { syncAirbnb } = await import("@/lib/airbnb");
+  const read = await syncAirbnb(true);
+  refresh();
+  if (!read.read && !read.failed) return { ok: true, message: "No Airbnb listing yet." };
+  return read.failed ? { error: `${read.failed} of the calendars could not be read. See below.` } : { ok: true, message: "Airbnb's calendars are read." };
+}

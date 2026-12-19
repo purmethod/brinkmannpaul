@@ -6,6 +6,7 @@ import type { Db, Instructor, Registration, Retreat } from "./types.ts";
 import { RETIRED_SPOTS } from "./types.ts";
 import {
   addDays,
+  airbnbPlaces,
   instructorOf,
   isApprovedInstructor,
   nextThursday,
@@ -44,6 +45,8 @@ export type WeekendView = {
   state: WeekendState;
   places: number;
   taken: number;
+  /** of them, places taken by bookings on Airbnb */
+  airbnb: number;
   left: number;
   waitlist: number;
   /** the last place was taken at some point: instructors may take it on */
@@ -63,7 +66,8 @@ const face = (i: Instructor): TeamFace => ({ id: i.id, slug: i.slug, display_nam
 export function weekendView(db: Db, thursday: string, today?: string): WeekendView {
   const r = weekendOf(db, thursday);
   const places = r ? r.capacity : placesFor(db.settings.beds);
-  const taken = r ? seatsTaken(db, r.id) : 0;
+  const airbnb = airbnbPlaces(db, thursday);
+  const taken = r ? seatsTaken(db, r.id) : airbnb;
   const lead = r ? instructorOf(db, r.instructor_id) : null;
   const team = r
     ? db.team
@@ -90,6 +94,7 @@ export function weekendView(db: Db, thursday: string, today?: string): WeekendVi
     state,
     places,
     taken,
+    airbnb,
     left: Math.max(places - taken, 0),
     waitlist: r ? waitlistCount(db, r.id) : 0,
     filled: Boolean(r?.full_at),

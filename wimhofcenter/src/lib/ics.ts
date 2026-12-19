@@ -34,12 +34,25 @@ function fold(line: string): string {
 }
 
 export function icsFile(e: IcsEvent, now = new Date().toISOString()): string {
+  return icsCalendar([e], now);
+}
+
+/** A calendar of several events (the nights Airbnb may not sell, for one). */
+export function icsCalendar(events: IcsEvent[], now = new Date().toISOString()): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Wim Hof Center//wimhofcenter.com//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
+    ...events.flatMap((e) => eventLines(e, now)),
+    "END:VCALENDAR",
+  ];
+  return lines.map(fold).join("\r\n") + "\r\n";
+}
+
+function eventLines(e: IcsEvent, now: string): string[] {
+  return [
     "BEGIN:VEVENT",
     `UID:${e.uid}`,
     `DTSTAMP:${stamp(now)}`,
@@ -50,9 +63,7 @@ export function icsFile(e: IcsEvent, now = new Date().toISOString()): string {
     ...(e.description ? [`DESCRIPTION:${escape(e.description)}`] : []),
     ...(e.url ? [`URL:${e.url}`] : []),
     "END:VEVENT",
-    "END:VCALENDAR",
   ];
-  return lines.map(fold).join("\r\n") + "\r\n";
 }
 
 export function icsResponse(body: string, name: string): Response {

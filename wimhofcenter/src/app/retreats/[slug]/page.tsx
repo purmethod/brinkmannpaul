@@ -16,6 +16,7 @@ import { site } from "@/content/site";
 import { siteUrl } from "@/lib/env";
 import { JsonLd } from "@/components/json-ld";
 import { ShareButton } from "@/components/share-button";
+import { RetreatIncluded } from "@/components/retreat-included";
 import { RegisterForm } from "./register-form";
 import { AccountStep } from "./account-step";
 import { hasPassword } from "@/lib/password";
@@ -150,6 +151,10 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
               ))}
             </ol>
             <CannotCome locale={locale} className="mt-6" />
+          </Reveal>
+
+          <Reveal className="mt-20">
+            <RetreatIncluded locale={locale} />
           </Reveal>
 
           {w.lead ? (

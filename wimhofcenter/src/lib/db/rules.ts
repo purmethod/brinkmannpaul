@@ -6,7 +6,7 @@
  * Plain TypeScript (no Next.js), so the tests run them directly: node --test tests/
  */
 import { randomBytes, randomUUID } from "node:crypto";
-import type { Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, Stay, User } from "./types.ts";
+import type { AirbnbBooking, AirbnbCalendar, Application, Db, Instructor, Mail, PaidStatus, Plaque, PlaqueStatus, Registration, Retreat, Role, Stay, User } from "./types.ts";
 import { DEFAULT_BEDS, DEFAULT_PRICE_CENTS, DEFAULT_SPOTS, HOLD_HOURS, RETIRED_SPOTS, STAY_BEDS, STAY_WEEK_CENTS, STAY_WEEKS_MAX, TEAM_SIZE } from "./types.ts";
 import { linkToken } from "../session.ts";
 import { houseDay } from "../day.ts";
@@ -39,6 +39,8 @@ export function emptyDb(now = new Date().toISOString()): Db {
     plaques: [],
     contributions: [],
     stays: [],
+    airbnb_calendars: [],
+    airbnb_bookings: [],
     mails: [],
   };
 }
@@ -795,6 +797,9 @@ export function blockDays(db: Db, start: string, end: string, note: string, admi
       db.registrations.some((g) => g.retreat_id === r.id && g.status !== "cancelled"),
   );
   if (signedUp) throw new RuleError("People have signed up for a weekend on these days. Cancel that weekend first.", "taken");
+  if (db.airbnb_bookings.some((b) => b.starts_on <= end && start < b.ends_on)) {
+    throw new RuleError("A booking on Airbnb falls on these days. Cancel it on Airbnb first.", "taken");
+  }
   db.blocks.push({
     id: randomUUID(),
     starts_on: start,
@@ -872,7 +877,7 @@ export function nextFreeWeekend(db: Db, after: string, today: string): string | 
     if (opensLater(db, t, today)) continue;
     const r = weekendOf(db, t);
     if (r?.status === "cancelled") continue;
-    const taken = r ? seatsTaken(db, r.id) : 0;
+    const taken = r ? seatsTaken(db, r.id) : airbnbPlaces(db, t);
     if (weekendBlock(db, t) && taken === 0) continue;
     if (taken < (r ? r.capacity : placesFor(db.settings.beds))) return t;
   }
@@ -884,6 +889,7 @@ export function opensLater(db: Db, thursday: string, today: string): boolean {
   if (!open || thursday <= today) return false;
   const r = weekendOf(db, thursday);
   if (r && db.registrations.some((g) => g.retreat_id === r.id && g.status !== "cancelled")) return false;
+  if (airbnbPlaces(db, thursday) > 0) return false;
   let before = 0;
   for (let t = nextThursday(addDays(today, 1)); t < thursday; t = addDays(t, 7)) {
     if (takesPeople(db, t) && ++before >= open) return true;
@@ -893,8 +899,13 @@ export function opensLater(db: Db, thursday: string, today: string): boolean {
 
 // ───────────── applying: places, 24 hours to pay, waitlist
 
-export const seatsTaken = (db: Db, retreatId: string) =>
-  db.registrations.filter((g) => g.retreat_id === retreatId && g.status === "confirmed").length;
+/** Places taken: sign-ups with a place, and what bookings on Airbnb take on that weekend. */
+export function seatsTaken(db: Db, retreatId: string): number {
+  const here = db.registrations.filter((g) => g.retreat_id === retreatId && g.status === "confirmed").length;
+  if (!db.airbnb_bookings.length) return here;
+  const r = db.retreats.find((x) => x.id === retreatId);
+  return r ? here + airbnbPlaces(db, r.starts_on) : here;
+}
 export const waitlistCount = (db: Db, retreatId: string) =>
   db.registrations.filter((g) => g.retreat_id === retreatId && g.status === "waitlisted").length;
 
@@ -2239,4 +2250,259 @@ export function afterMails(db: Db, now: string): number {
     }
   }
   return written;
+}
+
+// ───────────── Airbnb: the weekend retreats on Airbnb too (Paul, 15 Dec 2026)
+//
+// Each Airbnb listing is one calendar. The house reads Airbnb's calendar: a booking there takes the
+// listing's places on the weekend it falls on, like a sign-up here. And it gives Airbnb one back where
+// every night is closed except the nights of a weekend (Thursday, Friday, Saturday) that has room
+// for the listing: so Airbnb sells only Thursday to Sunday, and nothing the house has already given.
+
+export const AIRBNB_PLACES_MAX = 12;
+/** Airbnb's export link: https, one of Airbnb's own domains, its calendar path. Nothing else is read. */
+const AIRBNB_HOST = /^(?:www\.|[a-z]{2}\.)?airbnb\.(?:[a-z]{2,3})(?:\.[a-z]{2})?$/;
+
+export function airbnbLinkOk(url: string, testOrigin?: string | null): boolean {
+  if (testOrigin && url.startsWith(`${testOrigin}/`)) return true;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  return u.protocol === "https:" && !u.port && !u.username && AIRBNB_HOST.test(u.hostname) && u.pathname.startsWith("/calendar/ical/");
+}
+
+/** Do a booking's nights (arrival up to departure) meet the weekend of `thursday` (Thursday, Friday, Saturday night)? */
+const meetsWeekend = (b: Pick<AirbnbBooking, "starts_on" | "ends_on">, thursday: string) =>
+  b.starts_on < weekendEnd(thursday) && thursday < b.ends_on;
+
+/** Places Airbnb bookings take on the weekend of `thursday` (leaving one listing out, for its own calendar). */
+export function airbnbPlaces(db: Db, thursday: string, exceptCalendar?: string): number {
+  let n = 0;
+  for (const b of db.airbnb_bookings) {
+    if (b.calendar_id === exceptCalendar || !meetsWeekend(b, thursday)) continue;
+    n += db.airbnb_calendars.find((c) => c.id === b.calendar_id)?.places ?? 0;
+  }
+  return n;
+}
+
+/** The Thursdays of the weekends a booking meets. */
+function weekendsOf(b: Pick<AirbnbBooking, "starts_on" | "ends_on">): string[] {
+  const out: string[] = [];
+  // the Thursday of the weekend its first night belongs to (a Sunday to Wednesday night: the next one)
+  const wd = weekday(b.starts_on);
+  let t = [4, 5, 6].includes(wd) ? addDays(b.starts_on, -(wd - 4)) : nextThursday(b.starts_on);
+  for (let n = 0; n < 60 && t < b.ends_on; n++, t = addDays(t, 7)) if (meetsWeekend(b, t)) out.push(t);
+  return out;
+}
+
+export function addAirbnbCalendar(
+  db: Db,
+  input: { label: string; url: string; places: number },
+  now: string,
+  testOrigin?: string | null,
+): AirbnbCalendar {
+  const label = input.label.trim();
+  const url = input.url.trim();
+  if (label.length < 1 || label.length > 60) throw new RuleError("Give the listing a short name, as you know it on Airbnb.");
+  if (!airbnbLinkOk(url, testOrigin)) {
+    throw new RuleError("Paste the export link from Airbnb: Calendar, Availability, Connect calendars. It starts with https://www.airbnb and has /calendar/ical/ in it.");
+  }
+  if (!Number.isInteger(input.places) || input.places < 1 || input.places > AIRBNB_PLACES_MAX) {
+    throw new RuleError(`Places per booking: 1 to ${AIRBNB_PLACES_MAX}.`);
+  }
+  if (db.airbnb_calendars.some((c) => c.url === url)) throw new RuleError("This Airbnb calendar is here already.", "taken");
+  const cal: AirbnbCalendar = {
+    id: randomUUID(),
+    label,
+    url,
+    places: input.places,
+    token: randomBytes(18).toString("base64url"),
+    synced_at: null,
+    tried_at: null,
+    error: null,
+    created_at: now,
+  };
+  db.airbnb_calendars.push(cal);
+  return cal;
+}
+
+/** The listing leaves the house's calendar, with its bookings: their places are free here again. */
+export function removeAirbnbCalendar(db: Db, calendarId: string, now: string) {
+  const gone = db.airbnb_bookings.filter((b) => b.calendar_id === calendarId);
+  db.airbnb_bookings = db.airbnb_bookings.filter((b) => b.calendar_id !== calendarId);
+  db.airbnb_calendars = db.airbnb_calendars.filter((c) => c.id !== calendarId);
+  const today = houseDay(now);
+  for (const t of new Set(gone.flatMap(weekendsOf))) {
+    const r = weekendOf(db, t);
+    if (r && t > today) promoteWaitlist(db, r.id, now);
+  }
+}
+
+/** A read of Airbnb's calendar that did not work: kept for the admin to see; the bookings stay as they were. */
+export function airbnbFailed(db: Db, calendarId: string, error: string, now: string) {
+  const cal = db.airbnb_calendars.find((c) => c.id === calendarId);
+  if (!cal) return;
+  cal.tried_at = now;
+  cal.error = error.slice(0, 300);
+}
+
+export type AirbnbEvent = { uid: string; starts_on: string; ends_on: string };
+
+/**
+ * What Airbnb's calendar shows now becomes the listing's bookings: new ones take their places (the
+ * weekend is made, and fills, as with a sign-up), cancelled ones free them for the next person waiting.
+ * The admin hears of each new booking, and at once of a weekend that has more people than places.
+ */
+export function applyAirbnbCalendar(db: Db, calendarId: string, events: AirbnbEvent[], now: string): { added: number; removed: number; over: string[] } {
+  const cal = db.airbnb_calendars.find((c) => c.id === calendarId);
+  if (!cal) return { added: 0, removed: 0, over: [] };
+  const today = houseDay(now);
+  const keepFrom = addDays(today, -30);
+  const seen = new Map<string, AirbnbEvent>();
+  for (const e of events) {
+    if (!e.uid || !isDay(e.starts_on) || !isDay(e.ends_on) || e.ends_on <= e.starts_on || e.ends_on < keepFrom) continue;
+    if (daysBetween(e.starts_on, e.ends_on) > 400) continue;
+    seen.set(e.uid, e);
+  }
+  const mine = db.airbnb_bookings.filter((b) => b.calendar_id === cal.id);
+  const touched = new Set<string>();
+  const fresh: AirbnbBooking[] = [];
+  let removed = 0;
+  for (const b of mine) {
+    const e = seen.get(b.uid);
+    if (!e) {
+      // gone from Airbnb: cancelled (or long past)
+      db.airbnb_bookings.splice(db.airbnb_bookings.indexOf(b), 1);
+      if (b.ends_on > today) removed++;
+      weekendsOf(b).forEach((t) => touched.add(t));
+    } else if (e.starts_on !== b.starts_on || e.ends_on !== b.ends_on) {
+      weekendsOf(b).forEach((t) => touched.add(t));
+      b.starts_on = e.starts_on;
+      b.ends_on = e.ends_on;
+      weekendsOf(b).forEach((t) => touched.add(t));
+    }
+    seen.delete(b.uid);
+  }
+  for (const e of seen.values()) {
+    const b: AirbnbBooking = { id: randomUUID(), calendar_id: cal.id, uid: e.uid, starts_on: e.starts_on, ends_on: e.ends_on, created_at: now };
+    db.airbnb_bookings.push(b);
+    weekendsOf(b).forEach((t) => touched.add(t));
+    if (b.ends_on > today) fresh.push(b);
+  }
+  cal.synced_at = now;
+  cal.tried_at = now;
+  cal.error = null;
+
+  const over: string[] = [];
+  for (const t of [...touched].sort()) {
+    if (t <= today) continue;
+    let r = weekendOf(db, t);
+    if (!r && airbnbPlaces(db, t) > 0) {
+      try {
+        r = openWeekend(db, t, today, now);
+      } catch {
+        r = null; // a booked or closed weekend: below, the admin hears of it
+      }
+    }
+    const closed = Boolean(weekendBlock(db, t)) || r?.status === "cancelled";
+    if (r && r.status === "approved") {
+      promoteWaitlist(db, r.id, now);
+      noteFull(db, r, now);
+    }
+    const capacity = r ? r.capacity : placesFor(db.settings.beds);
+    const taken = r ? seatsTaken(db, r.id) : airbnbPlaces(db, t);
+    if (airbnbPlaces(db, t) > 0 && (closed || taken > capacity)) over.push(t);
+  }
+
+  for (const admin of db.users.filter((u) => u.role === "admin")) {
+    for (const b of fresh) {
+      const ts = weekendsOf(b);
+      queueMail(
+        db,
+        {
+          to: admin.email,
+          topic: `airbnb:${b.id}`,
+          subject: `Airbnb booking: ${ts.length ? shortWeekend(ts[0]) : longDay(b.starts_on)}`,
+          body: [
+            hello(admin.full_name),
+            `${cal.label} on Airbnb is booked from ${longDay(b.starts_on)} to ${longDay(b.ends_on)}: ${cal.places} place${cal.places === 1 ? "" : "s"}.`,
+            ...ts.map((t) => {
+              const r = weekendOf(db, t);
+              return `${weekendLabel(t)}: ${r ? seatsTaken(db, r.id) : airbnbPlaces(db, t)} of ${r ? r.capacity : placesFor(db.settings.beds)} places taken.`;
+            }),
+            "Who the guest is, Airbnb tells you in its app.",
+          ].join("\n\n"),
+        },
+        now,
+      );
+    }
+    for (const t of over) {
+      queueMail(
+        db,
+        {
+          to: admin.email,
+          topic: `airbnb-over:${t}:${now.slice(0, 10)}`,
+          subject: `Too many people for ${shortWeekend(t)}: Airbnb`,
+          body: [
+            hello(admin.full_name),
+            `A booking on Airbnb falls on the weekend of ${weekendLabel(t)}, which ${weekendBlock(db, t) || weekendOf(db, t)?.status === "cancelled" ? "does not take place" : "has more people than places now"}.`,
+            "Cancel one of the bookings, on Airbnb or in the admin:",
+            signInLink(db, admin.id, now, "/admin/weekends"),
+          ].join("\n\n"),
+        },
+        now,
+      );
+    }
+  }
+  return { added: fresh.length, removed, over };
+}
+
+/** Are any of the listings due to be read again (none read in the last `minutes`)? */
+export const airbnbDue = (db: Db, now: string, minutes = 15) =>
+  db.airbnb_calendars.some((c) => !c.tried_at || Date.parse(now) - Date.parse(c.tried_at) > minutes * 60_000);
+
+/**
+ * The nights Airbnb may not sell for one listing, from today for `days` days, as runs of days
+ * ([first night, the day after the last)). Open are only the nights of a weekend that takes people,
+ * has opened, has not begun and has room for one more booking of this listing; and the listing's own
+ * bookings, so Airbnb never sees them as a clash.
+ */
+export function airbnbClosed(db: Db, calendarId: string, today: string, days = 365): { from: string; to: string }[] {
+  const cal = db.airbnb_calendars.find((c) => c.id === calendarId);
+  const own = db.airbnb_bookings.filter((b) => b.calendar_id === calendarId);
+  const weekendOpen = new Map<string, boolean>();
+  const opens = (t: string) => {
+    let open = weekendOpen.get(t);
+    if (open === undefined) {
+      const r = weekendOf(db, t);
+      const capacity = r ? r.capacity : placesFor(db.settings.beds);
+      const site = r ? db.registrations.filter((g) => g.retreat_id === r.id && g.status === "confirmed").length : 0;
+      open =
+        Boolean(cal) &&
+        t > today &&
+        takesPeople(db, t) &&
+        (!r || r.status === "approved") &&
+        !opensLater(db, t, today) &&
+        site + airbnbPlaces(db, t, calendarId) + cal!.places <= capacity;
+      weekendOpen.set(t, open);
+    }
+    return open;
+  };
+  const out: { from: string; to: string }[] = [];
+  let run: string | null = null;
+  for (let i = 0; i <= days; i++) {
+    const d = addDays(today, i);
+    const wd = weekday(d);
+    const free = own.some((b) => b.starts_on <= d && d < b.ends_on) || ([4, 5, 6].includes(wd) && opens(addDays(d, -(wd - 4))));
+    if (!free && run === null) run = d;
+    if (free && run !== null) {
+      out.push({ from: run, to: d });
+      run = null;
+    }
+  }
+  if (run !== null) out.push({ from: run, to: addDays(today, days + 1) });
+  return out;
 }
