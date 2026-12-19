@@ -3,6 +3,8 @@
  *   node e2e/stripe-mock.cjs   (port 12111; the app runs with STRIPE_API_BASE=http://127.0.0.1:12111)
  * GET /sessions lists what the app asked for; POST /pay/<id> marks a session as paid, as a buyer would.
  * Webhook endpoints can be listed, created (with a signing secret) and deleted; GET /endpoints shows them.
+ * It also stands in for Airbnb's calendar links: PUT /calendar/ical/<name>.ics stores a calendar, GET serves it
+ * (the app runs with AIRBNB_TEST_ORIGIN=http://127.0.0.1:12111).
  */
 const http = require("node:http");
 
@@ -10,6 +12,7 @@ const PORT = Number(process.env.STRIPE_MOCK_PORT ?? 12111);
 const APP = process.env.BASE_URL ?? "http://localhost:3000";
 const sessions = [];
 const endpoints = [];
+const calendars = new Map();
 
 function asStripe(s) {
   const p = s.params;
@@ -81,6 +84,18 @@ http
         if (i < 0) return json(res, 404, { error: { message: "No such webhook endpoint" } });
         endpoints.splice(i, 1);
         return json(res, 200, { id: hook[1], deleted: true });
+      }
+
+      // Airbnb's calendar links
+      const ical = url.pathname.match(/^\/calendar\/ical\/([\w-]+\.ics)$/);
+      if (ical && req.method === "PUT") {
+        calendars.set(ical[1], body);
+        return json(res, 200, { ok: true });
+      }
+      if (ical && req.method === "GET") {
+        if (!calendars.has(ical[1])) return json(res, 404, {});
+        res.writeHead(200, { "Content-Type": "text/calendar; charset=utf-8" });
+        return res.end(calendars.get(ical[1]));
       }
 
       // test helpers

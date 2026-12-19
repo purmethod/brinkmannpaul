@@ -1051,6 +1051,81 @@ async function shot(page, name) {
     assert(true, "a made-up return address leads back to /live");
   }
 
+  // ── 13b. every retreat: what it holds and for whom; Airbnb sells Thursday to Sunday too
+  {
+    for (const path of ["/retreats", `/retreats/weekend-${T5}`]) {
+      await pub.goto(`${BASE}${path}`);
+      const inc = pub.locator("#included");
+      await inc.waitFor();
+      const rows = await inc.locator("li[data-row]").evaluateAll((els) => els.map((e) => e.getAttribute("data-row")));
+      assert(rows.join(" ") === "food summit waterfall men mixed women", `${path}: in every retreat food, the climb, the waterfall; for men only, mixed, and women only soon`);
+      const qefyr = inc.locator('[data-row="food"] a');
+      assert((await qefyr.getAttribute("href")) === "https://qefyr.com/" && (await qefyr.innerText()) === "QEFYR"
+        && /homemade kefir, made with the qefyr method, and pure homemade sourdough bread/i.test(await inc.locator('[data-row="food"]').innerText()),
+        `${path}: food included, homemade kefir with the QEFYR method (linked to qefyr.com) and pure homemade sourdough bread`);
+      assert((await inc.locator('[data-row="waterfall"] a').getAttribute("href")) === "/waterfall" && (await inc.locator('[data-row="men"] a').getAttribute("href")) === "/men"
+        && /coming soon, with a yoga teacher/i.test(await inc.locator('[data-row="women"]').innerText()), `${path}: the waterfall and men only lead to their pages; women only is coming, with a yoga teacher`);
+    }
+    const de = await (await ctx()).request.get(`${BASE}/retreats`, { headers: { cookie: "lang=de" } });
+    const deHtml = await de.text();
+    assert(/In jedem Retreat/.test(deHtml) && /QEFYR<\/a>-Methode/.test(deHtml) && /Bald, mit einer Yoga-Lehrerin/.test(deHtml), "and in German: In jedem Retreat, QEFYR-Methode, bald mit einer Yoga-Lehrerin");
+
+    // Airbnb: a listing's calendar comes in, the house's goes back out
+    const name = `bed-${stamp}.ics`;
+    const airbnbLink = `${MOCK}/calendar/ical/${name}`;
+    const icsDay = (d) => d.replace(/-/g, "");
+    const airbnbCal = (events) =>
+      ["BEGIN:VCALENDAR", "PRODID:-//Airbnb Inc//Hosting Calendar 1.0//EN", ...events.flatMap(([uid, from, to]) => [
+        "BEGIN:VEVENT", `DTEND;VALUE=DATE:${icsDay(to)}`, `DTSTART;VALUE=DATE:${icsDay(from)}`, `UID:${uid}`,
+        "DESCRIPTION:Reservation URL: https://www.airbnb.com/hosting/reservations/details/HMTEST\\nPhone Number (Last 4 Digits): 0000",
+        "SUMMARY:Reserved", "END:VEVENT"]), "BEGIN:VEVENT", "DTSTART;VALUE=DATE:20991201", "DTEND;VALUE=DATE:20991203", "UID:blocked@airbnb.com", "SUMMARY:Airbnb (Not available)", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    await fetch(airbnbLink, { method: "PUT", body: airbnbCal([[`r1-${stamp}@airbnb.com`, T13, sunday(T13)]]) });
+    await admin.goto(`${BASE}/admin/airbnb`);
+    const form = admin.locator("form", { has: admin.locator('input[name="url"]') });
+    await form.locator('input[name="label"]').fill("Bed by the window");
+    await form.locator('input[name="url"]').fill("https://example.com/calendar.ics");
+    await form.getByRole("button", { name: "Add the listing" }).click();
+    await form.getByText(/Paste the export link from Airbnb/).waitFor();
+    assert(true, "only an Airbnb calendar link is taken");
+    await form.locator('input[name="url"]').fill(airbnbLink);
+    await form.getByRole("button", { name: "Add the listing" }).click();
+    await form.getByText("Bed by the window is added and its Airbnb calendar is read. Now give Airbnb the house's link below.").waitFor();
+    await admin.reload();
+    const listing = admin.locator('[data-listing="Bed by the window"]');
+    await listing.waitFor();
+    const bookedText = await listing.locator('[data-bookings="Bed by the window"]').innerText();
+    const [{ n: here }] = await sql("SELECT count(*)::int AS n FROM whc.registrations g JOIN whc.retreats r ON r.id = g.retreat_id WHERE r.starts_on = $1 AND g.status = 'confirmed'", [T13]);
+    assert(new RegExp(`${here + 1} of \\d+ taken`).test(bookedText) && (await listing.locator('[data-read="ok"]').count()) === 1, "the admin sees the Airbnb booking with its weekend: its place counts with the sign-ups");
+    const [row] = await sql("SELECT b.starts_on::text AS s, b.ends_on::text AS e, (SELECT count(*)::int FROM whc.retreats r WHERE r.starts_on = b.starts_on) AS made FROM whc.airbnb_bookings b");
+    assert(row.s === T13 && row.e === sunday(T13) && row.made === 1, "the booking is kept with its days only, and its weekend is made, as with a first sign-up");
+    const adminMail = (await waitMail((m) => m.rcpt.includes("admin@example.com") && /^Airbnb booking: /.test(m.subject), "the admin hears of the Airbnb booking"))[0];
+    assert(/Bed by the window on Airbnb is booked from Thursday/.test(adminMail.body), "the mail says which listing and from when to when");
+
+    // the house's calendar for Airbnb: every night closed but the free Thursday, Friday and Saturday nights
+    const houseLink = await listing.locator("input[readonly]").inputValue();
+    assert(/\/api\/airbnb\/[A-Za-z0-9_-]{24}\.ics$/.test(houseLink), "each listing has the house's own calendar link, to give to Airbnb");
+    const feed = await (await ctx()).request.get(`${BASE}${new URL(houseLink).pathname}`);
+    const body = await feed.text();
+    assert(feed.status() === 200 && /text\/calendar/.test(feed.headers()["content-type"] ?? "") && body.startsWith("BEGIN:VCALENDAR"), "Airbnb can read it: a calendar file");
+    const runs = [...body.matchAll(/DTSTART;VALUE=DATE:(\d{8})\r\nDTEND;VALUE=DATE:(\d{8})/g)].map((m) => [m[1], m[2]]);
+    const closedOn = (d) => runs.some(([a, b]) => icsDay(d) >= a && icsDay(d) < b);
+    assert(!closedOn(T13) && !closedOn(plus(T13, 1)) && !closedOn(plus(T13, 2)), "its own booking's nights stay open on Airbnb");
+    assert(closedOn(plus(T13, 3)) && closedOn(plus(T13, 4)) && closedOn(plus(T13, 6)), "Sunday to Wednesday is closed, every week");
+    assert(!closedOn(T11) && !closedOn(plus(T11, 2)), "a weekend with room is open, Thursday to Saturday");
+    assert((await (await ctx()).request.get(`${BASE}/api/airbnb/not-a-real-token-abcdef.ics`)).status() === 404, "a made-up calendar link finds nothing");
+
+    // cancelled on Airbnb: the place is free again
+    await fetch(airbnbLink, { method: "PUT", body: airbnbCal([]) });
+    await admin.getByRole("button", { name: "Read Airbnb now" }).click();
+    await admin.getByText("Airbnb's calendars are read.").waitFor();
+    await admin.reload();
+    await admin.locator('[data-listing="Bed by the window"]').getByText("No booking ahead.").waitFor();
+    assert((await sql("SELECT count(*)::int AS n FROM whc.airbnb_bookings"))[0].n === 0, "a booking cancelled on Airbnb frees its place here");
+    await admin.locator('[data-listing="Bed by the window"]').getByRole("button", { name: "Remove" }).click();
+    await admin.getByText("No listing yet.").waitFor();
+    assert(true, "the admin can remove a listing");
+  }
+
   // ── 14. invitation: a retired instructor with Ines' invitation link is in at once
   const invited = await ctx();
   page = await invited.newPage();
