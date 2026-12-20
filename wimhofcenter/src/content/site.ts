@@ -5,7 +5,7 @@
 export const site = {
   name: "Wim Hof Center",
   /** The foundation's legal name, for the imprint and the waiver. On the pages it is named in the visitor's language (messages: foundation). */
-  foundation: "Wim Hof Stiftung",
+  foundation: "Hof Stiftung",
   place: "Śnieżka · Poland",
   /**
    * The clips of the hero, one after the other, a cut every two seconds: the climb up the mountain,

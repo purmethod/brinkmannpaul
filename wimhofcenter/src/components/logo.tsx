@@ -26,7 +26,7 @@ export function Logo({ className = "", foundation }: { className?: string; found
   return (
     <span className={`inline-flex flex-col items-start ${className}`}>
       {/* the foundation exactly as wide as the Center below it: its letters spread over that width, evenly, like an engraving */}
-      {/* a longer name (Wim Hof Foundation) a touch smaller, so its letters keep the same air between them */}
+      {/* a name of more than 17 letters a touch smaller, so its letters keep the same air between them */}
       <span className={`foundation mb-1.5 flex w-full justify-between md:mb-2 ${size}`} style={{ letterSpacing: 0 }} aria-hidden="true">
         {parts.map((part, i) => (
           <span key={i}>{part}</span>

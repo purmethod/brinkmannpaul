@@ -5,8 +5,8 @@ export const nl: LocaleMessages = {
   language: "Taal",
   description: "Eén huis aan de voet van de Śnieżka. Weekenden van donderdag tot zondag, {places} plaatsen.",
   place: "Śnieżka · Polen",
-  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
-  foundation: "Wim Hof Stichting",
+  /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
+  foundation: "Hof Stichting",
   sheet: { close: "Sluiten", sources: "Bronnen" },
   nav: {
     home: "Home",
@@ -32,7 +32,7 @@ export const nl: LocaleMessages = {
     peak: "Beklim de Śnieżka",
     waterfall: "Stap in de magische waterval",
     magic: "Voel de magie van het huis",
-    title: "Wim Hof Center · Śnieżka, Polen · Wim Hof Stichting",
+    title: "Wim Hof Center · Śnieżka, Polen · Hof Stichting",
     teach: "Geef les waar de methode geboren is",
     spot: "Kies je weekend",
     sleep: "Slaap in het huis van Wim",
@@ -91,7 +91,7 @@ export const nl: LocaleMessages = {
     photos: "Foto's",
   },
   foundationPage: {
-    metaDescription: "De Wim Hof Stichting bewaart de wil van Wim Hof en de methode erachter, voorgoed. Haar hart is het Wim Hof Center aan de voet van de Śnieżka in Polen.",
+    metaDescription: "De Hof Stichting bewaart de wil van Wim Hof en de methode erachter, voorgoed. Haar hart is het Wim Hof Center aan de voet van de Śnieżka in Polen.",
     tease: { will: "In steen gebeiteld", medicine: "Onderzoek", healing: "Het doel", body: "Zelfheling" },
     will: { title: "Wims wil" },
     medicine: { title: "Met de geneeskunde" },

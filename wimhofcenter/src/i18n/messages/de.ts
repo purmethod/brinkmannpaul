@@ -5,8 +5,8 @@ export const de: LocaleMessages = {
   language: "Sprache",
   description: "Ein Haus am Fuß der Schneekoppe. Wochenenden von Donnerstag bis Sonntag, {places} Plätze.",
   place: "Schneekoppe · Polen",
-  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
-  foundation: "Wim Hof Stiftung",
+  /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
+  foundation: "Hof Stiftung",
   sheet: { close: "Schließen", sources: "Quellen" },
   nav: {
     home: "Start",
@@ -32,7 +32,7 @@ export const de: LocaleMessages = {
     peak: "Besteige die Schneekoppe",
     waterfall: "Steig in den magischen Wasserfall",
     magic: "Spüre den Zauber des Hauses",
-    title: "Wim Hof Center · Schneekoppe, Polen · Wim Hof Stiftung",
+    title: "Wim Hof Center · Schneekoppe, Polen · Hof Stiftung",
     teach: "Lehre, wo die Methode geboren wurde",
     spot: "Wähle dein Wochenende",
     sleep: "Schlafe in Wims Haus",
@@ -91,7 +91,7 @@ export const de: LocaleMessages = {
     photos: "Fotos",
   },
   foundationPage: {
-    metaDescription: "Die Wim Hof Stiftung bewahrt Wim Hofs Willen und die Methode dahinter, für immer. Ihr Herz ist das Wim Hof Center am Fuß der Schneekoppe in Polen.",
+    metaDescription: "Die Hof Stiftung bewahrt Wim Hofs Willen und die Methode dahinter, für immer. Ihr Herz ist das Wim Hof Center am Fuß der Schneekoppe in Polen.",
     tease: { will: "In Stein gemeißelt", medicine: "Forschung", healing: "Das Ziel", body: "Selbstheilung" },
     will: { title: "Wims Wille" },
     medicine: { title: "Mit der Medizin" },

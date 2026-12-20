@@ -598,7 +598,7 @@ export function euros(cents: number, currency = "EUR"): string {
   return new Intl.NumberFormat("en-IE", { style: "currency", currency, maximumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
 }
 
-const SIGNATURE = "Wim Hof Center · Śnieżka, Poland\nA house of the Wim Hof Foundation";
+const SIGNATURE = "Wim Hof Center · Śnieżka, Poland\nA house of the Hof Foundation";
 const hello = (name: string | null | undefined) => `Hello ${(name ?? "").trim().split(/\s+/)[0] || "there"},`;
 
 /** Writes an e-mail to the outbox. The same topic goes to the same address once. */
