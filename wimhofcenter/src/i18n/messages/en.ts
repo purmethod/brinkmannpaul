@@ -14,8 +14,8 @@ export const en = {
   language: "Language",
   description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, {places} places.",
   place: "Śnieżka · Poland",
-  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
-  foundation: "Wim Hof Foundation",
+  /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
+  foundation: "Hof Foundation",
   sheet: { close: "Close", sources: "Sources" },
   nav: {
     home: "Home",
@@ -38,7 +38,7 @@ export const en = {
     imprint: "Imprint",
   },
   home: {
-    title: "Wim Hof Center · Śnieżka, Poland · Wim Hof Foundation",
+    title: "Wim Hof Center · Śnieżka, Poland · Hof Foundation",
     teach: "Teach where the method was born",
     spot: "Choose your weekend",
     sleep: "Sleep in Wim's house",
@@ -102,7 +102,7 @@ export const en = {
     photos: "Photos",
   },
   foundationPage: {
-    metaDescription: "The Wim Hof Foundation holds Wim Hof's will and the method behind it, for good. Its heart is the Wim Hof Center at the foot of Śnieżka, Poland.",
+    metaDescription: "The Hof Foundation holds Wim Hof's will and the method behind it, for good. Its heart is the Wim Hof Center at the foot of Śnieżka, Poland.",
     tease: { will: "Set in stone", medicine: "Research", healing: "The aim", body: "Self-healing" },
     will: { title: "Wim's will" },
     medicine: { title: "With medicine" },

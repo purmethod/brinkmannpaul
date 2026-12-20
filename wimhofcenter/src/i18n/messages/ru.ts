@@ -6,8 +6,8 @@ export const ru: LocaleMessages = {
   language: "Язык",
   description: "Один дом у подножия Снежки. Выходные с четверга по воскресенье, {places} место.|Один дом у подножия Снежки. Выходные с четверга по воскресенье, {places} места.|Один дом у подножия Снежки. Выходные с четверга по воскресенье, {places} мест.|Один дом у подножия Снежки. Выходные с четверга по воскресенье, {places} места.",
   place: "Снежка · Польша",
-  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
-  foundation: "Фонд Вима Хофа",
+  /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
+  foundation: "Фонд Хоф",
   sheet: { close: "Закрыть", sources: "Источники" },
   nav: {
     home: "Главная",
@@ -33,7 +33,7 @@ export const ru: LocaleMessages = {
     peak: "Поднимитесь на Снежку",
     waterfall: "Войдите в волшебный водопад",
     magic: "Почувствуйте магию дома",
-    title: "Wim Hof Center · Снежка, Польша · Фонд Вима Хофа",
+    title: "Wim Hof Center · Снежка, Польша · Фонд Хоф",
     teach: "Учите там, где родился метод",
     spot: "Выберите свои выходные",
     sleep: "Ночуйте в доме Вима",
@@ -91,7 +91,7 @@ export const ru: LocaleMessages = {
     photos: "Фото",
   },
   foundationPage: {
-    metaDescription: "Фонд Вима Хофа хранит волю Вима Хофа и метод за ней — навсегда. Его сердце — Wim Hof Center у подножия Снежки в Польше.",
+    metaDescription: "Фонд Хоф хранит волю Вима Хофа и метод за ней — навсегда. Его сердце — Wim Hof Center у подножия Снежки в Польше.",
     tease: { will: "Навсегда", medicine: "Исследования", healing: "Цель", body: "Самоисцеление" },
     will: { title: "Воля Вима" },
     medicine: { title: "С медициной" },

@@ -5,8 +5,8 @@ export const es: LocaleMessages = {
   language: "Idioma",
   description: "Una casa al pie del Śnieżka. Fines de semana de jueves a domingo, {places} plazas.",
   place: "Śnieżka · Polonia",
-  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
-  foundation: "Fundación Wim Hof",
+  /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
+  foundation: "Fundación Hof",
   sheet: { close: "Cerrar", sources: "Fuentes" },
   nav: {
     home: "Inicio",
@@ -32,7 +32,7 @@ export const es: LocaleMessages = {
     peak: "Sube al Śnieżka",
     waterfall: "Entra en la cascada mágica",
     magic: "Siente la magia de la casa",
-    title: "Wim Hof Center · Śnieżka, Polonia · Fundación Wim Hof",
+    title: "Wim Hof Center · Śnieżka, Polonia · Fundación Hof",
     teach: "Enseña donde nació el método",
     spot: "Elige tu fin de semana",
     sleep: "Duerme en la casa de Wim",
@@ -91,7 +91,7 @@ export const es: LocaleMessages = {
     photos: "Fotos",
   },
   foundationPage: {
-    metaDescription: "La Fundación Wim Hof guarda la voluntad de Wim Hof y el método que la sostiene, para siempre. Su corazón es el Wim Hof Center, al pie del Śnieżka, en Polonia.",
+    metaDescription: "La Fundación Hof guarda la voluntad de Wim Hof y el método que la sostiene, para siempre. Su corazón es el Wim Hof Center, al pie del Śnieżka, en Polonia.",
     tease: { will: "Para siempre", medicine: "Investigación", healing: "El objetivo", body: "Autocuración" },
     will: { title: "La voluntad de Wim" },
     medicine: { title: "Con la medicina" },

@@ -6,8 +6,8 @@ export const pl: LocaleMessages = {
   language: "Język",
   description: "Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsce.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsca.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsc.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsca.",
   place: "Śnieżka · Polska",
-  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
-  foundation: "Fundacja Wima Hofa",
+  /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
+  foundation: "Fundacja Hof",
   sheet: { close: "Zamknij", sources: "Źródła" },
   nav: {
     home: "Start",
@@ -33,7 +33,7 @@ export const pl: LocaleMessages = {
     peak: "Wejdź na Śnieżkę",
     waterfall: "Wejdź do magicznego wodospadu",
     magic: "Poczuj magię domu",
-    title: "Wim Hof Center · Śnieżka, Polska · Fundacja Wima Hofa",
+    title: "Wim Hof Center · Śnieżka, Polska · Fundacja Hof",
     teach: "Ucz tam, gdzie narodziła się metoda",
     spot: "Wybierz swój weekend",
     sleep: "Śpij w domu Wima",
@@ -91,7 +91,7 @@ export const pl: LocaleMessages = {
     photos: "Zdjęcia",
   },
   foundationPage: {
-    metaDescription: "Fundacja Wima Hofa strzeże woli Wima Hofa i metody, która za nią stoi, na zawsze. Jej sercem jest Wim Hof Center u stóp Śnieżki.",
+    metaDescription: "Fundacja Hof strzeże woli Wima Hofa i metody, która za nią stoi, na zawsze. Jej sercem jest Wim Hof Center u stóp Śnieżki.",
     tease: { will: "Na zawsze", medicine: "Badania", healing: "Cel", body: "Samoleczenie" },
     will: { title: "Wola Wima" },
     medicine: { title: "Z medycyną" },

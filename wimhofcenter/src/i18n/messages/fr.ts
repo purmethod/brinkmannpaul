@@ -5,8 +5,8 @@ export const fr: LocaleMessages = {
   language: "Langue",
   description: "Une maison au pied du Śnieżka. Des week-ends du jeudi au dimanche, {places} places.",
   place: "Śnieżka · Pologne",
-  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
-  foundation: "Fondation Wim Hof",
+  /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
+  foundation: "Fondation Hof",
   sheet: { close: "Fermer", sources: "Sources" },
   nav: {
     home: "Accueil",
@@ -32,7 +32,7 @@ export const fr: LocaleMessages = {
     peak: "Gravis le Śnieżka",
     waterfall: "Entre dans la cascade magique",
     magic: "Ressens la magie de la maison",
-    title: "Wim Hof Center · Śnieżka, Pologne · Fondation Wim Hof",
+    title: "Wim Hof Center · Śnieżka, Pologne · Fondation Hof",
     teach: "Enseigne où est née la méthode",
     spot: "Choisis ton week-end",
     sleep: "Dors dans la maison de Wim",
@@ -91,7 +91,7 @@ export const fr: LocaleMessages = {
     photos: "Photos",
   },
   foundationPage: {
-    metaDescription: "La Fondation Wim Hof garde la volonté de Wim Hof et la méthode qui la porte, pour toujours. Son cœur est le Wim Hof Center, au pied du Śnieżka, en Pologne.",
+    metaDescription: "La Fondation Hof garde la volonté de Wim Hof et la méthode qui la porte, pour toujours. Son cœur est le Wim Hof Center, au pied du Śnieżka, en Pologne.",
     tease: { will: "Gravé dans la pierre", medicine: "Recherche", healing: "Le but", body: "Autoguérison" },
     will: { title: "La volonté de Wim" },
     medicine: { title: "Avec la médecine" },

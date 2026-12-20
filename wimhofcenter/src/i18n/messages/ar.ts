@@ -9,8 +9,8 @@ export const ar: LocaleMessages = {
   language: "اللغة",
   description: "بيت واحد عند سفح جبل سنيجكا. عطلات نهاية أسبوع من الخميس إلى الأحد، {places} مكان.|بيت واحد عند سفح جبل سنيجكا. عطلات نهاية أسبوع من الخميس إلى الأحد، مكان واحد.|بيت واحد عند سفح جبل سنيجكا. عطلات نهاية أسبوع من الخميس إلى الأحد، مكانان.|بيت واحد عند سفح جبل سنيجكا. عطلات نهاية أسبوع من الخميس إلى الأحد، {places} أماكن.|بيت واحد عند سفح جبل سنيجكا. عطلات نهاية أسبوع من الخميس إلى الأحد، {places} مكانًا.|بيت واحد عند سفح جبل سنيجكا. عطلات نهاية أسبوع من الخميس إلى الأحد، {places} مكان.",
   place: "سنيجكا · بولندا",
-  /** the foundation the house belongs to, in this language (its legal name stays "Wim Hof Stiftung") */
-  foundation: "مؤسسة ويم هوف",
+  /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
+  foundation: "مؤسسة هوف",
   sheet: { close: "إغلاق", sources: "المصادر" },
   nav: {
     home: "الرئيسية",
@@ -36,7 +36,7 @@ export const ar: LocaleMessages = {
     peak: "اصعد إلى قمة سنيجكا",
     waterfall: "ادخل الشلال السحري",
     magic: "اشعر بسحر البيت",
-    title: "Wim Hof Center · سنيجكا، بولندا · مؤسسة ويم هوف",
+    title: "Wim Hof Center · سنيجكا، بولندا · مؤسسة هوف",
     teach: "درّب حيث وُلدت الطريقة",
     spot: "اختر عطلة نهاية أسبوعك",
     sleep: "نَم في بيت ويم",
@@ -94,7 +94,7 @@ export const ar: LocaleMessages = {
     photos: "الصور",
   },
   foundationPage: {
-    metaDescription: "تحفظ مؤسسة ويم هوف إرادة ويم هوف والطريقة التي تقوم عليها، إلى الأبد. قلبها Wim Hof Center عند سفح جبل سنيجكا في بولندا.",
+    metaDescription: "تحفظ مؤسسة هوف إرادة ويم هوف والطريقة التي تقوم عليها، إلى الأبد. قلبها Wim Hof Center عند سفح جبل سنيجكا في بولندا.",
     tease: { will: "إلى الأبد", medicine: "البحث", healing: "الهدف", body: "الشفاء الذاتي" },
     will: { title: "إرادة ويم" },
     medicine: { title: "مع الطب" },

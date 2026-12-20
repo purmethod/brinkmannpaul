@@ -21,7 +21,7 @@ const barlow = Barlow({
   subsets: ["latin", "latin-ext"],
   display: "swap",
 });
-// the Wim Hof Stiftung's own letters: a Garamond, in spaced capitals, like an engraved name
+// the Hof Stiftung's own letters: a Garamond, in spaced capitals, like an engraved name
 // only the foundation's name is set in it: plain Latin capitals, one weight
 const noble = Cormorant_Garamond({
   variable: "--font-cormorant",
