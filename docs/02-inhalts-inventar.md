@@ -920,3 +920,4 @@ one purpose: build.
 - brand-site Brinkmann (brinkmann.higgsfield.app, Atelier Neuroarchitektur/Mikrobiom/Kunst) — „Das Präparat"
 
 - Intro (Paul, 4.12.2026): wieder Unterschrift und darunter „trust is my currency“ in Pauls Handschrift (`assets/intro-handwriting-signed.mp4`, Standbild `intro-handwriting-split-complete.png`); das Porträt blendet ein, sobald der Stift nach „currency“ absetzt (9,5 s).
+- **wim hof center** (`#wim-hof-center`, 24.12.2026): großer name „wim hof center", klein am rad „hof foundation · poland · śnieżka". texte aus wimhofcenter.com (haus am fuß der śnieżka, donnerstag bis sonntag, 17 plätze), vier fotos von paul aus `wimhofcenter/public/media`, cta „join a retreat" → https://wimhofcenter.com/retreats. die rubrik „wim hof method instructor" bleibt daneben.
