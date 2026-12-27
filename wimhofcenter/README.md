@@ -44,7 +44,7 @@ All in `src/content/site.ts` and `public/`:
 | What | Where |
 | --- | --- |
 | Hero clips (the climb, the drum, ice, breath) | `public/media/*.mp4` → `site.heroClips` (`{ src, poster? }`, h264, muted, 1–2 s each, < 2 MB). They play one after another; without clips the hero shows the breathing circle |
-| Logo | done: `brand/wim-hof-center-logo.svg` (official). The header sets the same wordmark in type; the iPhone icon and the share image are `src/app/apple-icon.png` and `src/app/opengraph-image.png` |
+| Logo | done: the header sets it in type (the foundation over the Wim Hof Center). The share images (`src/app/opengraph-image.png`, every weekend, instructor and page picture) show that logo on the honeycomb, made from the running site by `brand/share/make.cjs`; the iPhone icon is the Instagram picture (`brand/instagram`). The old round badge (`brand/wim-hof-center-logo.svg`) is no longer used |
 | Images of the house | `public/house/…jpg` → `house.heroImage`, `house.rooms[].image` |
 | Texts of the house, pillars | `src/content/site.ts` |
 | Waiver, privacy, imprint (drafts) | `src/app/waiver`, `src/app/privacy`, `src/app/imprint` |
