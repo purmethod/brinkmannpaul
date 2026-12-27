@@ -5,9 +5,10 @@ import { ImageResponse } from "next/og";
 import { addDays, formatWeekend, parseDay } from "@/lib/format";
 
 /**
- * A weekend or an instructor as a picture, in the house's look: the circle, the big lines in the
- * house's serif, two lines below. "link" is what a shared link shows; "story" (Instagram story, 9:16)
- * and "post" (4:5) are to post. Nothing that changes (free, full) is on it.
+ * A weekend or an instructor as a picture, in the site's look: the site's logo (the foundation over the Wim Hof Center,
+ * as the header sets it) on the honeycomb, the big lines in the house type, two lines below. "link" is what a shared
+ * link shows; "story" (Instagram story, 9:16) and "post" (4:5) are to post. Nothing that changes (free, full) is on it.
+ * The logo and the honeycomb are pictures made from the site: brand/share/make.cjs.
  */
 export type PictureFormat = "link" | "story" | "post";
 export const PICTURE_SIZE: Record<PictureFormat, { width: number; height: number }> = {
@@ -16,11 +17,14 @@ export const PICTURE_SIZE: Record<PictureFormat, { width: number; height: number
   post: { width: 1080, height: 1350 },
 };
 
-const INK = "#0a0a0a";
-const MUTE = "#5c5c58";
-const PAPER = "#f4f4f1";
+// the site's colours: ink and the muted ink (AA on the pale honeycomb)
+const INK = "#003846";
+const MUTE = "#4a6770";
+/** the logo picture's own proportions (assets/og/logo.png) */
+const LOGO_RATIO = 298 / 1200;
 
 const asset = (name: string) => readFile(join(process.cwd(), "assets/og", name));
+const picture = async (name: string) => `data:image/png;base64,${(await asset(name)).toString("base64")}`;
 
 /** The Thursday in an address like weekend-2027-01-14, or null. */
 export const thursdayOf = (slug: string) => /^weekend-(\d{4}-\d{2}-\d{2})$/.exec(slug)?.[1] ?? null;
@@ -52,62 +56,62 @@ export function weekendPicture(thursday: string | null, places: number | null, f
 }
 
 export async function housePicture(text: PictureText, format: PictureFormat, headers: Record<string, string> = {}): Promise<ImageResponse> {
-  const [font, logo] = await Promise.all([asset("InstrumentSerif-Regular.ttf"), asset("logo-circle.jpg")]);
-  const circle = `data:image/jpeg;base64,${logo.toString("base64")}`;
+  const [regular, bold, logo, ground] = await Promise.all([
+    asset("Barlow-Regular.ttf"),
+    asset("Barlow-Bold.ttf"),
+    picture("logo.png"),
+    picture(`ground-${format}.png`),
+  ]);
   const size = PICTURE_SIZE[format];
   const tall = format !== "link";
   // a story keeps clear of the app's own bars at the top and bottom
-  const pad = format === "story" ? "250px 80px" : format === "post" ? "110px 80px" : "0 80px";
   const scale = tall ? 1.45 : 1;
-  // the big lines fit their column: about 0.43 em a letter in this serif
-  const room = tall ? size.width - 160 : size.width - 160 - 380 - 64;
+  const logoWidth = format === "story" ? 760 : format === "post" ? 640 : 400;
+  // the big lines fit the picture: about 0.56 em a letter in the house type, bold
+  const room = size.width - 160;
   const longest = Math.max(...text.big.map((l) => l.length), 1);
-  const big = Math.min(88 * scale, Math.floor(room / (0.43 * longest)));
-  const logoSize = tall ? (format === "story" ? 560 : 420) : 380;
+  const big = Math.min(76 * scale, Math.floor(room / (0.56 * longest)));
 
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: tall ? "column" : "row",
-          alignItems: "center",
-          justifyContent: tall ? "center" : "flex-start",
-          background: PAPER,
-          padding: pad,
-          fontFamily: "Serif",
-          color: INK,
-        }}
-      >
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: "Barlow", color: INK }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not shown on a page */}
-        <img src={circle} width={logoSize} height={logoSize} alt="" />
+        <img src={ground} width={size.width} height={size.height} alt="" style={{ position: "absolute", left: 0, top: 0 }} />
         <div
           style={{
+            width: "100%",
+            height: "100%",
             display: "flex",
             flexDirection: "column",
-            alignItems: tall ? "center" : "flex-start",
-            textAlign: tall ? "center" : "left",
-            marginLeft: tall ? 0 : 64,
-            marginTop: tall ? 70 : 0,
-            // a long line below wraps inside the picture
-            maxWidth: room,
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            padding: "0 80px",
           }}
         >
-          <div style={{ fontSize: 26 * scale, letterSpacing: 5 * scale, color: MUTE }}>{text.eyebrow}</div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: tall ? "center" : "flex-start", marginTop: 18 * scale, fontSize: big, lineHeight: 1 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not shown on a page */}
+          <img src={logo} width={logoWidth} height={Math.round(logoWidth * LOGO_RATIO)} alt="" />
+          <div style={{ marginTop: 48 * scale, fontSize: 24 * scale, fontWeight: 400, letterSpacing: 5 * scale, color: MUTE }}>{text.eyebrow}</div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 14 * scale, fontSize: big, fontWeight: 700, lineHeight: 1.02 }}>
             {text.big.map((line) => (
               <span key={line}>{line}</span>
             ))}
           </div>
-          <div style={{ marginTop: 40 * scale, fontSize: 32 * scale, color: MUTE }}>{text.where}</div>
-          <div style={{ marginTop: 6 * scale, fontSize: 32 * scale }}>{text.offer}</div>
-          {tall ? <div style={{ marginTop: 60 * scale, fontSize: 30 * scale, letterSpacing: 2 * scale, color: MUTE }}>wimhofcenter.com</div> : null}
+          {/* a long line below wraps inside the picture */}
+          <div style={{ marginTop: 30 * scale, fontSize: 30 * scale, fontWeight: 400, color: MUTE, maxWidth: room }}>{text.where}</div>
+          <div style={{ marginTop: 4 * scale, fontSize: 30 * scale, fontWeight: 700, maxWidth: room }}>{text.offer}</div>
+          {tall ? <div style={{ marginTop: 64 * scale, fontSize: 28 * scale, fontWeight: 400, letterSpacing: 2 * scale, color: MUTE }}>wimhofcenter.com</div> : null}
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Serif", data: font, style: "normal", weight: 400 }], headers },
+    {
+      ...size,
+      fonts: [
+        { name: "Barlow", data: regular, style: "normal", weight: 400 },
+        { name: "Barlow", data: bold, style: "normal", weight: 700 },
+      ],
+      headers,
+    },
   );
 }
 
