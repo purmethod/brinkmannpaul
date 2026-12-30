@@ -17,7 +17,7 @@ export function RetreatIncluded({ locale = "en", className = "", level = 2 }: { 
         <li key={r.key} data-row={r.key} className="border-b border-line py-5">
           <p className="text-[17px]">
             {r.href ? (
-              <Link href={r.href} className="link">
+              <Link href={r.href} className="link tap">
                 {r.title[locale]}
               </Link>
             ) : (

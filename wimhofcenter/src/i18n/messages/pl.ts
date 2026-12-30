@@ -5,6 +5,7 @@ export const pl: LocaleMessages = {
   skip: "Przejdź do treści",
   language: "Język",
   description: "Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsce.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsca.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsc.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsca.",
+  metaDescription: "Naucz się metody Wima Hofa tam, gdzie się narodziła: oddech, lodowata woda i góra, trzy noce w domu Wima Hofa u stóp Śnieżki.",
   place: "Śnieżka · Polska",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
   foundation: "Fundacja Hof",
@@ -100,13 +101,13 @@ export const pl: LocaleMessages = {
     heart: "Jej serce",
   },
   instructorsPage: {
-    metaDescription: "Starannie wybrani instruktorzy prowadzą weekendy w Wim Hof Center, domu, w którym narodziła się metoda. Nie każdy może tu uczyć: tylko z polecenia albo po osobistej weryfikacji.",
+    metaDescription: "Jesteś w dobrych rękach: starannie wybrani instruktorzy prowadzą weekendy w Wim Hof Center, domu, w którym narodziła się metoda. Nie każdy może tu uczyć: tylko z polecenia albo po osobistej weryfikacji.",
     teachHere: "Ucz tutaj",
     soonEyebrow: "Instruktor domu",
     soon: "Profil wkrótce",
     soonText: [
       "Każdy weekend prowadzą instruktorzy domu: instruktorzy metody Wima Hofa, certyfikowani lub byli. Każdy starannie wybrany: z polecenia albo po osobistej weryfikacji.",
-      "Każdy z nich ma tu własny sześciokąt: zdjęcie, skąd pochodzi i kilka zdań o tym, jak uczy. Otwórz go, a zobaczysz jego profil i jego weekendy.",
+      "Wkrótce poznasz ich tutaj: zdjęcie, skąd pochodzą, kilka zdań o tym, jak uczą, i ich weekendy.",
     ],
     teaches: "Uczy",
     from: "Skąd",
@@ -122,9 +123,9 @@ export const pl: LocaleMessages = {
     days: "Od czwartku do niedzieli",
     share: "Instruktor domu. Weekendy od czwartku do niedzieli pod Śnieżką w Polsce.",
     about: [
-      "Każdy instruktor domu jest starannie wybrany i godny zaufania. Nie każdy może tu uczyć: tylko z polecenia albo po osobistej weryfikacji.",
-      "Prowadzą weekendy w domu, w którym narodziła się metoda.",
-      "Każdy z nich jest instruktorem Wim Hof Method.",
+      "Jesteś w dobrych rękach. Każdy instruktor domu jest starannie wybrany i godny zaufania. Nie każdy może tu uczyć: tylko z polecenia albo po osobistej weryfikacji.",
+      "Prowadzą weekendy w domu, w którym narodziła się metoda: przez oddech, w zimno, na górę, cały czas u twojego boku.",
+      "Każdy z nich jest instruktorem metody Wima Hofa.",
     ],
   },
   science: {
@@ -145,6 +146,7 @@ export const pl: LocaleMessages = {
   weekends: {
     eyebrow: "Tylko {places} miejsce na weekend|Tylko {places} miejsca na weekend|Tylko {places} miejsc na weekend|Tylko {places} miejsca na weekend",
     title: "Wybierz swój weekend.",
+    lede: "Trzy noce w domu Wima: oddech, lodowata woda, góra, prawdziwe jedzenie.",
     how: "Jak dostać miejsce",
     free: "Wolne",
     booked: "Zajęte",
@@ -155,7 +157,7 @@ export const pl: LocaleMessages = {
     weekendOf: "weekend {range}",
     metaTitle: "Retreaty",
     metaDescription:
-      "Weekendowe retreaty w domu Wima Hofa u stóp Śnieżki: od czwartku do niedzieli, tylko {places} miejsce na weekend. Zobacz wolne weekendy i zgłoś się bezpłatnie.|Weekendowe retreaty w domu Wima Hofa u stóp Śnieżki: od czwartku do niedzieli, tylko {places} miejsca na weekend. Zobacz wolne weekendy i zgłoś się bezpłatnie.|Weekendowe retreaty w domu Wima Hofa u stóp Śnieżki: od czwartku do niedzieli, tylko {places} miejsc na weekend. Zobacz wolne weekendy i zgłoś się bezpłatnie.|Weekendowe retreaty w domu Wima Hofa u stóp Śnieżki: od czwartku do niedzieli, tylko {places} miejsca na weekend. Zobacz wolne weekendy i zgłoś się bezpłatnie.",
+      "Trzy noce w domu Wima Hofa u stóp Śnieżki: oddychasz, wchodzisz do lodowatej wody i na szczyt góry. Od czwartku do niedzieli, tylko {places} miejsce. Zgłoś się bezpłatnie.|Trzy noce w domu Wima Hofa u stóp Śnieżki: oddychasz, wchodzisz do lodowatej wody i na szczyt góry. Od czwartku do niedzieli, tylko {places} miejsca. Zgłoś się bezpłatnie.|Trzy noce w domu Wima Hofa u stóp Śnieżki: oddychasz, wchodzisz do lodowatej wody i na szczyt góry. Od czwartku do niedzieli, tylko {places} miejsc. Zgłoś się bezpłatnie.|Trzy noce w domu Wima Hofa u stóp Śnieżki: oddychasz, wchodzisz do lodowatej wody i na szczyt góry. Od czwartku do niedzieli, tylko {places} miejsca. Zgłoś się bezpłatnie.",
   },
   steps: {
     applyTitle: "Zgłoś się bezpłatnie",
@@ -306,11 +308,11 @@ export const pl: LocaleMessages = {
   },
   microbiomePage: {
     metaTitle: "Mikrobiom, czwarty filar",
-    metaDescription: "Metoda jest plastrem miodu, więc może rosnąć. Jej czwartym filarem jest życie w twoich jelitach: pierwszy mózg, dar od matki, nastrój i jedzenie, które zmienia je w ciągu jednego dnia.",
+    metaDescription: "Życie w twoich jelitach to czwarty filar, a karmisz go trzy razy dziennie: pierwszy mózg, dar od matki, twój nastrój i jedzenie, które zmienia go w ciągu jednego dnia.",
     study: "Przeczytaj badanie",
   },
   waterfallPage: {
-    film: "W 2015 roku VICE przyjechało z kamerą do Wima w Polsce. Ich film towarzyszy jemu i jego grupie w śniegu, w drodze na szczyt i w lodowatej wodzie tego wodospadu.",
+    film: "W 2015 roku VICE przyjechało z kamerą do Wima w Polsce. Ich film towarzyszy jemu i jego grupie w śniegu, w drodze na szczyt i w lodowatej wodzie tego wodospadu. Podczas twojego weekendu przychodzi kolej na ciebie.",
     safety: "Przeczytaj zasady bezpieczeństwa",
   },
   wimPage: {
@@ -319,9 +321,9 @@ export const pl: LocaleMessages = {
   share: {
     weekend: "Weekend {date}",
     title: "Weekend {date} · {site}",
-    text: "Weekendowy retreat w {site}, {date}: od czwartku do niedzieli pod Śnieżką, w Polsce.",
-    metaDescription: "Weekendowy retreat w Wim Hof Center, od czwartku do niedzieli, {date}. {places}. {price} za miejsce; zgłoszenie jest bezpłatne.",
-    metaShare: "Od czwartku do niedzieli pod Śnieżką, w Polsce. Tylko {n} miejsc; zgłoszenie jest bezpłatne.",
+    text: "Trzy noce w domu Wima Hofa, {date}: oddech, lodowata woda i góra. {site}, Śnieżka.",
+    metaDescription: "Trzy noce w domu Wima Hofa, {date}: oddychasz, wchodzisz do lodowatej wody i na Śnieżkę. {places}. {price} za miejsce; zgłoszenie jest bezpłatne.",
+    metaShare: "Trzy noce w domu Wima Hofa u stóp Śnieżki: oddech, lodowata woda, góra. Tylko {n} miejsc; zgłoszenie jest bezpłatne.",
     ics: "Przyjazd w czwartek, wyjazd w niedzielę.",
     icsTitle: "{site}, weekend {date}",
     callTitle: "{site}: rozmowa wideo z nowymi instruktorami",

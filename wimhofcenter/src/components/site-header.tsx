@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { LANG_TAG, LANGUAGE_NAME, LETTERS, LOCALES, isLive, type Locale } from "@/i18n/locales";
 import type { Messages } from "@/i18n";
@@ -54,10 +54,20 @@ function MenuMark({ height: H, open, className }: { height: number; open: boolea
 
 export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
   const pathname = usePathname();
-  // the menu belongs to the page it was opened on: navigating closes it
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  const open = openOn === pathname;
-  const setOpen = (value: boolean) => setOpenOn(value ? pathname : null);
+  // the menu belongs to the page it was opened on: another page closes it, and going back does not open it again
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(pathname);
+  if (page !== pathname) {
+    setPage(pathname);
+    setOpen(false);
+  }
+  const opener = useRef<HTMLButtonElement>(null);
+  /** the page one is on already: the menu closes and the page is at its top (any other closes it by arriving) */
+  const stay = (href: string) => () => {
+    if (href !== pathname) return;
+    setOpen(false);
+    window.scrollTo(0, 0);
+  };
 
   // out of the way while reading, back as soon as you scroll up
   const [hidden, setHidden] = useState(false);
@@ -73,11 +83,29 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // open: the page behind holds still and rests, so the Tab key stays with the header and the menu
   useEffect(() => {
-    document.documentElement.style.overflow = open ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenOn(null);
+    if (!open) return;
+    const root = document.documentElement;
+    const behind = document.querySelectorAll("#main, body > footer");
+    root.style.overflow = "hidden";
+    behind.forEach((el) => el.setAttribute("inert", ""));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      opener.current?.focus();
+    };
+    // a tablet turned on its side has the links in the header: the menu goes, and the page with it wakes
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => wide.matches && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      root.style.overflow = "";
+      behind.forEach((el) => el.removeAttribute("inert"));
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
   }, [open]);
 
   const NAV = [
@@ -110,7 +138,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
                         title={LANGUAGE_NAME[code]}
                         aria-current={code === locale ? "true" : undefined}
                         rel="nofollow"
-                        className="flex h-8 min-w-8 items-center justify-center px-1.5 text-paper/70 transition-colors hover:text-paper aria-[current=true]:text-sun"
+                        className="relative flex h-8 min-w-8 items-center justify-center px-1.5 text-paper/70 transition-colors after:absolute after:inset-x-0 after:-bottom-2 after:top-0 hover:text-paper aria-[current=true]:text-sun"
                       >
                         <span data-letter>{LETTERS[code]}</span>
                         <span className="sr-only" lang={LANG_TAG[code]}> {LANGUAGE_NAME[code]}</span>
@@ -150,6 +178,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
             </nav>
             {/* a hexagon with three lines; open, the lines become an X */}
             <button
+              ref={opener}
               type="button"
               className="-me-2 flex h-12 w-12 items-center justify-center lg:hidden"
               aria-expanded={open}
@@ -168,9 +197,6 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
       {/* under the header, so its X closes the menu where the lines opened it */}
       <div
         id="menu"
-        role="dialog"
-        aria-modal="true"
-        aria-label={t.menu.label}
         hidden={!open}
         className="fixed inset-0 z-30 overflow-y-auto bg-ink text-paper lg:hidden"
       >
@@ -179,6 +205,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
             <Link
               key={item.href}
               href={item.href}
+              onClick={stay(item.href)}
               aria-current={item.href === "/" ? (pathname === "/" ? "page" : undefined) : pathname.startsWith(item.href) ? "page" : undefined}
               className="rise flex items-center justify-between border-b border-white/15 py-[clamp(0.6rem,1.6vh,0.9rem)] text-[clamp(1.5rem,4.4vh,2rem)] font-bold uppercase leading-none aria-[current=page]:text-sun"
               style={{ ["--rise-delay" as string]: `${i * 0.04}s` }}
@@ -187,7 +214,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
               <span aria-hidden="true" className="flip-rtl text-[18px] font-normal text-white/40">→</span>
             </Link>
           ))}
-          <Link href="/retreats" className="rise btn btn-sun mt-8 w-full" style={{ ["--rise-delay" as string]: `${menu.length * 0.04}s` }}>
+          <Link href="/retreats" onClick={stay("/retreats")} className="rise btn btn-sun mt-8 w-full" style={{ ["--rise-delay" as string]: `${menu.length * 0.04}s` }}>
             {t.menu.cta}
           </Link>
           <p className="eyebrow mt-10 text-white/55">{t.place}</p>

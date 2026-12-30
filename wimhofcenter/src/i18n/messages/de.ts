@@ -4,6 +4,7 @@ export const de: LocaleMessages = {
   skip: "Zum Inhalt",
   language: "Sprache",
   description: "Ein Haus am Fuß der Schneekoppe. Wochenenden von Donnerstag bis Sonntag, {places} Plätze.",
+  metaDescription: "Lerne die Wim-Hof-Methode dort, wo sie geboren wurde: Atem, eiskaltes Wasser und der Berg, drei Nächte in Wim Hofs Haus am Fuß der Schneekoppe in Polen.",
   place: "Schneekoppe · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
   foundation: "Hof Stiftung",
@@ -100,13 +101,13 @@ export const de: LocaleMessages = {
     heart: "Ihr Herz",
   },
   instructorsPage: {
-    metaDescription: "Handverlesene Instruktoren leiten die Wochenenden im Wim Hof Center, dem Haus, in dem die Methode geboren wurde. Nicht jeder kann hier unterrichten: nur auf Empfehlung oder handgeprüft.",
+    metaDescription: "Du bist in guten Händen: Handverlesene Instruktoren leiten die Wochenenden im Wim Hof Center, dem Haus, in dem die Methode geboren wurde. Nicht jeder kann hier unterrichten: nur auf Empfehlung oder handgeprüft.",
     teachHere: "Hier unterrichten",
     soonEyebrow: "Instruktor des Hauses",
     soon: "Profil folgt",
     soonText: [
       "Jedes Wochenende leiten Instruktoren des Hauses: Instruktoren der Wim-Hof-Methode, zertifiziert oder ehemalig. Jeder handverlesen: auf Empfehlung oder handgeprüft.",
-      "Jeder von ihnen bekommt hier eine eigene Wabe: ein Foto, woher er kommt, und ein paar Zeilen dazu, wie er lehrt. Öffne sie, und du siehst sein Profil und seine Wochenenden.",
+      "Bald lernst du sie hier kennen: ein Foto, woher sie kommen, ein paar Zeilen dazu, wie sie lehren, und ihre Wochenenden.",
     ],
     teaches: "Unterrichtet",
     from: "Aus",
@@ -122,8 +123,8 @@ export const de: LocaleMessages = {
     days: "Donnerstag bis Sonntag",
     share: "Instruktor des Hauses. Wochenenden von Donnerstag bis Sonntag an der Schneekoppe, Polen.",
     about: [
-      "Jeder Instruktor des Hauses ist handverlesen und vertrauenswürdig. Nicht jeder kann hier unterrichten: nur auf Empfehlung oder handgeprüft.",
-      "Sie leiten die Wochenenden in dem Haus, in dem die Methode geboren wurde.",
+      "Du bist in guten Händen. Jeder Instruktor des Hauses ist handverlesen und vertrauenswürdig. Nicht jeder kann hier unterrichten: nur auf Empfehlung oder handgeprüft.",
+      "Sie leiten die Wochenenden in dem Haus, in dem die Methode geboren wurde: durch das Atmen, in die Kälte, auf den Berg, die ganze Zeit an deiner Seite.",
       "Jeder von ihnen ist Instruktor der Wim-Hof-Methode.",
     ],
   },
@@ -145,6 +146,7 @@ export const de: LocaleMessages = {
   weekends: {
     eyebrow: "Nur {places} Plätze pro Wochenende",
     title: "Wähle dein Wochenende.",
+    lede: "Drei Nächte in Wims Haus: Atem, eiskaltes Wasser, der Berg, echtes Essen.",
     how: "So bekommst du einen Platz",
     free: "Frei",
     booked: "Belegt",
@@ -155,7 +157,7 @@ export const de: LocaleMessages = {
     weekendOf: "Wochenende {range}",
     metaTitle: "Retreats",
     metaDescription:
-      "Wochenend-Retreats im Wim-Hof-Haus am Fuß der Schneekoppe, Polen: Donnerstag bis Sonntag, nur {places} Plätze pro Wochenende. Sieh, welche Wochenenden frei sind, und bewirb dich kostenlos.",
+      "Drei Nächte in Wim Hofs Haus am Fuß der Schneekoppe: atmen, ins eiskalte Wasser gehen, auf den Berg steigen. Donnerstag bis Sonntag, nur {places} Plätze. Bewirb dich kostenlos.",
   },
   steps: {
     applyTitle: "Kostenlos bewerben",
@@ -306,11 +308,11 @@ export const de: LocaleMessages = {
   },
   microbiomePage: {
     metaTitle: "Mikrobiom, die vierte Säule",
-    metaDescription: "Die Methode ist eine Wabe, also kann sie wachsen. Ihre vierte Säule ist das Leben in deinem Darm: das erste Gehirn, das Geschenk der Mutter, die Stimmung und Essen, das es innerhalb eines Tages verändert.",
+    metaDescription: "Das Leben in deinem Darm ist die vierte Säule, und du fütterst sie dreimal am Tag: das erste Gehirn, das Geschenk der Mutter, deine Stimmung und Essen, das sie innerhalb eines Tages verändert.",
     study: "Zur Studie",
   },
   waterfallPage: {
-    film: "2015 kam VICE mit einer Kamera zu Wim nach Polen. Ihr Film begleitet ihn und seine Gruppe durch den Schnee, auf den Berg und ins eiskalte Wasser dieses Wasserfalls.",
+    film: "2015 kam VICE mit einer Kamera zu Wim nach Polen. Ihr Film begleitet ihn und seine Gruppe durch den Schnee, auf den Berg und ins eiskalte Wasser dieses Wasserfalls. An deinem Wochenende bist du dran.",
     safety: "Die Sicherheitsregeln lesen",
   },
   wimPage: {
@@ -319,9 +321,9 @@ export const de: LocaleMessages = {
   share: {
     weekend: "Wochenende {date}",
     title: "Wochenende {date} · {site}",
-    text: "Wochenend-Retreat im {site}, {date}: Donnerstag bis Sonntag an der Schneekoppe, Polen.",
-    metaDescription: "Wochenend-Retreat im Wim Hof Center, Donnerstag bis Sonntag, {date}. {places}. {price} pro Platz; die Bewerbung ist kostenlos.",
-    metaShare: "Donnerstag bis Sonntag an der Schneekoppe, Polen. Nur {n} Plätze; die Bewerbung ist kostenlos.",
+    text: "Drei Nächte in Wim Hofs Haus, {date}: Atem, eiskaltes Wasser und der Berg. {site}, Schneekoppe, Polen.",
+    metaDescription: "Drei Nächte in Wim Hofs Haus, {date}: atmen, ins eiskalte Wasser gehen, auf die Schneekoppe steigen. {places}. {price} pro Platz; die Bewerbung ist kostenlos.",
+    metaShare: "Drei Nächte in Wim Hofs Haus am Fuß der Schneekoppe: Atem, eiskaltes Wasser, der Berg. Nur {n} Plätze; die Bewerbung ist kostenlos.",
     ics: "Anreise am Donnerstag, Abreise am Sonntag.",
     icsTitle: "{site}, Wochenende {date}",
     callTitle: "{site}: Videocall mit neuen Instruktoren",

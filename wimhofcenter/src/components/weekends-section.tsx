@@ -7,7 +7,7 @@ import type { WeekendView } from "@/lib/queries";
 import { fill, MESSAGES } from "@/i18n";
 import type { Locale } from "@/i18n/locales";
 
-/** Where "Apply for a Retreat" leads: the calendar to pick a weekend, then how to get a place. Nothing else. */
+/** Where "Apply for a Retreat" leads: the calendar to pick a weekend, what a guest gets there, then how to get a place. */
 export function WeekendsSection({
   weekends,
   today,
@@ -36,6 +36,7 @@ export function WeekendsSection({
           <H id="weekends-title" className="display fit rise" style={fit(t.title, { ["--rise-delay" as string]: "0.1s" })}>
             {t.title}
           </H>
+          <p className="lede rise mt-6 max-w-[34ch] text-mute" style={{ ["--rise-delay" as string]: "0.2s" }}>{t.lede}</p>
         </div>
       ) : (
         <Reveal className="room">
@@ -43,6 +44,7 @@ export function WeekendsSection({
           <H id="weekends-title" className="headline fit" style={fit(t.title)}>
             {t.title}
           </H>
+          <p className="lede mt-6 max-w-[34ch] text-mute">{t.lede}</p>
         </Reveal>
       )}
 
@@ -50,16 +52,16 @@ export function WeekendsSection({
         <WeekendCalendar weekends={weekends} today={today} level={heading === "h1" ? 2 : 3} locale={locale} words={t} />
       </div>
 
+      <Reveal className="mt-14 md:mt-20">
+        <RetreatIncluded locale={locale} level={3} />
+      </Reveal>
+
       <div className="mt-14 md:mt-20">
         <h3 className="title mb-2">{t.how}</h3>
         <Reveal delay={0.05}>
           <HowItWorks price={price} className="mt-6" locale={locale} />
         </Reveal>
       </div>
-
-      <Reveal className="mt-14 md:mt-20">
-        <RetreatIncluded locale={locale} level={3} />
-      </Reveal>
     </section>
   );
 }

@@ -4,6 +4,7 @@ export const nl: LocaleMessages = {
   skip: "Naar de inhoud",
   language: "Taal",
   description: "Eén huis aan de voet van de Śnieżka. Weekenden van donderdag tot zondag, {places} plaatsen.",
+  metaDescription: "Leer de Wim Hof Methode waar ze werd geboren: adem, ijskoud water en de berg, drie nachten in het huis van Wim Hof aan de voet van de Śnieżka in Polen.",
   place: "Śnieżka · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
   foundation: "Hof Stichting",
@@ -100,13 +101,13 @@ export const nl: LocaleMessages = {
     heart: "Haar hart",
   },
   instructorsPage: {
-    metaDescription: "Zorgvuldig gekozen instructeurs leiden de weekenden in het Wim Hof Center, het huis waar de methode werd geboren. Niet iedereen kan hier lesgeven: alleen op aanbeveling of na persoonlijke toetsing.",
+    metaDescription: "Je bent in goede handen: zorgvuldig gekozen instructeurs leiden de weekenden in het Wim Hof Center, het huis waar de methode werd geboren. Niet iedereen kan hier lesgeven: alleen op aanbeveling of na persoonlijke toetsing.",
     teachHere: "Hier lesgeven",
     soonEyebrow: "Instructeur van het huis",
     soon: "Profiel volgt",
     soonText: [
       "Elk weekend wordt geleid door instructeurs van het huis: instructeurs van de Wim Hof Methode, gecertificeerd of voormalig. Ieder zorgvuldig gekozen: op aanbeveling of na persoonlijke toetsing.",
-      "Ieder van hen krijgt hier een eigen zeshoek: een foto, waar ze vandaan komen en een paar regels over hoe ze lesgeven. Open hem en je ziet hun profiel en hun weekenden.",
+      "Binnenkort leer je ze hier kennen: een foto, waar ze vandaan komen, een paar regels over hoe ze lesgeven, en hun weekenden.",
     ],
     teaches: "Geeft les in",
     from: "Uit",
@@ -122,9 +123,9 @@ export const nl: LocaleMessages = {
     days: "Donderdag tot zondag",
     share: "Instructeur van het huis. Weekenden van donderdag tot zondag bij de Śnieżka, Polen.",
     about: [
-      "Elke instructeur van het huis is zorgvuldig gekozen en te vertrouwen. Niet iedereen kan hier lesgeven: alleen op aanbeveling of na persoonlijke toetsing.",
-      "Zij leiden de weekenden in het huis waar de methode werd geboren.",
-      "Elk van hen is Wim Hof Method-instructeur.",
+      "Je bent in goede handen. Elke instructeur van het huis is zorgvuldig gekozen en te vertrouwen. Niet iedereen kan hier lesgeven: alleen op aanbeveling of na persoonlijke toetsing.",
+      "Zij leiden de weekenden in het huis waar de methode werd geboren: door de ademhaling, de kou in, de berg op, de hele tijd naast je.",
+      "Elk van hen is instructeur van de Wim Hof Methode.",
     ],
   },
   science: {
@@ -145,6 +146,7 @@ export const nl: LocaleMessages = {
   weekends: {
     eyebrow: "Maar {places} plekken per weekend",
     title: "Kies je weekend.",
+    lede: "Drie nachten in het huis van Wim: adem, ijskoud water, de berg, echt eten.",
     how: "Zo krijg je een plek",
     free: "Vrij",
     booked: "Volgeboekt",
@@ -155,7 +157,7 @@ export const nl: LocaleMessages = {
     weekendOf: "weekend {range}",
     metaTitle: "Retreats",
     metaDescription:
-      "Weekendretreats in het Wim Hof-huis aan de voet van de Śnieżka, Polen: donderdag tot zondag, maar {places} plekken per weekend. Zie welke weekenden vrij zijn en meld je gratis aan.",
+      "Drie nachten in het huis van Wim Hof aan de voet van de Śnieżka, Polen: ademen, het ijskoude water in, de berg op. Donderdag tot zondag, maar {places} plekken. Meld je gratis aan.",
   },
   steps: {
     applyTitle: "Gratis aanmelden",
@@ -306,11 +308,11 @@ export const nl: LocaleMessages = {
   },
   microbiomePage: {
     metaTitle: "Microbioom, de vierde pijler",
-    metaDescription: "De methode is een honingraat, dus kan ze groeien. Haar vierde pijler is het leven in je darmen: het eerste brein, het geschenk van de moeder, je stemming en voeding die het binnen een dag verandert.",
+    metaDescription: "Het leven in je darmen is de vierde pijler, en je voedt hem drie keer per dag: het eerste brein, het geschenk van de moeder, je stemming en eten dat hem binnen een dag verandert.",
     study: "Lees de studie",
   },
   waterfallPage: {
-    film: "In 2015 kwam VICE met een camera naar Wim in Polen. Hun film volgt hem en zijn groep door de sneeuw, de berg op en het ijskoude water van deze waterval in.",
+    film: "In 2015 kwam VICE met een camera naar Wim in Polen. Hun film volgt hem en zijn groep door de sneeuw, de berg op en het ijskoude water van deze waterval in. Tijdens jouw weekend ben jij aan de beurt.",
     safety: "Lees de veiligheidsregels",
   },
   wimPage: {
@@ -319,9 +321,9 @@ export const nl: LocaleMessages = {
   share: {
     weekend: "Weekend {date}",
     title: "Weekend {date} · {site}",
-    text: "Weekendretreat in het {site}, {date}: donderdag tot zondag bij de Śnieżka, Polen.",
-    metaDescription: "Weekendretreat in het Wim Hof Center, donderdag tot zondag, {date}. {places}. {price} per plek; aanmelden is gratis.",
-    metaShare: "Donderdag tot zondag bij de Śnieżka, Polen. Maar {n} plekken; aanmelden is gratis.",
+    text: "Drie nachten in het huis van Wim Hof, {date}: adem, ijskoud water en de berg. {site}, Śnieżka, Polen.",
+    metaDescription: "Drie nachten in het huis van Wim Hof, {date}: ademen, het ijskoude water in, de Śnieżka op. {places}. {price} per plek; aanmelden is gratis.",
+    metaShare: "Drie nachten in het huis van Wim Hof aan de voet van de Śnieżka: adem, ijskoud water, de berg. Maar {n} plekken; aanmelden is gratis.",
     ics: "Aankomst op donderdag, vertrek op zondag.",
     icsTitle: "{site}, weekend {date}",
     callTitle: "{site}: videogesprek met nieuwe instructeurs",

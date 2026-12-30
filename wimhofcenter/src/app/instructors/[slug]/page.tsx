@@ -57,7 +57,7 @@ export default async function InstructorPage({ params }: PageProps<"/instructors
           </div>
         ) : null}
         <div className={`flex flex-col ${i.photo ? "md:col-span-6 md:col-start-7" : "md:col-span-8"}`}>
-          <Link href="/instructors" className="eyebrow rise mb-8 text-mute">
+          <Link href="/instructors" className="eyebrow rise tap mb-8 text-mute">
             <span aria-hidden="true" className="flip-rtl">←</span> {t.home.instructors}
           </Link>
           <h1 className="headline rise" style={{ ["--rise-delay" as string]: "0.15s" }}>{i.display_name}</h1>

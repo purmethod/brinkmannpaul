@@ -45,8 +45,9 @@ export default async function MicrobiomePage() {
 
   const sheets: Sheet[] = (Object.keys(microbiomeText) as MicrobiomeSheet[]).map((id) => {
     const { eyebrow, title, paragraphs, sources } = microbiomeText[id];
-    const more = id === "pillar" ? { href: "/retreats", label: h.spot } : { href: sources[0].href, label: t.microbiomePage.study, external: true };
-    return { id, eyebrow: eyebrow[locale], title: title[locale], paragraphs: paragraphs.map((p) => p[locale]), sources, more };
+    const weekends = { href: "/retreats", label: h.spot };
+    const ways: Pick<Sheet, "more" | "then"> = id === "pillar" ? { more: weekends } : { more: { href: sources[0].href, label: t.microbiomePage.study, external: true }, then: weekends };
+    return { id, eyebrow: eyebrow[locale], title: title[locale], paragraphs: paragraphs.map((p) => p[locale]), sources, ...ways };
   });
 
   return (

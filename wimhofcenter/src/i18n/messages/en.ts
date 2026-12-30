@@ -13,6 +13,7 @@ export const en = {
   skip: "Skip to content",
   language: "Language",
   description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, {places} places.",
+  metaDescription: "Learn the Wim Hof Method where it was born: breath, ice-cold water and the mountain, three nights in Wim Hof's house at the foot of Śnieżka, Poland.",
   place: "Śnieżka · Poland",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
   foundation: "Hof Foundation",
@@ -111,13 +112,13 @@ export const en = {
     heart: "Its heart",
   },
   instructorsPage: {
-    metaDescription: "Hand-selected instructors lead the weekends at the Wim Hof Center, the house where the method was born. Not everyone can teach here: only on recommendation or personally vetted.",
+    metaDescription: "You are in good hands: hand-selected instructors lead the weekends at the Wim Hof Center, the house where the method was born. Not everyone can teach here: only on recommendation or personally vetted.",
     teachHere: "Teach here",
     soonEyebrow: "Instructor of the house",
     soon: "Profile soon",
     soonText: [
       "Every weekend is led by instructors of the house: Wim Hof Method instructors, certified or retired. Each one hand-selected: on recommendation or personally vetted.",
-      "Each of them gets a hex of their own here: a photo, where they come from, and a few lines about how they teach. Open it, and you see their profile and their weekends.",
+      "Soon you can meet them here: a photo, where they come from, a few lines about how they teach, and their weekends.",
     ],
     teaches: "Teaches",
     from: "From",
@@ -133,8 +134,8 @@ export const en = {
     days: "Thursday to Sunday",
     share: "Instructor of the house. Weekends from Thursday to Sunday at Śnieżka, Poland.",
     about: [
-      "Every instructor of the house is hand-selected and trusted. Not everyone can teach here: only on recommendation or personally vetted.",
-      "They lead the weekends at the house where the method was born.",
+      "You are in good hands. Every instructor of the house is hand-selected and trusted. Not everyone can teach here: only on recommendation or personally vetted.",
+      "They lead the weekends in the house where the method was born: through the breathing, into the cold, up the mountain, at your side all the way.",
       "Each is a Wim Hof Method instructor.",
     ],
   },
@@ -156,6 +157,7 @@ export const en = {
   weekends: {
     eyebrow: "Only {places} places a weekend",
     title: "Choose your weekend.",
+    lede: "Three nights in Wim's house: breath, ice-cold water, the mountain, real food.",
     how: "How to get a place",
     free: "Free",
     booked: "Booked",
@@ -166,7 +168,7 @@ export const en = {
     weekendOf: "weekend {range}",
     metaTitle: "Retreats",
     metaDescription:
-      "Weekend retreats in the Wim Hof house at the foot of Śnieżka, Poland: Thursday to Sunday, only {places} places a weekend. See which weekends are free and apply free.",
+      "Three nights in Wim Hof's house at the foot of Śnieżka, Poland: breathe, step into ice-cold water, climb the mountain. Thursday to Sunday, only {places} places. Apply free.",
   },
   steps: {
     applyTitle: "Apply free",
@@ -303,20 +305,20 @@ export const en = {
   microbiomePage: {
     metaTitle: "Microbiome, the fourth pillar",
     metaDescription:
-      "The method is a honeycomb, so it can grow. Its fourth pillar is the life in your gut: the first brain, the mother's gift, mood, and food that changes it within a day.",
+      "The life in your gut is the fourth pillar, and you feed it three times a day: the first brain, the mother's gift, your mood, and food that changes it within a day.",
     study: "Read the study",
   },
   waterfallPage: {
-    film: "In 2015 VICE came to Wim in Poland with a camera. Their film follows him and his group through the snow, up the mountain and into the ice-cold water of this waterfall.",
+    film: "In 2015 VICE came to Wim in Poland with a camera. Their film follows him and his group through the snow, up the mountain and into the ice-cold water of this waterfall. On your weekend it is your turn.",
     safety: "Read the safety rules",
   },
   wimPage: { cropped: ", cropped" },
   share: {
     weekend: "Weekend {date}",
     title: "Weekend {date} · {site}",
-    text: "Weekend retreat at the {site}, {date}: Thursday to Sunday at Śnieżka, Poland.",
-    metaDescription: "Weekend retreat at the Wim Hof Center, Thursday to Sunday, {date}. {places}. {price} a place; applying is free.",
-    metaShare: "Thursday to Sunday at Śnieżka, Poland. Only {n} places; applying is free.",
+    text: "Three nights in Wim Hof's house, {date}: breath, ice-cold water and the mountain. {site}, Śnieżka, Poland.",
+    metaDescription: "Three nights in Wim Hof's house, {date}: breathe, step into ice-cold water, climb Śnieżka. {places}. {price} a place; applying is free.",
+    metaShare: "Three nights in Wim Hof's house at the foot of Śnieżka: breath, ice-cold water, the mountain. Only {n} places; applying is free.",
     ics: "Arrive on Thursday, leave on Sunday.",
     icsTitle: "{site} weekend, {date}",
     callTitle: "{site}: video call with new instructors",

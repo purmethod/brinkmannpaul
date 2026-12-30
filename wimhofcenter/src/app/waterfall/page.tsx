@@ -48,17 +48,19 @@ export default async function WaterfallPage() {
     { key: "wim", eyebrow: h.wim.eyebrow, title: h.wim.title, href: "/wim" },
   ];
 
+  const weekends = { href: "/retreats", label: h.spot };
   const sheets: Sheet[] = [
-    { id: "waterfall", ...text("waterfall"), more: { href: "/retreats", label: h.spot }, sources: waterfallSources },
-    { id: "falls", ...text("falls"), sources: waterfallSources },
+    { id: "waterfall", ...text("waterfall"), more: weekends, sources: waterfallSources },
+    { id: "falls", ...text("falls"), more: weekends, sources: waterfallSources },
     {
       id: "vice",
       eyebrow: `${film.by} · ${film.year}`,
       title: film.title,
       paragraphs: [t.waterfallPage.film],
       more: { href: film.url, label: houseWords.watch[locale], external: true },
+      then: weekends,
     },
-    { id: "cold", ...text("cold"), more: { href: "/wim#safety", label: t.waterfallPage.safety } },
+    { id: "cold", ...text("cold"), more: { href: "/wim#safety", label: t.waterfallPage.safety }, then: weekends },
   ];
 
   return (

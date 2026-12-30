@@ -423,18 +423,19 @@ async function shot(page, name) {
   watch(ph);
   await ph.goto(`${BASE}/retreats`);
   {
-    const now = day(0);
+    // at the end of a month no weekend is left in it: the calendar opens where the next one starts
+    const now = firstThursday;
     const mon = (k) => { const d = new Date(Date.UTC(Number(now.slice(0, 4)), Number(now.slice(5, 7)) - 1 + k, 1)); return [MONTHS[d.getUTCMonth()], d.getUTCFullYear()]; };
     const shortOf = ([m, y]) => `${m.slice(0, 3)} ${y}`;
     const nav = ph.locator("#weekends .ms-auto button");
     const navText = async () => (await nav.allTextContents()).map((t) => t.replace("Show ", "")).join("|");
-    assert((await navText()) === `${shortOf(mon(1))} →`, `on a phone the calendar starts this month: one button, "${shortOf(mon(1))} →", none back`);
+    assert((await navText()) === `${shortOf(mon(1))} →`, `on a phone the calendar starts with the month of the next weekend: one button, "${shortOf(mon(1))} →", none back`);
     await ph.getByRole("button", { name: `Show ${shortOf(mon(1))}` }).click();
     await ph.getByRole("button", { name: `Show ${shortOf(mon(0))}` }).waitFor();
     assert((await navText()) === `← ${shortOf(mon(0))}|${shortOf(mon(2))} →`, `one month on: "← ${shortOf(mon(0))}" and "${shortOf(mon(2))} →"`);
     await ph.getByRole("button", { name: `Show ${shortOf(mon(0))}` }).click();
     await ph.waitForFunction(() => document.querySelectorAll("#weekends .ms-auto button").length === 1);
-    assert(true, "back at this month, the back button is gone again");
+    assert(true, "back at the first month, the back button is gone again");
     await ph.evaluate(() => window.scrollTo(0, 0));
     await ph.waitForTimeout(700);
   }
@@ -444,8 +445,35 @@ async function shot(page, name) {
   assert((await ph.locator("#menu").isVisible()) && (await ph.getByRole("button", { name: "Close menu" }).getAttribute("aria-expanded")) === "true",
     "phone: the three lines open the menu and become an X");
   await shot(ph, "06-menu-phone");
+  assert((await ph.locator("#main").getAttribute("inert")) !== null && (await ph.locator("body > footer").getAttribute("inert")) !== null, "while it is open the page behind it rests");
   await ph.getByRole("button", { name: "Close menu" }).click();
   assert(!(await ph.locator("#menu").isVisible()), "the X closes the menu again");
+  await burger.click();
+  await ph.keyboard.press("Escape");
+  await ph.locator("#menu").waitFor({ state: "hidden" });
+  assert((await ph.evaluate(() => document.activeElement?.getAttribute("aria-controls"))) === "menu" && (await ph.locator("#main").getAttribute("inert")) === null,
+    "so does Esc: the focus is back on the button, the page wakes");
+  await ph.evaluate(() => window.scrollTo(0, 600));
+  await ph.waitForTimeout(300);
+  await ph.evaluate(() => window.scrollBy(0, -40));
+  await burger.click();
+  await ph.locator('#menu a[href="/retreats"]').first().click();
+  await ph.locator("#menu").waitFor({ state: "hidden" });
+  await ph.waitForFunction(() => window.scrollY === 0);
+  assert(/\/retreats$/.test(ph.url()), "a tap on the page one is on closes the menu and goes to the top");
+  await burger.click();
+  await ph.locator('#menu a[href="/science"]').click();
+  await ph.waitForURL(/\/science$/);
+  await ph.goBack();
+  await ph.waitForURL(/\/retreats$/);
+  await ph.getByRole("heading", { level: 1 }).first().waitFor();
+  assert(!(await ph.locator("#menu").isVisible()), "going back does not open the menu again");
+  {
+    // a page that is not there says so in its title too
+    const lost = await ph.goto(`${BASE}/no-such-door`);
+    assert(lost.status() === 404 && /^This door does not open/.test(await ph.title()), "404: the title says it as the page does");
+    await ph.goto(`${BASE}/retreats`);
+  }
 
   // ── 5b. the language: letters at the top, a cookie, the same page in German, and back
   {
@@ -871,6 +899,11 @@ async function shot(page, name) {
     }
     await pub.goto(`${BASE}/house`);
   }
+  {
+    const waysTo = (sel) => pub.locator(sel).evaluateAll((as) => as.map((a) => `${a.closest("dialog").id} ${a.getAttribute("href")}`));
+    const all = await waysTo('dialog.sheet .sheet-more a[href="/retreats"]');
+    assert(["sceptic", "base", "study", "vice", "peak"].every((k) => all.includes(`${k} /retreats`)), "Paul: whoever reads about the house is one tap from a weekend, under every text");
+  }
   await pub.locator('a[data-sheet="sceptic"]').click();
   await pub.locator("dialog#sceptic[open]").waitFor();
   assert(/#sceptic$/.test(pub.url()), "a story hex opens its text, and the address says which");
@@ -930,6 +963,8 @@ async function shot(page, name) {
   await pub.getByRole("heading", { level: 1, name: "The magic waterfall" }).waitFor();
   assert(!(await pub.locator('main a[href*="wikipedia.org"]').count()), "the magic waterfall has its own page, and its sources are not Wikipedia");
   assert((await pub.locator('a[data-sheet="vice"] svg.press-mark').count()) === 1, "known from VICE shows VICE's own mark here too, as on /house");
+  assert((await pub.locator('dialog.sheet .sheet-more a[href="/retreats"]').evaluateAll((as) => as.map((a) => a.closest("dialog").id))).filter((id) => ["falls", "vice", "cold"].includes(id)).length === 3,
+    "the waterfall's texts lead to a weekend too");
   await pub.goto(`${BASE}/`);
   assert((await pub.locator('ul.comb a[href="/microbiome"]', { hasText: "The fourth pillar" }).count()) === 1, "the comb grows: a fourth pillar on the home page");
   await pub.goto(`${BASE}/microbiome`);
@@ -943,6 +978,26 @@ async function shot(page, name) {
   await pub.locator('a[data-sheet="mood"]').click();
   await pub.locator("dialog#mood[open]").waitFor();
   assert(/not a treatment/.test(await pub.locator("dialog#mood").innerText()), "gut and mood: research, not a promise of healing");
+  {
+    const sheetsHere = await pub.locator("dialog.sheet").evaluateAll((d) => d.map((x) => [x.id, x.querySelectorAll('.sheet-more a[href="/retreats"]').length]));
+    assert(sheetsHere.length >= 9 && sheetsHere.every(([, n]) => n === 1), "every text on the fourth pillar has one way to a weekend");
+    assert(!/gluten/i.test(await pub.content()), "nothing against the bread that is on the table");
+    // the × stays at hand while a long text scrolls under it
+    const phoneCtx = await ctx(devices["iPhone 15 Pro"]);
+    const long = await phoneCtx.newPage();
+    watch(long);
+    await long.goto(`${BASE}/microbiome#mood`);
+    const dlg = long.locator("dialog#mood[open]");
+    await dlg.waitFor();
+    const atTop = await dlg.locator(".sheet-close").evaluate((b) => b.getBoundingClientRect().top - b.closest("dialog").getBoundingClientRect().top);
+    const moved = await dlg.evaluate((d) => { d.scrollTop = d.scrollHeight; return d.scrollTop; });
+    const atEnd = await dlg.locator(".sheet-close").evaluate((b) => b.getBoundingClientRect().top - b.closest("dialog").getBoundingClientRect().top);
+    assert(moved > 60 && Math.abs(atTop - atEnd) < 1.5 && Math.abs(atTop - 10) < 2.5, `a long text scrolls (${Math.round(moved)} px), its × stays in the corner (${atTop.toFixed(1)} and ${atEnd.toFixed(1)} px from the top)`);
+    await dlg.locator(".sheet-close").click();
+    await long.locator("dialog#mood").waitFor({ state: "hidden" });
+    assert(true, "and closes it from there");
+    await phoneCtx.close();
+  }
   await pub.keyboard.press("Escape");
   await pub.waitForFunction(() => !location.hash);
   {
@@ -1001,7 +1056,19 @@ async function shot(page, name) {
     await pub.locator("dialog#week[open]").waitFor();
     await pub.locator("dialog#week .sheet-more a").click();
     await pub.locator("dialog#week").waitFor({ state: "hidden" });
-    await pub.waitForFunction(() => { const r = document.querySelector("#spot").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+    const atSpot = () => pub.waitForFunction(() => { const r = document.querySelector("#spot").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight / 2; });
+    await atSpot();
+    // the address has the #spot by now: the next tap leads there all the same
+    await pub.evaluate(() => window.scrollTo(0, 0));
+    await pub.locator('ul.comb a[href="#spot"]').first().click();
+    await atSpot();
+    assert(/\/live#spot$/.test(pub.url()), "Secure your spot leads to the form at every tap, not only at the first");
+    await pub.locator('body > footer a[href="/house"]').click();
+    await pub.waitForURL(/\/house$/);
+    await pub.goBack();
+    await pub.waitForURL(/\/live#spot$/);
+    await pub.getByRole("heading", { level: 1, name: "Live in Wim Hof's house" }).waitFor();
+    assert(true, "and back from another page this page is there again, not the other one under its address");
     const form = pub.locator("#spot form");
     const day = form.locator('input[name="starts_on"]');
     const iso = (d) => d.toISOString().slice(0, 10);
@@ -1057,7 +1124,12 @@ async function shot(page, name) {
       const inc = pub.locator("#included");
       await inc.waitFor();
       const rows = await inc.locator("li[data-row]").evaluateAll((els) => els.map((e) => e.getAttribute("data-row")));
-      assert(rows.join(" ") === "food summit waterfall men mixed women", `${path}: in every retreat food, the climb, the waterfall; for men only, mixed, and women only soon`);
+      assert(rows.join(" ") === "house breath waterfall summit food men mixed women", `${path}: in every retreat the house, the breathing, the waterfall, the climb, the food; for men only, mixed, and women only soon`);
+      const first = await pub.evaluate(() => {
+        const how = [...document.querySelectorAll("main h2, main h3")].find((h) => /how to get a place|apply free/i.test(h.textContent));
+        return Boolean(document.querySelector("#included").compareDocumentPosition(how) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      assert(first, `${path}: what you get comes before how to get it`);
       const qefyr = inc.locator('[data-row="food"] a');
       assert((await qefyr.getAttribute("href")) === "https://qefyr.com/" && (await qefyr.innerText()) === "QEFYR"
         && /homemade kefir, made with the qefyr method, and pure homemade sourdough bread/i.test(await inc.locator('[data-row="food"]').innerText()),
@@ -1067,7 +1139,7 @@ async function shot(page, name) {
     }
     const de = await (await ctx()).request.get(`${BASE}/retreats`, { headers: { cookie: "lang=de" } });
     const deHtml = await de.text();
-    assert(/In jedem Retreat/.test(deHtml) && /QEFYR<\/a>-Methode/.test(deHtml) && /Bald, mit einer Yoga-Lehrerin/.test(deHtml), "and in German: In jedem Retreat, QEFYR-Methode, bald mit einer Yoga-Lehrerin");
+    assert(/Das bekommst du/.test(deHtml) && /QEFYR<\/a>-Methode/.test(deHtml) && /Bald, mit einer Yoga-Lehrerin/.test(deHtml), "and in German: Das bekommst du, QEFYR-Methode, bald mit einer Yoga-Lehrerin");
 
     // Airbnb: a listing's calendar comes in, the house's goes back out
     const name = `bed-${stamp}.ics`;
