@@ -22,7 +22,8 @@ const TONE: Record<Look, string> = {
 };
 
 /**
- * The house month by month. Thursday to Sunday is a band, free or booked: tap it to apply.
+ * The house month by month, from the month of the next weekend on: at the end of a month, when none is
+ * left in it, the calendar opens with the one that follows. Thursday to Sunday is a band, free or booked: tap it to apply.
  * Swipe, or use the buttons: each names the month it brings into view ("Jan 2027 →", "← Dec 2026").
  */
 export function WeekendCalendar({
@@ -59,7 +60,8 @@ export function WeekendCalendar({
 
   const grid = useMemo(() => {
     const byThursday = new Map(weekends.map((w) => [w.starts_on, w]));
-    const [y, m] = today.split("-").map(Number);
+    const ahead = weekends.find((w) => w.starts_on > today)?.starts_on ?? today;
+    const [y, m] = ahead.split("-").map(Number);
     return Array.from({ length: months }, (_, k) => {
       const first = new Date(Date.UTC(y, m - 1 + k, 1));
       const last = new Date(Date.UTC(y, m + k, 0));

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Amiri, Barlow, Cormorant_Garamond, Fira_Sans, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
+import { Ways } from "@/components/ways";
 import { Zoom } from "@/components/zoom";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -51,8 +52,8 @@ const arabicNoble = Amiri({ variable: "--font-amiri", weight: "700", subsets: ["
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false, display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [{ locale, t }, places] = await Promise.all([getMessages(), getPlaces()]);
-  const description = fill(t.description, { places }, locale);
+  const { t } = await getMessages();
+  const description = t.metaDescription;
   return {
   metadataBase: new URL(siteUrl()),
   title: { default: `${site.name} · Śnieżka, Poland`, template: `%s · ${site.name}` },
@@ -94,6 +95,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main" className="flex-1">{children}</main>
           <SiteFooter t={t} places={places} locale={locale} />
           <Zoom close={t.sheet.close} />
+          <Ways />
           <JsonLd
             data={{
               "@context": "https://schema.org",

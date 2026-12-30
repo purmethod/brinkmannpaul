@@ -69,13 +69,14 @@ export default async function HousePage() {
   ];
 
   const film = houseFilms[0];
+  const weekends = { href: "/retreats", label: h.spot };
   const heads: Record<HouseSheet, Omit<Sheet, "id" | "paragraphs">> = {
     house: { eyebrow: e.house, title: h.house, more: { href: "/retreats", label: w.weekends[locale] } },
-    base: { eyebrow: w.baseEyebrow[locale], title: w.baseTitle[locale], more: { href: film.url, label: w.watch[locale], external: true } },
-    sceptic: { eyebrow: "2013", title: w.scepticTitle[locale] },
-    study: { eyebrow: "2014", title: w.studyTitle[locale], more: { href: "/science#immune-response-2014", label: w.study[locale] } },
-    vice: { eyebrow: `${film.by} · ${film.year}`, title: film.title, more: { href: film.url, label: w.watch[locale], external: true } },
-    peak: { eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], more: { href: CARNEY_ICEMAN, label: "Read Carney's story", external: true } },
+    base: { eyebrow: w.baseEyebrow[locale], title: w.baseTitle[locale], more: { href: film.url, label: w.watch[locale], external: true }, then: weekends },
+    sceptic: { eyebrow: "2013", title: w.scepticTitle[locale], more: weekends },
+    study: { eyebrow: "2014", title: w.studyTitle[locale], more: { href: "/science#immune-response-2014", label: w.study[locale] }, then: weekends },
+    vice: { eyebrow: `${film.by} · ${film.year}`, title: film.title, more: { href: film.url, label: w.watch[locale], external: true }, then: weekends },
+    peak: { eyebrow: w.peakEyebrow[locale], title: w.peakTitle[locale], more: { href: CARNEY_ICEMAN, label: w.story[locale], external: true }, then: weekends },
   };
   const sheets: Sheet[] = (Object.keys(heads) as HouseSheet[]).map((id) => ({
     id,

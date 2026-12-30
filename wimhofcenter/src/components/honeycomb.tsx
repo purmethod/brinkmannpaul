@@ -326,6 +326,11 @@ export function Honeycomb({
                   <a className="cell-link" href={cell.href} target="_blank" rel="noopener noreferrer" aria-label={cell.label}>
                     {body}
                   </a>
+                ) : cell.href.startsWith("#") ? (
+                  // a place on this page: the browser goes there, at every tap (a Link stays where it is once the address has the #)
+                  <a className="cell-link" href={cell.href} aria-label={cell.label}>
+                    {body}
+                  </a>
                 ) : (
                   <Link className="cell-link" href={cell.href} aria-label={cell.label}>
                     {body}

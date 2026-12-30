@@ -75,7 +75,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
     "@context": "https://schema.org",
     "@type": "Event",
     name: `Weekend retreat at the ${site.name}, ${formatWeekend(w.starts_on, true)}`,
-    description: `Thursday to Sunday at Śnieżka, Poland. Breath, cold and quiet, for a few days at a time. ${w.places} places; applying is free.`,
+    description: `Three nights in Wim Hof's house at the foot of Śnieżka, Poland: breath, ice-cold water, the mountain. ${w.places} places; applying is free.`,
     startDate: w.starts_on,
     endDate: w.ends_on,
     eventStatus: w.state === "cancelled" ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
@@ -98,7 +98,7 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
     <>
       {w.state !== "booked" ? <JsonLd data={event} /> : null}
       <section className="wrap pt-36 md:pt-48">
-        <Link href="/retreats" className="eyebrow rise mb-8 inline-block text-mute">{tw.all}</Link>
+        <Link href="/retreats" className="eyebrow rise tap mb-8 inline-block text-mute">{tw.all}</Link>
         <p className="eyebrow rise mb-6 text-mute" style={{ ["--rise-delay" as string]: "0.1s" }}>
           {tw.eyebrow}
         </p>
@@ -138,6 +138,10 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
       <section className="wrap grid gap-20 pb-20 pt-14 md:grid-cols-12 md:gap-12 md:py-28">
         <div className="md:col-span-7">
           <Reveal>
+            <RetreatIncluded locale={locale} />
+          </Reveal>
+
+          <Reveal className="mt-20">
             <h2 className="title mb-8">{tw.how}</h2>
             <ol className="hairline">
               {placeSteps(w.price_cents, locale).map((step) => (
@@ -151,10 +155,6 @@ export default async function WeekendPage({ params }: PageProps<"/retreats/[slug
               ))}
             </ol>
             <CannotCome locale={locale} className="mt-6" />
-          </Reveal>
-
-          <Reveal className="mt-20">
-            <RetreatIncluded locale={locale} />
           </Reveal>
 
           {w.lead ? (

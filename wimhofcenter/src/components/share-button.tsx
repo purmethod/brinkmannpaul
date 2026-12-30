@@ -25,7 +25,7 @@ export function ShareButton({ url, title, text, label }: { url: string; title: s
 
   return (
     <>
-      <button type="button" onClick={share} className="link text-[15px] text-mute">
+      <button type="button" onClick={share} className="link tap text-[15px] text-mute">
         {copied ? words.linkCopied : label}
       </button>
       <span role="status" className="sr-only">{copied ? words.linkCopied : ""}</span>

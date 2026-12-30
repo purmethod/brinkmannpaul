@@ -127,6 +127,39 @@ body {
   outline-offset: 3px;
   border-radius: 2px;
 }
+/* a place on the page one was led to (Ways): the reader is there, nothing to press */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+/* another page takes a moment to come: a line at the top says the tap was heard (Ways) */
+html[data-going] body::after {
+  content: "";
+  position: fixed;
+  z-index: 70;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-sun);
+  transform-origin: 0 50%;
+  animation: going 9s cubic-bezier(0.05, 0.8, 0.2, 1) both;
+  pointer-events: none;
+}
+html[data-going][dir="rtl"] body::after {
+  transform-origin: 100% 50%;
+}
+@keyframes going {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-going] body::after {
+    animation: none;
+  }
+}
 
 @layer components {
   .wrap {
@@ -268,6 +301,21 @@ body {
     padding: 0 18px;
     font-size: 14px;
   }
+  @media (pointer: coarse) {
+    .btn-sm {
+      min-height: 44px;
+    }
+  }
+
+  /* a small link the finger finds: ten pixels of room above and below it, unseen */
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset: -10px -6px;
+  }
 
   .link {
     text-decoration: underline;
@@ -281,11 +329,17 @@ body {
   }
 
   .arrow-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
     border-bottom: 1px solid currentColor;
     padding-bottom: 2px;
+  }
+  .arrow-link::after {
+    content: "";
+    position: absolute;
+    inset: -9px -8px;
   }
 
   /* forms */
@@ -353,6 +407,10 @@ body {
     grid-template-columns: 22px 1fr;
     gap: 14px;
     align-items: start;
+    /* a row the thumb finds, as tall as the space between the rows allows */
+    padding-block: 8px;
+    margin-block: -8px;
+    cursor: pointer;
     font-size: 15px;
     line-height: 1.55;
   }
@@ -1145,14 +1203,23 @@ dialog.sheet[open]::backdrop {
   }
 }
 .sheet-body {
+  --side: clamp(28px, 5vw, 52px);
+  --over: clamp(44px, 6vw, 60px);
   position: relative;
-  padding: clamp(28px, 5vw, 52px);
-  padding-top: clamp(44px, 6vw, 60px);
+  display: flex;
+  flex-direction: column;
+  padding: var(--over) var(--side) var(--side);
 }
+/* ten pixels in from the corner, and there it stays while a long text scrolls under it: it takes no room of its own */
 .sheet-close {
-  position: absolute;
+  position: sticky;
+  z-index: 1;
   top: 10px;
-  inset-inline-end: 10px;
+  flex: none;
+  margin-block: calc(10px - var(--over)) calc(var(--over) - 54px);
+  margin-inline: auto calc(10px - var(--side));
+  background: var(--color-paper);
+  box-shadow: 0 0 10px 5px var(--color-paper);
   display: grid;
   place-items: center;
   width: 44px;
@@ -1197,6 +1264,10 @@ dialog.sheet[open]::backdrop {
   margin-top: 1.25rem;
 }
 .sheet-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 26px;
   margin-top: 1.75rem;
 }
 .sheet-sources {

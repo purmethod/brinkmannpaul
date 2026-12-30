@@ -132,7 +132,7 @@ export function ApplyForm({
       </label>
 
       <details className="group" open={hasExtra}>
-        <summary className="link cursor-pointer text-[15px]">{a.extra}</summary>
+        <summary className="link tap cursor-pointer text-[15px]">{a.extra}</summary>
         <div className="mt-6 flex flex-col gap-7">
           <label className="field">
             <span className="field-label">{a.profile}</span>

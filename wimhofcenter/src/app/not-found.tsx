@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getMessages } from "@/i18n/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getMessages();
+  return { title: t.notFound.title.replace(/[.!…]+$/, "") };
+}
 
 export default async function NotFound() {
   const { t } = await getMessages();

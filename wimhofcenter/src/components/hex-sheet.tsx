@@ -12,6 +12,8 @@ export type Sheet = {
   paragraphs: ReactNode[];
   /** one way on: a page of ours, or a film, a book, a paper */
   more?: { label: string; href: string; external?: boolean };
+  /** where the first way leads to a film, a book or a study: the way to the house beside it, quieter */
+  then?: { label: string; href: string };
   sources?: { label: string; href: string }[];
 };
 
@@ -62,11 +64,21 @@ export function Sheets({
                   <a className="btn btn-ink" href={s.more.href} target="_blank" rel="noopener noreferrer">
                     {s.more.label} <span aria-hidden="true">↗</span>
                   </a>
+                ) : s.more.href.startsWith("#") ? (
+                  // a place on this page: the browser goes there, at every tap (a Link stays where it is once the address has the #)
+                  <a className="btn btn-ink" href={s.more.href}>
+                    {s.more.label} <span aria-hidden="true">↓</span>
+                  </a>
                 ) : (
                   <Link className="btn btn-ink" href={s.more.href}>
                     {s.more.label} <span aria-hidden="true" className="flip-rtl">→</span>
                   </Link>
                 )}
+                {s.then ? (
+                  <Link className="arrow-link" href={s.then.href}>
+                    {s.then.label} <span aria-hidden="true" className="flip-rtl">→</span>
+                  </Link>
+                ) : null}
               </p>
             ) : null}
             {s.sources?.length ? (

@@ -4,6 +4,7 @@ export const es: LocaleMessages = {
   skip: "Ir al contenido",
   language: "Idioma",
   description: "Una casa al pie del Śnieżka. Fines de semana de jueves a domingo, {places} plazas.",
+  metaDescription: "Aprende el Método Wim Hof donde nació: respiración, agua helada y la montaña, tres noches en la casa de Wim Hof al pie del Śnieżka, en Polonia.",
   place: "Śnieżka · Polonia",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
   foundation: "Fundación Hof",
@@ -100,13 +101,13 @@ export const es: LocaleMessages = {
     heart: "Su corazón",
   },
   instructorsPage: {
-    metaDescription: "Instructores elegidos a mano guían los fines de semana en el Wim Hof Center, la casa donde nació el método. No cualquiera puede enseñar aquí: solo por recomendación o tras una revisión personal.",
+    metaDescription: "Estás en buenas manos: instructores elegidos a mano guían los fines de semana en el Wim Hof Center, la casa donde nació el método. No cualquiera puede enseñar aquí: solo por recomendación o tras una revisión personal.",
     teachHere: "Enseña aquí",
     soonEyebrow: "Instructor de la casa",
     soon: "Perfil pronto",
     soonText: [
       "Cada fin de semana lo guían instructores de la casa: instructores del Método Wim Hof, certificados o retirados. Cada uno elegido a mano: por recomendación o tras una revisión personal.",
-      "Cada uno tiene aquí su propio hexágono: una foto, de dónde viene y unas líneas sobre cómo enseña. Ábrelo y verás su perfil y sus fines de semana.",
+      "Pronto podrás conocerlos aquí: una foto, de dónde vienen, unas líneas sobre cómo enseñan y sus fines de semana.",
     ],
     teaches: "Enseña",
     from: "De",
@@ -122,9 +123,9 @@ export const es: LocaleMessages = {
     days: "De jueves a domingo",
     share: "Instructor de la casa. Fines de semana de jueves a domingo junto al Śnieżka, Polonia.",
     about: [
-      "Cada instructor de la casa está elegido a mano y es de confianza. No cualquiera puede enseñar aquí: solo por recomendación o tras una revisión personal.",
-      "Guían los fines de semana en la casa donde nació el método.",
-      "Cada uno es instructor del Wim Hof Method.",
+      "Estás en buenas manos. Cada instructor de la casa está elegido a mano y es de confianza. No cualquiera puede enseñar aquí: solo por recomendación o tras una revisión personal.",
+      "Guían los fines de semana en la casa donde nació el método: en la respiración, en el frío, montaña arriba, siempre a tu lado.",
+      "Cada uno es instructor del Método Wim Hof.",
     ],
   },
   science: {
@@ -145,6 +146,7 @@ export const es: LocaleMessages = {
   weekends: {
     eyebrow: "Solo {places} plazas por fin de semana",
     title: "Elige tu fin de semana.",
+    lede: "Tres noches en la casa de Wim: respiración, agua helada, la montaña, comida de verdad.",
     how: "Cómo conseguir una plaza",
     free: "Libre",
     booked: "Reservado",
@@ -155,7 +157,7 @@ export const es: LocaleMessages = {
     weekendOf: "fin de semana {range}",
     metaTitle: "Retiros",
     metaDescription:
-      "Retiros de fin de semana en la casa Wim Hof al pie del Śnieżka, Polonia: de jueves a domingo, solo {places} plazas por fin de semana. Mira qué fines de semana están libres y solicita gratis.",
+      "Tres noches en la casa de Wim Hof al pie del Śnieżka, Polonia: respirar, entrar en el agua helada, subir a la montaña. De jueves a domingo, solo {places} plazas. Solicita gratis.",
   },
   steps: {
     applyTitle: "Solicita gratis",
@@ -306,11 +308,11 @@ export const es: LocaleMessages = {
   },
   microbiomePage: {
     metaTitle: "Microbioma, el cuarto pilar",
-    metaDescription: "El método es un panal, así que puede crecer. Su cuarto pilar es la vida de tu intestino: el primer cerebro, el regalo de la madre, el ánimo y la comida que lo cambia en un día.",
+    metaDescription: "La vida de tu intestino es el cuarto pilar, y lo alimentas tres veces al día: el primer cerebro, el regalo de la madre, tu ánimo y la comida que lo cambia en un día.",
     study: "Leer el estudio",
   },
   waterfallPage: {
-    film: "En 2015 VICE fue a ver a Wim a Polonia con una cámara. Su película los sigue a él y a su grupo por la nieve, montaña arriba y hasta el agua helada de esta cascada.",
+    film: "En 2015 VICE fue a ver a Wim a Polonia con una cámara. Su película los sigue a él y a su grupo por la nieve, montaña arriba y hasta el agua helada de esta cascada. En tu fin de semana te toca a ti.",
     safety: "Leer las normas de seguridad",
   },
   wimPage: {
@@ -319,9 +321,9 @@ export const es: LocaleMessages = {
   share: {
     weekend: "Fin de semana {date}",
     title: "Fin de semana {date} · {site}",
-    text: "Retiro de fin de semana en el {site}, {date}: de jueves a domingo en el Śnieżka, Polonia.",
-    metaDescription: "Retiro de fin de semana en el Wim Hof Center, de jueves a domingo, {date}. {places}. {price} por plaza; solicitarla es gratis.",
-    metaShare: "De jueves a domingo en el Śnieżka, Polonia. Solo {n} plazas; solicitarla es gratis.",
+    text: "Tres noches en la casa de Wim Hof, {date}: respiración, agua helada y la montaña. {site}, Śnieżka, Polonia.",
+    metaDescription: "Tres noches en la casa de Wim Hof, {date}: respirar, entrar en el agua helada, subir al Śnieżka. {places}. {price} por plaza; solicitarla es gratis.",
+    metaShare: "Tres noches en la casa de Wim Hof al pie del Śnieżka: respiración, agua helada, la montaña. Solo {n} plazas; solicitarla es gratis.",
     ics: "Llegada el jueves, salida el domingo.",
     icsTitle: "{site}, fin de semana {date}",
     callTitle: "{site}: videollamada con nuevos instructores",

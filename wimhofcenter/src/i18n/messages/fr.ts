@@ -4,6 +4,7 @@ export const fr: LocaleMessages = {
   skip: "Aller au contenu",
   language: "Langue",
   description: "Une maison au pied du Śnieżka. Des week-ends du jeudi au dimanche, {places} places.",
+  metaDescription: "Apprends la méthode Wim Hof là où elle est née : le souffle, l'eau glacée et la montagne, trois nuits dans la maison de Wim Hof au pied du Śnieżka, en Pologne.",
   place: "Śnieżka · Pologne",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
   foundation: "Fondation Hof",
@@ -100,13 +101,13 @@ export const fr: LocaleMessages = {
     heart: "Son cœur",
   },
   instructorsPage: {
-    metaDescription: "Des instructeurs triés sur le volet guident les week-ends au Wim Hof Center, la maison où la méthode est née. Tout le monde ne peut pas enseigner ici : seulement sur recommandation ou après une vérification personnelle.",
+    metaDescription: "Tu es entre de bonnes mains : des instructeurs triés sur le volet guident les week-ends au Wim Hof Center, la maison où la méthode est née. Tout le monde ne peut pas enseigner ici : seulement sur recommandation ou après une vérification personnelle.",
     teachHere: "Enseigner ici",
     soonEyebrow: "Instructeur de la maison",
     soon: "Profil bientôt",
     soonText: [
       "Chaque week-end est guidé par des instructeurs de la maison : des instructeurs de la méthode Wim Hof, certifiés ou anciens. Chacun choisi avec soin : sur recommandation ou après une vérification personnelle.",
-      "Chacun a ici son propre hexagone : une photo, d'où il vient et quelques lignes sur sa façon d'enseigner. Ouvre-le, et tu vois son profil et ses week-ends.",
+      "Bientôt, tu pourras les découvrir ici : une photo, d'où ils viennent, quelques lignes sur leur façon d'enseigner, et leurs week-ends.",
     ],
     teaches: "Enseigne",
     from: "Origine",
@@ -122,9 +123,9 @@ export const fr: LocaleMessages = {
     days: "Du jeudi au dimanche",
     share: "Instructeur de la maison. Week-ends du jeudi au dimanche au pied du Śnieżka, Pologne.",
     about: [
-      "Chaque instructeur de la maison est choisi avec soin et digne de confiance. Tout le monde ne peut pas enseigner ici : seulement sur recommandation ou après une vérification personnelle.",
-      "Ils guident les week-ends dans la maison où la méthode est née.",
-      "Chacun est instructeur de la Wim Hof Method.",
+      "Tu es entre de bonnes mains. Chaque instructeur de la maison est choisi avec soin et digne de confiance. Tout le monde ne peut pas enseigner ici : seulement sur recommandation ou après une vérification personnelle.",
+      "Ils guident les week-ends dans la maison où la méthode est née : dans le souffle, dans le froid, jusqu'au sommet, toujours à tes côtés.",
+      "Chacun est instructeur de la méthode Wim Hof.",
     ],
   },
   science: {
@@ -145,6 +146,7 @@ export const fr: LocaleMessages = {
   weekends: {
     eyebrow: "Seulement {places} places par week-end",
     title: "Choisis ton week-end.",
+    lede: "Trois nuits dans la maison de Wim : le souffle, l'eau glacée, la montagne, de la vraie nourriture.",
     how: "Comment obtenir une place",
     free: "Libre",
     booked: "Réservé",
@@ -155,7 +157,7 @@ export const fr: LocaleMessages = {
     weekendOf: "week-end {range}",
     metaTitle: "Retraites",
     metaDescription:
-      "Retraites de week-end dans la maison Wim Hof au pied du Śnieżka, en Pologne : du jeudi au dimanche, seulement {places} places par week-end. Vois quels week-ends sont libres et postule gratuitement.",
+      "Trois nuits dans la maison de Wim Hof au pied du Śnieżka, en Pologne : respirer, entrer dans l'eau glacée, gravir la montagne. Du jeudi au dimanche, seulement {places} places. Postule gratuitement.",
   },
   steps: {
     applyTitle: "Postuler gratuitement",
@@ -306,11 +308,11 @@ export const fr: LocaleMessages = {
   },
   microbiomePage: {
     metaTitle: "Microbiome, le quatrième pilier",
-    metaDescription: "La méthode est une ruche, elle peut donc grandir. Son quatrième pilier, c'est la vie dans ton intestin : le premier cerveau, le cadeau de la mère, l'humeur, et une alimentation qui le change en un jour.",
+    metaDescription: "La vie dans ton intestin est le quatrième pilier, et tu le nourris trois fois par jour : le premier cerveau, le cadeau de la mère, ton humeur, et une alimentation qui le change en un jour.",
     study: "Lire l'étude",
   },
   waterfallPage: {
-    film: "En 2015, VICE est venu voir Wim en Pologne avec une caméra. Leur film le suit, lui et son groupe, dans la neige, jusqu'au sommet de la montagne et dans l'eau glacée de cette cascade.",
+    film: "En 2015, VICE est venu voir Wim en Pologne avec une caméra. Leur film le suit, lui et son groupe, dans la neige, jusqu'au sommet de la montagne et dans l'eau glacée de cette cascade. Pendant ton week-end, c'est ton tour.",
     safety: "Lire les règles de sécurité",
   },
   wimPage: {
@@ -319,9 +321,9 @@ export const fr: LocaleMessages = {
   share: {
     weekend: "Week-end {date}",
     title: "Week-end {date} · {site}",
-    text: "Retraite d'un week-end au {site}, {date} : du jeudi au dimanche au pied du Śnieżka, en Pologne.",
-    metaDescription: "Retraite d'un week-end au Wim Hof Center, du jeudi au dimanche, {date}. {places}. {price} la place ; la candidature est gratuite.",
-    metaShare: "Du jeudi au dimanche au pied du Śnieżka, en Pologne. Seulement {n} places ; la candidature est gratuite.",
+    text: "Trois nuits dans la maison de Wim Hof, {date} : le souffle, l'eau glacée et la montagne. {site}, Śnieżka, Pologne.",
+    metaDescription: "Trois nuits dans la maison de Wim Hof, {date} : respirer, entrer dans l'eau glacée, gravir le Śnieżka. {places}. {price} la place ; la candidature est gratuite.",
+    metaShare: "Trois nuits dans la maison de Wim Hof au pied du Śnieżka : le souffle, l'eau glacée, la montagne. Seulement {n} places ; la candidature est gratuite.",
     ics: "Arrivée le jeudi, départ le dimanche.",
     icsTitle: "{site}, week-end {date}",
     callTitle: "{site} : appel vidéo avec les nouveaux instructeurs",

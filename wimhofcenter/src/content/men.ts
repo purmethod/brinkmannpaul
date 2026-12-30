@@ -416,7 +416,7 @@ export const menText: Record<
         nl: "Vet is niet de vijand: met vetarm eten hadden mannen 10 tot 15 procent minder. Eén week met nachten van maar vijf uur verlaagde het evenveel. En de kou, steeds weer, met inspanning en rust, verhoogde het.",
         pl: "Tłuszcz nie jest wrogiem: na dietach ubogich w tłuszcz mężczyźni mieli o 10 do 15 procent mniej. Tydzień nocy trwających tylko pięć godzin obniżył go równie mocno. A zimno, raz po raz, z wysiłkiem i odpoczynkiem, go podnosiło.",
         ar: "الدهون ليست العدو: مع أنظمة غذائية قليلة الدهون كان لدى الرجال أقل بنسبة 10 إلى 15 في المئة. وأسبوع من ليالٍ لا تتجاوز خمس ساعات خفّضه بالقدر نفسه. أما البرد، مرة بعد مرة، مع الجهد والراحة، فقد رفعه.",
-        ru: "Жир не враг: на диетах с низким содержанием жира у мужчин его было на 10 или 15 процентов меньше. Неделя ночей всего по пять часов снизила его настолько же. А холод, снова и снова, с нагрузкой и отдыхом, его поднимал.",
+        ru: "Жир не враг: на диетах с низким содержанием жира у мужчин его было на 10, а то и на 15 процентов меньше. Неделя ночей всего по пять часов снизила его настолько же. А холод, снова и снова, с нагрузкой и отдыхом, его поднимал.",
       },
       {
         en: "Here you learn what raises yours, and what quietly takes it away.",
