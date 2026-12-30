@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const nl: LocaleMessages = {
   skip: "Naar de inhoud",
   language: "Taal",
-  description: "Eén huis aan de voet van de Śnieżka. Weekenden van donderdag tot zondag, {places} plaatsen.",
+  description: "Het huis waar de Wim Hof Methode is geboren, aan de voet van de Śnieżka. Drie nachten, donderdag tot zondag, {places} plaatsen.",
   metaDescription: "Leer de Wim Hof Methode waar ze werd geboren: adem, ijskoud water en de berg, drie nachten in het huis van Wim Hof aan de voet van de Śnieżka in Polen.",
   place: "Śnieżka · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
@@ -134,7 +134,7 @@ export const nl: LocaleMessages = {
     eyebrow: "Wetenschap",
     title: "Wat onderzoek vond.",
     intro:
-      "Sinds 2007 meten wetenschappers wat de ademhaling, de kou en de mindset in het lichaam doen. Hier staat elke studie die de Wim Hof Methode noemt, gecontroleerd aan het artikel en in gewone woorden verteld.",
+      "Sinds 2007 meten wetenschappers wat de ademhaling, de kou en de mindset in het lichaam doen. Hier staat elke studie die de Wim Hof Methode noemt, bij de bron gecontroleerd en in gewone woorden verteld.",
     note: "De meeste studies zijn klein en sommige zijn vroege verslagen. Lees ze als een begin, niet als medisch advies.",
     paper: "Lees het artikel",
     noPaper: "Niet als artikel gepubliceerd",

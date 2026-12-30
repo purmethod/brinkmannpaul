@@ -21,7 +21,6 @@ export const site = {
   wimPhoto: null as string | null,
   /** A logo image for the header, e.g. "/brand/logo.svg". Empty: the name is set in type, the foundation over the Wim Hof Center (the logo of the share pictures too). */
   logo: null as string | null,
-  description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, {places} places.",
   contactEmail: "hello@wimhofcenter.com",
 };
 

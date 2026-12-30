@@ -1,5 +1,6 @@
 import { picture } from "@/content/pictures";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Honeycomb, type Cell } from "@/components/honeycomb";
 import { KIND_LABEL, PUBMED_SEARCH, SCIENCE_SOURCE, studies } from "@/content/science";
 import { getMessages } from "@/i18n/server";
@@ -9,7 +10,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.science.metaTitle, description: t.science.metaDescription };
 }
 
-/** Every study as a hex, newest first; under the honeycomb, each one told in a few lines with its paper. */
+/**
+ * Every study as a hex, newest first, and at the end the way to learn it; under the honeycomb, each
+ * study told in a few lines with its paper.
+ */
 export default async function SciencePage() {
   const { locale, t } = await getMessages();
   const s = t.science;
@@ -29,6 +33,7 @@ export default async function SciencePage() {
       ...(i === 9 ? picture("block", locale) : []),
       ...(i === 17 ? picture("frost", locale) : []),
     ]),
+    { key: "spot", eyebrow: t.home.tease.spot, title: t.home.spot, long: true, href: "/retreats" },
   ];
 
   return (
@@ -51,7 +56,7 @@ export default async function SciencePage() {
           </div>
         </div>
 
-        <ol className="wrap pb-24">
+        <ol className="wrap">
           {studies.map((st) => (
             <li key={st.slug} id={st.slug} className="scroll-mt-[calc(var(--head)+16px)] border-t border-line py-10 md:grid md:grid-cols-12 md:gap-10 md:py-12">
               <div className="md:col-span-3">
@@ -83,6 +88,11 @@ export default async function SciencePage() {
             </li>
           ))}
         </ol>
+        <p className="wrap border-t border-line pb-24 pt-12">
+          <Link className="btn btn-ink" href="/retreats">
+            {t.home.spot} <span aria-hidden="true" className="flip-rtl">→</span>
+          </Link>
+        </p>
       </section>
     </>
   );

@@ -104,7 +104,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               url: siteUrl(),
               logo: `${siteUrl()}/apple-icon.png`,
               email: site.contactEmail,
-              description: fill(site.description, { places }),
+              description: fill(t.description, { places }, locale),
               address: { "@type": "PostalAddress", addressCountry: "PL" },
               parentOrganization: { "@type": "Organization", name: t.foundation, legalName: site.foundation },
             }}

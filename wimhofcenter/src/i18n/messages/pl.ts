@@ -4,7 +4,7 @@ import type { LocaleMessages } from "./en";
 export const pl: LocaleMessages = {
   skip: "Przejdź do treści",
   language: "Język",
-  description: "Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsce.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsca.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsc.|Jeden dom u stóp Śnieżki. Weekendy od czwartku do niedzieli, {places} miejsca.",
+  description: "Dom, w którym narodziła się metoda Wima Hofa, u stóp Śnieżki. Trzy noce, od czwartku do niedzieli, {places} miejsce.|Dom, w którym narodziła się metoda Wima Hofa, u stóp Śnieżki. Trzy noce, od czwartku do niedzieli, {places} miejsca.|Dom, w którym narodziła się metoda Wima Hofa, u stóp Śnieżki. Trzy noce, od czwartku do niedzieli, {places} miejsc.|Dom, w którym narodziła się metoda Wima Hofa, u stóp Śnieżki. Trzy noce, od czwartku do niedzieli, {places} miejsca.",
   metaDescription: "Naucz się metody Wima Hofa tam, gdzie się narodziła: oddech, lodowata woda i góra, trzy noce w domu Wima Hofa u stóp Śnieżki.",
   place: "Śnieżka · Polska",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
@@ -134,7 +134,7 @@ export const pl: LocaleMessages = {
     eyebrow: "Nauka",
     title: "Co odkryły badania.",
     intro:
-      "Od 2007 roku naukowcy mierzą, co oddech, zimno i nastawienie robią w ciele. Oto każde badanie wymienione przez Wim Hof Method, sprawdzone z artykułem i opisane prostymi słowami.",
+      "Od 2007 roku naukowcy mierzą, co oddech, zimno i nastawienie robią w ciele. Oto każde badanie wymienione przez Wim Hof Method, sprawdzone u źródła i opisane prostymi słowami.",
     note: "Większość badań jest mała, a niektóre to wczesne doniesienia. Czytaj je jako początek, nie jako poradę medyczną.",
     paper: "Przeczytaj artykuł",
     noPaper: "Nie opublikowano jako artykułu",
