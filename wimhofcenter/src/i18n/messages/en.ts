@@ -12,7 +12,7 @@ function said<const K extends readonly string[]>(keys: K): { [S in K[number]]: s
 export const en = {
   skip: "Skip to content",
   language: "Language",
-  description: "One house at the foot of Śnieżka. Weekends from Thursday to Sunday, {places} places.",
+  description: "The house where the Wim Hof Method was born, at the foot of Śnieżka. Three nights, Thursday to Sunday, {places} places.",
   metaDescription: "Learn the Wim Hof Method where it was born: breath, ice-cold water and the mountain, three nights in Wim Hof's house at the foot of Śnieżka, Poland.",
   place: "Śnieżka · Poland",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
@@ -145,7 +145,7 @@ export const en = {
     eyebrow: "Science",
     title: "What research found.",
     intro:
-      "Since 2007, scientists have measured what the breathing, the cold and the mindset do in the body. Here is every study listed by the Wim Hof Method, checked against the paper and told in plain words.",
+      "Since 2007, scientists have measured what the breathing, the cold and the mindset do in the body. Here is every study listed by the Wim Hof Method, checked at the source and told in plain words.",
     note: "Most studies are small, and some are early reports. Read them as a beginning, not as medical advice.",
     paper: "Read the paper",
     noPaper: "Not published as a paper",

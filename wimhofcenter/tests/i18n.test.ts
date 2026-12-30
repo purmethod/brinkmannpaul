@@ -93,3 +93,17 @@ test("a message from the server reads in the visitor's language, numbers and all
   assert.equal(say("A sentence the dictionary does not know.", MESSAGES.de.said), "A sentence the dictionary does not know.");
   assert.equal(say("Please accept the liability waiver.", undefined), "Please accept the liability waiver.");
 });
+
+test("no dash in any text, in any language, but for the days of a weekend and a journal's own name", async () => {
+  const { readdir, readFile } = await import("node:fs/promises");
+  const found: string[] = [];
+  for (const dir of ["src/content", "src/i18n", "src/i18n/messages"]) {
+    for (const file of (await readdir(dir)).filter((f) => f.endsWith(".ts"))) {
+      (await readFile(`${dir}/${file}`, "utf8")).split("\n").forEach((line, i) => {
+        if (!/[\u2013\u2014]/.test(line) || /^\s*(\/\/|\*|\/\*)/.test(line)) return;
+        if (!/^\s*days: "|Immunity \u2013 Integrative/.test(line)) found.push(`${dir}/${file}:${i + 1} ${line.trim().slice(0, 90)}`);
+      });
+    }
+  }
+  assert.deepEqual(found, []);
+});

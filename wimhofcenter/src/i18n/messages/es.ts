@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const es: LocaleMessages = {
   skip: "Ir al contenido",
   language: "Idioma",
-  description: "Una casa al pie del Śnieżka. Fines de semana de jueves a domingo, {places} plazas.",
+  description: "La casa donde nació el Método Wim Hof, al pie del Śnieżka. Tres noches, de jueves a domingo, {places} plazas.",
   metaDescription: "Aprende el Método Wim Hof donde nació: respiración, agua helada y la montaña, tres noches en la casa de Wim Hof al pie del Śnieżka, en Polonia.",
   place: "Śnieżka · Polonia",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
@@ -134,7 +134,7 @@ export const es: LocaleMessages = {
     eyebrow: "Ciencia",
     title: "Lo que encontró la investigación.",
     intro:
-      "Desde 2007, los científicos miden lo que la respiración, el frío y la mentalidad hacen en el cuerpo. Aquí está cada estudio que cita el Método Wim Hof, comprobado con el artículo y contado en palabras sencillas.",
+      "Desde 2007, los científicos miden lo que la respiración, el frío y la mentalidad hacen en el cuerpo. Aquí está cada estudio que cita el Método Wim Hof, comprobado en la fuente y contado en palabras sencillas.",
     note: "La mayoría de los estudios son pequeños y algunos son informes tempranos. Léelos como un comienzo, no como consejo médico.",
     paper: "Leer el artículo",
     noPaper: "No publicado como artículo",

@@ -58,7 +58,7 @@ export async function pageText(page: PagePicture): Promise<PictureText> {
     return { eyebrow: "SUPPORT THE CENTER", big: ["Build it", "with us."], where: "Bring an idea, support the build,", offer: "or leave your name on the house." };
   }
   if (page === "house") {
-    return { eyebrow: "ŚNIEŻKA · POLAND", big: ["The House"], where: "At the foot of Śnieżka, Poland.", offer: "Breath, cold and quiet." };
+    return { eyebrow: "ŚNIEŻKA · POLAND", big: ["The House"], where: "At the foot of Śnieżka, Poland.", offer: "Three nights where it all began." };
   }
   if (page === "instructors") {
     return { eyebrow: "THE INSTRUCTORS OF THE HOUSE", big: ["Instructors"], where: "They lead the weekends", offer: "where the method was born." };

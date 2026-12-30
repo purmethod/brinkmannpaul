@@ -37,9 +37,11 @@ export default async function WimPage() {
   const sleep = (): Cell => ({ key: `sleep-${++n}`, eyebrow: e.sleep, title: t.home.sleep, long: true, href: "/retreats" });
   // every hex of his life opens its story first; from there, the original article, the film, the book
   const sheets: Sheet[] = [];
+  // the quiet way to the house under every story, except where he loses his wife
+  const weekends = { href: "/retreats", label: t.home.spot };
   const told = (id: string, eyebrow: Sheet["eyebrow"], title: Sheet["title"]) => {
     const s = lifeSheets[id];
-    if (s) sheets.push({ id, eyebrow, title, paragraphs: s.paragraphs.map((p) => p[locale]), more: s.more && { ...s.more, label: s.more.label[locale] }, sources: s.sources });
+    if (s) sheets.push({ id, eyebrow, title, paragraphs: s.paragraphs.map((p) => p[locale]), more: s.more && { ...s.more, label: s.more.label[locale] }, then: id === "grief" ? undefined : weekends, sources: s.sources });
     return s ? id : undefined;
   };
   const step = (key: string): Cell => {
@@ -86,7 +88,7 @@ export default async function WimPage() {
     const at = story.findIndex((c) => c.key === k.after);
     const cell: Cell = { key: `known-${k.key}`, eyebrow: houseWords.known[locale], title: <PressTitle by={k.by} />, titleClass: "film-mark", sheet: `known-${k.key}` };
     story.splice(at < 0 ? story.length : at + 1, 0, cell);
-    sheets.push({ id: `known-${k.key}`, eyebrow: k.when, title: typeof k.title === "string" ? k.title : k.title[locale], paragraphs: k.paragraphs.map((p) => p[locale]), more: { ...k.more, label: k.more.label[locale] } });
+    sheets.push({ id: `known-${k.key}`, eyebrow: k.when, title: typeof k.title === "string" ? k.title : k.title[locale], paragraphs: k.paragraphs.map((p) => p[locale]), more: { ...k.more, label: k.more.label[locale] }, then: weekends });
   }
 
   const cells: Cell[] = [

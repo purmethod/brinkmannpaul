@@ -3,7 +3,7 @@ import type { LocaleMessages } from "./en";
 export const de: LocaleMessages = {
   skip: "Zum Inhalt",
   language: "Sprache",
-  description: "Ein Haus am Fuß der Schneekoppe. Wochenenden von Donnerstag bis Sonntag, {places} Plätze.",
+  description: "Das Haus, in dem die Wim-Hof-Methode geboren wurde, am Fuß der Schneekoppe. Drei Nächte, Donnerstag bis Sonntag, {places} Plätze.",
   metaDescription: "Lerne die Wim-Hof-Methode dort, wo sie geboren wurde: Atem, eiskaltes Wasser und der Berg, drei Nächte in Wim Hofs Haus am Fuß der Schneekoppe in Polen.",
   place: "Schneekoppe · Polen",
   /** the foundation the house belongs to, in this language (its legal name stays "Hof Stiftung") */
@@ -134,7 +134,7 @@ export const de: LocaleMessages = {
     eyebrow: "Wissenschaft",
     title: "Was die Forschung fand.",
     intro:
-      "Seit 2007 messen Wissenschaftler, was Atmung, Kälte und Haltung im Körper bewirken. Hier steht jede Studie, die die Wim-Hof-Methode nennt, geprüft an der Veröffentlichung und in einfachen Worten erzählt.",
+      "Seit 2007 messen Wissenschaftler, was Atmung, Kälte und Haltung im Körper bewirken. Hier steht jede Studie, die die Wim-Hof-Methode nennt, an der Quelle geprüft und in einfachen Worten erzählt.",
     note: "Die meisten Studien sind klein, manche sind frühe Berichte. Lies sie als Anfang, nicht als medizinischen Rat.",
     paper: "Zur Veröffentlichung",
     noPaper: "Nicht als Artikel veröffentlicht",

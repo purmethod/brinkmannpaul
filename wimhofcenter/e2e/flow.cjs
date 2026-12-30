@@ -959,6 +959,20 @@ async function shot(page, name) {
     await pub.keyboard.press("Escape");
     await pub.waitForFunction(() => !location.hash);
   }
+  {
+    const ways = await pub.locator("dialog.sheet").evaluateAll((d) => d.map((x) => [x.id, x.querySelectorAll('.sheet-more a[href="/retreats"]').length]));
+    const without = ways.filter(([, n]) => n !== 1).map(([id]) => id).sort().join(" ");
+    assert(ways.length >= 17 && without === "grief safety", `every story of Wim's life has a quiet way to a weekend, but not the one where he loses his wife (${ways.length} texts, without: ${without})`);
+  }
+  await pub.goto(`${BASE}/science`);
+  {
+    const lastHex = await pub.locator("main ul.comb a").evaluateAll((as) => as.at(-1)?.getAttribute("href"));
+    const button = await pub.locator('main a.btn[href="/retreats"]').count();
+    assert(lastHex === "/retreats" && button === 1, "the studies end with the way to learn it: the last hex, and a button under the last study");
+    const told = await pub.locator("main ol > li h2 + p").allInnerTexts();
+    const jargon = told.flatMap((x) => x.match(/\bIL-\d+|endotoxin|peer.?review|\bCB1\b|\bPET\b|\bfMRI\b|\bEEG\b|glymphatic|cytokine|catecholamine|metabolom|\bASDAS\b|sympathetic nervous|randomi[sz]ed/gi) ?? []);
+    assert(told.length >= 22 && !jargon.length, `every study is told without the words of a paper (${told.length} studies${jargon.length ? `, found: ${jargon.join(", ")}` : ""})`);
+  }
   await pub.goto(`${BASE}/waterfall`);
   await pub.getByRole("heading", { level: 1, name: "The magic waterfall" }).waitFor();
   assert(!(await pub.locator('main a[href*="wikipedia.org"]').count()), "the magic waterfall has its own page, and its sources are not Wikipedia");
