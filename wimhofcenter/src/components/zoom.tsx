@@ -84,18 +84,18 @@ export function Zoom({ close }: { close: string }) {
       cap.textContent = a.dataset.credit ?? "";
       img.alt = a.getAttribute("aria-label") ?? "";
       d.setAttribute("aria-label", img.alt);
-      const small = a.querySelector<HTMLElement>(".hex-photo")?.style.backgroundImage ?? "";
+      const small = a.querySelector<HTMLImageElement>(".hex-image")?.src ?? "";
       const film = a.dataset.video && !still() ? a.dataset.video : "";
       pic = film ? vid : img;
       img.hidden = Boolean(film);
       vid.hidden = !film;
       // the part of the picture the hexagon keeps, as in the hex; the hex's small picture shows until the large one is in
       pic.style.objectPosition = pic.style.backgroundPosition = a.dataset.focus ?? "";
-      pic.style.backgroundImage = small;
+      pic.style.backgroundImage = small ? `url("${small}")` : "";
       if (film) {
         vid.src = film;
         vid.play().catch(() => {});
-      } else img.src = a.dataset.video ? (small.match(/url\("?([^")]+)"?\)/)?.[1] ?? "") : a.href;
+      } else img.src = a.dataset.video ? small : a.href;
       d.showModal();
       history.pushState({ ...(history.state ?? {}), zoom: true }, "");
       unfold();

@@ -128,7 +128,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Words }) {
             </nav>
           </div>
         </div>
-        <div className="border-b border-line bg-paper/95 backdrop-blur-md">
+        <div className="border-b border-line bg-paper">
           <div className="wrap flex h-16 items-center justify-between md:h-[76px]">
             <Link href="/">
               <Logo foundation={t.foundation} />

@@ -65,7 +65,7 @@ export default async function SciencePage() {
                   {st.who} · {st.where}
                 </p>
                 {st.title ? (
-                  <p className="mt-2 max-w-[70ch] text-[14px] italic text-mute" lang="en">
+                  <p className="paper-title mt-2 max-w-[70ch] text-[14px] italic text-mute" lang="en">
                     <span className="sr-only">{s.original}: </span>
                     {st.title}
                   </p>

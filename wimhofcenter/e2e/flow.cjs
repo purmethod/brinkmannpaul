@@ -377,7 +377,9 @@ async function shot(page, name) {
       assert((await film.count()) === 1 && (await film.locator(".hex-video video").isVisible()), "the film plays in its hex on the home page");
       const tag = await film.locator(".hex-video").innerHTML();
       assert(["autoplay", "muted", "loop", "playsinline"].every((w) => new RegExp(`\\b${w}\\b`).test(tag)), "silent, inline, without end: in the page itself, so a phone plays it");
+      // its file only once the page is there and the film is near; then it plays by itself
       await film.scrollIntoViewIfNeeded();
+      await moving.waitForFunction(() => { const v = document.querySelector(".hex-video > video"); return v.src.endsWith("/media/video/splits.mp4") && !v.paused && v.currentTime > 0; });
       await film.click();
       await moving.locator("dialog.zoom[open] video.zoom-video:not([hidden])").waitFor();
       assert(/splits\.mp4$/.test(await moving.locator("dialog.zoom video.zoom-video").getAttribute("src")), "opened large, the film plays large");
@@ -827,7 +829,7 @@ async function shot(page, name) {
     const order = await shots.evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
     assert(order.join(" ") === "profile sun carving totem ice room table garden lane", "the details first (wood, sun, ice), the building itself last");
     const room = pub.locator('a[data-zoom][href="/media/house/room.jpg"]');
-    assert(/room-hex\.jpg/.test(await room.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "the hex shows the small picture, the link opens the large one");
+    assert(/room-hex\.jpg/.test(await room.locator(".hex-photo img.hex-image").getAttribute("src")), "the hex shows the small picture, the link opens the large one");
     await room.scrollIntoViewIfNeeded();
     await room.click();
     await pub.locator("dialog.zoom[open]").waitFor();
@@ -853,7 +855,7 @@ async function shot(page, name) {
       assert(got.join(" ") === names && !kinds.some((k, i) => k === "photo" && kinds[i + 1] === "photo"), `${path}: Wim (${names}), never two pictures in a row`);
     }
     const frost = pub.locator('a[data-zoom][href="/media/wim/frost.jpg"]');
-    assert((await frost.getAttribute("aria-label")) === "A picture of Wim Hof" && /frost-hex\.jpg/.test(await frost.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "named for those who cannot see it; the hex shows the small one");
+    assert((await frost.getAttribute("aria-label")) === "A picture of Wim Hof" && /frost-hex\.jpg/.test(await frost.locator(".hex-photo img.hex-image").getAttribute("src")), "named for those who cannot see it; the hex shows the small one");
     const body = await (await (await ctx()).request.get(`${BASE}/media/wim/frost.jpg`)).body();
     assert(!body.includes("Exif") && !body.includes("GPS"), "the pictures of Wim carry no metadata either");
     for (const f of ["wim/stance.jpg", "wim/paper.jpg", "video/splits.jpg", "video/splits.mp4"]) {
