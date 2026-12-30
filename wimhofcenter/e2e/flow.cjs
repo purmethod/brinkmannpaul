@@ -355,9 +355,9 @@ async function shot(page, name) {
       await pub.locator("dialog#ask-dating[open]").waitFor();
       {
         const dating = await pub.locator("dialog#ask-dating").innerText();
-        assert(/^What attracts a woman is presence\./m.test(dating) && /retreats for men only are for, with instructor Paul Brinkmann/.test(dating) && /set boundaries/.test(dating)
-          && !/its host|height|leanness|70 percent|Sell et al|[\u2013\u2014]/i.test(dating) && !(await pub.locator("dialog#ask-dating .sheet-sources").count()),
-          "Paul: dating is about presence; a boy becomes a man here, with instructor Paul Brinkmann; no study on height or leanness, no sources line, no dashes");
+        assert(/^What attracts a woman is presence\./m.test(dating) && /That is what the retreats for men only are for\./.test(dating) && /set boundaries/.test(dating)
+          && !/Brinkmann|\bPaul\b|its host|height|leanness|70 percent|Sell et al|[\u2013\u2014]/i.test(dating) && !(await pub.locator("dialog#ask-dating .sheet-sources").count()),
+          "Paul: dating is about presence; a boy becomes a man here; no one person's name, no study on height or leanness, no sources line, no dashes");
         const toMen = pub.locator("dialog#ask-dating .sheet-more a");
         assert((await toMen.getAttribute("href")) === "/men" && /Retreats for men only/.test(await toMen.innerText()), "the dating question leads to the retreats for men only");
       }
@@ -377,7 +377,9 @@ async function shot(page, name) {
       assert((await film.count()) === 1 && (await film.locator(".hex-video video").isVisible()), "the film plays in its hex on the home page");
       const tag = await film.locator(".hex-video").innerHTML();
       assert(["autoplay", "muted", "loop", "playsinline"].every((w) => new RegExp(`\\b${w}\\b`).test(tag)), "silent, inline, without end: in the page itself, so a phone plays it");
+      // its file only once the page is there and the film is near; then it plays by itself
       await film.scrollIntoViewIfNeeded();
+      await moving.waitForFunction(() => { const v = document.querySelector(".hex-video > video"); return v.src.endsWith("/media/video/splits.mp4") && !v.paused && v.currentTime > 0; });
       await film.click();
       await moving.locator("dialog.zoom[open] video.zoom-video:not([hidden])").waitFor();
       assert(/splits\.mp4$/.test(await moving.locator("dialog.zoom video.zoom-video").getAttribute("src")), "opened large, the film plays large");
@@ -827,7 +829,7 @@ async function shot(page, name) {
     const order = await shots.evaluateAll((as) => as.map((a) => a.getAttribute("href").replace(/^\/media\/house\/|\.jpg$/g, "")));
     assert(order.join(" ") === "profile sun carving totem ice room table garden lane", "the details first (wood, sun, ice), the building itself last");
     const room = pub.locator('a[data-zoom][href="/media/house/room.jpg"]');
-    assert(/room-hex\.jpg/.test(await room.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "the hex shows the small picture, the link opens the large one");
+    assert(/room-hex\.jpg/.test(await room.locator(".hex-photo img.hex-image").getAttribute("src")), "the hex shows the small picture, the link opens the large one");
     await room.scrollIntoViewIfNeeded();
     await room.click();
     await pub.locator("dialog.zoom[open]").waitFor();
@@ -853,7 +855,7 @@ async function shot(page, name) {
       assert(got.join(" ") === names && !kinds.some((k, i) => k === "photo" && kinds[i + 1] === "photo"), `${path}: Wim (${names}), never two pictures in a row`);
     }
     const frost = pub.locator('a[data-zoom][href="/media/wim/frost.jpg"]');
-    assert((await frost.getAttribute("aria-label")) === "A picture of Wim Hof" && /frost-hex\.jpg/.test(await frost.locator(".hex-photo").evaluate((e) => e.style.backgroundImage)), "named for those who cannot see it; the hex shows the small one");
+    assert((await frost.getAttribute("aria-label")) === "A picture of Wim Hof" && /frost-hex\.jpg/.test(await frost.locator(".hex-photo img.hex-image").getAttribute("src")), "named for those who cannot see it; the hex shows the small one");
     const body = await (await (await ctx()).request.get(`${BASE}/media/wim/frost.jpg`)).body();
     assert(!body.includes("Exif") && !body.includes("GPS"), "the pictures of Wim carry no metadata either");
     for (const f of ["wim/stance.jpg", "wim/paper.jpg", "video/splits.jpg", "video/splits.mp4"]) {
@@ -944,26 +946,23 @@ async function shot(page, name) {
   await pub.keyboard.press("Escape");
   await pub.waitForFunction(() => !location.hash);
   {
-    // Paul: Men only, their own comb: from boy to man, the calm core, body, food, women, family, boundaries, Paul
+    // Paul: Men only, their own comb: from boy to man, the calm core, body, food, women, family, boundaries
     await pub.goto(`${BASE}/`);
     const menHex = pub.locator('ul.comb a[href="/men"]');
     assert((await menHex.count()) === 1 && /from boy to man/i.test(await menHex.innerText()) && /men only/i.test(await menHex.innerText()), "the home page has its Men only hex: from boy to man");
     await pub.goto(`${BASE}/men`);
     await pub.getByRole("heading", { level: 1, name: "Men only" }).waitFor();
     const ids = await pub.locator("dialog.sheet").evaluateAll((d) => d.map((x) => x.id));
-    assert(["men", "boy", "core", "promise", "testosterone", "food", "women", "mission", "family", "boundaries", "paul"].every((k) => ids.includes(k)), "Men only: eleven sheets, each its own hex");
+    assert(["men", "boy", "core", "promise", "testosterone", "food", "women", "mission", "family", "boundaries"].every((k) => ids.includes(k)) && ids.length === 10, "Men only: ten sheets, each its own hex");
     const asks = await pub.locator("dialog.sheet .sheet-more a").evaluateAll((as) => as.map((a) => [a.getAttribute("href"), a.textContent.trim()]));
     assert(asks.length === ids.length && asks.every(([h, t]) => h === "/contact" && /^Ask for the next retreat/.test(t)), "every sheet asks for the next retreat");
     const all = (await pub.locator("dialog.sheet").allTextContents()).join(" ");
-    assert(/rests in itself/.test(all) && /instructor Paul Brinkmann/.test(all) && /the man is valued and the woman is loved/.test(all) && !/[\u2013\u2014]|its host/i.test(all),
-      "Paul's words: calm at the core, instructor Paul Brinkmann, a family where the man is valued and the woman is loved; no dashes");
+    assert(/rests in itself/.test(all) && /Here you learn what carries you for life/.test(all) && /the man is valued and the woman is loved/.test(all) && !/[\u2013\u2014]|its host/i.test(all),
+      "Paul's words: calm at the core, what the reader learns here, a family where the man is valued and the woman is loved; no dashes");
     const papers = await pub.locator("dialog#testosterone .sheet-sources a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     assert(papers.length === 5 && papers.every((h) => /^https:\/\/doi\.org\//.test(h)), "testosterone: every number rests on its paper");
-    await pub.locator('a[data-sheet="paul"]').click();
-    await pub.locator("dialog#paul[open]").waitFor();
-    assert(/black belt in relationships/.test(await pub.locator("dialog#paul").innerText()), "Paul's sheet: firsthand, four relationships");
-    await pub.keyboard.press("Escape");
-    await pub.waitForFunction(() => !location.hash);
+    assert(!/Brinkmann|\bPaul\b/.test(await pub.content()), "Paul: what is taught here is not one person: no name anywhere on the page, the instructors teach it");
+    assert((await pub.locator('ul.comb a[href="/instructors"]').count()) === 1, "the hex where the name stood leads to the instructors");
   }
   {
     // Paul: live in Wim Hof's house, €1,000 a week, one week or longer: name, e-mail, from when to when, pay on Stripe

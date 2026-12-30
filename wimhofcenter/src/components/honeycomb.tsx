@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CombOpen } from "@/components/comb-open";
+import { HexFilm } from "@/components/hex-film";
 import { LAYOUTS, calmBelow, calmGaps, calmPlaces, calmTintsAround, denseSlots, spread, type TintTone } from "@/components/comb-layout";
 
 export type Tone = "sun" | "deep" | "sea" | "glacier" | "ice" | "cream" | "navy";
@@ -104,11 +105,15 @@ function placesOf(cells: Pick<Cell, "key" | "join" | "gap">[], pattern: Pattern)
   });
 }
 
-/** a film that plays by itself in its hex: silent, inline, over and over, cut as the picture is */
+/**
+ * A film that plays by itself in its hex: silent, inline, over and over, cut as the picture is. Its file is
+ * the largest thing on the page, so it gets its address only as it comes near (HexFilm); without JavaScript at once.
+ */
 const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 function filmTag(src: string, focus?: string) {
   const at = focus ? ` style="object-position:${attr(focus)}"` : "";
-  return `<video src="${attr(src)}" autoplay muted loop playsinline disablepictureinpicture preload="auto"${at}></video>`;
+  const tag = (where: string) => `<video ${where}="${attr(src)}" autoplay muted loop playsinline disablepictureinpicture preload="auto"${at}></video>`;
+  return `${tag("data-src")}<noscript>${tag("src")}</noscript>`;
 }
 
 /** a seeded random number between 0 and 1: the same page always grows the same colours */
@@ -254,12 +259,10 @@ export function Honeycomb({
           const body = (
             <>
               {photo ? (
-                <div
-                  className="hex hex-photo"
-                  role="img"
-                  aria-label={cell.label}
-                  style={{ backgroundImage: `url(${cell.image})`, backgroundPosition: cell.focus }}
-                >
+                <div className="hex hex-photo" role="img" aria-label={cell.label}>
+                  {/* fetched as it comes near, a screen or more ahead: not every picture of the page at the start */}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- already cut and packed at the size of a hex */}
+                  <img className="hex-image" src={cell.image ?? undefined} alt="" loading="lazy" decoding="async" draggable={false} style={{ objectPosition: cell.focus }} />
                   {cell.video ? (
                     // written as HTML, so muted and playsinline are in the page itself (a phone plays it only so)
                     <span className="hex-video" aria-hidden="true" dangerouslySetInnerHTML={{ __html: filmTag(cell.video, cell.focus) }} />
@@ -381,6 +384,7 @@ export function Honeycomb({
         })}
       </ul>
       <CombOpen />
+      {cells.some((c) => c.video) ? <HexFilm /> : null}
     </div>
   );
 }

@@ -39,7 +39,7 @@ export default async function MenPage() {
     ...picture("totem", locale),
     hex("family"),
     hex("boundaries"),
-    hex("paul"),
+    { key: "instructors", eyebrow: e.instructors, title: h.instructors, href: "/instructors" },
     { key: "ask", eyebrow: menLabels.next[locale], title: h.contact, href: "/contact" },
     { key: "spot", eyebrow: e.spot, title: h.spot, long: true, href: "/retreats" },
     { key: "house", eyebrow: e.house, title: h.house, href: "/house" },

@@ -3,7 +3,19 @@
 import { useEffect, useRef } from "react";
 
 /** one place of the field: its pale hex, and the cells (words, colour) that sit on it */
-type Place = { c: number; r: number; top: number; bottom: number; pale: HTMLElement; cells: HTMLElement[]; at: number };
+type Place = { c: number; r: number; top: number; bottom: number; pale: SVGElement; cells: HTMLElement[]; at: number };
+
+/** a pale hex, drawn in the shape of .hex (globals.css) */
+function paleHex() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "pale");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+  const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shape.setAttribute("d", "M26 2H74L98 50L74 98H26L2 50Z");
+  svg.append(shape);
+  return svg;
+}
 
 const near = [[0, -2], [0, 2], [-1, -1], [-1, 1], [1, -1], [1, 1]] as const;
 /** how long the comb takes from one hex to the next: mostly quick, now and then a pause */
@@ -69,12 +81,12 @@ export function CombOpen() {
       const n = num(comb, "--n") || 2;
       const height = frame.offsetHeight;
       const bits = document.createDocumentFragment();
+      const one = paleHex();
       for (let c = 0; c <= n + 1; c++) {
         for (let r = c % 2 ? -1 : 0; y0 + (r * h) / 2 < height; r += 2) {
           const top = y0 + (r * h) / 2;
           if (top + h <= 0) continue;
-          const pale = document.createElement("i");
-          pale.className = "pale";
+          const pale = one.cloneNode(true) as SVGElement;
           pale.style.cssText = `left:${(x0 + c * 0.75 * w).toFixed(2)}px;top:${top.toFixed(2)}px;width:${w.toFixed(2)}px;height:${h.toFixed(2)}px`;
           bits.append(pale);
           places.set(key(c, r), { c, r, top, bottom: top + h, pale, cells: [], at: -1 });
